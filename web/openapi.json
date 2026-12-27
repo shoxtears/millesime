@@ -734,6 +734,11 @@
             "title": "Node",
             "type": "string"
           },
+          "replayed_calls": {
+            "default": 0,
+            "title": "Replayed Calls",
+            "type": "integer"
+          },
           "run": {
             "enum": [
               "answer",
@@ -745,6 +750,17 @@
           "summary": {
             "title": "Summary",
             "type": "string"
+          },
+          "wall_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wall Ms"
           }
         },
         "required": [

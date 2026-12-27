@@ -28,6 +28,8 @@ class StepEvent(BaseModel, frozen=True):
     cost_usd: float
     latency_ms: int
     run: Run
+    wall_ms: int | None = None
+    replayed_calls: int = 0
 
 
 class ClaimView(BaseModel, frozen=True):

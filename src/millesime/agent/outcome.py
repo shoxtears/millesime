@@ -13,13 +13,20 @@ StopReason = Literal["done", "step_limit", "cost_limit", "date_unreadable"]
 
 
 class Step(BaseModel, frozen=True):
-    """One node of a run. `latency_ms` counts model calls at their recorded latency."""
+    """One node of a run.
+
+    `latency_ms` is the recorded time, with replayed calls and stored searches as first
+    measured; `wall_ms` is the time that really passed (None in records from before it).
+    """
 
     node: str
     summary: str
     detail: dict[str, JsonValue]
     cost_nanousd: int
     latency_ms: int
+    wall_ms: int | None = None
+    replayed_calls: int = 0
+    """Model calls of the step that came from the record."""
 
 
 class HitRef(BaseModel, frozen=True):
@@ -40,7 +47,10 @@ class HitRef(BaseModel, frozen=True):
 
 class Outcome(BaseModel, frozen=True):
     """`answer` is None when nothing is shown: a limit, a date reader without a readable reply,
-    or another model failure (`stopped_by` is None)."""
+    or another model failure (`stopped_by` is None).
+
+    `latency_ms` is the recorded time and `wall_ms` the time that passed, both summed over steps.
+    """
 
     question: str
     as_of: AsOf
@@ -51,6 +61,8 @@ class Outcome(BaseModel, frozen=True):
     cost_nanousd: int
     latency_ms: int
     stopped_by: StopReason | None
+    wall_ms: int | None = None
+    replayed_calls: int = 0
 
 
 class System(Protocol):

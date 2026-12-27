@@ -156,6 +156,8 @@ def create_app(
                 summary=step.summary,
                 cost_usd=cost,
                 latency_ms=step.latency_ms,
+                wall_ms=step.wall_ms,
+                replayed_calls=step.replayed_calls,
                 run=run,
             )
             send(_event("step", view))

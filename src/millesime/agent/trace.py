@@ -104,7 +104,8 @@ class Trace:
             calls = self.llm.responses[first:]
             # A replayed call returns at once: its recorded latency stands for it. So does a
             # stored search result, through `time_owed`.
-            local = time.monotonic() - started - (self.llm.seconds_in_calls - waited)
+            wall = time.monotonic() - started
+            local = wall - (self.llm.seconds_in_calls - waited)
             local = max(0.0, local + time_owed() - owed)
             self.steps.append(
                 Step(
@@ -113,6 +114,8 @@ class Trace:
                     detail=note.detail,
                     cost_nanousd=sum(call.cost_nanousd for call in calls),
                     latency_ms=round(local * 1000) + sum(call.latency_ms for call in calls),
+                    wall_ms=round(wall * 1000),
+                    replayed_calls=sum(call.replayed for call in calls),
                 )
             )
             if listener := _LISTENER.get():
@@ -133,6 +136,7 @@ class Trace:
         violations: tuple[Violation, ...] = (),
         hits: tuple[HitRef, ...] = (),
     ) -> Outcome:
+        walls = [step.wall_ms for step in self.steps if step.wall_ms is not None]
         return Outcome(
             question=question,
             as_of=as_of,
@@ -143,4 +147,6 @@ class Trace:
             cost_nanousd=sum(step.cost_nanousd for step in self.steps),
             latency_ms=sum(step.latency_ms for step in self.steps),
             stopped_by=stopped_by,
+            wall_ms=sum(walls),
+            replayed_calls=sum(step.replayed_calls for step in self.steps),
         )

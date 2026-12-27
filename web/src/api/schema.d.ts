@@ -448,12 +448,19 @@ export interface components {
             /** Node */
             node: string;
             /**
+             * Replayed Calls
+             * @default 0
+             */
+            replayed_calls: number;
+            /**
              * Run
              * @enum {string}
              */
             run: "answer" | "second_sample";
             /** Summary */
             summary: string;
+            /** Wall Ms */
+            wall_ms?: number | null;
         };
         /** Timeline */
         Timeline: {

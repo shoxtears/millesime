@@ -1,10 +1,11 @@
 import json
+import time
 from datetime import date
 
 import pytest
 from agent_fakes import Articles, FakeRetriever, Scripted, answer, evidence, plan, scripted_llm
 
-from millesime.agent import agent, closed_book, single_pass
+from millesime.agent import Outcome, agent, closed_book, single_pass
 from millesime.answer.answerer import FUTURE_SEVERAL_REASON
 
 QUESTION = "Quel était le taux de la taxe sur les jardins au 1er mars 2012 ?"
@@ -197,7 +198,9 @@ def test_the_same_recorded_replies_give_the_same_outcome(tmp_path):
         tmp_path,
         {"plan": [plan("x")], "evidence": [evidence(True, "P1")], "answer": [RIGHT]},
     )
-    timing = {"latency_ms": True, "steps": {"__all__": {"latency_ms"}}}
+    # The times, and whether a call came from the record, are what a replay changes.
+    run = {"latency_ms", "wall_ms", "replayed_calls"}
+    timing = {**dict.fromkeys(run, True), "steps": {"__all__": run}}
 
     first, second = system.run(QUESTION), system.run(QUESTION)
 
@@ -328,3 +331,52 @@ def test_a_comparison_past_the_horizon_is_refused_without_search_or_answer(
     assert len(outcome.as_of.dates) == 2
     assert not retriever.calls
     assert not transport.sent
+
+
+def test_a_replayed_call_shows_in_the_trace_beside_the_time_that_passed(tmp_path):
+    class Slow(Scripted):
+        def send(self, request, *, timeout):
+            time.sleep(0.3)
+            return super().send(request, timeout=timeout)
+
+    articles = Articles()
+    transport = Slow({"answer": [RIGHT]})
+    system = single_pass(FakeRetriever(articles), articles, scripted_llm(transport, tmp_path))
+    first = system.run(QUESTION)
+    again = system.run(QUESTION)
+
+    (live,) = [step for step in first.steps if step.node == "answer"]
+    (replayed,) = [step for step in again.steps if step.node == "answer"]
+    assert (live.replayed_calls, replayed.replayed_calls) == (0, 1)
+    assert replayed.latency_ms >= 300
+    assert replayed.wall_ms is not None
+    assert replayed.wall_ms < 150
+    assert live.wall_ms is not None
+    assert live.wall_ms >= 300
+    assert (again.replayed_calls, again.wall_ms) == (1, sum(s.wall_ms or 0 for s in again.steps))
+
+
+def test_a_record_from_before_the_wall_clock_still_loads():
+    step = {"node": "answer", "summary": "", "detail": {}, "cost_nanousd": 0, "latency_ms": 7}
+    old = {
+        "question": "?",
+        "as_of": {
+            "kind": "missing",
+            "dates": [],
+            "evidence": [],
+            "confidence": 0,
+            "source": "parser",
+        },
+        "answer": None,
+        "violations": [],
+        "hits": [],
+        "steps": [step],
+        "cost_nanousd": 0,
+        "latency_ms": 7,
+        "stopped_by": None,
+    }
+
+    loaded = Outcome.model_validate(old)
+
+    assert (loaded.wall_ms, loaded.replayed_calls) == (None, 0)
+    assert (loaded.steps[0].wall_ms, loaded.steps[0].replayed_calls) == (None, 0)
