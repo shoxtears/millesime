@@ -66,6 +66,17 @@
    "source": "reports/eligibility.json",
    "value": 497.0
   },
+  "h3.k": {
+   "count": null,
+   "interval": null,
+   "method": "rule of PREREG section 5 on dev recall@5 0.967",
+   "n": 60,
+   "runs": [
+    "retrieval-20261227T110643-dev-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
   "index.chunks": {
    "count": null,
    "interval": null,
@@ -101,6 +112,2076 @@
    "runs": [],
    "source": "reports/injection.json",
    "value": 1.0
+  },
+  "recall.dev.bm25.all.article@1": {
+   "count": 79,
+   "interval": [
+    0.873563,
+    0.988636
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T110600-dev-bm25-no-model"
+   ],
+   "source": null,
+   "value": 0.940476
+  },
+  "recall.dev.bm25.all.article@5": {
+   "count": 84,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T110600-dev-bm25-no-model"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.bm25.all.version@1": {
+   "count": 79,
+   "interval": [
+    0.873418,
+    0.988506
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T110600-dev-bm25-no-model"
+   ],
+   "source": null,
+   "value": 0.940476
+  },
+  "recall.dev.bm25.all.version@5": {
+   "count": 84,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T110600-dev-bm25-no-model"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.bm25.comparison.article@1": {
+   "count": 11,
+   "interval": [
+    0.571429,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T110600-dev-bm25-no-model"
+   ],
+   "source": null,
+   "value": 0.785714
+  },
+  "recall.dev.bm25.comparison.article@5": {
+   "count": 14,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T110600-dev-bm25-no-model"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.bm25.comparison.version@1": {
+   "count": 11,
+   "interval": [
+    0.571429,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T110600-dev-bm25-no-model"
+   ],
+   "source": null,
+   "value": 0.785714
+  },
+  "recall.dev.bm25.comparison.version@5": {
+   "count": 14,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T110600-dev-bm25-no-model"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.bm25.explicit_twin.article@1": {
+   "count": 46,
+   "interval": [
+    0.875,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T110600-dev-bm25-no-model"
+   ],
+   "source": null,
+   "value": 0.958333
+  },
+  "recall.dev.bm25.explicit_twin.article@5": {
+   "count": 48,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T110600-dev-bm25-no-model"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.bm25.explicit_twin.version@1": {
+   "count": 46,
+   "interval": [
+    0.875,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T110600-dev-bm25-no-model"
+   ],
+   "source": null,
+   "value": 0.958333
+  },
+  "recall.dev.bm25.explicit_twin.version@5": {
+   "count": 48,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T110600-dev-bm25-no-model"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.bm25.implicit_date.article@1": {
+   "count": 22,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T110600-dev-bm25-no-model"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.bm25.implicit_date.article@5": {
+   "count": 22,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T110600-dev-bm25-no-model"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.bm25.implicit_date.version@1": {
+   "count": 22,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T110600-dev-bm25-no-model"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.bm25.implicit_date.version@5": {
+   "count": 22,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T110600-dev-bm25-no-model"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.dense.all.article@1": {
+   "count": 69,
+   "interval": [
+    0.716049,
+    0.913043
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T110643-dev-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.821429
+  },
+  "recall.dev.dense.all.article@5": {
+   "count": 82,
+   "interval": [
+    0.9375,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T110643-dev-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.97619
+  },
+  "recall.dev.dense.all.version@1": {
+   "count": 69,
+   "interval": [
+    0.717647,
+    0.91358
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T110643-dev-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.821429
+  },
+  "recall.dev.dense.all.version@5": {
+   "count": 82,
+   "interval": [
+    0.938252,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T110643-dev-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.97619
+  },
+  "recall.dev.dense.comparison.article@1": {
+   "count": 12,
+   "interval": [
+    0.642857,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T110643-dev-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.857143
+  },
+  "recall.dev.dense.comparison.article@5": {
+   "count": 13,
+   "interval": [
+    0.785714,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T110643-dev-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.928571
+  },
+  "recall.dev.dense.comparison.version@1": {
+   "count": 12,
+   "interval": [
+    0.642857,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T110643-dev-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.857143
+  },
+  "recall.dev.dense.comparison.version@5": {
+   "count": 13,
+   "interval": [
+    0.785714,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T110643-dev-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.928571
+  },
+  "recall.dev.dense.explicit_twin.article@1": {
+   "count": 42,
+   "interval": [
+    0.75,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T110643-dev-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.875
+  },
+  "recall.dev.dense.explicit_twin.article@5": {
+   "count": 48,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T110643-dev-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.dense.explicit_twin.version@1": {
+   "count": 42,
+   "interval": [
+    0.708333,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T110643-dev-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.875
+  },
+  "recall.dev.dense.explicit_twin.version@5": {
+   "count": 48,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T110643-dev-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.dense.implicit_date.article@1": {
+   "count": 15,
+   "interval": [
+    0.5,
+    0.863636
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T110643-dev-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.681818
+  },
+  "recall.dev.dense.implicit_date.article@5": {
+   "count": 21,
+   "interval": [
+    0.863636,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T110643-dev-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.954545
+  },
+  "recall.dev.dense.implicit_date.version@1": {
+   "count": 15,
+   "interval": [
+    0.5,
+    0.863636
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T110643-dev-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.681818
+  },
+  "recall.dev.dense.implicit_date.version@5": {
+   "count": 21,
+   "interval": [
+    0.863636,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T110643-dev-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.954545
+  },
+  "recall.dev.hybrid+rerank.all.article@1": {
+   "count": 84,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T112950-dev-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid+rerank.all.article@5": {
+   "count": 84,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T112950-dev-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid+rerank.all.version@1": {
+   "count": 84,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T112950-dev-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid+rerank.all.version@5": {
+   "count": 84,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T112950-dev-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid+rerank.comparison.article@1": {
+   "count": 14,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T112950-dev-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid+rerank.comparison.article@5": {
+   "count": 14,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T112950-dev-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid+rerank.comparison.version@1": {
+   "count": 14,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T112950-dev-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid+rerank.comparison.version@5": {
+   "count": 14,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T112950-dev-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid+rerank.explicit_twin.article@1": {
+   "count": 48,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T112950-dev-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid+rerank.explicit_twin.article@5": {
+   "count": 48,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T112950-dev-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid+rerank.explicit_twin.version@1": {
+   "count": 48,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T112950-dev-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid+rerank.explicit_twin.version@5": {
+   "count": 48,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T112950-dev-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid+rerank.implicit_date.article@1": {
+   "count": 22,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T112950-dev-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid+rerank.implicit_date.article@5": {
+   "count": 22,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T112950-dev-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid+rerank.implicit_date.version@1": {
+   "count": 22,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T112950-dev-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid+rerank.implicit_date.version@5": {
+   "count": 22,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T112950-dev-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid.all.article@1": {
+   "count": 77,
+   "interval": [
+    0.843373,
+    0.97619
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T110729-dev-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 0.916667
+  },
+  "recall.dev.hybrid.all.article@5": {
+   "count": 84,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T110729-dev-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid.all.version@1": {
+   "count": 77,
+   "interval": [
+    0.843373,
+    0.976471
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T110729-dev-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 0.916667
+  },
+  "recall.dev.hybrid.all.version@5": {
+   "count": 84,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T110729-dev-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid.comparison.article@1": {
+   "count": 13,
+   "interval": [
+    0.785714,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T110729-dev-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 0.928571
+  },
+  "recall.dev.hybrid.comparison.article@5": {
+   "count": 14,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T110729-dev-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid.comparison.version@1": {
+   "count": 13,
+   "interval": [
+    0.785714,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T110729-dev-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 0.928571
+  },
+  "recall.dev.hybrid.comparison.version@5": {
+   "count": 14,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T110729-dev-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid.explicit_twin.article@1": {
+   "count": 46,
+   "interval": [
+    0.875,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T110729-dev-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 0.958333
+  },
+  "recall.dev.hybrid.explicit_twin.article@5": {
+   "count": 48,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T110729-dev-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid.explicit_twin.version@1": {
+   "count": 46,
+   "interval": [
+    0.875,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T110729-dev-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 0.958333
+  },
+  "recall.dev.hybrid.explicit_twin.version@5": {
+   "count": 48,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T110729-dev-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid.implicit_date.article@1": {
+   "count": 18,
+   "interval": [
+    0.636364,
+    0.954545
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T110729-dev-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 0.818182
+  },
+  "recall.dev.hybrid.implicit_date.article@5": {
+   "count": 22,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T110729-dev-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.hybrid.implicit_date.version@1": {
+   "count": 18,
+   "interval": [
+    0.636364,
+    0.954545
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T110729-dev-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 0.818182
+  },
+  "recall.dev.hybrid.implicit_date.version@5": {
+   "count": 22,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T110729-dev-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.dev.regex-lookup.all.article@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T110404-dev-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.dev.regex-lookup.all.article@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T110404-dev-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.dev.regex-lookup.all.version@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T110404-dev-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.dev.regex-lookup.all.version@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T110404-dev-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.dev.regex-lookup.comparison.article@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T110404-dev-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.dev.regex-lookup.comparison.article@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T110404-dev-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.dev.regex-lookup.comparison.version@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T110404-dev-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.dev.regex-lookup.comparison.version@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T110404-dev-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.dev.regex-lookup.explicit_twin.article@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T110404-dev-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.dev.regex-lookup.explicit_twin.article@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T110404-dev-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.dev.regex-lookup.explicit_twin.version@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T110404-dev-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.dev.regex-lookup.explicit_twin.version@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T110404-dev-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.dev.regex-lookup.implicit_date.article@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T110404-dev-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.dev.regex-lookup.implicit_date.article@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T110404-dev-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.dev.regex-lookup.implicit_date.version@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T110404-dev-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.dev.regex-lookup.implicit_date.version@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T110404-dev-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.dev.static-dense.all.article@1": {
+   "count": 35,
+   "interval": [
+    0.282022,
+    0.55
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T110509-dev-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.416667
+  },
+  "recall.dev.static-dense.all.article@5": {
+   "count": 44,
+   "interval": [
+    0.386659,
+    0.655556
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T110509-dev-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.52381
+  },
+  "recall.dev.static-dense.all.version@1": {
+   "count": 5,
+   "interval": [
+    0.0125,
+    0.109756
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T110509-dev-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.059524
+  },
+  "recall.dev.static-dense.all.version@5": {
+   "count": 5,
+   "interval": [
+    0.0125,
+    0.111111
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 84,
+   "runs": [
+    "retrieval-20261227T110509-dev-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.059524
+  },
+  "recall.dev.static-dense.comparison.article@1": {
+   "count": 4,
+   "interval": [
+    0.071429,
+    0.5
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T110509-dev-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.285714
+  },
+  "recall.dev.static-dense.comparison.article@5": {
+   "count": 5,
+   "interval": [
+    0.142857,
+    0.642857
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T110509-dev-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.357143
+  },
+  "recall.dev.static-dense.comparison.version@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T110509-dev-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.dev.static-dense.comparison.version@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 14,
+   "runs": [
+    "retrieval-20261227T110509-dev-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.dev.static-dense.explicit_twin.article@1": {
+   "count": 24,
+   "interval": [
+    0.291667,
+    0.708333
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T110509-dev-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.5
+  },
+  "recall.dev.static-dense.explicit_twin.article@5": {
+   "count": 28,
+   "interval": [
+    0.375,
+    0.791667
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T110509-dev-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.583333
+  },
+  "recall.dev.static-dense.explicit_twin.version@1": {
+   "count": 5,
+   "interval": [
+    0.020833,
+    0.1875
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T110509-dev-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.104167
+  },
+  "recall.dev.static-dense.explicit_twin.version@5": {
+   "count": 5,
+   "interval": [
+    0.020833,
+    0.1875
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 48,
+   "runs": [
+    "retrieval-20261227T110509-dev-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.104167
+  },
+  "recall.dev.static-dense.implicit_date.article@1": {
+   "count": 7,
+   "interval": [
+    0.136364,
+    0.5
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T110509-dev-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.318182
+  },
+  "recall.dev.static-dense.implicit_date.article@5": {
+   "count": 11,
+   "interval": [
+    0.272727,
+    0.727273
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T110509-dev-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.5
+  },
+  "recall.dev.static-dense.implicit_date.version@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T110509-dev-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.dev.static-dense.implicit_date.version@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 22,
+   "runs": [
+    "retrieval-20261227T110509-dev-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_original.bm25.all.article@1": {
+   "count": 177,
+   "interval": [
+    0.72,
+    0.949047
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T110545-fiscalqa_original-bm25-no-model"
+   ],
+   "source": null,
+   "value": 0.84689
+  },
+  "recall.fiscalqa_original.bm25.all.article@5": {
+   "count": 209,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T110545-fiscalqa_original-bm25-no-model"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.bm25.all.version@1": {
+   "count": 177,
+   "interval": [
+    0.719778,
+    0.950622
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T110545-fiscalqa_original-bm25-no-model"
+   ],
+   "source": null,
+   "value": 0.84689
+  },
+  "recall.fiscalqa_original.bm25.all.version@5": {
+   "count": 209,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T110545-fiscalqa_original-bm25-no-model"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.bm25.named.article@1": {
+   "count": 145,
+   "interval": [
+    0.682927,
+    0.948865
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T110545-fiscalqa_original-bm25-no-model"
+   ],
+   "source": null,
+   "value": 0.828571
+  },
+  "recall.fiscalqa_original.bm25.named.article@5": {
+   "count": 175,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T110545-fiscalqa_original-bm25-no-model"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.bm25.named.version@1": {
+   "count": 145,
+   "interval": [
+    0.687113,
+    0.949045
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T110545-fiscalqa_original-bm25-no-model"
+   ],
+   "source": null,
+   "value": 0.828571
+  },
+  "recall.fiscalqa_original.bm25.named.version@5": {
+   "count": 175,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T110545-fiscalqa_original-bm25-no-model"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.bm25.never_named.article@1": {
+   "count": 32,
+   "interval": [
+    0.75,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T110545-fiscalqa_original-bm25-no-model"
+   ],
+   "source": null,
+   "value": 0.941176
+  },
+  "recall.fiscalqa_original.bm25.never_named.article@5": {
+   "count": 34,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T110545-fiscalqa_original-bm25-no-model"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.bm25.never_named.version@1": {
+   "count": 32,
+   "interval": [
+    0.73913,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T110545-fiscalqa_original-bm25-no-model"
+   ],
+   "source": null,
+   "value": 0.941176
+  },
+  "recall.fiscalqa_original.bm25.never_named.version@5": {
+   "count": 34,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T110545-fiscalqa_original-bm25-no-model"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.dense.all.article@1": {
+   "count": 182,
+   "interval": [
+    0.684781,
+    0.978022
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T110624-fiscalqa_original-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.870813
+  },
+  "recall.fiscalqa_original.dense.all.article@5": {
+   "count": 209,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T110624-fiscalqa_original-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.dense.all.version@1": {
+   "count": 182,
+   "interval": [
+    0.685857,
+    0.978166
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T110624-fiscalqa_original-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.870813
+  },
+  "recall.fiscalqa_original.dense.all.version@5": {
+   "count": 209,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T110624-fiscalqa_original-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.dense.named.article@1": {
+   "count": 153,
+   "interval": [
+    0.652533,
+    0.99061
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T110624-fiscalqa_original-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.874286
+  },
+  "recall.fiscalqa_original.dense.named.article@5": {
+   "count": 175,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T110624-fiscalqa_original-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.dense.named.version@1": {
+   "count": 153,
+   "interval": [
+    0.658415,
+    0.990338
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T110624-fiscalqa_original-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.874286
+  },
+  "recall.fiscalqa_original.dense.named.version@5": {
+   "count": 175,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T110624-fiscalqa_original-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.dense.never_named.article@1": {
+   "count": 29,
+   "interval": [
+    0.571429,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T110624-fiscalqa_original-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.852941
+  },
+  "recall.fiscalqa_original.dense.never_named.article@5": {
+   "count": 34,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T110624-fiscalqa_original-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.dense.never_named.version@1": {
+   "count": 29,
+   "interval": [
+    0.571429,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T110624-fiscalqa_original-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.852941
+  },
+  "recall.fiscalqa_original.dense.never_named.version@5": {
+   "count": 34,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T110624-fiscalqa_original-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.hybrid+rerank.all.article@1": {
+   "count": 193,
+   "interval": [
+    0.776586,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T112308-fiscalqa_original-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 0.923445
+  },
+  "recall.fiscalqa_original.hybrid+rerank.all.article@5": {
+   "count": 209,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T112308-fiscalqa_original-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.hybrid+rerank.all.version@1": {
+   "count": 193,
+   "interval": [
+    0.779972,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T112308-fiscalqa_original-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 0.923445
+  },
+  "recall.fiscalqa_original.hybrid+rerank.all.version@5": {
+   "count": 209,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T112308-fiscalqa_original-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.hybrid+rerank.named.article@1": {
+   "count": 159,
+   "interval": [
+    0.733323,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T112308-fiscalqa_original-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 0.908571
+  },
+  "recall.fiscalqa_original.hybrid+rerank.named.article@5": {
+   "count": 175,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T112308-fiscalqa_original-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.hybrid+rerank.named.version@1": {
+   "count": 159,
+   "interval": [
+    0.732556,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T112308-fiscalqa_original-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 0.908571
+  },
+  "recall.fiscalqa_original.hybrid+rerank.named.version@5": {
+   "count": 175,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T112308-fiscalqa_original-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.hybrid+rerank.never_named.article@1": {
+   "count": 34,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T112308-fiscalqa_original-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.hybrid+rerank.never_named.article@5": {
+   "count": 34,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T112308-fiscalqa_original-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.hybrid+rerank.never_named.version@1": {
+   "count": 34,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T112308-fiscalqa_original-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.hybrid+rerank.never_named.version@5": {
+   "count": 34,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T112308-fiscalqa_original-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.hybrid.all.article@1": {
+   "count": 187,
+   "interval": [
+    0.745336,
+    0.987343
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T110716-fiscalqa_original-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 0.894737
+  },
+  "recall.fiscalqa_original.hybrid.all.article@5": {
+   "count": 209,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T110716-fiscalqa_original-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.hybrid.all.version@1": {
+   "count": 187,
+   "interval": [
+    0.743316,
+    0.987501
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T110716-fiscalqa_original-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 0.894737
+  },
+  "recall.fiscalqa_original.hybrid.all.version@5": {
+   "count": 209,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T110716-fiscalqa_original-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.hybrid.named.article@1": {
+   "count": 153,
+   "interval": [
+    0.693422,
+    0.984
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T110716-fiscalqa_original-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 0.874286
+  },
+  "recall.fiscalqa_original.hybrid.named.article@5": {
+   "count": 175,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T110716-fiscalqa_original-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.hybrid.named.version@1": {
+   "count": 153,
+   "interval": [
+    0.693386,
+    0.985
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T110716-fiscalqa_original-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 0.874286
+  },
+  "recall.fiscalqa_original.hybrid.named.version@5": {
+   "count": 175,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T110716-fiscalqa_original-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.hybrid.never_named.article@1": {
+   "count": 34,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T110716-fiscalqa_original-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.hybrid.never_named.article@5": {
+   "count": 34,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T110716-fiscalqa_original-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.hybrid.never_named.version@1": {
+   "count": 34,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T110716-fiscalqa_original-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.hybrid.never_named.version@5": {
+   "count": 34,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T110716-fiscalqa_original-hybrid-bge-m3"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_original.regex-lookup.all.article@1": {
+   "count": 153,
+   "interval": [
+    0.494044,
+    0.914966
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T110404-fiscalqa_original-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.732057
+  },
+  "recall.fiscalqa_original.regex-lookup.all.article@5": {
+   "count": 153,
+   "interval": [
+    0.49206,
+    0.913043
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T110404-fiscalqa_original-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.732057
+  },
+  "recall.fiscalqa_original.regex-lookup.all.version@1": {
+   "count": 153,
+   "interval": [
+    0.497001,
+    0.912138
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T110404-fiscalqa_original-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.732057
+  },
+  "recall.fiscalqa_original.regex-lookup.all.version@5": {
+   "count": 153,
+   "interval": [
+    0.493718,
+    0.91364
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T110404-fiscalqa_original-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.732057
+  },
+  "recall.fiscalqa_original.regex-lookup.named.article@1": {
+   "count": 153,
+   "interval": [
+    0.65898,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T110404-fiscalqa_original-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.874286
+  },
+  "recall.fiscalqa_original.regex-lookup.named.article@5": {
+   "count": 153,
+   "interval": [
+    0.651515,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T110404-fiscalqa_original-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.874286
+  },
+  "recall.fiscalqa_original.regex-lookup.named.version@1": {
+   "count": 153,
+   "interval": [
+    0.649034,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T110404-fiscalqa_original-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.874286
+  },
+  "recall.fiscalqa_original.regex-lookup.named.version@5": {
+   "count": 153,
+   "interval": [
+    0.655738,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T110404-fiscalqa_original-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.874286
+  },
+  "recall.fiscalqa_original.regex-lookup.never_named.article@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T110404-fiscalqa_original-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_original.regex-lookup.never_named.article@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T110404-fiscalqa_original-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_original.regex-lookup.never_named.version@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T110404-fiscalqa_original-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_original.regex-lookup.never_named.version@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T110404-fiscalqa_original-regex-lookup-no-model"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_original.static-dense.all.article@1": {
+   "count": 162,
+   "interval": [
+    0.610167,
+    0.897321
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T110458-fiscalqa_original-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.77512
+  },
+  "recall.fiscalqa_original.static-dense.all.article@5": {
+   "count": 193,
+   "interval": [
+    0.833333,
+    0.972509
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T110458-fiscalqa_original-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.923445
+  },
+  "recall.fiscalqa_original.static-dense.all.version@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T110458-fiscalqa_original-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_original.static-dense.all.version@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "retrieval-20261227T110458-fiscalqa_original-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_original.static-dense.named.article@1": {
+   "count": 140,
+   "interval": [
+    0.603299,
+    0.919602
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T110458-fiscalqa_original-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.8
+  },
+  "recall.fiscalqa_original.static-dense.named.article@5": {
+   "count": 160,
+   "interval": [
+    0.798448,
+    0.970588
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T110458-fiscalqa_original-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.914286
+  },
+  "recall.fiscalqa_original.static-dense.named.version@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T110458-fiscalqa_original-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_original.static-dense.named.version@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 175,
+   "runs": [
+    "retrieval-20261227T110458-fiscalqa_original-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_original.static-dense.never_named.article@1": {
+   "count": 22,
+   "interval": [
+    0.454545,
+    0.958333
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T110458-fiscalqa_original-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.647059
+  },
+  "recall.fiscalqa_original.static-dense.never_named.article@5": {
+   "count": 33,
+   "interval": [
+    0.857143,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T110458-fiscalqa_original-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.970588
+  },
+  "recall.fiscalqa_original.static-dense.never_named.version@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T110458-fiscalqa_original-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_original.static-dense.never_named.version@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 34,
+   "runs": [
+    "retrieval-20261227T110458-fiscalqa_original-static-dense-bge-m3"
+   ],
+   "source": null,
+   "value": 0.0
   },
   "size.calibration.comparison.planned": {
    "count": null,
