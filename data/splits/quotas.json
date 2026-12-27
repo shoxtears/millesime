@@ -1,0 +1,26 @@
+{
+  "dev": {
+    "explicit_twin": 24,
+    "implicit_date": 22,
+    "comparison": 14,
+    "refusal": 17,
+    "outside_corpus": 8,
+    "dateless": 15
+  },
+  "calibration": {
+    "explicit_twin": 36,
+    "implicit_date": 33,
+    "comparison": 21,
+    "refusal": 20,
+    "outside_corpus": 10,
+    "dateless": 20
+  },
+  "test": {
+    "explicit_twin": 120,
+    "implicit_date": 110,
+    "comparison": 70,
+    "refusal": 54,
+    "outside_corpus": 26,
+    "dateless": 40
+  }
+}
