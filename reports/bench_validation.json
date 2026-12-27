@@ -257,5 +257,183 @@
       "answerable_planned": 60,
       "answerable_reached": 60
     }
+  },
+  "test": {
+    "comparison": {
+      "candidates": 73,
+      "kept": 70,
+      "not_needed": 1,
+      "quota": 70,
+      "removed": {
+        "generator:unusable": 2
+      },
+      "wordings": {
+        "first": {
+          "faults": {
+            "claude:rival_same_amount": 3,
+            "generator:copies_text": 6,
+            "generator:unusable": 2,
+            "gpt:not_gold": 1
+          },
+          "kept": 60
+        },
+        "second": {
+          "faults": {},
+          "kept": 10
+        }
+      }
+    },
+    "dateless": {
+      "candidates": 52,
+      "kept": 40,
+      "not_needed": 2,
+      "quota": 40,
+      "removed": {
+        "generator:unusable": 10
+      },
+      "wordings": {
+        "first": {
+          "faults": {
+            "generator:copies_text": 5,
+            "generator:unusable": 10
+          },
+          "kept": 35
+        },
+        "second": {
+          "faults": {},
+          "kept": 5
+        }
+      }
+    },
+    "explicit_twin": {
+      "candidates": 125,
+      "kept": 120,
+      "not_needed": 2,
+      "quota": 120,
+      "removed": {
+        "claude:rival_gold_not_named": 1,
+        "generator:unusable": 2
+      },
+      "wordings": {
+        "first": {
+          "faults": {
+            "claude:rival_gold_not_named": 1,
+            "claude:rival_same_amount": 3,
+            "generator:article_reference": 1,
+            "generator:copies_text": 6,
+            "generator:too_long": 1,
+            "generator:unusable": 1,
+            "gpt:rival_same_amount": 1,
+            "script:article_reference": 2
+          },
+          "kept": 107
+        },
+        "second": {
+          "faults": {
+            "claude:rival_gold_not_named": 1,
+            "generator:unusable": 1
+          },
+          "kept": 13
+        }
+      }
+    },
+    "implicit_date": {
+      "candidates": 114,
+      "kept": 107,
+      "not_needed": 0,
+      "quota": 110,
+      "removed": {
+        "claude:rival_same_amount": 1,
+        "generator:date_expression": 1,
+        "generator:too_long": 1,
+        "generator:unusable": 2,
+        "gpt:not_gold": 2
+      },
+      "wordings": {
+        "first": {
+          "faults": {
+            "claude:not_gold": 1,
+            "claude:rival_same_amount": 3,
+            "generator:article_reference": 1,
+            "generator:copies_text": 12,
+            "generator:date_expression": 1,
+            "generator:too_long": 3,
+            "generator:unusable": 2,
+            "gpt:not_gold": 1
+          },
+          "kept": 90
+        },
+        "second": {
+          "faults": {
+            "claude:rival_same_amount": 1,
+            "generator:date_expression": 1,
+            "generator:too_long": 1,
+            "gpt:not_gold": 2
+          },
+          "kept": 17
+        }
+      }
+    },
+    "outside_corpus": {
+      "candidates": 34,
+      "kept": 26,
+      "not_needed": 8,
+      "quota": 26,
+      "removed": {},
+      "wordings": {
+        "first": {
+          "faults": {},
+          "kept": 26
+        },
+        "second": {
+          "faults": {},
+          "kept": 0
+        }
+      }
+    },
+    "refusal": {
+      "candidates": 71,
+      "kept": 53,
+      "not_needed": 15,
+      "quota": 54,
+      "removed": {
+        "generator:no_refusal_kind": 1,
+        "generator:other_date": 1
+      },
+      "wordings": {
+        "first": {
+          "faults": {
+            "generator:no_refusal_kind": 1,
+            "generator:other_date": 1
+          },
+          "kept": 53
+        },
+        "second": {
+          "faults": {
+            "generator:other_date": 1
+          },
+          "kept": 0
+        }
+      }
+    },
+    "shortfall": {
+      "answerable_planned": 300,
+      "answerable_reached": 297,
+      "dateless": {
+        "cut": 0,
+        "planned": 40,
+        "reached": 40
+      },
+      "outside_corpus": {
+        "cut": 0,
+        "planned": 26,
+        "reached": 26
+      },
+      "refusal": {
+        "cut": 1,
+        "planned": 54,
+        "reached": 54
+      }
+    }
   }
 }
