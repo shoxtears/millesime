@@ -140,3 +140,68 @@ def test_different_amounts_are_not_the_same() -> None:
     assert not same_quantity(quantity("33", "%"), quantity("33 1/3", "%"))
     assert not same_quantity(quantity("33,34", "%"), quantity("33 1/3", "%"))
     assert not same_quantity(quantity("12,5", "%"), quantity("12,45", "%"))
+
+
+@pytest.mark.parametrize(
+    ("value", "unit", "expected"),
+    [
+        ("18", "F par hectolitre", (18, Unit.FRF)),
+        ("18", "FRF", (18, Unit.FRF)),
+        ("18", "francs français", (18, Unit.FRF)),
+        ("18", "euros par an", (18, Unit.EUR)),
+        ("18", "€/hl", (18, Unit.EUR)),
+        ("18", "eur", (18, Unit.EUR)),
+        ("18", "EUR", (18, Unit.EUR)),
+        ("18", "pour 100", (18, Unit.PERCENT)),
+        ("18", "p. 100", (18, Unit.PERCENT)),
+        ("18", "pour cent", (18, Unit.PERCENT)),
+        ("10", "millions d'euros", (10_000_000, Unit.EUR)),
+        ("1,5", "millions d\u2019euros", (1_500_000, Unit.EUR)),
+        ("10 millions", "millions d'euros", (10_000_000, Unit.EUR)),
+        ("10 millions d'euros", "euros", (10_000_000, Unit.EUR)),
+        ("100.000 F par an", "F", (100_000, Unit.FRF)),
+        ("100.000 F", "F par an", (100_000, Unit.FRF)),
+        ("18 F/hl", "francs", (18, Unit.FRF)),
+        ("5 pour 100", "%", (5, Unit.PERCENT)),
+        ("100 francs français", "FRF", (100, Unit.FRF)),
+    ],
+)
+def test_parses_the_units_an_answer_writes(
+    value: str, unit: str, expected: tuple[int, Unit]
+) -> None:
+    parsed = quantity(value, unit)
+    assert (parsed.value, parsed.unit) == (expected[0], expected[1])
+
+
+@pytest.mark.parametrize(
+    ("value", "unit"),
+    [
+        ("5", "f"),
+        ("5", "Fonds"),
+        ("5", "euroland"),
+        ("5", "par an"),
+        ("5", "F par an et 3 %"),
+        ("5 F par an ou 6 F", "F"),
+        ("5 % par an", "F"),
+        ("10 millions", "milliards d'euros"),
+    ],
+)
+def test_rejects_units_it_cannot_read(value: str, unit: str) -> None:
+    assert parse_quantity(value, unit) is None
+
+
+def test_parsed_offsets_cover_the_amount_without_what_follows() -> None:
+    parsed = quantity("100.000 F par an", "F")
+    assert (parsed.start, parsed.end, parsed.raw) == (0, 9, "100.000 F")
+
+
+def test_a_year_glued_to_a_rate_is_not_part_of_the_rate() -> None:
+    text = "10 % en 2010,20 % en 2011,30 % en 2012"
+    amounts = find_quantities(text)
+    assert [q.value for q in amounts] == [10, 20, 30]
+    assert [q.raw for q in amounts] == ["10 %", "20 %", "30 %"]
+    assert all(text[q.start : q.end] == q.raw for q in amounts)
+
+
+def test_money_after_a_year_is_read_as_before() -> None:
+    assert found("2010,20 €") == [(Fraction("2010.20"), Unit.EUR)]

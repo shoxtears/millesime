@@ -39,8 +39,13 @@ _UNIT_FORMS: dict[Unit, str] = {
     Unit.DAY: r"jours?(?!\w)",
     Unit.HOUR: r"heures?(?!\w)",
 }
-# Units whose value is not how text writes them.
-_SYMBOLS: dict[Unit, str] = {Unit.EUR: "€", Unit.HOUR: "heure"}
+# Spellings an answer may use for a unit, beyond those looked for in running text.
+_ANSWER_UNIT_FORMS: dict[Unit, str] = {
+    Unit.PERCENT: rf"{_UNIT_FORMS[Unit.PERCENT]}|pour\s+100(?!\w)",
+    Unit.EUR: rf"{_UNIT_FORMS[Unit.EUR]}|eur(?!\w)",
+    Unit.FRF: rf"francs?\s+français(?!\w)|{_UNIT_FORMS[Unit.FRF]}|FRF(?!\w)",
+    Unit.HOUR: rf"{_UNIT_FORMS[Unit.HOUR]}|h(?!\w)",
+}
 
 _WORD = (
     r"(?:une|un|deux|trois|quatorze|quatre|cinquante|cinq|six|sept|huit|neuf|dix|onze|douze"
@@ -54,11 +59,22 @@ _DIGITS = (
     r"(?:[.,](?P<decimals>\d+))?"
     r"(?P<third>\s+[12]/3|\s*[⅓⅔])?"
 )
-_AMOUNT = re.compile(
-    rf"(?i:(?:{_DIGITS}|(?<![\w-])(?P<words>{_WORD}(?:(?:\s+|-)(?:et(?:\s+|-))?{_WORD})*))"
-    r"(?:\s+(?P<multiplier>millions?|milliards?)(?:\s+de(?=\s)|\s+d['\u2019])?)?"
-    r"\s*(?P<unit>" + "|".join(_UNIT_FORMS.values()) + "))"
+_MULTIPLIER = r"(?P<multiplier>millions?|milliards?)(?:\s+de(?=\s)|\s+d['\u2019])?"
+_NUMBER = (
+    rf"(?:{_DIGITS}|(?<![\w-])(?P<words>{_WORD}(?:(?:\s+|-)(?:et(?:\s+|-))?{_WORD})*))"
+    rf"(?:\s+{_MULTIPLIER})?"
 )
+_AMOUNT = re.compile(rf"(?i:{_NUMBER}\s*(?P<unit>" + "|".join(_UNIT_FORMS.values()) + "))")
+_ANSWER_NUMBER = re.compile(rf"(?i:{_NUMBER})")
+# A unit as an answer states it. "par hectolitre", "/hl" or "par an" after it say what the
+# amount applies to and leave the amount unchanged.
+_ANSWER_UNIT = re.compile(
+    rf"(?i:(?:{_MULTIPLIER}\s*)?(?P<unit>"
+    + "|".join(_ANSWER_UNIT_FORMS.get(unit, form) for unit, form in _UNIT_FORMS.items())
+    + r")(?P<tail>\s*/.*|\s+par\s.*)?)"
+)
+# A rate glued to the year before it, as in "en 2010,20 % en 2011".
+_YEAR_BEFORE_RATE = re.compile(r"(?:19|20)\d\d")
 
 _LATIN_SUFFIX = (
     r"(?:bis|ter|quater|quinquies|sexies|septies|octies|nonies|[a-z]*(?:decies|vicies))\b"
@@ -126,27 +142,47 @@ def find_quantities(text: str) -> list[Quantity]:
             continue
         value, start = read
         unit = _unit_of(match["unit"])
+        if unit is Unit.PERCENT and (rate := _rate_after_year(match)) is not None:
+            value, start = rate
         before = text[max(0, start - 200) : start]
         if _INSIDE_LARGER_FIGURE.search(before) or _is_not_an_amount(text, match, unit, before):
             continue
-        if multiplier := match["multiplier"]:
-            value *= 10**9 if multiplier.lower().startswith("milliard") else 10**6
+        value *= _factor(match["multiplier"])
         quantities.append(Quantity(value, unit, start, match.end(), text[start : match.end()]))
     return quantities
 
 
 def parse_quantity(value: str, unit: str) -> Quantity | None:
-    """The single amount an answer states as `value` and `unit`, or None."""
-    wanted = _named_unit(unit.strip())
+    """The single amount an answer states as `value` and `unit`, or None.
+
+    `value` may repeat its unit. Offsets refer to the normalised value and stop at the end of
+    the amount, before anything like "par an".
+    """
+    wanted = _read_unit(normalise(unit))
     if wanted is None:
         return None
+    wanted_unit, wanted_factor = wanted
     written = normalise(value)
-    # The value sometimes repeats its unit ("5 %"), so it is tried on its own first.
-    for candidate in (written, f"{written} {_SYMBOLS.get(wanted, wanted.value)}"):
-        found = find_quantities(candidate)
-        if len(found) == 1 and found[0].unit is wanted and found[0].raw == candidate:
-            return found[0]
-    return None
+    match = _ANSWER_NUMBER.match(written)
+    if match is None:
+        return None
+    read = _read_words(match) if match["words"] else _read_digits(match)
+    if read is None or read[1] != 0:
+        return None
+    number, factor, end = read[0], _factor(match["multiplier"]), match.end()
+    if rest := written[end:].lstrip():
+        carried = _ANSWER_UNIT.fullmatch(rest)
+        if carried is None or (stated := _read_unit(rest)) is None or stated[0] is not wanted_unit:
+            return None
+        if factor != 1 and stated[1] != 1:
+            return None
+        factor *= stated[1]
+        end = len(written) - len(rest) + carried.end("unit")
+    if factor != 1 and wanted_factor != 1 and factor != wanted_factor:
+        return None
+    # "10 millions" with the unit "millions d'euros" states the multiplier twice, not squared.
+    scale = factor if factor != 1 else wanted_factor
+    return Quantity(number * scale, wanted_unit, 0, end, written[:end])
 
 
 def same_quantity(a: Quantity, b: Quantity) -> bool:
@@ -167,9 +203,25 @@ def _named_unit(text: str) -> Unit | None:
     if text in Unit:
         return Unit(text)
     for unit, form in _UNIT_FORMS.items():
-        if re.fullmatch(form, text, re.IGNORECASE):
+        if re.fullmatch(_ANSWER_UNIT_FORMS.get(unit, form), text, re.IGNORECASE):
             return unit
     return None
+
+
+def _read_unit(text: str) -> tuple[Unit, int] | None:
+    """The unit `text` names and the multiplier in front of it, or None."""
+    match = _ANSWER_UNIT.fullmatch(text)
+    # A tail with an amount of its own would make this two amounts.
+    if match is None or find_quantities(match["tail"] or ""):
+        return None
+    unit = _named_unit(match["unit"])
+    return None if unit is None else (unit, _factor(match["multiplier"]))
+
+
+def _factor(multiplier: str | None) -> int:
+    if multiplier is None:
+        return 1
+    return 10**9 if multiplier.lower().startswith("milliard") else 10**6
 
 
 def _unit_of(written: str) -> Unit:
@@ -185,6 +237,18 @@ def _read_digits(match: re.Match[str]) -> tuple[Fraction, int]:
     if third := match["third"]:
         value += Fraction(2 if third.strip() in ("⅔", "2/3") else 1, 3)
     return value, match.start("integer")
+
+
+def _rate_after_year(match: re.Match[str]) -> tuple[Fraction, int] | None:
+    """The rate and its offset when what reads as a decimal number is "year,rate"."""
+    integer, decimals = match["integer"], match["decimals"]
+    if integer is None or decimals is None or not _YEAR_BEFORE_RATE.fullmatch(integer):
+        return None
+    if match.string[match.end("integer")] != ",":
+        return None
+    whole, _ = _read_digits(match)
+    third = whole - int(integer) - Fraction(int(decimals), 10 ** len(decimals))
+    return Fraction(int(decimals)) + third, match.start("decimals")
 
 
 def _read_words(match: re.Match[str]) -> tuple[Fraction, int] | None:
