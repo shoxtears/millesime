@@ -11,6 +11,9 @@ from training.recall import article_recall
 from training.train import TrainingSettings, make_trainer, train
 from transformers import BertConfig, BertModel, BertTokenizer
 
+from millesime.index.model import SentenceTransformerEmbedder
+from millesime.index.spec import EmbedderSpec
+
 WORDS = [f"mot{i}" for i in range(40)]
 
 
@@ -125,6 +128,37 @@ def test_the_trainer_keeps_the_pairs_of_one_article_apart(tiny, data, tmp_path):
                 assert article[row["negative_1"]] != cid
                 assert article[row["negative_2"]] != cid
                 assert not {article[row["negative_1"]], article[row["negative_2"]]} & set(own)
+
+
+def test_only_the_top_layers_are_trained(tiny, data, tmp_path):
+    before = SentenceTransformer(str(tiny), device="cpu").state_dict()
+    out = tmp_path / "model"
+    train(settings(tiny, data, out, trainable_layers=1, learning_rate=0.01))
+    after = SentenceTransformer(str(out), device="cpu").state_dict()
+    changed = {name for name in before if not before[name].equal(after[name])}
+    assert changed
+    assert all("encoder.layer.1." in name for name in changed)
+
+
+def test_training_texts_are_padded_to_a_few_lengths(tiny, data, tmp_path):
+    trainer = make_trainer(settings(tiny, data, tmp_path / "model", pad_to=16))
+    batch = next(iter(trainer.get_train_dataloader()))
+    widths = {value.shape[1] for name, value in batch.items() if name.endswith("input_ids")}
+    assert widths
+    assert all(width % 16 == 0 for width in widths)
+
+
+def test_the_saved_model_loads_as_a_local_directory(tiny, data, tmp_path):
+    out = tmp_path / "model"
+    train(settings(tiny, data, out, pad_to=16))
+    spec = EmbedderSpec(name=str(out), revision=None)
+    embedder = SentenceTransformerEmbedder(spec, tmp_path, device="cpu")
+    vectors = embedder.encode_documents(["mot1 mot2", "mot3"])
+    assert vectors.shape == (2, 16)
+    assert embedder.encode_query("mot1 mot2") @ vectors[0] == pytest.approx(1, abs=1e-5)
+    assert embedder.key.startswith("model@")
+    # Padding is a training measure; the saved model reads text like its base does.
+    assert "pad_to_multiple_of" not in (out / "sentence_bert_config.json").read_text()
 
 
 def test_recall_counts_articles_not_chunks():

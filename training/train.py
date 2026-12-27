@@ -3,6 +3,10 @@
     bash .local/locked.sh uv run --no-sync python -m training.train \\
         --base BAAI/bge-m3 --name bge-m3-fiscal
 
+The defaults are what fits on a Mac with 16 GB: bge-m3 trained whole in float32 runs out of
+memory with the optimiser state alone, and texts padded to their own length give MPS a new
+graph and new buffers at almost every step.
+
 Running it again resumes from the last checkpoint. The model with the best recall on the
 held-out articles is left in `.local/models/<name>/`.
 """
@@ -10,6 +14,7 @@ held-out articles is left in `.local/models/<name>/`.
 import argparse
 import contextlib
 import json
+import os
 import random
 import re
 import shutil
@@ -28,8 +33,10 @@ from sentence_transformers import (
     SentenceTransformerTrainer,
     SentenceTransformerTrainingArguments,
 )
+from sentence_transformers.base.modules.transformer import ProcessingKwargs
 from sentence_transformers.base.sampler import DefaultBatchSampler
 from sentence_transformers.sentence_transformer.losses import CachedMultipleNegativesRankingLoss
+from sentence_transformers.sentence_transformer.modules import Transformer
 from transformers import TrainerCallback, TrainerControl, TrainerState, TrainingArguments
 
 from millesime.config import Settings
@@ -43,7 +50,12 @@ _CHECKPOINT_SECONDS = 15 * 60
 _STATE = "training_state.json"
 _EVAL_BATCH = 16
 # Growth of swap during the run beyond which the machine is paging the model.
-_MAX_SWAP_GROWTH_GB = 8.0
+_MAX_SWAP_GROWTH_GB = 6.0
+# Above this share of what Metal recommends, an allocation fails instead of paging.
+_MPS_LIMITS = {
+    "PYTORCH_MPS_HIGH_WATERMARK_RATIO": "0.75",
+    "PYTORCH_MPS_LOW_WATERMARK_RATIO": "0.65",
+}
 _GB = 1024**3
 
 
@@ -53,14 +65,18 @@ class TrainingSettings(BaseModel, frozen=True):
     data: Path
     out: Path
     epochs: int = 2
-    batch_size: int = 32
+    batch_size: int = 64
     mini_batch_size: int = 4
     """What sets the memory in use; the cached loss keeps the large batch for the negatives."""
     learning_rate: float = 2e-5
     warmup: float = 0.1
-    freeze_word_embeddings: bool = True
-    """Their gradients and optimiser state alone are gigabytes; 16 GB cannot spare them."""
-    time_limit_minutes: float = 110
+    trainable_layers: int = 6
+    """The top layers of the encoder; the embeddings and the layers below are frozen."""
+    max_seq_length: int = 512
+    """No chunk is longer, so nothing is cut."""
+    pad_to: int = 128
+    """Lengths are rounded up to a multiple of this, so that few tensor shapes occur."""
+    time_limit_minutes: float = 170
     min_free_gb: float = 15
     seed: int = 0
     device: Literal["cpu", "mps"] = "mps"
@@ -125,6 +141,10 @@ def train(settings: TrainingSettings) -> TrainingState:
 def make_trainer(settings: TrainingSettings, *, max_steps: int = -1) -> "ArticleTrainer":
     """The model loaded and set up, on the training pairs; `max_steps` cuts a trial short."""
     spec = _spec(settings)
+    if settings.device == "mps":
+        # Read when Metal first allocates, which is when the model is loaded.
+        for name, value in _MPS_LIMITS.items():
+            os.environ.setdefault(name, value)
     model = SentenceTransformer(
         spec.name,
         revision=spec.revision,
@@ -135,11 +155,14 @@ def make_trainer(settings: TrainingSettings, *, max_steps: int = -1) -> "Article
     )
     # The spec formats the texts: no prompt from the model's own configuration.
     model.default_prompt_name = None
-    if settings.freeze_word_embeddings:
-        transformer = model.transformers_model
-        if transformer is None:
-            raise ValueError(f"{settings.base} has no transformer whose embeddings to freeze")
-        transformer.get_input_embeddings().requires_grad_(False)
+    model.max_seq_length = settings.max_seq_length
+    _transformer(model).processing_kwargs = ProcessingKwargs(
+        text={"pad_to_multiple_of": settings.pad_to}
+    )
+    _train_top_layers(model, settings.trainable_layers)
+    if settings.device == "mps":
+        # Buffers of one forward pass are not kept for the next.
+        model.register_forward_hook(lambda *_: torch.mps.empty_cache())
 
     pairs = [p for p in _read(settings.data / "pairs.jsonl", _Pair) if not p.heldout]
     rows = _rows(pairs, spec, settings.seed)
@@ -165,6 +188,36 @@ def make_trainer(settings: TrainingSettings, *, max_steps: int = -1) -> "Article
         train_dataset=Dataset.from_dict(rows.columns),
         loss=CachedMultipleNegativesRankingLoss(model, mini_batch_size=settings.mini_batch_size),
     )
+
+
+def _transformer(model: SentenceTransformer) -> Transformer:
+    first = model[0]
+    if not isinstance(first, Transformer):
+        raise ValueError("the model does not start with a transformer")
+    return first
+
+
+def _train_top_layers(model: SentenceTransformer, count: int) -> None:
+    backbone = model.transformers_model
+    if backbone is None:
+        raise ValueError("the model has no transformer to train")
+    encoder = getattr(backbone, "encoder", backbone)
+    layers = getattr(encoder, "layer", None) or getattr(encoder, "layers", None)
+    if not isinstance(layers, torch.nn.ModuleList) or count < 1:
+        raise ValueError("no layers to train")
+    backbone.requires_grad_(False)
+    for layer in layers[-count:]:
+        layer.requires_grad_(True)
+
+
+def _save(model: SentenceTransformer, directory: Path) -> None:
+    """Without the padding of training, which the model would otherwise keep."""
+    transformer = _transformer(model)
+    padding, transformer.processing_kwargs = transformer.processing_kwargs, ProcessingKwargs()
+    try:
+        model.save_pretrained(str(directory), create_model_card=False)
+    finally:
+        transformer.processing_kwargs = padding
 
 
 def _spec(settings: TrainingSettings) -> EmbedderSpec:
@@ -246,7 +299,7 @@ class _Run(TrainerCallback):
         self.state.history.append(Point(epoch=epoch, step=step, recall=recall, swap_gb=_swap_gb()))
         # The base model (epoch 0) is for comparison and is never the result.
         if epoch and (not trained or recall > max(trained)):
-            self._model.save_pretrained(str(self.settings.out), create_model_card=False)
+            _save(self._model, self.settings.out)
         self._write()
         print(f"epoch {epoch}, step {step}: held-out recall@5 {recall:.4f}", flush=True)
 
@@ -397,10 +450,10 @@ def main() -> None:
     parser.add_argument("--base", required=True, choices=sorted(SPECS))
     parser.add_argument("--name", required=True, help="directory under .local/models")
     parser.add_argument("--epochs", type=int, default=2)
-    parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--mini-batch-size", type=int, default=4)
-    parser.add_argument("--time-limit", type=float, default=110, help="minutes, for this run")
-    parser.add_argument("--train-word-embeddings", action="store_true")
+    parser.add_argument("--time-limit", type=float, default=170, help="minutes, for this run")
+    parser.add_argument("--trainable-layers", type=int, default=6)
     arguments = parser.parse_args()
     base: str = arguments.base
     name: str = arguments.name
@@ -413,7 +466,7 @@ def main() -> None:
             batch_size=arguments.batch_size,
             mini_batch_size=arguments.mini_batch_size,
             time_limit_minutes=arguments.time_limit,
-            freeze_word_embeddings=not arguments.train_word_embeddings,
+            trainable_layers=arguments.trainable_layers,
             seed=seed,
         )
     )
