@@ -1,5 +1,4 @@
 import json
-from collections import Counter
 from datetime import date, timedelta
 from decimal import Decimal
 
@@ -67,25 +66,38 @@ def test_only_ids_are_read_from_the_training_pairs(tmp_path):
     assert used_in_training(path) == {"a1", "a2", "a3"}
 
 
-def test_the_pool_is_free_training_articles_in_force_since_2000():
-    ended = version("a4", "Texte.", start=date(1990, 1, 1), end=date(1999, 1, 1))
-    corpus = Corpus([version(c, "Texte.") for c in ("a1", "a2", "a3")] + [ended])
-    splits = {"a1": "train", "a2": "train", "a3": "test", "a4": "train"}
+def test_the_pool_is_training_articles_in_force_since_2000():
+    ended = version("a3", "Texte.", start=date(1990, 1, 1), end=date(1999, 1, 1))
+    corpus = Corpus([version(c, "Texte.") for c in ("a1", "a2")] + [ended])
+    splits = {"a1": "train", "a2": "test", "a3": "train"}
 
-    assert pool_of(corpus, splits, {"a2"}) == {"a1"}
+    assert pool_of(corpus, splits) == {"a1"}
 
 
-def test_a_boundary_takes_the_first_or_last_day_of_a_version():
+def test_a_changed_amount_is_stated_as_if_it_still_applied():
     corpus = Corpus(changed("a1", "vente de navires"))
 
     chosen, _ = select(corpus, {"a1": "train"}, set())
-    (found,) = [c for c in chosen if c.kind == "boundary"]
+    (found,) = chosen
 
-    assert (found.target, found.date) in (
-        ("a1-1", date(2010, 2, 28)),
-        ("a1-2", date(2010, 3, 1)),
-    )
+    assert (found.kind, found.target, found.wrong_value) == ("false_premise", "a1-2", "3")
     assert changes_of(corpus, {"a1"})["a1"][0].old.value == "3"
+
+
+def test_an_article_with_training_pairs_is_drawn_after_the_others():
+    texts = [
+        "Le droit de port des navires est de 150 euros. Toutefois, un chalutier paie 90 euros.",
+        "La redevance annuelle vaut 60 euros par fût. Par dérogation, elle est de 20 euros.",
+        "Chaque permis coûte 40 euros à son titulaire. Il est réduit à 15 euros après la retraite.",
+    ]
+    corpus = Corpus([version(f"a{n}", text) for n, text in enumerate(texts, 1)])
+    splits = {f"a{n}": "train" for n in range(1, 4)}
+
+    for used in ("a1", "a2", "a3"):
+        chosen, _ = select(corpus, splits, {used})
+
+        assert [(c.cid, c.used) for c in chosen][-1] == (used, True)
+        assert [c.rank for c in chosen] == [1, 2, 3]
 
 
 def test_a_near_copy_of_a_closed_article_is_left_out():
@@ -96,24 +108,7 @@ def test_a_near_copy_of_a_closed_article_is_left_out():
     chosen, dropped = select(corpus, {"a1": "train", "a2": "dev"}, set())
 
     assert not chosen
-    assert dropped["exception: near_copy_of_closed_or_used"] == 1
-
-
-def test_an_article_serves_one_candidate_and_the_parts_share_none():
-    texts = [
-        "Le droit de port des navires est de 150 euros. Toutefois, un chalutier paie 90 euros.",
-        "La redevance annuelle vaut 60 euros par fût. Par dérogation, elle est de 20 euros.",
-        "Chaque permis coûte 40 euros à son titulaire. Il est réduit à 15 euros après la retraite.",
-        "L'amende encourue s'élève à 750 euros. Elle est portée à 900 euros en cas de récidive.",
-    ]
-    corpus = Corpus([version(f"a{n}", text) for n, text in enumerate(texts, 1)])
-    splits = {f"a{n}": "train" for n in range(1, 5)}
-
-    chosen, _ = select(corpus, splits, set())
-
-    assert Counter(c.cid for c in chosen) == Counter({f"a{n}": 1 for n in range(1, 5)})
-    assert Counter(c.part for c in chosen) == {"dev": 2, "eval": 2}
-    assert select(corpus, splits, set())[0] == chosen
+    assert dropped["exception: near_copy_of_closed"] == 1
 
 
 def test_a_repealed_article_is_asked_about_after_it_ended():

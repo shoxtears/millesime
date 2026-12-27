@@ -1,8 +1,8 @@
 """Choose the material of the challenge cases: `python -m millesime.challenge.select`.
 
-Articles come from the training part of the split table that training did not use. A program
-finds passages that match the pattern of a kind, and a seed draws three times what is needed.
-Prints counts only.
+Articles come from the training part of the split table, those that gave no training pair
+first (see the package for what that leaves the set unfit to judge). A program finds passages
+that match the pattern of a kind, and a seed draws from them. Prints counts only.
 """
 
 import argparse
@@ -31,18 +31,15 @@ SEED = "millesime:challenge:1"
 FIRST_DAY = date(2000, 1, 1)
 SPLITS_PATH = Path("data/splits/articles.csv")
 
-Kind = Literal["boundary", "transitional", "two_articles", "exception", "false_premise"]
-KINDS: tuple[Kind, ...] = (
-    "boundary",
-    "transitional",
-    "two_articles",
-    "exception",
-    "false_premise",
-)
-Part = Literal["dev", "eval"]
-QUOTAS: Mapping[Part, int] = {"dev": 4, "eval": 8}
-"""Cases of each kind."""
-_OVERSAMPLE = 3
+Kind = Literal["transitional", "two_articles", "exception", "false_premise"]
+KINDS: tuple[Kind, ...] = ("transitional", "two_articles", "exception", "false_premise")
+DRAWN: Mapping[Kind, int] = {
+    "transitional": 20,
+    "two_articles": 18,
+    "exception": 32,
+    "false_premise": 10,
+}
+"""Candidates of each kind, of which the checks keep what the set needs."""
 # As `bench.validate` has it: with half its sequences elsewhere, a repealed text lives on.
 _LIVES_ON = 0.5
 # Shorter texts would make boilerplate a copy of everything.
@@ -78,9 +75,10 @@ class Candidate(BaseModel, frozen=True):
     wrong_value: str = ""
     wrong_unit: str = ""
     repealed: bool = False
-    part: Part = "eval"
+    used: bool = False
+    """Whether one of its articles gave a training pair."""
     rank: int = 0
-    """Part and rank are given by the draw; until then a candidate is only a proposal."""
+    """Given by the draw; until then a candidate is only a proposal."""
 
 
 def seeded(*parts: str) -> str:
@@ -182,12 +180,11 @@ def read_splits(path: Path = SPLITS_PATH) -> dict[str, str]:
         return {row["cid"]: row["split"] for row in csv.DictReader(file)}
 
 
-def pool_of(corpus: Corpus, splits: Mapping[str, str], used: Collection[str]) -> set[str]:
+def pool_of(corpus: Corpus, splits: Mapping[str, str]) -> set[str]:
     return {
         cid
         for cid, split in splits.items()
         if split == "train"
-        and cid not in used
         and any(_span(i.valid_from, i.valid_to) for i in corpus.timelines.get(cid, []))
     }
 
@@ -269,7 +266,7 @@ def two_articles(
                 seen["named_article_without_amount"] += 1
                 continue
             if named[0] not in pool:
-                seen["named_article_not_free"] += 1
+                seen["named_article_closed"] += 1
                 continue
             passages = (
                 corpus.passage(
@@ -333,58 +330,8 @@ def true_change(corpus: Corpus, change: Change) -> str | None:
     return None
 
 
-def _stated_application(corpus: Corpus, side: Side) -> bool:
-    nota = corpus.versions[side.version_id].nota
-    return (
-        patterns.names_another_day(side.span, side.valid_from)
-        or patterns.states_application(side.span)
-        or patterns.states_application(nota)
-    )
-
-
 def _side_passage(corpus: Corpus, cid: str, side: Side, valid: tuple[date, date | None]) -> Passage:
     return corpus.passage(cid, side.version_id, valid, Stretch(side.span_start, side.span_end))
-
-
-def boundary(
-    corpus: Corpus, cid: str, changes: Sequence[Change], dropped: Counter[str]
-) -> Candidate | None:
-    """The last day of the older version or the first of the newer, one half each."""
-    found: list[Candidate] = []
-    faults: Counter[str] = Counter()
-    newer = int(seeded("side", cid), 16) % 2
-    for change in changes:
-        old, new = change.old, change.new
-        if not change.adjacent or old.valid_to != new.valid_from:
-            continue
-        if not FIRST_DAY < new.valid_from <= FREEZE:
-            continue
-        if fault := true_change(corpus, change):
-            faults[fault] += 1
-            continue
-        if _stated_application(corpus, new):
-            faults["date_of_application_elsewhere"] += 1
-            continue
-        target = new if newer else old
-        day = new.valid_from if newer else new.valid_from - timedelta(days=1)
-        passages = (
-            _side_passage(corpus, cid, old, (old.valid_from, old.valid_to)),
-            _side_passage(corpus, cid, new, (new.valid_from, new.valid_to)),
-        )
-        hint = f"{'first' if newer else 'last'} day; {old.value} then {new.value} {new.unit}"
-        found.append(
-            Candidate(
-                kind="boundary",
-                cid=cid,
-                date=day,
-                passages=passages,
-                target=target.version_id,
-                hint=hint,
-            )
-        )
-    if not found and faults:
-        dropped[faults.most_common(1)[0][0]] += 1
-    return _one(found)
 
 
 def changed_premise(
@@ -464,7 +411,6 @@ def propose(corpus: Corpus, pool: Collection[str], dropped: Counter[str]) -> lis
     for cid in sorted(pool):
         of = changes.get(cid, [])
         found += [
-            boundary(corpus, cid, of, dropped),
             transitional(corpus, cid, dropped),
             two_articles(corpus, cid, pool, dropped),
             exception(corpus, cid, dropped),
@@ -535,7 +481,7 @@ def _all_versions(corpus: Corpus, cids: Iterable[str]) -> list[str]:
 def uncopied(
     corpus: Corpus, proposals: Sequence[Candidate], closed: Collection[str], dropped: Counter[str]
 ) -> list[Candidate]:
-    """Without the proposals that repeat a closed or used article, or a text that lives on."""
+    """Without the proposals that repeat a closed article, or a text that lives on."""
     articles = {p.cid for proposal in proposals for p in proposal.passages}
     own = _all_versions(corpus, articles)
     copied = copies(corpus, own, _all_versions(corpus, closed))
@@ -543,7 +489,7 @@ def uncopied(
     kept: list[Candidate] = []
     for proposal in proposals:
         if any(p.cid in tainted for p in proposal.passages):
-            dropped[f"{proposal.kind}: near_copy_of_closed_or_used"] += 1
+            dropped[f"{proposal.kind}: near_copy_of_closed"] += 1
         else:
             kept.append(proposal)
 
@@ -555,14 +501,22 @@ def uncopied(
 # The draw
 
 
-def draw(corpus: Corpus, proposals: Sequence[Candidate], dropped: Counter[str]) -> list[Candidate]:
-    """Three times the cases of each kind. An article serves one candidate only, and so does
-    a text: a near copy of a drawn one is left out.
+def draw(
+    corpus: Corpus,
+    proposals: Sequence[Candidate],
+    used: Collection[str],
+    dropped: Counter[str],
+) -> list[Candidate]:
+    """Up to `DRAWN` of each kind, articles without training pairs first. An article serves one
+    candidate only, and so does a text: a near copy of a drawn one is left out.
     """
-    needed = _OVERSAMPLE * sum(QUOTAS.values())
+    marked = [
+        p.model_copy(update={"used": any(x.cid in used for x in p.passages)}) for p in proposals
+    ]
     ranked: dict[Kind, list[Candidate]] = {
         kind: sorted(
-            (p for p in proposals if p.kind == kind), key=lambda p: seeded("draw", kind, p.cid)
+            (p for p in marked if p.kind == kind),
+            key=lambda p: (p.used, seeded("draw", kind, p.cid)),
         )
         for kind in KINDS
     }
@@ -578,7 +532,7 @@ def draw(corpus: Corpus, proposals: Sequence[Candidate], dropped: Counter[str]) 
     for kind in sorted(KINDS, key=lambda k: (len(ranked[k]), k)):
         count = 0
         for proposal in ranked[kind]:
-            if count == needed:
+            if count == DRAWN[kind]:
                 break
             articles = {p.cid for p in proposal.passages}
             versions = [p.version_id for p in proposal.passages]
@@ -590,9 +544,8 @@ def draw(corpus: Corpus, proposals: Sequence[Candidate], dropped: Counter[str]) 
                 continue
             taken_articles |= articles
             taken_versions += versions
-            part: Part = "dev" if count % _OVERSAMPLE == 0 else "eval"
-            chosen.append(proposal.model_copy(update={"part": part, "rank": count + 1}))
             count += 1
+            chosen.append(proposal.model_copy(update={"rank": count}))
     return sorted(chosen, key=lambda c: (c.rank, KINDS.index(c.kind)))
 
 
@@ -611,16 +564,15 @@ def _interleaved(
 def select(
     corpus: Corpus, splits: Mapping[str, str], used: Collection[str]
 ) -> tuple[list[Candidate], Counter[str]]:
-    pool = pool_of(corpus, splits, used)
+    pool = pool_of(corpus, splits)
     by_kind: Counter[str] = Counter()
     proposals = propose(corpus, pool, by_kind)
     dropped = Counter({f"article: {reason}": n for reason, n in by_kind.items()})
-    dropped["pool: used_in_training"] = sum(splits.get(cid) == "train" for cid in used)
-    closed = {cid for cid, split in splits.items() if split != "train"} | set(used)
+    closed = {cid for cid, split in splits.items() if split != "train"}
     proposals = uncopied(corpus, proposals, closed, dropped)
     for kind, count in Counter(p.kind for p in proposals).items():
         dropped[f"{kind}: free_proposals"] = count
-    return draw(corpus, proposals, dropped), dropped
+    return draw(corpus, proposals, used, dropped), dropped
 
 
 def candidates_path(settings: Settings) -> Path:
@@ -641,8 +593,8 @@ def main() -> None:
         print(f"{reason}: {count}")
     for kind in KINDS:
         of = [c for c in chosen if c.kind == kind]
-        dev = sum(c.part == "dev" for c in of)
-        print(f"{kind}: {len(of)} candidates ({dev} dev, {len(of) - dev} eval)")
+        used_of = sum(c.used for c in of)
+        print(f"{kind}: {len(of)} candidates of {DRAWN[kind]}, {used_of} with training pairs")
 
 
 if __name__ == "__main__":

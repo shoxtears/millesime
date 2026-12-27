@@ -1,6 +1,7 @@
 """What a program can refuse in a draft, and in what two readers answered about it."""
 
 import re
+from collections.abc import Collection
 from datetime import date
 from typing import Annotated, Literal
 
@@ -10,6 +11,7 @@ from training.nearcopy import shingles
 from millesime.bench.eligibility import FREEZE
 from millesime.bench.masking import article_references
 from millesime.challenge.select import FIRST_DAY, Candidate, Corpus, Passage
+from millesime.dates import parse
 from millesime.quantities import (
     Quantity,
     Unit,
@@ -78,6 +80,22 @@ class Shorter(BaseModel, frozen=True):
     quote: str
 
 
+# What a second wording can repair; anything else is a fault of the material or the gold.
+WORDING = frozenset(
+    {
+        "question_length",
+        "ended_article_not_named",
+        "article_reference",
+        "gold_amount",
+        "premise_not_stated",
+        "amount_in_question",
+        "copies_text",
+        "date_not_read",
+        "date_differs_from_gold",
+    }
+)
+
+
 class Fault(Exception):
     pass
 
@@ -106,6 +124,7 @@ def gold_of(draft: Draft, candidate: Candidate, corpus: Corpus) -> tuple[GoldPro
         if _day(draft.on) != candidate.date:
             raise Fault("date_moved")
         _check_question(draft.question, candidate, (), corpus)
+        _check_date(draft.question, {candidate.date})
         return ()
     if candidate.repealed:
         raise Fault("answer_about_ended_article")
@@ -122,6 +141,7 @@ def gold_of(draft: Draft, candidate: Candidate, corpus: Corpus) -> tuple[GoldPro
     if candidate.kind != "two_articles" and cids != {candidate.cid}:
         raise Fault("other_article")
     _check_question(draft.question, candidate, gold, corpus)
+    _check_date(draft.question, {p.on for p in gold})
     return gold
 
 
@@ -187,6 +207,18 @@ def _check_question(
     asked = shingles(question, size)
     if any(asked & shingles(corpus.text(p.version_id), size) for p in candidate.passages):
         raise Fault("copies_text")
+
+
+def _check_date(question: str, gold: Collection[date]) -> None:
+    """The question must give one date that the date reader settles without a model, and that
+    date must be the one of the gold: a system reads the same.
+    """
+    parsed = parse(question, FREEZE)
+    law = {c.date for c in parsed.candidates if c.role == "law"}
+    if parsed.unresolved or len(law) != 1:
+        raise Fault("date_not_read")
+    if law != set(gold):
+        raise Fault("date_differs_from_gold")
 
 
 def agrees(

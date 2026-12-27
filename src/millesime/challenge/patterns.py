@@ -46,7 +46,6 @@ _FOR_YEAR = re.compile(
     r"\s+(?P<year>(?:19|20)\d\d)",
     re.IGNORECASE,
 )
-_APPLIES = re.compile(r"s'appliqu|\bapplicables?\b|entrent? en vigueur|prend\w* effet", re.I)
 _EXCEPTION = re.compile(
     r"\btoutefois\b|\bpar dérogation\b|\bne s'appliquent? pas\b|\bn'est pas applicable\b"
     r"|\best porté(?:e)? à\b|\best réduit(?:e)? à\b",
@@ -155,13 +154,6 @@ def window(version: RawVersion, text: str, at: Stretch) -> str:
     return text[lines[first][0] : lines[last][1]]
 
 
-def states_application(text: str) -> bool:
-    """A sentence or nota that says from when, or for whom, something applies."""
-    if _DATED_POPULATION.search(text) or _FOR_YEAR.search(text):
-        return True
-    return bool(_APPLIES.search(text) and (_FROM_DAY.search(text) or re.search(r"20\d\d", text)))
-
-
 def application_dates(text: str, found: Sequence[Stretch], valid_from: date) -> Iterator[Dated]:
     """Sentences whose amount depends on a date or population other than the version's start."""
     for n, at in enumerate(found):
@@ -204,12 +196,6 @@ def _two_regimes(text: str, found: Sequence[Stretch], n: int) -> bool:
     days = {m[0].lower() for sentence in near for m in re.finditer(_DAY, sentence, re.I)}
     amounts = [q for sentence in near for q in find_quantities(sentence)]
     return len(days) > 1 and any(_other(a, b) for a in amounts for b in amounts)
-
-
-def names_another_day(text: str, valid_from: date) -> bool:
-    """ "à compter du" a day that is not the one the version starts on."""
-    days = (_day(match) for match in _FROM_DAY.finditer(text))
-    return any(day and abs((day - valid_from).days) > _SAME_DAYS for day in days)
 
 
 def _given(sentence: str) -> list[Quantity]:

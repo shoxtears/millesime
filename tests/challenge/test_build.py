@@ -13,18 +13,20 @@ from millesime.challenge.build import (
     WRITER,
     CostLimit,
     build,
+    destinations,
     dry_run,
     load_candidates,
-    write_cases,
+    publish,
     writer_request,
 )
 from millesime.challenge.checks import Draft, Fault, gold_of
 from millesime.challenge.select import Candidate, Corpus, select
+from millesime.config import Settings
 from millesime.evals.runs import CANARY_ID
 from millesime.llm import LLM, BatchItem, LLMRequest, RawReply, RecordStore, SpendLedger
 
 SENTENCE = "Toutefois, elle est réduite à 100 euros pour les anciens navires."
-QUESTION = "Quelle taxe doit un propriétaire pour un navire ancien immatriculé en mai 2012 ?"
+QUESTION = "Pour un navire ancien, quelle taxe était applicable au 2 mai 2012 ?"
 
 Answer = Callable[[LLMRequest], str]
 
@@ -112,7 +114,14 @@ def gpt(value: object) -> Runner:
     return run
 
 
-def built(tmp_path: Path, answer: Answer, second: object = 100, limit_usd: float = 5.0):
+def built(
+    tmp_path: Path,
+    answer: Answer,
+    second: object = 100,
+    limit_usd: float = 5.0,
+    *,
+    checked: bool = True,
+):
     records = RecordStore(tmp_path / "records.sqlite", None)
     llm = LLM(
         mode="live",
@@ -125,21 +134,23 @@ def built(tmp_path: Path, answer: Answer, second: object = 100, limit_usd: float
         [candidate()],
         corpus(),
         llm,
-        codex,
+        codex if checked else None,
         records,
-        split="dev",
         limit_usd=limit_usd,
         poll_seconds=0,
     )
 
 
-def test_a_case_two_readers_confirm_is_kept_with_its_offsets(tmp_path):
-    (case,) = built(tmp_path, replies()).cases
+def test_a_case_two_readers_confirm_fills_the_evaluation_part_first(tmp_path):
+    result = built(tmp_path, replies())
 
+    (case,) = result.cases["eval"]
     (gold,) = case.questions[0].propositions
     assert corpus().text(gold.version_id)[gold.span_start : gold.span_end] == SENTENCE
     assert (case.category, case.notes["kind"]) == ("implicit_date", "exception")
-    assert case.case_id == "challenge_dev-exception-0001"
+    assert case.case_id == "challenge_eval-exception-0001"
+    assert not result.cases["dev"]
+    assert "kept: eval" in result.reading
 
 
 @pytest.mark.parametrize(
@@ -153,8 +164,49 @@ def test_a_case_two_readers_confirm_is_kept_with_its_offsets(tmp_path):
 def test_a_case_is_dropped_with_its_reason(tmp_path, claude, second, shorter, reason):
     result = built(tmp_path, replies(claude, shorter), second)
 
-    assert not result.cases
+    assert not result.cases["eval"]
     assert result.counts["dropped"] == {reason: 1}
+    assert f"dropped: {reason}" in result.reading
+
+
+def rewording(second_question: str) -> Answer:
+    """A writer whose first question carries no date."""
+    confirmed = replies()
+
+    def answer(request: LLMRequest) -> str:
+        if request.model != WRITER:
+            return confirmed(request)
+        if "first_question" in request.prompt:
+            return json.dumps(draft(question=second_question))
+        return json.dumps(draft(question="Quelle taxe pour un navire ancien ?"))
+
+    return answer
+
+
+def test_a_fault_of_wording_gets_one_second_wording(tmp_path):
+    result = built(tmp_path, rewording(QUESTION))
+
+    assert result.cases["eval"][0].questions[0].prompt == QUESTION
+    assert result.counts["first_wording_faults"] == {"date_not_read": 1}
+
+
+def test_a_second_wording_that_fails_is_the_last(tmp_path):
+    result = built(tmp_path, rewording("Quelle taxe pour un tel navire ?"))
+
+    assert result.counts["dropped"] == {"date_not_read": 1}
+    assert result.counts["second_wordings"] == 1
+
+
+def test_the_write_stage_stops_before_the_readers(tmp_path):
+    def answer(request: LLMRequest) -> str:
+        assert request.model == WRITER
+        return json.dumps(draft())
+
+    result = built(tmp_path, answer, checked=False)
+
+    assert result.counts["drafts"] == 1
+    assert not result.cases["eval"]
+    assert "not yet read" in result.reading
 
 
 def test_the_report_holds_counts_only(tmp_path):
@@ -177,6 +229,11 @@ def test_nothing_is_sent_above_the_limit(tmp_path):
             {"question": "Peut-on dire que la taxe sur les navires est de ce montant ?"},
             "copies_text",
         ),
+        ({"question": "Quelle taxe pour un navire ancien ?"}, "date_not_read"),
+        (
+            {"question": "Quelle taxe était applicable au 3 mai 2012 à un navire ancien ?"},
+            "date_differs_from_gold",
+        ),
         ({"action": "refuse", "propositions": []}, "refusal_not_due"),
     ],
 )
@@ -185,6 +242,15 @@ def test_the_program_checks_a_draft(changes, reason):
 
     with pytest.raises(Fault, match=reason):
         gold_of(checked, candidate(), corpus())
+
+
+def test_a_date_that_says_who_is_covered_passes_beside_the_deciding_one():
+    question = (
+        "Un navire a été immatriculé avant le 1er janvier 2000. "
+        "Quelle taxe était applicable au 2 mai 2012 ?"
+    )
+
+    assert gold_of(Draft.model_validate(draft(question=question)), candidate(), corpus())
 
 
 @pytest.mark.parametrize(
@@ -204,30 +270,44 @@ def test_the_program_checks_the_gold(changes, reason):
         gold_of(checked, candidate(), corpus())
 
 
-def test_the_dry_run_prices_the_writer_from_the_prompts():
-    lines = dry_run([candidate()] * 180)
+def test_the_dry_run_prices_every_claude_stage():
+    lines = dry_run([candidate()] * 80, corpus())
 
-    assert "180 requests, from 10 prompts" in lines[0]
-    assert "USD" in lines[1]
+    assert lines[0].startswith("80 candidates")
+    assert [line.split(" (")[0] for line in lines[1:5]] == [
+        "writer",
+        "second wording",
+        "blind answer",
+        "shortcut",
+    ]
+    assert lines[-1].startswith("all stages: about ")
     assert writer_request(candidate()).model == WRITER
 
 
-def test_both_files_carry_one_canary_and_cases_follow_it(tmp_path):
-    case = built(tmp_path, replies()).cases[0]
+def test_a_trial_never_writes_the_dataset(tmp_path):
+    settings = Settings(local_dir=tmp_path)
+    result = built(tmp_path, replies())
 
-    first = write_cases(tmp_path / "out", "dev", [case]).read_text("utf-8").splitlines()
-    second = write_cases(tmp_path / "out", "eval", []).read_text("utf-8").splitlines()
+    publish(result, settings, limit=12, checked=True)
 
-    assert json.loads(first[0])["case_id"] == CANARY_ID
-    assert first[0] == second[0]
-    assert len(first) == 2
+    directory, report = destinations(settings, 12)
+    assert directory.is_relative_to(tmp_path)
+    assert report.is_relative_to(tmp_path)
+    assert destinations(settings, None)[0] == Path("data/challenge")
+    evaluation = (directory / "eval.jsonl").read_text("utf-8").splitlines()
+    development = (directory / "dev.jsonl").read_text("utf-8").splitlines()
+    assert json.loads(evaluation[0])["case_id"] == CANARY_ID
+    assert evaluation[0] == development[0]
+    assert (len(evaluation), len(development)) == (2, 1)
+    assert "base embedder" in json.loads(report.read_text("utf-8"))["note"]
+    assert "kept: eval" in (tmp_path / "challenge" / "read.txt").read_text("utf-8")
 
 
-def test_candidates_are_read_by_part_in_order(tmp_path):
+def test_candidates_are_read_in_order_up_to_the_limit(tmp_path):
     path = tmp_path / "candidates.jsonl"
     one = candidate()
-    other = one.model_copy(update={"part": "eval", "date": date(2012, 1, 1)})
+    other = one.model_copy(update={"rank": 2, "date": date(2012, 1, 1)})
     path.write_text(f"{one.model_dump_json()}\n{other.model_dump_json()}\n", "utf-8")
 
-    assert load_candidates(path, "eval", None) == [other]
-    assert load_candidates(path, one.part, 0) == []
+    assert load_candidates(path, None) == [one, other]
+    assert load_candidates(path, 1) == [one]

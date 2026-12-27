@@ -3,7 +3,6 @@ You write one hard case for a benchmark on French tax law, from the text of arti
 The material holds "kind", "date" (the day the program drew), "seen" (what the program noticed, which may be wrong) and "passages", each a part of one version of one article with the days it applies, "until" excluded.
 
 The kinds:
-- boundary: the date is the last or first day of a version, or an event of that day decides (invoice, delivery, death, signature). The version of the neighbouring day gives another amount. Use the version and the date in "target".
 - transitional: the article itself says from when, or for whom, an amount applies, and that differs from the date of the version. The question turns on an event or a population for which reading only the date of the version gives the wrong amount.
 - two_articles: the answer needs an amount or a condition of a second article that the first one names. A reader of the first article alone cannot give it. Cite one proposition from each article where both hold an amount, the answer first; cite at least the second article.
 - exception: the general rule is easy to quote, the case falls under the exception, and the general rule gives another amount.
@@ -12,7 +11,9 @@ The kinds:
 The question:
 - French, in a practitioner's words, 1 to 3 sentences.
 - It asks for an amount, a rate or a period, and needs the trap to be answered.
-- Dates are events or plain dates.
+- One complete calendar date (day, month, year, as in "5 mai 2012") decides which law applies. Tie it to the law or to the operation: "Quel taux était applicable au 5 mai 2012 ?", "selon le texte en vigueur au 5 mai 2012", "pour une cession intervenue le 5 mai 2012". It is the "on" of every proposition. A program reads it and rejects the question otherwise.
+- No other date, year, month or time word ("actuellement", "l'année suivante", "trois mois après"), except a date the trap needs to say who is covered. Write that one with "avant le", "depuis le" or "à compter du" after a past participle ("un plan ouvert avant le 1er janvier 2005"), never "ouvert le" or "en 2005".
+- Put the decisive date in the sentence that asks.
 - No article number, except to name the ended article of a refusal.
 - No amount, except the wrong one of a false premise.
 - Never more than 6 words in a row copied from the text.
