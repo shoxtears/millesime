@@ -223,7 +223,8 @@ def candidate(
 def passages(*sides: int) -> dict[str, object]:
     return {
         "passages": tuple(
-            Passage(sections="", intro="", sentence=sentence("[MONTANT]")) for _ in sides
+            Passage(version_id=SIDES[i][0], sections="", intro="", sentence=sentence("[MONTANT]"))
+            for i in sides
         ),
         "amounts": tuple(Amount(value=SIDES[i][2], unit=SIDES[i][3]) for i in sides),
     }
@@ -321,6 +322,7 @@ def run(
     claude: Vendor | None = None,
     gpt: Vendor | None = None,
     quota: int = 5,
+    corpus: list[RawVersion] = CORPUS,
 ):
     claude, gpt = claude or Vendor(), gpt or Vendor()
     llm = LLM(
@@ -338,7 +340,7 @@ def run(
         outside_corpus=quota,
         dateless=quota,
     )
-    return validate(candidates, CORPUS, quotas, llm, codex, poll_seconds=0)
+    return validate(candidates, corpus, quotas, llm, codex, poll_seconds=0)
 
 
 def removals(result, group: str) -> dict:
@@ -395,6 +397,29 @@ def test_a_question_that_gives_itself_away_is_removed(tmp_path, bad, reason):
 
     assert removals(result, "explicit_twin") == {f"script:{reason}": 1}
     assert result.kept == []
+
+
+def test_a_dateless_amount_may_occur_twice_in_its_version(tmp_path):
+    repeated = version(
+        "old",
+        "c1",
+        "10 A",
+        f"{sentence('350 F')} La caution est de 350 F.",
+        date(1990, 1, 1),
+        date(2002, 1, 1),
+    )
+
+    result = run(tmp_path, [dateless()], corpus=[repeated, *CORPUS[1:]])
+
+    assert removals(result, "dateless") == {}
+
+
+def test_a_dateless_side_must_stand_in_its_version(tmp_path):
+    reworded = version("new", "c1", "10 A", "Le visa coûte 60 €.", date(2002, 1, 1))
+
+    result = run(tmp_path, [dateless()], corpus=[CORPUS[0], reworded, CORPUS[2]])
+
+    assert removals(result, "dateless") == {"gold:sentence_not_in_version": 1}
 
 
 def test_a_dateless_question_with_a_date_is_removed(tmp_path):

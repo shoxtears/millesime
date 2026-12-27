@@ -107,6 +107,7 @@ class GoldMismatch(RuntimeError):
 class Passage(BaseModel, frozen=True):
     """What the model reads about one side: the sentence with its amount masked."""
 
+    version_id: str
     sections: str
     intro: str
     sentence: str
@@ -338,6 +339,7 @@ def _record(
 ) -> GoldRecord:
     passages = tuple(
         Passage(
+            version_id=side.version_id,
             sections=source.version(side.version_id).section_path,
             intro=side.context,
             sentence=_masked(side),
@@ -370,7 +372,14 @@ def _named_refusal(row: SplitRow, source: Source, case_id: str, draw: RefusalDra
         rank=row.rank,
         case=case,
         code=CODE_NAMES[row.code_id],
-        passages=(Passage(sections=version.section_path, intro="", sentence=""),),
+        passages=(
+            Passage(
+                version_id=version.version_id,
+                sections=version.section_path,
+                intro="",
+                sentence="",
+            ),
+        ),
         article_num=row.num,
         excerpt=text[:_EXCERPT_CHARS],
         phrases=(explicit_phrase(draw.on, seed),),
@@ -493,7 +502,8 @@ def _material(record: GoldRecord) -> str:
         ]
     else:
         lines.append(f"Code: {record.code}")
-        passages = list(dict.fromkeys(record.passages))
+        # Two versions that differ only in the amount read alike and are shown once.
+        passages = list({(p.sections, p.intro, p.sentence): p for p in record.passages}.values())
         for label, passage in zip("AB", passages, strict=False):
             if len(passages) > 1:
                 lines.append(f"Version {label}")

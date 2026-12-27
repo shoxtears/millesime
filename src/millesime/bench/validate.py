@@ -360,37 +360,36 @@ def _check_absent(record: GoldRecord, corpus: _Corpus) -> None:
 
 
 def _dateless_ask(record: GoldRecord, case: BenchCase, corpus: _Corpus) -> _Ask:
-    """The record names no versions, so each side is found again by its sentence and amount."""
+    """No date picks a version, so each side only has to have been the law at some time.
+
+    Its amount may occur elsewhere in the version: the pool holds articles that failed a
+    filter of the answerable categories, that one among them.
+    """
     if case.cid is None or len(record.passages) != 2 or len(record.amounts) != 2:
         raise _Fault("no_two_sides")
-    sides: list[str] = []
     amounts: list[Quantity] = []
     for passage, amount in zip(record.passages, record.amounts, strict=True):
         wanted = _quantity(amount.value, amount.unit)
-        before, slot, after = passage.sentence.partition(_SLOT)
-        holding = [
-            i
-            for i in corpus.of_article(case.cid)
-            if slot and _states(corpus.text(i.version_id), before, after, wanted)
-        ]
-        if not holding:
-            raise _Fault("side_not_found")
-        sides.append(max(holding, key=lambda i: i.valid_from).version_id)
+        if not any(i.version_id == passage.version_id for i in corpus.of_article(case.cid)):
+            raise _Fault("version_never_in_force")
+        masked = _mask(corpus.text(passage.version_id), wanted)
+        if _SLOT not in passage.sentence or passage.sentence not in masked:
+            raise _Fault("sentence_not_in_version")
         amounts.append(wanted)
-    if sides[0] == sides[1] or same_quantity(*amounts):
+    if same_quantity(*amounts):
         raise _Fault("sides_equal")
     data: dict[str, JsonValue] = {
         "question": case.questions[0].prompt,
-        "texts": [{"text": corpus.text(version_id)} for version_id in sides],
+        "texts": [{"text": corpus.text(p.version_id)} for p in record.passages],
     }
     return _Ask(GOLD_INSTRUCTION, data, ())
 
 
-def _states(text: str, before: str, after: str, wanted: Quantity) -> bool:
-    found = [q for q in find_quantities(text) if same_quantity(q, wanted)]
-    return len(found) == 1 and (
-        text[: found[0].start].endswith(before) and text[found[0].end :].startswith(after)
-    )
+def _mask(text: str, wanted: Quantity) -> str:
+    for found in reversed(find_quantities(text)):
+        if same_quantity(found, wanted):
+            text = f"{text[: found.start]}{_SLOT}{text[found.end :]}"
+    return text
 
 
 # Check 3 and the quotas
