@@ -189,10 +189,10 @@ def test_an_error_is_told_plainly(make, caplog):
 def test_static_answer_reads_the_current_text_only(make):
     served = make({"answer": [answer(claim(value="15", quote=NEW, on="2026-08-05"))]})
 
-    response = TestClient(served.app).get("/static-answer", params={"question": QUESTION})
+    response = TestClient(served.app).post("/static-answer", json={"question": QUESTION})
 
     body = response.json()
-    matches(served.app, declared(served.app, "/static-answer")[0], body)
+    matches(served.app, declared(served.app, "/static-answer", "post")[0], body)
     assert body["dates"] == ["2026-08-05"]
     assert body["claims"][0]["version_id"] == "NEW900"
     assert "15 %" in body["message"]
@@ -206,8 +206,8 @@ def test_static_answer_is_bounded_too(make):
     served = make(daily_usd=0.000001)
     client = TestClient(served.app)
 
-    assert client.get("/static-answer", params={"question": QUESTION}).status_code == 503
-    assert client.get("/static-answer", params={"question": "x" * 1001}).status_code == 422
+    assert client.post("/static-answer", json={"question": QUESTION}).status_code == 503
+    assert client.post("/static-answer", json={"question": "x" * 1001}).status_code == 422
     assert served.transport.sent == []
 
 

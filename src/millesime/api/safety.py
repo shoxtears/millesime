@@ -30,6 +30,7 @@ def present(
     gate: Gate | None,
     second: Outcome | None = None,
     recorded: bool = False,
+    replayed: bool = False,
 ) -> Answered:
     """`second` is the other sample of the same system; a gate shows nothing without it."""
     answer = outcome.answer
@@ -88,6 +89,7 @@ def present(
         cost_usd=sum(run.cost_nanousd for run in runs) / 1e9,
         latency_ms=sum(run.latency_ms for run in runs),
         recorded=recorded,
+        replayed=replayed,
     )
 
 

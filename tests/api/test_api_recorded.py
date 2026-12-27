@@ -74,7 +74,7 @@ def test_replays_the_steps_and_the_verified_answer(small_corpus, recorded):
     matches(app, "Answered", final)
     assert (final["action"], final["recorded"]) == ("answer", True)
     assert final["claims"][0]["version_id"] == "OLD900"
-    current = TestClient(app).get("/static-answer", params={"question": QUESTION}).json()
+    current = TestClient(app).post("/static-answer", json={"question": QUESTION}).json()
     assert current["claims"][0]["value"] == "15"
 
 
@@ -105,7 +105,7 @@ def test_without_a_recording_the_law_of_the_date_is_shown(small_corpus, tmp_path
     assert final["dates"] == ["2012-03-01"]
     assert "OLD900" in [p["version_id"] for p in final["passages"]]
     assert "NEW900" not in [p["version_id"] for p in final["passages"]]
-    current = TestClient(app).get("/static-answer", params={"question": QUESTION}).json()
+    current = TestClient(app).post("/static-answer", json={"question": QUESTION}).json()
     assert "NEW900" in [p["version_id"] for p in current["passages"]]
 
 
@@ -130,7 +130,7 @@ client = TestClient(app)
 assert client.get("/health").json()["mode"] == "recorded"
 for question in (sys.argv[1], "Quel taux au 1er mars 2012 ?"):
     assert "event: answer" in client.post("/ask", json={"question": question}).text
-    assert client.get("/static-answer", params={"question": question}).status_code == 200
+    assert client.post("/static-answer", json={"question": question}).status_code == 200
 print([m for m in ("torch", "sentence_transformers", "anthropic") if m in sys.modules])
 """
     environment = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"} | {

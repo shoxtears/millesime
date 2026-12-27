@@ -3,21 +3,24 @@
 import psycopg
 
 from millesime.api.backend import LiveBackend
-from millesime.api.budget import DailyBudget
+from millesime.api.budget import BudgetedTransport, DailyBudget
 from millesime.api.settings import ApiSettings
 from millesime.api.shipped import Choice, Shipped
 from millesime.config import Settings
-from millesime.llm import LLM, AnthropicTransport, RecordStore, SpendLedger
+from millesime.llm import LLM, AnthropicTransport, RecordStore, SpendLedger, Transport
 from millesime.retrieval.hits import Retriever
 
 
-def paid_llm(settings: Settings) -> LLM:
-    """Fails at once without a key, not at the first question."""
+def paid_llm(settings: Settings, daily: DailyBudget | None = None) -> LLM:
+    """Fails at once without a key, not at the first question. `daily` is the server's limit."""
+    transport: Transport = AnthropicTransport(settings.env_file)
+    if daily is not None:
+        transport = BudgetedTransport(transport, daily)
     return LLM(
         mode="live",
         ledger=SpendLedger(settings.local_dir / "spend.sqlite"),
         records=RecordStore(settings.local_dir / "records.sqlite", settings.recordings_dir),
-        transport=AnthropicTransport(settings.env_file),
+        transport=transport,
     )
 
 
@@ -34,7 +37,7 @@ def retrievers(settings: Settings, choice: Choice) -> tuple[Retriever, Retriever
 
 
 def live_backend(settings: Settings, api: ApiSettings, shipped: Shipped) -> LiveBackend:
-    llm = paid_llm(settings)
-    retriever, static = retrievers(settings, shipped.choice)
     budget = DailyBudget(settings.local_dir / "api_spend.sqlite", api.daily_usd)
-    return LiveBackend(settings.database_url, llm, retriever, static, shipped, budget)
+    llm = paid_llm(settings, budget)
+    retriever, static = retrievers(settings, shipped.choice)
+    return LiveBackend(settings.database_url, llm, retriever, static, shipped)

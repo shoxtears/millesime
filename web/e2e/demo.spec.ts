@@ -132,3 +132,38 @@ test("fits a 375 px screen", async ({ page }) => {
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
+
+test("refuses a request another site makes the browser send", async ({ request }) => {
+  const response = await request.post("/api/static-answer", {
+    headers: { "sec-fetch-site": "cross-site" },
+    data: { question: "Quel taux ?" },
+  });
+
+  expect(response.status()).toBe(403);
+});
+
+test("says when a live answer came from stored replies", async ({ page }) => {
+  const answer = {
+    action: "refuse",
+    message: "Aucun texte du corpus ne traite de cette taxe.",
+    dates: [],
+    decision: { shown: false, withheld_by: null, gate: null, threshold: null, score: null },
+    cost_usd: 0.01,
+    latency_ms: 2000,
+    recorded: false,
+    replayed: true,
+  };
+  await page.route("**/api/ask", (route) =>
+    route.fulfill({
+      contentType: "text/event-stream",
+      body: `event: answer\ndata: ${JSON.stringify(answer)}\n\n`,
+    }),
+  );
+  await page.route("**/api/static-answer", (route) => route.fulfill({ json: answer }));
+  await page.goto("/");
+  await page.getByLabel("Your question").fill("Une question ?");
+  await page.getByRole("button", { name: "Ask" }).click();
+
+  await expect(page.getByText("Stored replies of an earlier run").first()).toBeVisible();
+  await expect(page.getByText("This run:")).toHaveCount(0);
+});

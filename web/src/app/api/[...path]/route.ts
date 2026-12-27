@@ -8,6 +8,11 @@ const ROUTES = [/^health$/, /^questions$/, /^ask$/, /^static-answer$/, /^article
 async function forward(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const path = (await params).path.map(encodeURIComponent).join("/");
   if (!ROUTES.some((route) => route.test(path))) return new Response(null, { status: 404 });
+  // Another web site must not make a visitor's browser ask: a question costs money. The headers
+  // that say so do not reach the API, so the page refuses here.
+  if (request.headers.get("sec-fetch-site") === "cross-site") {
+    return Response.json({ message: "Requests from other web sites are refused." }, { status: 403 });
+  }
   const api = process.env.API_URL ?? "http://127.0.0.1:8100";
   const type = request.headers.get("content-type");
   try {

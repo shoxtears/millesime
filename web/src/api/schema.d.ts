@@ -113,10 +113,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Static Answer */
-        get: operations["static_answer_static_answer_get"];
+        get?: never;
         put?: never;
-        post?: never;
+        /** Static Answer */
+        post: operations["static_answer_static_answer_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -161,6 +161,11 @@ export interface components {
             passages: components["schemas"]["PassageView"][];
             /** Recorded */
             recorded: boolean;
+            /**
+             * Replayed
+             * @default false
+             */
+            replayed: boolean;
             /**
              * Violations
              * @default []
@@ -685,16 +690,18 @@ export interface operations {
             };
         };
     };
-    static_answer_static_answer_get: {
+    static_answer_static_answer_post: {
         parameters: {
-            query: {
-                question: string;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

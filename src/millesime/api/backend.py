@@ -10,7 +10,7 @@ import psycopg
 from millesime.agent import agent, single_pass
 from millesime.agent.outcome import Outcome, Step, System
 from millesime.agent.trace import listening
-from millesime.api.budget import Cancelled, DailyBudget, GuardedLLM
+from millesime.api.budget import Cancelled, GuardedLLM
 from millesime.api.current_text import CurrentText
 from millesime.api.models import Answered, Run
 from millesime.api.safety import present
@@ -65,14 +65,12 @@ class LiveBackend:
         retriever: Retriever,
         static_retriever: Retriever,
         shipped: Shipped,
-        budget: DailyBudget,
     ) -> None:
         self.shipped = shipped
         self._database_url = database_url
         self._llm = llm
         self._retriever = retriever
         self._static = static_retriever
-        self._budget = budget
         self._lock = threading.Lock()
 
     def answer(
@@ -80,24 +78,26 @@ class LiveBackend:
     ) -> Answered:
         with psycopg.connect(self._database_url, autocommit=True) as connection:
             store = Store(connection)
-            system = self._system(store, today, cancelled)
+            llm = GuardedLLM(self._llm, cancelled)
+            system = self._system(store, today, llm, cancelled)
             first = _heard(system, question, 0, "answer", on_step)
             second = None
             # The gate compares two samples; nothing else is worth paying for twice.
             if self.shipped.gate and first.answer and first.answer.action == "answer":
                 second = _heard(system, question, 1, "second_sample", on_step)
-            return present(first, store=store, gate=self.shipped.gate, second=second)
+            return present(
+                first, store=store, gate=self.shipped.gate, second=second, replayed=llm.replayed
+            )
 
     def current_text(self, question: str, today: date, *, cancelled: threading.Event) -> Answered:
         with psycopg.connect(self._database_url, autocommit=True) as connection:
             store = Store(connection)
-            llm = GuardedLLM(self._llm, self._budget, cancelled)
+            llm = GuardedLLM(self._llm, cancelled)
             retriever = _Shared(self._static, self._lock, cancelled)
             outcome = CurrentText(retriever, store, llm, today=today).run(question)
-            return present(outcome, store=store, gate=None)
+            return present(outcome, store=store, gate=None, replayed=llm.replayed)
 
-    def _system(self, store: Store, today: date, cancelled: threading.Event) -> System:
-        llm = GuardedLLM(self._llm, self._budget, cancelled)
+    def _system(self, store: Store, today: date, llm: LLM, cancelled: threading.Event) -> System:
         retriever = _Shared(self._retriever, self._lock, cancelled)
         build = agent if self.shipped.choice.system == "agent" else single_pass
         return build(retriever, store, llm, today=today)

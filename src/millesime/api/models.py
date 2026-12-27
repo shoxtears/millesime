@@ -101,6 +101,8 @@ class Answered(BaseModel, frozen=True):
     cost_usd: float
     latency_ms: int
     recorded: bool
+    # Live mode: every reply was a stored one, so cost and time are those of the first run.
+    replayed: bool = False
 
 
 class ErrorEvent(BaseModel, frozen=True):

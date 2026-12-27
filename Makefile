@@ -1,6 +1,6 @@
 -include Makefile.local
 
-.PHONY: setup data up down ingest index eligibility splits api mcp demo-record demo demo-gif web web-types lint types test test-db report check-report eval-gate ci
+.PHONY: setup data up down ingest index eligibility splits api mcp demo-record demo demo-down demo-gif web web-types lint types test test-db report check-report eval-gate ci
 
 setup:
 	uv sync
@@ -51,9 +51,13 @@ web-types:
 DEMO_PROJECT ?= millesime-demo
 demo:
 	@sh docker/check-ports.sh $(DEMO_PROJECT)
-	docker compose -p $(DEMO_PROJECT) --profile demo up --build --wait
+	docker compose -p $(DEMO_PROJECT) --profile demo up --build --wait web
 	@echo "Millesime demo: http://localhost:$${MILLESIME_WEB_PORT:-3100}"
-	@echo "Stop it with: docker compose -p $(DEMO_PROJECT) --profile demo down"
+	@echo "Stop it with: make demo-down"
+
+# Removes the demo's containers; its volumes stay.
+demo-down:
+	docker compose -p $(DEMO_PROJECT) --profile demo down
 
 # Records the 60-second path to docs/media/demo.gif. Needs pnpm, ffmpeg, the database of
 # `make up ingest index` and the ports 3100 and 8100 free.

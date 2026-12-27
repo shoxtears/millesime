@@ -12,7 +12,7 @@ from fastapi import FastAPI
 
 from millesime.api.app import create_app
 from millesime.api.backend import LiveBackend
-from millesime.api.budget import DailyBudget
+from millesime.api.budget import BudgetedTransport, DailyBudget
 from millesime.api.settings import ApiSettings
 from millesime.api.shipped import Choice, Shipped, SystemName
 from millesime.data.corpus import RawVersion
@@ -128,19 +128,21 @@ def serve(
     gate=None,
     connection,
     daily_usd=0.50,
+    before_search=None,
     **settings,
 ):
     transport = Scripted(replies or {})
     budget = DailyBudget(directory / "api_spend.sqlite", daily_usd)
     shipped = Shipped(Choice(system=system, retriever="bm25"), False, gate)
     retriever = build("bm25", connection)
+    if before_search:
+        retriever = _Watched(retriever, before_search)
     backend = LiveBackend(
         database_url,
-        scripted_llm(transport, directory),
+        scripted_llm(BudgetedTransport(transport, budget), directory),
         retriever,
         retriever,
         shipped,
-        budget,
     )
     app = create_app(
         backend,
@@ -149,6 +151,18 @@ def serve(
         settings=ApiSettings(**settings),
     )
     return Served(app, transport, budget, backend)
+
+
+class _Watched:
+    def __init__(self, inner, before_search):
+        self.name = inner.name
+        self.requires_date = inner.requires_date
+        self._inner = inner
+        self._before_search = before_search
+
+    def search(self, query, as_of, k):
+        self._before_search()
+        return self._inner.search(query, as_of, k)
 
 
 def events(response) -> list[tuple[str, dict]]:

@@ -58,6 +58,11 @@
             "title": "Recorded",
             "type": "boolean"
           },
+          "replayed": {
+            "default": false,
+            "title": "Replayed",
+            "type": "boolean"
+          },
           "violations": {
             "default": [],
             "items": {
@@ -1132,20 +1137,18 @@
       }
     },
     "/static-answer": {
-      "get": {
-        "operationId": "static_answer_static_answer_get",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "question",
-            "required": true,
-            "schema": {
-              "minLength": 1,
-              "title": "Question",
-              "type": "string"
+      "post": {
+        "operationId": "static_answer_static_answer_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskRequest"
+              }
             }
-          }
-        ],
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {

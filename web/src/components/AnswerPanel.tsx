@@ -85,7 +85,9 @@ export function AnswerPanel({
       )}
       {!answer.recorded && answer.action !== "not_recorded" && (
         <p className="cost">
-          This run: {usd(answer.cost_usd)}, {seconds(answer.latency_ms)}.
+          {answer.replayed
+            ? `Stored replies of an earlier run, nothing paid now. That run: ${usd(answer.cost_usd)}, ${seconds(answer.latency_ms)}.`
+            : `This run: ${usd(answer.cost_usd)}, ${seconds(answer.latency_ms)}.`}
         </p>
       )}
     </div>

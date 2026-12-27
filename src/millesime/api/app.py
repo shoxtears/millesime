@@ -9,10 +9,11 @@ from datetime import date
 from typing import Annotated, Any
 
 import psycopg
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.sse import EventSourceResponse, ServerSentEvent
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from millesime.agent.outcome import Step
 from millesime.api.backend import Backend
@@ -42,7 +43,25 @@ from millesime.store.query import Store
 _log = logging.getLogger("millesime.api")
 
 _BUSY = "The server is answering as many questions as it can. Try again in a moment."
+_CROSS_SITE = "Requests from other web sites are refused."
+# How often a waiting request looks whether its client is still there.
+_POLL_SECONDS = 0.1
 _NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"model": ArticleError}}
+
+
+class _SameSiteOnly:
+    """A browser marks the requests another site makes it send. None of them is served: a
+    question costs money, and nothing here is meant for another site."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self._app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and (b"sec-fetch-site", b"cross-site") in scope["headers"]:
+            refusal = JSONResponse({"message": _CROSS_SITE}, status_code=403)
+            await refusal(scope, receive, send)
+            return
+        await self._app(scope, receive, send)
 
 
 def create_app(
@@ -66,6 +85,7 @@ def create_app(
     )
     # Its routes rather than a mount, which would answer on `/mcp/` only.
     app.router.routes.extend(mcp_app.routes)
+    app.add_middleware(_SameSiteOnly)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(ORIGINS),
@@ -159,17 +179,35 @@ def create_app(
         finally:
             cancelled.set()
 
-    @app.get("/static-answer")
-    def static_answer(question: Annotated[str, Query(min_length=1)]) -> Answered:
-        checked_question(question)
+    # A POST with a JSON body, which another site cannot send without asking first.
+    @app.post("/static-answer")
+    async def static_answer(
+        body: Annotated[AskRequest, Depends(checked_request)], request: Request
+    ) -> Answered:
         if not slots.acquire(blocking=False):
             raise HTTPException(429, _BUSY)
+        cancelled = threading.Event()
+
+        def work() -> Answered:
+            try:
+                today = body.today or corpus_date
+                return backend.current_text(body.question, today, cancelled=cancelled)
+            finally:
+                slots.release()
+
+        run = asyncio.get_running_loop().run_in_executor(None, work)
         try:
-            return backend.current_text(question, corpus_date, cancelled=threading.Event())
+            while not run.done():
+                if await request.is_disconnected():
+                    cancelled.set()
+                await asyncio.wait({run}, timeout=_POLL_SECONDS)
+            return await run
+        except Cancelled:
+            raise HTTPException(499, "the client left") from None
         except Exception as error:
             raise HTTPException(503, _plain(error)) from None
         finally:
-            slots.release()
+            cancelled.set()
 
     @app.get("/articles/{cid}", responses=_NOT_FOUND)
     def article(cid: str, law: Annotated[Store, Depends(store)], as_of: date) -> Article:

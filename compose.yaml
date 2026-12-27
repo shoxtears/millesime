@@ -1,34 +1,45 @@
 name: millesime
 
+# What the working database and the demo's own have in common.
+x-database: &database
+  image: paradedb/paradedb:latest-pg18@sha256:b02c2d1c725da4332d2973e6db2494683686e850f400c1a0cea11eeea7054b37
+  environment:
+    # Local development only; nothing is bound beyond the loopback interface.
+    POSTGRES_USER: millesime
+    POSTGRES_PASSWORD: millesime
+    POSTGRES_DB: millesime
+  healthcheck:
+    # TCP, because the temporary server used during initialisation only listens on a socket.
+    test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U millesime -d millesime"]
+    interval: 2s
+    timeout: 5s
+    retries: 60
+  mem_limit: 3g
+
 services:
   db:
-    image: paradedb/paradedb:latest-pg18@sha256:b02c2d1c725da4332d2973e6db2494683686e850f400c1a0cea11eeea7054b37
-    environment:
-      # Local development only; the port is bound to the loopback interface.
-      POSTGRES_USER: millesime
-      POSTGRES_PASSWORD: millesime
-      POSTGRES_DB: millesime
+    <<: *database
     ports:
       - "127.0.0.1:${MILLESIME_DB_PORT:-5441}:5432"
     volumes:
       # Postgres 18 images keep PGDATA in a versioned directory below this path.
       - db-data:/var/lib/postgresql
-    healthcheck:
-      # TCP, because the temporary server used during initialisation only listens on a socket.
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U millesime -d millesime"]
-      interval: 2s
-      timeout: 5s
-      retries: 60
-    mem_limit: 3g
 
-  # `make demo`, under its own project name so that it has a database of its own.
+  # `make demo`. Its database holds no embeddings, so it is a separate one with no published
+  # port: no program on the host can take it for the working database.
+  demo-db:
+    <<: *database
+    profiles: ["demo"]
+    volumes:
+      - demo-db-data:/var/lib/postgresql
+
   api:
     profiles: ["demo"]
     build:
       context: .
       dockerfile: docker/api.Dockerfile
     environment:
-      MILLESIME_DATABASE_URL: postgresql://millesime:millesime@db:5432/millesime
+      MILLESIME_DATABASE_URL: postgresql://millesime:millesime@demo-db:5432/millesime
       MILLESIME_API_MODE: recorded
       MILLESIME_API_HOST: 0.0.0.0
     ports:
@@ -37,7 +48,7 @@ services:
       - demo-corpus:/app/data/raw
       - demo-cache:/app/.local
     depends_on:
-      db:
+      demo-db:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8100/health')"]
@@ -73,5 +84,6 @@ services:
 
 volumes:
   db-data:
+  demo-db-data:
   demo-corpus:
   demo-cache:

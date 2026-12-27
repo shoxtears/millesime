@@ -2,30 +2,32 @@
 
 import sqlite3
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Mapping
 from datetime import UTC, date, datetime
 from pathlib import Path
 
 from millesime.llm import (
     LLM,
-    BudgetExceeded,
+    BatchItem,
     LLMRequest,
     LLMResponse,
-    RecordingMissing,
+    RawReply,
     RequestRejected,
     RetryableStatus,
+    Transport,
     cost_nanousd,
     worst_case_input_tokens,
 )
 from millesime.llm.sqlite import connect, create_database
 
 _SCHEMA = "CREATE TABLE IF NOT EXISTS spent (day TEXT PRIMARY KEY, nanousd INTEGER NOT NULL)"
-# Nothing was billed when a call ends in one of these.
-_FREE = (BudgetExceeded, RecordingMissing, RequestRejected, RetryableStatus)
 
 
-class DailyLimit(Exception):
-    pass
+class DailyLimit(RequestRejected):
+    """A request rejected before it left, so that the client releases what it reserved."""
+
+    def __init__(self) -> None:
+        super().__init__(429, "the daily limit of this server is reached")
 
 
 class Cancelled(Exception):
@@ -76,28 +78,61 @@ class DailyBudget:
         )
 
 
-class GuardedLLM(LLM):
-    """The client of one request of the server. Only `call` is supported.
+class BudgetedTransport:
+    """Charges the day for every attempt to send, as the project ledger does for the project.
 
-    The worst case of a call is reserved before it is sent, then corrected to its cost. A call
-    already sent when the client leaves is paid for; nothing is sent after that.
+    The client retries inside one call, and an attempt whose outcome is unknown may have been
+    billed: charging per call would miss it.
     """
 
-    def __init__(self, inner: LLM, budget: DailyBudget, cancelled: threading.Event) -> None:
+    def __init__(self, inner: Transport, budget: DailyBudget) -> None:
         self._inner = inner
         self._budget = budget
-        self._cancelled = cancelled
 
-    def call(self, request: LLMRequest) -> LLMResponse:
-        if self._cancelled.is_set():
-            raise Cancelled
+    def send(self, request: LLMRequest, *, timeout: float) -> RawReply:
         size = worst_case_input_tokens(request)
         bound = cost_nanousd(request.model, size, request.max_tokens)
         day = self._budget.reserve(bound)
         try:
-            response = self._inner.call(request)
-        except _FREE:
+            reply = self._inner.send(request, timeout=timeout)
+        except (RequestRejected, RetryableStatus):
+            # Nothing was billed. After any other failure the whole worst case stays.
             self._budget.correct(day, -bound)
             raise
-        self._budget.correct(day, (0 if response.replayed else response.cost_nanousd) - bound)
+        cost = cost_nanousd(request.model, reply.input_tokens, reply.output_tokens)
+        self._budget.correct(day, cost - bound)
+        return reply
+
+    def submit_batch(self, requests: Mapping[str, LLMRequest]) -> str:
+        raise NotImplementedError("the server sends no batch")
+
+    def batch_ended(self, batch_id: str) -> bool:
+        raise NotImplementedError("the server sends no batch")
+
+    def batch_results(self, batch_id: str) -> Iterable[BatchItem]:
+        raise NotImplementedError("the server sends no batch")
+
+
+class GuardedLLM(LLM):
+    """The client of one request of the server. Only `call` is supported.
+
+    Nothing is sent after the client has left; a call already sent is paid for. It also notes
+    whether the replies were new or stored ones.
+    """
+
+    def __init__(self, inner: LLM, cancelled: threading.Event) -> None:
+        self._inner = inner
+        self._cancelled = cancelled
+        self._replies: list[bool] = []
+
+    @property
+    def replayed(self) -> bool:
+        """True when there were replies and every one of them came from the records."""
+        return bool(self._replies) and all(self._replies)
+
+    def call(self, request: LLMRequest) -> LLMResponse:
+        if self._cancelled.is_set():
+            raise Cancelled
+        response = self._inner.call(request)
+        self._replies.append(response.replayed)
         return response

@@ -45,8 +45,16 @@ async function get<T>(path: string): Promise<T> {
 
 export const health = () => get<Health>("health");
 export const questions = () => get<Questions>("questions");
-export const currentText = (question: string) =>
-  get<Answered>(`static-answer?${new URLSearchParams({ question })}`);
+async function post(path: string, body: object): Promise<Response> {
+  return call(path, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export const currentText = async (question: string) =>
+  (await (await post("static-answer", { question })).json()) as Answered;
 export const articleAt = (cid: string, on: string) =>
   get<ArticleView>(`articles/${encodeURIComponent(cid)}?${new URLSearchParams({ as_of: on })}`);
 export const timelineOf = (cid: string) =>
@@ -58,11 +66,7 @@ export async function ask(
   question: string,
   onStep: (step: StepEvent) => void,
 ): Promise<Answered> {
-  const response = await call("ask", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ question }),
-  });
+  const response = await post("ask", { question });
   for await (const { name, data } of events(response)) {
     if (name === "step") onStep(JSON.parse(data) as StepEvent);
     else if (name === "answer") return JSON.parse(data) as Answered;
