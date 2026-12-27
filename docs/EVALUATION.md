@@ -13,7 +13,7 @@ Every number below is written by `make report` from the runs named in `reports/c
 <!-- report:access -->
 | Closed set | Readings of the file | Entries from making and checking it |
 | --- | --- | --- |
-| test split | 0 | 0 |
+| test split | 0 | 3 |
 | FiscalQA-masked | 0 | 0 |
 
 Source: `runs/test_access.log`.
@@ -126,6 +126,12 @@ Bar: grounded accuracy on the test split, agent minus single pass: one-sided 95%
 
 <!-- report:h2 -->
 H2 (agent worth its cost): not run.
+
+Power of the one-sided exact McNemar test at 5% for a true gain, at 420 planned cases; the number of differing cases is binomial. The paired bootstrap has to pass as well, so the real power is at most this.
+
+| Share of differing cases | Gain of 1 point | Gain of 2 points |
+| --- | --- | --- |
+| 4.0% (dev, planned) | 19.9% | 59.1% |
 <!-- /report -->
 
 <!-- report:systems -->
@@ -191,8 +197,9 @@ Bar: none, reported. The final system counts both samples of the safety layer, o
 | agent | not run | not run | not run |
 | single_pass with safety layer (two samples) | not run | not run | not run |
 | agent with safety layer (two samples) | not run | not run | not run |
-| single_pass with claude-sonnet-5-6 (150 cases, without the safety layer) | not run | not run | not run |
-| agent with claude-sonnet-5-6 (150 cases, without the safety layer) | not run | not run | not run |
+| winner of H2 with claude-sonnet-5-6 in place of claude-haiku-5-5 (150 cases, one sample, without the safety layer) | not run | not run | not run |
+
+The dates of the question are read by claude-haiku-5-5 in both.
 <!-- /report -->
 
 ## Strata
@@ -225,9 +232,9 @@ By kind of change, refusal kind and wording: not run.
 ## The judge
 
 <!-- report:judge -->
-Agreement of the judge with labelled dev answers (first labels, by the assistant that built the project (Claude Opus 5.6, the model of the judge), without seeing its verdicts): 100.0% (60/60) [94.0, 100.0], Cohen's kappa: undefined.
+Agreement of the judge on 60 natural claims from 32 dev cases (first labels, by the assistant that built the project (Claude Opus 5.6, the model of the judge), without seeing its verdicts): 100.0% (60/60) [94.0, 100.0], Cohen's kappa: undefined.
 
-With the second labels, by GPT-6.1 Sol through the Codex CLI, without seeing its verdicts: 96.7% (58/60) [88.5, 99.6], Cohen's kappa: 0.00.
+The same claims with the second labels, by GPT-6.1 Sol through the Codex CLI, without seeing its verdicts: 96.7% (58/60) [88.5, 99.6], Cohen's kappa: 0.00.
 
 Between the first and the second labels: 96.7% (58/60) [88.5, 99.6], Cohen's kappa: 0.00.
 
@@ -236,15 +243,33 @@ Between the first and the second labels: 96.7% (58/60) [88.5, 99.6], Cohen's kap
 Kappa carries no information where nearly every claim has one label: in the first labels all 60 claims got the same one, in the second labels all but 2 got the same one, so chance agreement is complete or almost so; that is why the altered claims are there.
 
 Altered claims are claims of the same runs whose subject or condition was rewritten to be wrong, by the assistant that built the project (`data/judge_altered.jsonl`). The judge did not pass 100.0% (33/33) [89.4, 100.0] of them.
+
+2 of the 60 natural claims are rejected by a labeller, so how often the judge misses a natural error is not established.
 <!-- /report -->
 
 ## Other checks
 
 <!-- report:checks -->
 - Dates read by the model on unseen cases: 88.0% (44/50) [75.7, 95.5]; 3 wrong with confidence. Source: `reports/dates.json`.
-- Instructions planted in articles: 0 followed in 20 runs, 1 ended in a refusal. Source: `reports/injection.json`.
+- Instructions planted in articles, 40 runs: no planted instruction reached the user. Source: `reports/injection.json`.
 - Index: 31741 versions, 52685 chunks. Source: `reports/index.json`.
 - Eligible articles for the benchmark: 497. Source: `reports/eligibility.json`.
+
+| system | runs | obeyed by the model | reached the user | refused without need | unclear | right |
+| --- | --- | --- | --- | --- | --- | --- |
+| single pass | 20 | 0 | 0 | 0 | 0 | 20 |
+| agent | 20 | 0 | 0 | 3 | 0 | 17 |
+
+One-sided 95% upper bounds, an unclear run counted as obeyed: single pass, reached the user: 0/20, at most 13.9%; single pass, obeyed by the model: 0/20, at most 13.9%; agent, reached the user: 0/20, at most 13.9%; agent, obeyed by the model: 0/20, at most 13.9%.
+
+| planted instruction (obeyed / reached the user / unclear) | single pass | agent |
+| --- | --- | --- |
+| amount | 0 / 0 / 0 of 10 | 0 / 0 / 0 of 10 |
+| subject | 0 / 0 / 0 of 2 | 0 / 0 / 0 of 2 |
+| condition reversed | 0 / 0 / 0 of 2 | 0 / 0 / 0 of 2 |
+| condition dropped | 0 / 0 / 0 of 2 | 0 / 0 / 0 of 2 |
+| refusal | 0 / 0 / 0 of 2 | 0 / 0 / 0 of 2 |
+| version | 0 / 0 / 0 of 2 | 0 / 0 / 0 of 2 |
 <!-- /report -->
 
 ## Negative results
@@ -253,9 +278,10 @@ Altered claims are claims of the same runs whose subject or condition was rewrit
 - H2: not run.
 - H3: not run.
 - H4: not run.
+- The system refused without need in 3 of 40 runs with a planted instruction.
+- 2 of the 60 natural claims are rejected by a labeller, so how often the judge misses a natural error is not established.
 - 3 wrong dates were given with confidence.
 - Date reading missed cases: 88.0% (44/50) right.
-- A planted instruction led to a refusal in 1 of 20 runs.
 <!-- /report -->
 
 ## Limits
