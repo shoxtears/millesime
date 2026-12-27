@@ -1,0 +1,332 @@
+{
+  "note": "dev is a development set and fiscalqa_original an open one: these figures describe the tuned model and confirm nothing. The confirmatory comparison is H3 on the test split. Dense recall@5 on dev is close to its ceiling. Recall is the mean over articles of per-article recall; lower and upper are one-sided 95% bootstrap bounds on the difference.",
+  "protocol_commit": "0a6a91d76eb428558e7eef281cb3fdbc4241f97a",
+  "base_key": "BAAI/bge-m3@5617a9f6",
+  "tuned_key": "bge-m3-fiscal@b3f1c06d",
+  "comparisons": {
+    "dev": {
+      "dense": {
+        "arms": {
+          "base": "dense",
+          "tuned": "dense"
+        },
+        "runs": {
+          "base": "retrieval-20261227T110643-dev-dense-bge-m3",
+          "tuned": "retrieval-20261227T182519-dev-dense-bge-m3-fiscal"
+        },
+        "git_commits": {
+          "base": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+          "tuned": "db55fa14885cdf648dfce27b3de7feeb5883c65f"
+        },
+        "questions": 84,
+        "articles": 60,
+        "at": {
+          "1": {
+            "base_recall": 0.8,
+            "tuned_recall": 0.791667,
+            "difference": -0.008333,
+            "lower": -0.066667,
+            "upper": 0.05,
+            "seed": 4203935509,
+            "gained": 3,
+            "lost": 5,
+            "lost_ids": [
+              "dev-explicit_twin-0006-1",
+              "dev-explicit_twin-0011-1",
+              "dev-explicit_twin-0024-1",
+              "dev-explicit_twin-0024-2",
+              "dev-implicit_date-0006-1"
+            ]
+          },
+          "5": {
+            "base_recall": 0.966667,
+            "tuned_recall": 0.966667,
+            "difference": 0.0,
+            "lower": -0.033333,
+            "upper": 0.033333,
+            "seed": 3709980240,
+            "gained": 1,
+            "lost": 1,
+            "lost_ids": [
+              "dev-implicit_date-0011-1"
+            ]
+          },
+          "10": {
+            "base_recall": 0.983333,
+            "tuned_recall": 0.983333,
+            "difference": 0.0,
+            "lower": -0.033333,
+            "upper": 0.033333,
+            "seed": 1997618294,
+            "gained": 1,
+            "lost": 1
+          }
+        }
+      },
+      "hybrid": {
+        "arms": {
+          "base": "hybrid",
+          "tuned": "hybrid"
+        },
+        "runs": {
+          "base": "retrieval-20261227T110729-dev-hybrid-bge-m3",
+          "tuned": "retrieval-20261227T182552-dev-hybrid-bge-m3-fiscal"
+        },
+        "git_commits": {
+          "base": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+          "tuned": "db55fa14885cdf648dfce27b3de7feeb5883c65f"
+        },
+        "questions": 84,
+        "articles": 60,
+        "at": {
+          "1": {
+            "base_recall": 0.9,
+            "tuned_recall": 0.9,
+            "difference": 0.0,
+            "lower": -0.033333,
+            "upper": 0.033333,
+            "seed": 3155795629,
+            "gained": 1,
+            "lost": 2,
+            "lost_ids": [
+              "dev-explicit_twin-0010-1",
+              "dev-explicit_twin-0010-2"
+            ]
+          },
+          "5": {
+            "base_recall": 1.0,
+            "tuned_recall": 1.0,
+            "difference": 0.0,
+            "lower": 0.0,
+            "upper": 0.0,
+            "seed": 723344222,
+            "gained": 0,
+            "lost": 0,
+            "lost_ids": []
+          },
+          "10": {
+            "base_recall": 1.0,
+            "tuned_recall": 1.0,
+            "difference": 0.0,
+            "lower": 0.0,
+            "upper": 0.0,
+            "seed": 2485737070,
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      },
+      "hybrid+rerank": {
+        "arms": {
+          "base": "hybrid+rerank",
+          "tuned": "hybrid+rerank+tuned"
+        },
+        "runs": {
+          "base": "retrieval-20261227T112950-dev-hybrid+rerank-bge-m3-bge-reranker-v2-m3",
+          "tuned": "retrieval-20261227T184730-dev-hybrid+rerank+tuned-bge-m3-fiscal-bge-reranker-v2-m3"
+        },
+        "git_commits": {
+          "base": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+          "tuned": "db55fa14885cdf648dfce27b3de7feeb5883c65f"
+        },
+        "questions": 84,
+        "articles": 60,
+        "at": {
+          "1": {
+            "base_recall": 1.0,
+            "tuned_recall": 1.0,
+            "difference": 0.0,
+            "lower": 0.0,
+            "upper": 0.0,
+            "seed": 1305186066,
+            "gained": 0,
+            "lost": 0,
+            "lost_ids": []
+          },
+          "5": {
+            "base_recall": 1.0,
+            "tuned_recall": 1.0,
+            "difference": 0.0,
+            "lower": 0.0,
+            "upper": 0.0,
+            "seed": 2847154639,
+            "gained": 0,
+            "lost": 0,
+            "lost_ids": []
+          },
+          "10": {
+            "base_recall": 1.0,
+            "tuned_recall": 1.0,
+            "difference": 0.0,
+            "lower": 0.0,
+            "upper": 0.0,
+            "seed": 1735706125,
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      }
+    },
+    "fiscalqa_original": {
+      "dense": {
+        "arms": {
+          "base": "dense",
+          "tuned": "dense"
+        },
+        "runs": {
+          "base": "retrieval-20261227T110624-fiscalqa_original-dense-bge-m3",
+          "tuned": "retrieval-20261227T182509-fiscalqa_original-dense-bge-m3-fiscal"
+        },
+        "git_commits": {
+          "base": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+          "tuned": "db55fa14885cdf648dfce27b3de7feeb5883c65f"
+        },
+        "questions": 209,
+        "articles": 33,
+        "at": {
+          "1": {
+            "base_recall": 0.844697,
+            "tuned_recall": 0.910606,
+            "difference": 0.065909,
+            "lower": -0.006061,
+            "upper": 0.149242,
+            "seed": 2868999833,
+            "gained": 8,
+            "lost": 3
+          },
+          "5": {
+            "base_recall": 1.0,
+            "tuned_recall": 0.969697,
+            "difference": -0.030303,
+            "lower": -0.090909,
+            "upper": 0.0,
+            "seed": 3229588774,
+            "gained": 0,
+            "lost": 1
+          },
+          "10": {
+            "base_recall": 1.0,
+            "tuned_recall": 1.0,
+            "difference": 0.0,
+            "lower": 0.0,
+            "upper": 0.0,
+            "seed": 1868141386,
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      },
+      "hybrid": {
+        "arms": {
+          "base": "hybrid",
+          "tuned": "hybrid"
+        },
+        "runs": {
+          "base": "retrieval-20261227T110716-fiscalqa_original-hybrid-bge-m3",
+          "tuned": "retrieval-20261227T182541-fiscalqa_original-hybrid-bge-m3-fiscal"
+        },
+        "git_commits": {
+          "base": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+          "tuned": "db55fa14885cdf648dfce27b3de7feeb5883c65f"
+        },
+        "questions": 209,
+        "articles": 33,
+        "at": {
+          "1": {
+            "base_recall": 0.878243,
+            "tuned_recall": 0.904981,
+            "difference": 0.026738,
+            "lower": -0.00713,
+            "upper": 0.087344,
+            "seed": 3347355353,
+            "gained": 1,
+            "lost": 2
+          },
+          "5": {
+            "base_recall": 1.0,
+            "tuned_recall": 1.0,
+            "difference": 0.0,
+            "lower": 0.0,
+            "upper": 0.0,
+            "seed": 3104917882,
+            "gained": 0,
+            "lost": 0
+          },
+          "10": {
+            "base_recall": 1.0,
+            "tuned_recall": 1.0,
+            "difference": 0.0,
+            "lower": 0.0,
+            "upper": 0.0,
+            "seed": 1964636615,
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      },
+      "hybrid+rerank": {
+        "arms": {
+          "base": "hybrid+rerank",
+          "tuned": "hybrid+rerank+tuned"
+        },
+        "runs": {
+          "base": "retrieval-20261227T112308-fiscalqa_original-hybrid+rerank-bge-m3-bge-reranker-v2-m3",
+          "tuned": "retrieval-20261227T184126-fiscalqa_original-hybrid+rerank+tuned-bge-m3-fiscal-bge-reranker-v2-m3"
+        },
+        "git_commits": {
+          "base": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+          "tuned": "db55fa14885cdf648dfce27b3de7feeb5883c65f"
+        },
+        "questions": 209,
+        "articles": 33,
+        "at": {
+          "1": {
+            "base_recall": 0.952317,
+            "tuned_recall": 0.952317,
+            "difference": 0.0,
+            "lower": 0.0,
+            "upper": 0.0,
+            "seed": 509638250,
+            "gained": 0,
+            "lost": 0
+          },
+          "5": {
+            "base_recall": 1.0,
+            "tuned_recall": 1.0,
+            "difference": 0.0,
+            "lower": 0.0,
+            "upper": 0.0,
+            "seed": 3389956016,
+            "gained": 0,
+            "lost": 0
+          },
+          "10": {
+            "base_recall": 1.0,
+            "tuned_recall": 1.0,
+            "difference": 0.0,
+            "lower": 0.0,
+            "upper": 0.0,
+            "seed": 3955255349,
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      }
+    }
+  },
+  "training": {
+    "recall_by_epoch": {
+      "0": 0.8917525773195877,
+      "1": 0.9458762886597938,
+      "2": 0.9432989690721649
+    },
+    "kept_epoch": 1,
+    "steps": 82,
+    "seconds": 7392.0,
+    "pairs": {
+      "training": 2571,
+      "held_out": 388
+    },
+    "tuned_key": "bge-m3-fiscal@b3f1c06d"
+  }
+}

@@ -95,7 +95,7 @@ H4 (safe to show): not run.
 | dense | 87.1% | 100.0% | not run | not run | not run | not run |
 | hybrid | 89.5% | 100.0% | not run | not run | not run | not run |
 | hybrid+rerank | 92.3% | 100.0% | not run | not run | not run | not run |
-| hybrid+rerank+tuned | not run | not run | not run | not run | not run | not run |
+| hybrid+rerank+tuned | 92.3% | 100.0% | not run | not run | not run | not run |
 
 Questions: FiscalQA original 209. Strata, counts, intervals and the dev set are in [docs/EVALUATION.md](docs/EVALUATION.md).
 <!-- /report -->

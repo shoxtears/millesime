@@ -46,7 +46,15 @@ Bar: none, descriptive.
 | hybrid+rerank | all | 92.3% (193/209) | 100.0% (209/209) | 92.3% (193/209) | 100.0% (209/209) |
 | hybrid+rerank | named | 90.9% (159/175) | 100.0% (175/175) | 90.9% (159/175) | 100.0% (175/175) |
 | hybrid+rerank | never named | 100.0% (34/34) | 100.0% (34/34) | 100.0% (34/34) | 100.0% (34/34) |
-| hybrid+rerank+tuned | all | not run | not run | not run | not run |
+| hybrid+rerank+tuned | all | 92.3% (193/209) | 100.0% (209/209) | 92.3% (193/209) | 100.0% (209/209) |
+| hybrid+rerank+tuned | named | 90.9% (159/175) | 100.0% (175/175) | 90.9% (159/175) | 100.0% (175/175) |
+| hybrid+rerank+tuned | never named | 100.0% (34/34) | 100.0% (34/34) | 100.0% (34/34) | 100.0% (34/34) |
+| dense+tuned | all | 89.5% (187/209) | 99.5% (208/209) [98.2, 100.0] | 89.5% (187/209) | 99.5% (208/209) [98.1, 100.0] |
+| dense+tuned | named | 87.4% (153/175) | 99.4% (174/175) [97.7, 100.0] | 87.4% (153/175) | 99.4% (174/175) [97.6, 100.0] |
+| dense+tuned | never named | 100.0% (34/34) | 100.0% (34/34) | 100.0% (34/34) | 100.0% (34/34) |
+| hybrid+tuned | all | 89.0% (186/209) | 100.0% (209/209) | 89.0% (186/209) | 100.0% (209/209) |
+| hybrid+tuned | named | 86.9% (152/175) | 100.0% (175/175) | 86.9% (152/175) | 100.0% (175/175) |
+| hybrid+tuned | never named | 100.0% (34/34) | 100.0% (34/34) | 100.0% (34/34) | 100.0% (34/34) |
 
 **FiscalQA-masked**
 
@@ -100,7 +108,18 @@ Bar: none, descriptive.
 | hybrid+rerank | comparison | 100.0% (14/14) | 100.0% (14/14) | 100.0% (14/14) | 100.0% (14/14) |
 | hybrid+rerank | explicit twin | 100.0% (48/48) | 100.0% (48/48) | 100.0% (48/48) | 100.0% (48/48) |
 | hybrid+rerank | implicit date | 100.0% (22/22) | 100.0% (22/22) | 100.0% (22/22) | 100.0% (22/22) |
-| hybrid+rerank+tuned | all | not run | not run | not run | not run |
+| hybrid+rerank+tuned | all | 100.0% (84/84) | 100.0% (84/84) | 100.0% (84/84) | 100.0% (84/84) |
+| hybrid+rerank+tuned | comparison | 100.0% (14/14) | 100.0% (14/14) | 100.0% (14/14) | 100.0% (14/14) |
+| hybrid+rerank+tuned | explicit twin | 100.0% (48/48) | 100.0% (48/48) | 100.0% (48/48) | 100.0% (48/48) |
+| hybrid+rerank+tuned | implicit date | 100.0% (22/22) | 100.0% (22/22) | 100.0% (22/22) | 100.0% (22/22) |
+| dense+tuned | all | 79.8% (67/84) | 97.6% (82/84) [93.8, 100.0] | 79.8% (67/84) | 97.6% (82/84) [93.8, 100.0] |
+| dense+tuned | comparison | 85.7% (12/14) | 100.0% (14/14) | 85.7% (12/14) | 100.0% (14/14) |
+| dense+tuned | explicit twin | 81.2% (39/48) | 100.0% (48/48) | 81.2% (39/48) | 100.0% (48/48) |
+| dense+tuned | implicit date | 72.7% (16/22) | 90.9% (20/22) [77.3, 100.0] | 72.7% (16/22) | 90.9% (20/22) [77.3, 100.0] |
+| hybrid+tuned | all | 90.5% (76/84) | 100.0% (84/84) | 90.5% (76/84) | 100.0% (84/84) |
+| hybrid+tuned | comparison | 92.9% (13/14) | 100.0% (14/14) | 92.9% (13/14) | 100.0% (14/14) |
+| hybrid+tuned | explicit twin | 91.7% (44/48) | 100.0% (48/48) | 91.7% (44/48) | 100.0% (48/48) |
+| hybrid+tuned | implicit date | 86.4% (19/22) | 100.0% (22/22) | 86.4% (19/22) | 100.0% (22/22) |
 
 Intervals at 5 are two-sided 95%, from a bootstrap that resamples articles. H1 is descriptive and has no bar. A share of all or of none has no interval, because a bootstrap cannot give one.
 
