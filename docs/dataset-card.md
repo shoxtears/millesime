@@ -1,0 +1,73 @@
+# Millésime-Bench
+
+Questions about French tax law whose answer depends on a date. Each case has gold computed by a
+program: the date, the version of the article in force on it, the amount with its unit, and the
+passage that states it. The sizes reached, the faults found by each check and the results are in
+the [evaluation report](EVALUATION.md); the rules, fixed before the draw, are in the
+[protocol](PREREGISTRATION.md).
+
+| File | Use |
+|---|---|
+| `data/bench/dev.jsonl` | design, prompts, choice of retriever |
+| `data/bench/calibration.jsonl` | thresholds of the abstention gates, nothing else |
+| `data/bench/test.jsonl` | the confirmatory runs, once for each listed configuration |
+
+## What a case looks like
+
+Six categories: the same question on two dates (counted once, right only if both answers are
+right), a date given through an event or a small calculation, a comparison of two dates, a
+refusal (the article did not exist yet or no longer, or the question lies outside the corpus),
+and a question without the date it needs, where the right move is to ask.
+
+A record holds `case_id`, `category` and `questions`; a question holds its `prompt`, the expected
+`action` (`answer`, `refuse`, `ask`) and `propositions` with `on`, `cid`, `version_id`, `value`,
+`unit`, `subject`, `condition`, `span` and the position of the span in the article.
+
+## Where it comes from
+
+The law texts are those of [fiscal-fr-bench](https://github.com/rosecymbler/fiscal-fr-bench)
+(commit `6ca3807d`), which extracts them from Légifrance: the Code général des impôts with its
+four annexes and the Livre des procédures fiscales, 32,436 versions of 8,076 articles.
+
+1. A program finds articles in which an amount was replaced between two versions while the words
+   around it stayed, and drops every ambiguous one (497 articles are left).
+2. A seeded draw fixes article, category and dates.
+3. Claude Sonnet writes the question from the gold record. It cannot change the gold.
+4. A program checks the wording: no article number, no gold amount, the date present.
+5. Claude Sonnet and GPT each answer from the gold text alone, and each picks the passages that
+   answer the question out of six. A case stays only if both find the gold amount and only the
+   gold passage. A case that fails gets one second wording.
+
+## Who checked it
+
+Models and programs. No lawyer and no other person has reviewed the questions or the gold. The
+assistant that built the project read 30 cases of the development split next to their gold and
+found no wrong gold. That checks the method; the test cases themselves were not read.
+
+## Known gaps
+
+- Only amounts, rates and periods. Questions about definitions, scope or procedure are missing.
+- Only changes that a program can isolate. Articles with entangled conditions are filtered out,
+  so the questions are likely easier than those of a practitioner.
+- One article answers each question. Law that has to be read across articles is not tested.
+- The wording is a model's: precise, long and close to the vocabulary of the text. People ask
+  shorter and vaguer questions.
+- Questions kept are those two models could answer from the right passage. Cases both models
+  misread are missing, which favours systems built on such models.
+- Many changes are the restatement of francs in euros; the kind of change is stored with the
+  case and reported apart.
+- Consolidated texts can carry the date of a consolidation instead of the date a rule took
+  effect. Gold follows the dates of the corpus.
+
+## Use
+
+The files carry a canary string so that they can be found in training data. Please keep it, and
+do not train on them.
+
+Not legal advice, and not a measure of whether a system is fit to give it.
+
+## Licence
+
+The corpus is published under CC BY 4.0 by its authors, from Légifrance and Judilibre data under
+the Licence Ouverte 2.0 (Etalab). The question sets in `data/bench` quote it and are published
+under CC BY 4.0 with the same attribution. The code of this repository is under the MIT licence.
