@@ -81,6 +81,8 @@ class State(TypedDict):
     marked: tuple[str, ...]
     """Versions the evidence judge kept, and those it saw in a lacking round and did not."""
     rejected: frozenset[str]
+    judged: list[Passage]
+    """What the evidence judge was last shown, and so what the draft is written from."""
     passages: list[Passage]
     sufficient: bool
     answer: Answer | None
@@ -99,6 +101,7 @@ class _Update(TypedDict, total=False):
     tried: tuple[str, ...]
     marked: tuple[str, ...]
     rejected: frozenset[str]
+    judged: list[Passage]
     passages: list[Passage]
     sufficient: bool
     answer: Answer | None
@@ -231,17 +234,18 @@ class _Nodes:
             note.detail = {"passages": passage_detail(shown), "reply": reply.model_dump()}
             if reply.sufficient:
                 note.summary = "the passages are sufficient"
-                return {"marked": marked, "sufficient": True}
+                return {"marked": marked, "judged": shown, "sufficient": True}
             rejected = state["rejected"] | {v for v in versions.values() if v not in marked}
             if state["searches"] >= _MAX_SEARCHES:
                 note.summary = "still lacking after two rewrites: refuse"
                 refusal = Answer(action="refuse", reason=LACKING_REASON)
-                return {"marked": marked, "answer": refusal}
+                return {"marked": marked, "judged": shown, "answer": refusal}
             query = reply.query.strip()
             articles = _numbers(reply.articles)
             note.summary = f"lacking: search again for {query!r}, articles {list(articles)}"
         return {
             "marked": marked,
+            "judged": shown,
             "rejected": rejected,
             "queries": (query,) if query else (),
             "articles": articles,
@@ -249,12 +253,8 @@ class _Nodes:
 
     def answer(self, state: State) -> _Update:
         with self._trace.step("answer") as note:
-            shown = select(
-                merge(state["rankings"], state["looked_up"]),
-                state["marked"],
-                self._config.limit,
-                self._config.store,
-            )
+            # Not selected again: a version set aside must not come back unjudged.
+            shown = state["judged"]
             drafted = self._draft(state, shown)
             note.summary = drafted.failure or (drafted.answer.action if drafted.answer else "")
             note.detail = {"passages": passage_detail(shown)}
@@ -349,6 +349,7 @@ class Agent:
             tried=(),
             marked=(),
             rejected=frozenset(),
+            judged=[],
             passages=[],
             sufficient=False,
             answer=None,

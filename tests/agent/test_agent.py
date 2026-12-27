@@ -1,6 +1,11 @@
+import json
+from datetime import date
+
+import pytest
 from agent_fakes import Articles, FakeRetriever, Scripted, answer, evidence, plan, scripted_llm
 
 from millesime.agent import agent, closed_book, single_pass
+from millesime.answer.answerer import FUTURE_SEVERAL_REASON
 
 QUESTION = "Quel était le taux de la taxe sur les jardins au 1er mars 2012 ?"
 COMPARE = "Comparez le taux de la taxe sur les jardins au 1er mars 2012 et au 1er mars 2016."
@@ -275,3 +280,51 @@ def test_an_unreadable_date_is_an_answer_not_shown_rather_than_a_question_back(t
         assert transport.stages() == ["dates", "dates"]
         assert outcome.cost_nanousd > 0
         assert [step.node for step in outcome.steps] == ["resolve_date"]
+
+
+def test_the_draft_reads_what_the_evidence_step_read_and_nothing_it_set_aside(tmp_path):
+    # Room for one passage: the first round shows the version of 900 and rejects it.
+    refusal = {"action": "refuse", "claims": [], "reason": "rien"}
+    system, _, transport = build(
+        tmp_path,
+        {
+            "plan": [plan()],
+            "evidence": [evidence(False, query="autre recherche"), evidence(True)],
+            "answer": [refusal],
+        },
+        passages=1,
+    )
+    outcome = system.run(QUESTION)
+
+    steps = {
+        step.node: step.detail["passages"] for step in outcome.steps if "passages" in step.detail
+    }
+    rounds = [s.detail["passages"] for s in outcome.steps if s.node == "judge_evidence"]
+    assert steps["answer"] == rounds[-1]
+    assert "OLD900" in json.dumps(rounds[0])
+    assert "OLD900" not in json.dumps(steps["answer"])
+    (drafted,) = [r for r in transport.sent if r.stage == "answer"]
+    old = Articles().version("OLD900")
+    assert old is not None
+    assert old.text not in drafted.prompt
+
+
+LATER = "Comparez le taux de la taxe sur les jardins au 1er mars 2012 et au 1er mars 2040."
+
+
+@pytest.mark.parametrize("system_under_test", [agent, single_pass])
+def test_a_comparison_past_the_horizon_is_refused_without_search_or_answer(
+    tmp_path, system_under_test
+):
+    system, retriever, transport = build(
+        tmp_path, {}, system=system_under_test, today=date(2026, 12, 27)
+    )
+
+    outcome = system.run(LATER)
+
+    assert outcome.answer is not None
+    assert (outcome.answer.action, outcome.answer.reason) == ("refuse", FUTURE_SEVERAL_REASON)
+    assert outcome.as_of.kind == "future"
+    assert len(outcome.as_of.dates) == 2
+    assert not retriever.calls
+    assert not transport.sent
