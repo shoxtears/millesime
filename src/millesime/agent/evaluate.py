@@ -144,7 +144,7 @@ def score_bench(
     if closed:
         texts = {q.question_id: q.prompt for q in questions}
         outcomes = {i: redact(_checked(o, texts[i], store)) for i, o in outcomes.items()}
-    facts = _facts(
+    facts = version_facts(
         store,
         [p.version_id for q in questions for p in q.propositions]
         + [
@@ -359,7 +359,7 @@ def _run_all(system: System, prompts: Sequence[str], *, sample: int, workers: in
             raise
 
 
-def _facts(store: Timelines, version_ids: Sequence[str]) -> dict[str, VersionFacts]:
+def version_facts(store: Timelines, version_ids: Sequence[str]) -> dict[str, VersionFacts]:
     """Versions the store does not know are left out: a claim that cites one is already wrong."""
     facts: dict[str, VersionFacts] = {}
     for version_id in dict.fromkeys(version_ids):

@@ -20,10 +20,7 @@ from typing import Literal
 import psycopg
 from pydantic import BaseModel, JsonValue, StrictBool, ValidationError
 
-from millesime.agent.evaluate import (
-    Timelines,
-    _facts,  # pyright: ignore[reportPrivateUsage]
-)
+from millesime.agent.evaluate import Timelines, version_facts
 from millesime.config import Settings
 from millesime.evals.cases import Condition, JudgeItem, ReasonCode, claims_to_judge
 from millesime.evals.judge import (
@@ -174,7 +171,7 @@ def candidates(
             cited += [
                 c.version_id for o in stored.outcomes.values() if o.answer for c in o.answer.claims
             ]
-            facts = _facts(store, cited)
+            facts = version_facts(store, cited)
             for question in case.questions:
                 answer = stored.outcomes[question.question_id].answer
                 if answer is None:

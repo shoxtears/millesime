@@ -366,7 +366,8 @@ def _judge(results: Results) -> str:
     value = "undefined" if kappa.value is None else f"{kappa.value:.2f}"
     return block(
         f"Agreement of the judge with labelled dev answers: {rate(agreement)}, "
-        f"{kappa.method}: {value}."
+        f"{kappa.method}: {value}. The sample is drawn with more hard cases than a run holds, "
+        "so agreement describes this sample."
     )
 
 

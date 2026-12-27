@@ -371,6 +371,7 @@ def test_kappa_of_one_single_class_is_null_and_the_report_says_undefined(root):
     block = RENDERERS["judge"](results)
     assert "a test script: undefined." in block
     assert "100.0% (4/4)" in block
+    assert "agreement describes this sample" in block
 
 
 def test_a_new_sheet_leaves_out_the_labelled_answers(root):
