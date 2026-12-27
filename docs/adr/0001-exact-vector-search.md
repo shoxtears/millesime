@@ -25,7 +25,7 @@ figures are in `reports/retrieval_dev.json`.
 | HNSW, 200, off | 0.331, 0.02 | 16.5 | 2.9 / 5.8 |
 | HNSW, 40, `relaxed_order` | 0.899, 0.70 | 50 | 12 / 33 |
 | HNSW, 100, `relaxed_order` | 0.904, 0.74 | 50 | 7 / 19 |
-| HNSW, 200, `relaxed_order` | 0.911, 0.74 | 50 | 7 / 17 |
+| HNSW, 200, `relaxed_order` | 0.910, 0.74 | 50 | 7 / 17 |
 
 ## Decision
 
