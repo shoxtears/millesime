@@ -9,7 +9,7 @@ services:
       POSTGRES_PASSWORD: millesime
       POSTGRES_DB: millesime
     ports:
-      - "127.0.0.1:5441:5432"
+      - "127.0.0.1:${MILLESIME_DB_PORT:-5441}:5432"
     volumes:
       # Postgres 18 images keep PGDATA in a versioned directory below this path.
       - db-data:/var/lib/postgresql
@@ -21,6 +21,49 @@ services:
       retries: 60
     mem_limit: 3g
 
+  # `make demo`, under its own project name so that it has a database of its own.
+  api:
+    profiles: ["demo"]
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    environment:
+      MILLESIME_DATABASE_URL: postgresql://millesime:millesime@db:5432/millesime
+      MILLESIME_API_MODE: recorded
+      MILLESIME_API_HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:${MILLESIME_API_PORT:-8100}:8100"
+    volumes:
+      - demo-corpus:/app/data/raw
+      - demo-cache:/app/.local
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8100/health')"]
+      # The first start downloads the corpus and builds the index before it answers.
+      start_period: 20m
+      start_interval: 2s
+      interval: 30s
+
+  web:
+    profiles: ["demo"]
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    environment:
+      API_URL: http://api:8100
+    ports:
+      - "127.0.0.1:${MILLESIME_WEB_PORT:-3100}:3100"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      start_period: 1m
+      start_interval: 1s
+      interval: 30s
+
   phoenix:
     image: arizephoenix/phoenix:latest@sha256:73fa68ce4f8351c7dd51a94c0bae78ddad7ee9a8808c26041e7c6a8a3f489bfc
     profiles: ["observability"]
@@ -30,3 +73,5 @@ services:
 
 volumes:
   db-data:
+  demo-corpus:
+  demo-cache:

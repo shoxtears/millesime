@@ -1,6 +1,6 @@
 -include Makefile.local
 
-.PHONY: setup data up down ingest index eligibility splits api mcp demo-record lint types test test-db report check-report eval-gate ci
+.PHONY: setup data up down ingest index eligibility splits api mcp demo-record demo demo-gif web web-types lint types test test-db report check-report eval-gate ci
 
 setup:
 	uv sync
@@ -37,6 +37,28 @@ mcp:
 # Paid calls. `make demo-record ARGS=--dry-run` projects the cost and sends nothing.
 demo-record:
 	uv run python -m millesime.demo.record $(ARGS)
+
+# The page on port 3100, against `make api`.
+web:
+	cd web && pnpm install --frozen-lockfile && NEXT_TELEMETRY_DISABLED=1 pnpm run dev
+
+# The page's types, from the OpenAPI schema of the API.
+web-types:
+	uv run python web/scripts/openapi.py web/openapi.json
+	cd web && pnpm run types
+
+# Needs Docker only: database, API in recorded mode and page, with volumes of their own.
+DEMO_PROJECT ?= millesime-demo
+demo:
+	docker compose -p $(DEMO_PROJECT) --profile demo up --build --wait
+	@echo "Millesime demo: http://localhost:$${MILLESIME_WEB_PORT:-3100}"
+	@echo "Stop it with: docker compose -p $(DEMO_PROJECT) --profile demo down"
+
+# Records the 60-second path to docs/media/demo.gif. Needs pnpm, ffmpeg, the database of
+# `make up ingest index` and the ports 3100 and 8100 free.
+demo-gif:
+	cd web && pnpm install --frozen-lockfile && pnpm exec playwright install chromium
+	cd web && NEXT_TELEMETRY_DISABLED=1 pnpm run gif
 
 # Results, figures and the generated blocks of README.md and docs/EVALUATION.md, from the runs
 # named in reports/confirmatory.json. No key, no model, no database.

@@ -1,0 +1,9 @@
+*
+!pyproject.toml
+!uv.lock
+!migrations
+!src
+!demo
+!reports
+!docker/prepare.py
+**/__pycache__
