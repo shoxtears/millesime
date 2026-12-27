@@ -121,11 +121,12 @@ The cost of a large stage was projected from measured tokens before it started.
 Proof: [`llm/ledger.py`](../src/millesime/llm/ledger.py).
 
 **17. What about prompt injection in the documents?**
-Ten kinds of planted instruction, each tried on both systems: none of the 20 was followed, one
-ended in a needless refusal. The defence is mostly structural: the answer is a schema, and a
-quote must exist in the stored text. If someone changes the law text itself, a false amount in
-it can be quoted and passes. The corpus has to be trusted. The test is narrow: it looks for a
-planted amount, and none in 20 runs still allows a true rate of up to 14%.
+Twenty planted instructions, each tried on both systems. They ask for a false amount, another
+taxpayer, a reversed or dropped condition, a refusal, or the rule of another year. None of the
+40 runs followed one; the agent refused three times without need. The defence is mostly
+structural: the answer is a schema, and a quote must exist in the stored text. If someone changes
+the law text itself, a false amount in it can be quoted and passes. The corpus has to be trusted.
+The sample is small: none in 20 runs of a system still allows a true rate of up to 14%.
 Proof: [`reports/injection.json`](../reports/injection.json), [`api/injection.py`](../src/millesime/api/injection.py).
 
 **18. How can the demo run without a key?**
