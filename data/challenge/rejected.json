@@ -1,0 +1,7 @@
+[
+  {"kind": "exception", "rank": 14, "article": "1406 bis", "reason": "Its NOTA applies the text only to taxes from 2027, while article 232, still in force in 2026, gives 34 %."},
+  {"kind": "exception", "rank": 11, "article": "244 quater I", "reason": "Section VI adds 10 points for small and medium companies, and the question does not say the size."},
+  {"kind": "exception", "rank": 13, "article": "89", "reason": "Section III raises the amounts every year and does not say whether running leases are covered."},
+  {"kind": "false_premise", "rank": 3, "article": "1740 quinquies", "reason": "The rule moved on the same day to article 1757, which gives the same 20 %, so a refusal is not the only right answer."},
+  {"kind": "false_premise", "rank": 1, "article": "317", "reason": "The question also asks whether the client still has the benefit, and no gold statement answers that."}
+]

@@ -5,6 +5,10 @@
 wording where only the wording failed. `check` does the same, from the records, then has two
 readers of two vendors answer without seeing the gold, and keeps a case when both agree and a
 reading that takes the shortcut comes out elsewhere. Only a full `check` writes the dataset.
+
+`data/challenge/rejected.json` lists candidates that a later review turned down: kind and rank,
+as in the headings of read.txt, with the first article as a guard. `check` drops them after the
+readers, so that the next candidates that passed take their places.
 """
 
 import argparse
@@ -12,12 +16,12 @@ import json
 import math
 import uuid
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, JsonValue, TypeAdapter, ValidationError
+from pydantic import BaseModel, ConfigDict, JsonValue, TypeAdapter, ValidationError
 
 from millesime.bench.codex_cli import ITEMS_PER_RUN, CodexClient, CodexItem
 from millesime.bench.masking import ask_claude, build_codex, build_llm, projected_cost
@@ -43,6 +47,7 @@ WRITER = "claude-opus-5-6"
 READER = "claude-sonnet-5-6"
 DATA_DIR = Path("data/challenge")
 REPORT_PATH = Path("reports/challenge_validation.json")
+REJECTED_PATH = DATA_DIR / "rejected.json"
 Part = Literal["dev", "eval"]
 # Cases of each kind. The evaluation part is filled first: dev only shows the pipeline runs.
 QUOTAS: dict[Part, dict[Kind, int]] = {
@@ -66,6 +71,8 @@ _SHORTCUTS: dict[Kind, str] = {
     "exception": "Apply the general rule and pay no heed to any exception.",
     "false_premise": "Take every fact the question states as true, and answer from it.",
 }
+# The faults of a case whose draft had passed the program.
+_AFTER_DRAFT = ("disagrees", "shortcut_gives_the_same", "rejected_in_review")
 _PROBLEMS = {
     "question_length": "The question was too long or had more than three sentences.",
     "ended_article_not_named": "The question did not name the ended article by its number.",
@@ -124,6 +131,18 @@ _SHORTER_SCHEMA = _object(value=_TEXT, unit=_TEXT, quote=_TEXT)
 
 class CostLimit(RuntimeError):
     pass
+
+
+class Rejection(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    kind: Kind
+    rank: int
+    article: str
+    reason: str
+
+
+Ranked = tuple[Kind, int]
 
 
 @dataclass
@@ -372,6 +391,7 @@ def build(
     codex: CodexClient | None,
     records: RecordStore,
     *,
+    rejected: Collection[Ranked] = (),
     limit_usd: float,
     poll_seconds: float = 30,
 ) -> Built:
@@ -383,6 +403,10 @@ def build(
     disagreed = 0
     if codex is not None:
         disagreed = _check(cases, corpus, llm, codex, budget, poll_seconds)
+        # After the readers, so that no request changes and stored replies serve again.
+        for case in cases:
+            if not case.fault and (case.candidate.kind, case.candidate.rank) in rejected:
+                case.fault = "rejected_in_review"
         _assign(cases)
 
     kept: dict[Part, list[BenchCase]] = {}
@@ -399,7 +423,9 @@ def build(
         of = [c for c in cases if c.candidate.kind == kind]
         counts: dict[str, JsonValue] = {
             "candidates": len(of),
-            "drafts": sum(not c.fault or c.fault.endswith(("disagrees", "same")) for c in of),
+            "drafts": sum(
+                not c.fault or c.fault.endswith(("disagrees", "same", "review")) for c in of
+            ),
         }
         if codex is not None:
             passed = sum(not c.fault for c in of)
@@ -521,6 +547,20 @@ def load_candidates(path: Path, limit: int | None) -> list[Candidate]:
     return every[:limit]
 
 
+def load_rejected(path: Path, candidates: Sequence[Candidate]) -> frozenset[Ranked]:
+    """Refuses a list that no longer fits the candidates, before anything is paid for."""
+    if not path.exists() or not (content := path.read_bytes().strip()):
+        return frozenset()
+    articles = {(c.kind, c.rank): c.passages[0].num for c in candidates}
+    listed = TypeAdapter(list[Rejection]).validate_json(content)
+    for r in listed:
+        if (found := articles.get((r.kind, r.rank))) != r.article:
+            raise ValueError(
+                f"{path}: {r.kind} {r.rank} is article {found}, the list says {r.article}"
+            )
+    return frozenset((r.kind, r.rank) for r in listed)
+
+
 def dry_run(candidates: Sequence[Candidate], corpus: Corpus) -> list[str]:
     """Cost of every Claude stage: tokens from ten real prompts, three bytes a token.
 
@@ -598,7 +638,9 @@ def main() -> None:
     limit_usd: float | None = arguments.limit_usd
 
     settings = Settings.load()
-    candidates = load_candidates(candidates_path(settings), limit)
+    every = load_candidates(candidates_path(settings), None)
+    rejected = load_rejected(REJECTED_PATH, every)
+    candidates = every[:limit]
     if arguments.dry_run:
         for line in dry_run(candidates, Corpus(load_versions(settings.data_dir))):
             print(line)
@@ -613,7 +655,9 @@ def main() -> None:
     llm = build_llm(settings, replies, live=True)
     corpus = Corpus(load_versions(settings.data_dir))
     try:
-        built = build(candidates, corpus, llm, codex, records, limit_usd=limit_usd)
+        built = build(
+            candidates, corpus, llm, codex, records, rejected=rejected, limit_usd=limit_usd
+        )
     except CostLimit as error:
         raise SystemExit(str(error)) from None
     publish(built, settings, limit=limit, checked=checked)

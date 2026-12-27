@@ -12,10 +12,12 @@ from millesime.challenge.build import (
     READER,
     WRITER,
     CostLimit,
+    Ranked,
     build,
     destinations,
     dry_run,
     load_candidates,
+    load_rejected,
     publish,
     writer_request,
 )
@@ -353,3 +355,62 @@ def test_candidates_are_read_in_order_up_to_the_limit(tmp_path):
 
     assert load_candidates(path, None) == [one, other]
     assert load_candidates(path, 1) == [one]
+
+
+def several(tmp_path: Path, rejected: frozenset[Ranked] = frozenset()):
+    """Fourteen candidates that all pass, one more than the evaluation part takes."""
+    records = RecordStore(tmp_path / "records.sqlite", None)
+    llm = LLM(
+        mode="live",
+        ledger=SpendLedger(tmp_path / "spend.sqlite"),
+        records=records,
+        transport=FakeTransport(replies()),
+    )
+    codex = CodexClient(RecordStore(tmp_path / "codex.sqlite", None), gpt(100))
+    one = candidate()
+    return build(
+        [one.model_copy(update={"rank": rank}) for rank in range(1, 15)],
+        corpus(),
+        llm,
+        codex,
+        records,
+        rejected=rejected,
+        limit_usd=50.0,
+        poll_seconds=0,
+    )
+
+
+def test_a_rejected_candidate_is_replaced_by_the_next_that_passed(tmp_path):
+    before = several(tmp_path)
+    after = several(tmp_path, frozenset({("exception", 2)}))
+
+    assert [len(before.cases[p]) for p in ("eval", "dev")] == [12, 2]
+    assert [len(after.cases[p]) for p in ("eval", "dev")] == [12, 1]
+    assert after.counts["dropped"] == {"rejected_in_review": 1}
+    assert after.counts["drafts"] == before.counts["drafts"]
+    assert "article 1 (CGI): dropped: rejected_in_review" in after.reading
+    assert "== exception 13, article 1 (CGI): kept: eval" in after.reading
+
+
+def rejection(article: str) -> str:
+    return json.dumps([{"kind": "exception", "rank": 1, "article": article, "reason": "Two."}])
+
+
+def test_a_list_that_names_another_article_is_refused(tmp_path):
+    path = tmp_path / "rejected.json"
+    one = candidate().model_copy(update={"rank": 1})
+    path.write_text(rejection(one.passages[0].num), "utf-8")
+    assert load_rejected(path, [one]) == {("exception", 1)}
+
+    path.write_text(rejection("999"), "utf-8")
+    with pytest.raises(ValueError, match="999"):
+        load_rejected(path, [one])
+
+
+@pytest.mark.parametrize("content", [None, "", "[]"])
+def test_an_empty_or_missing_list_rejects_nothing(tmp_path, content):
+    path = tmp_path / "rejected.json"
+    if content is not None:
+        path.write_text(content, "utf-8")
+
+    assert not load_rejected(path, [candidate()])
