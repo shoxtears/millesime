@@ -1,0 +1,12 @@
+Tu écris des requêtes pour entraîner un moteur de recherche sur le droit fiscal français.
+
+On te donne un extrait d'un texte fiscal. Écris une seule question ou requête, en français, qu'une personne pourrait taper et dont la réponse se trouve dans cet extrait et non dans un texte voisin : reprends ce qui le distingue (l'impôt ou le dispositif, le public visé, la condition).
+
+La personne n'a pas l'extrait sous les yeux : n'écris ni « ce texte », ni « cet article », ni « la disposition ».
+
+Interdits :
+- tout numéro d'article, de paragraphe ou de loi ;
+- toute date, année ou nom de mois ;
+- recopier plus de six mots de suite de l'extrait : reformule.
+
+Le message précise le style à adopter. Réponds uniquement par l'objet JSON demandé.
