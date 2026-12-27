@@ -1,7 +1,9 @@
+import hashlib
 import json
 import subprocess
 from datetime import date
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -11,9 +13,16 @@ from millesime.evals.confirmatory import (
     add_listed,
     listed,
 )
-from millesime.evals.runs import MaskedQuestion
+from millesime.evals.runs import MaskedQuestion, RunManifest
 from millesime.quantities import Unit
-from millesime.retrieval.evaluate import closed_queries, closed_run_id
+from millesime.retrieval.candidates import Connection
+from millesime.retrieval.evaluate import (
+    _record,
+    closed_queries,
+    closed_run_id,
+    open_datasets,
+    repository_state,
+)
 from millesime.schema import BenchCase, GoldProposition, GoldQuestion
 
 BM25 = RetrievalConfiguration(arm="bm25", embedder=None, reranker=None)
@@ -143,3 +152,46 @@ def test_the_list_keeps_the_entries_of_both_programs(repo):
     assert listed("retrieval", root=repo) == [BM25.model_dump(mode="json")]
     assert listed("configurations", root=repo)[0] == {"system": "agent"}
     assert len(listed("configurations", root=repo)) == 2
+
+
+@pytest.mark.parametrize("split", ["test", "fiscalqa_masked"])
+def test_a_record_names_the_committed_state_and_the_file_it_read(repo, split):
+    add_listed("retrieval", BM25, root=repo)
+    commit(repo)
+    state = repository_state(repo)
+    read = (repo / "data" / "bench" / f"{split}.jsonl").read_bytes()
+    # A lexical arm needs no vectors, hence no database here.
+    (dataset,) = open_datasets(
+        cast("Connection", None), split, [(BM25, None)], "final", repo, root=repo
+    )
+    # What the run itself writes does not count against the tree.
+    (repo / "reports").mkdir()
+    (repo / "reports" / "retrieval_dev.json").write_text("{}")
+    rankings = {(q.question_id, q.on): [] for q in dataset.queries}
+
+    run_id = _record(
+        dataset,
+        "bm25",
+        (),
+        "",
+        rankings,
+        {"p50": 0.1, "p95": 0.2},
+        configuration=BM25,
+        state=state,
+        root=repo,
+    )
+
+    content = (repo / "runs" / run_id / "manifest.json").read_text()
+    manifest = RunManifest.model_validate_json(content)
+    assert manifest.dataset_sha256 == {f"{split}.jsonl": hashlib.sha256(read).hexdigest()}
+    assert (manifest.git_commit, manifest.git_dirty) == (state.commit, False)
+
+
+@pytest.mark.parametrize(
+    "path", ["pyproject.toml", "data/bench/dev.jsonl", "src/module.py", "data/confirmatory.json"]
+)
+def test_an_uncommitted_file_makes_the_tree_dirty(repo, path):
+    (repo / path).parent.mkdir(parents=True, exist_ok=True)
+    (repo / path).write_text("x")
+
+    assert repository_state(repo).dirty

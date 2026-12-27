@@ -45,6 +45,7 @@ from millesime.index.spec import SPECS, EmbedderSpec
 from millesime.quantities import Unit
 from millesime.retrieval.arms import ARMS
 from millesime.retrieval.cache import CachedRetriever, cached
+from millesime.retrieval.candidates import Connection, MissingVectors, require_vectors
 from millesime.retrieval.hits import Retriever
 from millesime.retrieval.rerank import CrossEncoderReranker, Reranker
 from millesime.schema import BenchCase, GoldProposition, GoldQuestion
@@ -179,16 +180,61 @@ class _Dataset:
     name: str
     queries: list[Query]
     source: Path
+    sha256: str | None = None
+    """Of `source` as it was read; a record takes it from the file when it is not given."""
 
 
-def _datasets(split: str, data_dir: Path) -> list[_Dataset]:
-    datasets = [
-        _Dataset("fiscalqa_original", fiscalqa_queries(data_dir), data_dir / QUESTIONS_PATH)
-    ]
-    cases = Path(f"data/bench/{split}.jsonl")
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+@dataclass(frozen=True, slots=True)
+class RepositoryState:
+    commit: str
+    dirty: bool
+
+
+def repository_state(root: Path = Path(".")) -> RepositoryState:
+    """What a run record names. `runs/` and `reports/` are what runs write themselves."""
+    changed = _git(root, "status", "--porcelain", "--", ".", ":(exclude)runs", ":(exclude)reports")
+    return RepositoryState(commit=_git(root, "rev-parse", "HEAD"), dirty=bool(changed))
+
+
+def _datasets(split: str, data_dir: Path, root: Path) -> list[_Dataset]:
+    questions = data_dir / QUESTIONS_PATH
+    queries = fiscalqa_queries(data_dir)
+    datasets = [_Dataset("fiscalqa_original", queries, questions, _sha256(questions))]
+    cases = root / "data" / "bench" / f"{split}.jsonl"
     if cases.exists():
-        datasets.append(_Dataset(split, dev_queries(load_split(split)), cases))
+        read = _sha256(cases)
+        datasets.append(_Dataset(split, dev_queries(load_split(split, root=root)), cases, read))
     return datasets
+
+
+def _git(root: Path, *arguments: str) -> str:
+    command = ["git", "-C", str(root), *arguments]
+    return subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def open_datasets(
+    conn: Connection,
+    split: str,
+    runs: Sequence[tuple[RetrievalConfiguration, str | None]],
+    reason: str | None,
+    data_dir: Path,
+    *,
+    root: Path = Path("."),
+) -> list[_Dataset]:
+    """The sets of an invocation. Every arm is checked for vectors before any set is read."""
+    for configuration, name in runs:
+        if configuration.embedder is not None:
+            model = name or configuration.embedder.rsplit("@", 1)[0]
+            require_vectors(conn, configuration.embedder, model)
+    if split not in _CLOSED:
+        return _datasets(split, data_dir, root)
+    queries = closed_queries(split, [c for c, _ in runs], reason, root=root)
+    source = root / "data" / "bench" / f"{split}.jsonl"
+    return [_Dataset(split, queries, source, _sha256(source))]
 
 
 def configurations(
@@ -199,6 +245,10 @@ def configurations(
     for arm in arms:
         for name in [None] if arm in _WITHOUT_EMBEDDER else embedders:
             key = None
+            if arm.endswith("+tuned") and (name in SPECS or not Path(str(name)).is_dir()):
+                raise ValueError(
+                    f"the arm {arm!r} needs a local model directory in --embedders, not {name!r}"
+                )
             if name is not None:
                 key = (SPECS.get(name) or EmbedderSpec(name=name, revision=None)).key
             reranker = CrossEncoderReranker.key if "rerank" in arm else None
@@ -241,11 +291,6 @@ def closed_queries(
     ]
 
 
-def _git(*arguments: str) -> str:
-    command = ["git", *arguments]
-    return subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
-
-
 def _record(
     dataset: _Dataset,
     arm: str,
@@ -255,8 +300,11 @@ def _record(
     timing: dict[str, float],
     *,
     configuration: RetrievalConfiguration | None = None,
+    state: RepositoryState | None = None,
+    root: Path = Path("."),
 ) -> str:
     """`configuration` names the run of a closed set."""
+    state = state or repository_state(root)
     now = datetime.now(UTC)
     moment = f"{now:%Y%m%dT%H%M%S}"
     slug = "-".join(m.split("/")[-1].split("@")[0] for m in models) or "no-model"
@@ -268,11 +316,9 @@ def _record(
     manifest = RunManifest(
         run_id=run_id,
         created_at=now,
-        git_commit=_git("rev-parse", "HEAD"),
-        git_dirty=bool(_git("status", "--porcelain", "--", "src", "migrations")),
-        dataset_sha256={
-            dataset.source.name: hashlib.sha256(dataset.source.read_bytes()).hexdigest()
-        },
+        git_commit=state.commit,
+        git_dirty=state.dirty,
+        dataset_sha256={dataset.source.name: dataset.sha256 or _sha256(dataset.source)},
         arm=arm,
         model_ids=models,
         prompts_hash=hashlib.sha256(templates.encode()).hexdigest(),
@@ -292,7 +338,7 @@ def _record(
         }
         for query in dataset.queries
     ]
-    write_run(manifest, items)
+    write_run(manifest, items, root=root)
     return manifest.run_id
 
 
@@ -316,7 +362,10 @@ def main() -> None:
         help=f"add these arms to {CONFIRMATORY_PATH} and stop",
     )
     arguments = parser.parse_args()
-    runs = configurations(arguments.arms, arguments.embedders)
+    try:
+        runs = configurations(arguments.arms, arguments.embedders)
+    except ValueError as error:
+        parser.error(str(error))
     if arguments.write_confirmatory:
         for configuration, _ in runs:
             state = "added to" if add_listed("retrieval", configuration) else "already in"
@@ -325,19 +374,18 @@ def main() -> None:
     settings = Settings.load()
     split: str = arguments.split
     closed = split in _CLOSED
-    if closed:
-        try:
-            queries = closed_queries(split, [c for c, _ in runs], arguments.reason)
-        except Refused as refusal:
-            raise SystemExit(f"refused: {refusal}") from None
-        datasets = [_Dataset(split, queries, Path(f"data/bench/{split}.jsonl"))]
-    else:
-        datasets = _datasets(split, settings.data_dir)
+    # Taken before the work: a commit made while it runs is not what it ran.
+    state = repository_state()
     count: int = arguments.latency_queries
     reranker: Reranker | None = None
     embedders: dict[str, Embedder] = {}
 
     with psycopg.connect(settings.database_url, autocommit=True) as conn:
+        try:
+            datasets = open_datasets(conn, split, runs, arguments.reason, settings.data_dir)
+        except (Refused, MissingVectors) as refusal:
+            raise SystemExit(f"refused: {refusal}") from None
+        vector_digests: dict[str, str] = {}
         for configuration, name in runs:
             if name is not None and name not in embedders:
                 embedders[name] = load_embedder(name)
@@ -351,6 +399,7 @@ def main() -> None:
                 reranker=reranker,
                 today=settings.today,
                 refresh=arguments.refresh,
+                vector_digests=vector_digests,
             )
             retriever.warm_up(
                 [(q.prompt, q.on) for q in datasets[0].queries[:_WARM_UP]], max(_CUTS)
@@ -374,6 +423,7 @@ def main() -> None:
                     rankings,
                     timing,
                     configuration=configuration,
+                    state=state,
                 )
                 if closed:
                     # Nothing to tune on leaves a confirmatory run.

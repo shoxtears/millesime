@@ -77,6 +77,35 @@ class Passage:
     valid_to: date | None
 
 
+class MissingVectors(ValueError):
+    """An arm would search fewer chunks than the others, and its recall would say so."""
+
+
+def require_vectors(conn: Connection, key: str, model: str) -> None:
+    """Every chunk in use must have a vector under `key`; `model` is what `index.embed` takes."""
+    row = conn.execute(
+        "SELECT count(DISTINCT cv.hash), count(DISTINCT e.hash) FROM chunk_version cv "
+        "LEFT JOIN chunk_embedding e ON e.model = %s AND e.hash = cv.hash",
+        [key],
+    ).fetchone()
+    needed, present = (0, 0) if row is None else (int(row[0]), int(row[1]))
+    if needed == 0 or present < needed:
+        raise MissingVectors(
+            f"vectors of {key}: {present} of {needed} chunks have one. Fill the gap with "
+            f"`uv run python -m millesime.index.embed {model}`"
+        )
+
+
+def vector_digest(conn: Connection, key: str) -> str:
+    """Over every vector stored under `key` with the chunk it belongs to; seconds on the corpus."""
+    row = conn.execute(
+        "SELECT md5(string_agg(encode(hash, 'hex') || md5(halfvec_send(embedding)), ',' "
+        "ORDER BY hash)) FROM chunk_embedding WHERE model = %s",
+        [key],
+    ).fetchone()
+    return str(row[0] if row else None)
+
+
 def dense_chunks(
     conn: Connection, model: str, vector: np.ndarray, on: date, limit: int
 ) -> list[tuple[bytes, float]]:

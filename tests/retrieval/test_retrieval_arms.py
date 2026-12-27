@@ -18,12 +18,16 @@ from psycopg.rows import TupleRow
 
 from millesime.agent.trace import Trace
 from millesime.data.corpus import RawVersion
+from millesime.evals.confirmatory import RetrievalConfiguration
 from millesime.index.chunker import chunk_article
 from millesime.index.embed import embed_missing
+from millesime.index.spec import BGE_M3, EmbedderSpec
 from millesime.index.tables import replace_chunks, winning_versions
 from millesime.llm import LLM
-from millesime.retrieval import DATED_ARMS, Hit, build
+from millesime.retrieval import DATED_ARMS, Hit, build, cache
 from millesime.retrieval.cache import cached
+from millesime.retrieval.candidates import MissingVectors
+from millesime.retrieval.evaluate import configurations, open_datasets
 from millesime.store.ingest import ingest
 from millesime.store.migrate import migrate
 
@@ -454,3 +458,86 @@ def test_a_hit_carries_the_prefix_of_its_chunk_apart_from_its_text(corpus, tmp_p
             ).fetchone()
             assert (hit.context, hit.text) == row
             assert hit.context
+
+
+class Templated(FakeEmbedder):
+    """Says how it is fed, as the real wrapper does."""
+
+    def __init__(self, query_template: str) -> None:
+        self.spec = EmbedderSpec(name="test/fake", revision="0" * 40, query_template=query_template)
+
+
+def test_a_changed_template_never_returns_an_old_result(corpus, tmp_path):
+    reranker = Slow()
+    for template in ("{text}", "Query: {text}", "Query: {text}"):
+        stored(corpus, tmp_path, reranker, embedder=Templated(template)).search("jeux", ON, 5)
+
+    assert reranker.calls == 2
+
+
+def test_vectors_computed_again_never_return_an_old_result(corpus, tmp_path):
+    reranker = Slow()
+    stored(corpus, tmp_path, reranker).search("jeux", ON, 5)
+
+    with corpus.connection.transaction(force_rollback=True):
+        # Same chunks and counts, one vector replaced by another.
+        corpus.connection.execute(
+            "UPDATE chunk_embedding SET embedding = %s::halfvec WHERE hash = "
+            "(SELECT min(hash) FROM chunk_embedding)",
+            [str(corpus.embedder.encode_query("another").tolist())],
+        )
+        stored(corpus, tmp_path, reranker).search("jeux", ON, 5)
+
+    assert reranker.calls == 2
+
+
+def test_the_code_that_embeds_is_part_of_what_a_result_depends_on():
+    names = {f"{path.parent.name}/{path.name}" for path in cache.SOURCES}
+
+    assert {"index/spec.py", "index/model.py"} <= names
+
+
+@pytest.mark.parametrize("present", ["none", "some"])
+def test_an_arm_with_missing_vectors_is_refused_before_any_set_is_opened(corpus, tmp_path, present):
+    dense = RetrievalConfiguration(arm="dense", embedder=corpus.embedder.key, reranker=None)
+    total = corpus.connection.execute("SELECT count(DISTINCT hash) FROM chunk_version").fetchone()[
+        0
+    ]
+    with corpus.connection.transaction(force_rollback=True):
+        keep = "false" if present == "none" else "hash > (SELECT min(hash) FROM chunk_embedding)"
+        corpus.connection.execute(f"DELETE FROM chunk_embedding WHERE NOT ({keep})")
+        have = 0 if present == "none" else total - 1
+        message = f"{corpus.embedder.key}.*{have} of {total}.*millesime.index.embed test/fake"
+
+        with pytest.raises(MissingVectors, match=message):
+            open_datasets(
+                corpus.connection, "test", [(dense, None)], "final", tmp_path, root=tmp_path
+            )
+        with pytest.raises(MissingVectors, match=message):
+            stored(corpus, tmp_path, None, "hybrid")
+
+    # Nothing was read, so nothing was logged.
+    assert not (tmp_path / "runs").exists()
+
+
+@pytest.mark.parametrize("names", [[BGE_M3.name], ["no/such/folder"]])
+def test_a_tuned_arm_takes_a_local_model_only(names):
+    with pytest.raises(ValueError, match="local model directory"):
+        configurations(["hybrid+rerank+tuned"], names)
+
+
+def test_a_tuned_arm_is_listed_with_the_local_model(tmp_path):
+    (tmp_path / "model.safetensors").write_bytes(b"weights")
+
+    ((configuration, name),) = configurations(["hybrid+rerank+tuned"], [str(tmp_path)])
+
+    assert name == str(tmp_path)
+    assert configuration.embedder == EmbedderSpec(name=str(tmp_path), revision=None).key
+
+
+def test_a_tuned_arm_is_not_built_on_a_base_model(corpus, tmp_path):
+    base = FakeEmbedder()
+    base.key = BGE_M3.key
+
+    with pytest.raises(ValueError, match="local model directory"):
+        stored(corpus, tmp_path, FakeReranker(), "hybrid+rerank+tuned", embedder=base)

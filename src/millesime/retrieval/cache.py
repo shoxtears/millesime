@@ -21,9 +21,10 @@ from psycopg.rows import class_row
 from pydantic import BaseModel, TypeAdapter
 
 from millesime.index.embed import Embedder
+from millesime.index.spec import SPECS, EmbedderSpec
 from millesime.llm.sqlite import connect, create_database
 from millesime.retrieval.arms import build
-from millesime.retrieval.candidates import Connection
+from millesime.retrieval.candidates import Connection, require_vectors, vector_digest
 from millesime.retrieval.hits import DateRange, Hit, Retriever
 from millesime.retrieval.rerank import CrossEncoderReranker, Reranker
 
@@ -31,10 +32,19 @@ _SCHEMA = (
     "CREATE TABLE IF NOT EXISTS results (key TEXT PRIMARY KEY, seconds REAL NOT NULL, "
     "hits TEXT NOT NULL);"
 )
-# The code that decides what a search returns.
-_SOURCES = tuple(
-    Path(__file__).with_name(name)
-    for name in ("arms.py", "candidates.py", "fusion.py", "hits.py", "lookup.py", "rerank.py")
+# The code that decides what a search returns, the embedding of queries and documents included.
+SOURCES = tuple(
+    Path(__file__).parent / name
+    for name in (
+        "arms.py",
+        "candidates.py",
+        "fusion.py",
+        "hits.py",
+        "lookup.py",
+        "rerank.py",
+        "../index/spec.py",
+        "../index/model.py",
+    )
 )
 _thread = threading.local()
 
@@ -157,25 +167,43 @@ def cached(
     today: date,
     local_dir: Path | None = None,
     refresh: bool = False,
+    vector_digests: dict[str, str] | None = None,
 ) -> CachedRetriever:
-    """The arm `name` as `build` makes it, behind the cache at `path`."""
+    """The arm `name` as `build` makes it, behind the cache at `path`.
+
+    Refuses an embedder that lacks vectors. A process that builds several arms passes the same
+    `vector_digests`, so that the vectors of a model are read once.
+    """
+    models: list[str | None] = [None, None]
+    if embedder is not None and name not in ("regex-lookup", "bm25"):
+        if name.endswith("+tuned") and embedder.key in {spec.key for spec in SPECS.values()}:
+            raise ValueError(f"the arm {name!r} needs a local model directory, not {embedder.key}")
+        require_vectors(conn, embedder.key, embedder.key.rsplit("@", 1)[0])
+        digests = {} if vector_digests is None else vector_digests
+        if embedder.key not in digests:
+            digests[embedder.key] = vector_digest(conn, embedder.key)
+        models = [embedder.key, digests[embedder.key], *_templates(embedder)]
     if "rerank" in name and reranker is None:
         if local_dir is None:
             raise ValueError(f"the arm {name!r} needs a reranker or the folder to load it from")
         reranker = CrossEncoderReranker(local_dir)
     retriever = build(name, conn, embedder=embedder, reranker=reranker, today=today)
-    embeds = name not in ("regex-lookup", "bm25")
     return CachedRetriever(
         retriever,
         conn,
         path,
-        identity=(
-            embedder.key if embeds and embedder else None,
-            reranker.key if "rerank" in name and reranker else None,
-        ),
+        identity=(*models, reranker.key if "rerank" in name and reranker else None),
         fixed_date=today if name == "static-dense" else None,
         refresh=refresh,
     )
+
+
+def _templates(embedder: Embedder) -> list[str]:
+    """How the model is fed, when it says: a test double may not."""
+    spec: object = getattr(embedder, "spec", None)
+    if not isinstance(spec, EmbedderSpec):
+        return []
+    return [spec.query_template, spec.document_template, spec.padding_side]
 
 
 @dataclass(frozen=True, slots=True)
@@ -227,13 +255,11 @@ def _read_back(conn: Connection, stored: Sequence[_Stored]) -> list[Hit]:
 
 
 def _corpus_digest(conn: Connection) -> str:
-    """The store, the chunks, the vectors present and the index definitions."""
+    """The store, the chunks and the index definitions."""
     row = conn.execute(
         "SELECT (SELECT sha256 FROM corpus_state), "
         "(SELECT md5(string_agg(version_id || ':' || position || ':' || encode(hash, 'hex'), ',' "
         "ORDER BY version_id, position)) FROM chunk_version), "
-        "(SELECT string_agg(model || ':' || n, ',' ORDER BY model) FROM "
-        "(SELECT model, count(*) AS n FROM chunk_embedding GROUP BY model) AS per_model), "
         "pg_get_indexdef(to_regclass('chunk_bm25')), "
         "(SELECT string_agg(extname || extversion, ',' ORDER BY extname) FROM pg_extension)"
     ).fetchone()
@@ -242,6 +268,6 @@ def _corpus_digest(conn: Connection) -> str:
 
 def _code_digest() -> str:
     digest = hashlib.sha256()
-    for source in _SOURCES:
+    for source in SOURCES:
         digest.update(hashlib.sha256(source.read_bytes()).digest())
     return digest.hexdigest()
