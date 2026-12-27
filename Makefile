@@ -50,6 +50,7 @@ web-types:
 # Needs Docker only: database, API in recorded mode and page, with volumes of their own.
 DEMO_PROJECT ?= millesime-demo
 demo:
+	@sh docker/check-ports.sh $(DEMO_PROJECT)
 	docker compose -p $(DEMO_PROJECT) --profile demo up --build --wait
 	@echo "Millesime demo: http://localhost:$${MILLESIME_WEB_PORT:-3100}"
 	@echo "Stop it with: docker compose -p $(DEMO_PROJECT) --profile demo down"
