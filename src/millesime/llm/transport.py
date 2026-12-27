@@ -1,7 +1,6 @@
 """The only module that talks to the Anthropic SDK."""
 
-from collections.abc import Generator, Iterable, Iterator, Mapping
-from contextlib import contextmanager
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
@@ -70,51 +69,57 @@ class AnthropicTransport:
         )
 
     def send(self, request: LLMRequest, *, timeout: float) -> RawReply:
-        with self._translated_errors():
-            message = self._client.messages.create(**_params(request), timeout=timeout)
-        return _reply(message)
+        return _reply(
+            self._call(lambda: self._client.messages.create(**_params(request), timeout=timeout))
+        )
 
     def submit_batch(self, requests: Mapping[str, LLMRequest]) -> str:
-        with self._translated_errors():
-            batch = self._client.messages.batches.create(
+        batch = self._call(
+            lambda: self._client.messages.batches.create(
                 requests=[
                     {"custom_id": custom_id, "params": _params(request)}
                     for custom_id, request in requests.items()
                 ]
             )
+        )
         return batch.id
 
     def batch_ended(self, batch_id: str) -> bool:
         client = self._client.with_options(max_retries=_FREE_RETRIES)
-        with self._translated_errors():
-            return client.messages.batches.retrieve(batch_id).processing_status == "ended"
+        batch = self._call(lambda: client.messages.batches.retrieve(batch_id))
+        return batch.processing_status == "ended"
 
     def batch_results(self, batch_id: str) -> Iterator[BatchItem]:
         client = self._client.with_options(max_retries=_FREE_RETRIES)
-        with self._translated_errors():
-            for line in client.messages.batches.results(batch_id):
-                result = line.result
-                if result.type == "succeeded":
-                    yield BatchItem(line.custom_id, _reply(result.message), None)
-                elif result.type == "errored":
-                    reason = self._redact(result.error.error.message)
-                    yield BatchItem(line.custom_id, None, f"errored: {reason}")
-                else:
-                    yield BatchItem(line.custom_id, None, result.type)
+        lines = self._call(lambda: iter(client.messages.batches.results(batch_id)))
+        while (line := self._call(lambda: next(lines, None))) is not None:
+            result = line.result
+            if result.type == "succeeded":
+                yield BatchItem(line.custom_id, _reply(result.message), None)
+            elif result.type == "errored":
+                reason = self._redact(result.error.error.message)
+                yield BatchItem(line.custom_id, None, f"errored: {reason}")
+            else:
+                yield BatchItem(line.custom_id, None, result.type)
 
-    @contextmanager
-    def _translated_errors(self) -> Generator[None]:
-        """Raise our errors, without the SDK exception chain that holds the request headers."""
+    def _call[T](self, operation: Callable[[], T]) -> T:
+        """Run an SDK call and raise our errors in place of the SDK's.
+
+        The SDK exception holds the request headers, key included. Ours is raised after the
+        `except` block has ended, so that neither `__cause__` nor `__context__` leads to it.
+        """
         try:
-            yield
+            return operation()
         except anthropic.APIStatusError as error:
             status, message = error.status_code, self._redact(error.message)
             if status == 429 or status >= 500:
                 retry_after = _seconds(error.response.headers.get("retry-after"))
-                raise RetryableStatus(status, message, retry_after=retry_after) from None
-            raise RequestRejected(status, message) from None
+                failure = RetryableStatus(status, message, retry_after=retry_after)
+            else:
+                failure = RequestRejected(status, message)
         except anthropic.APIConnectionError as error:
-            raise OutcomeUnknown(self._redact(error.message)) from None
+            failure = OutcomeUnknown(self._redact(error.message))
+        raise failure from None
 
     def _redact(self, text: str) -> str:
         return text.replace(self._key.get_secret_value(), "[redacted]")

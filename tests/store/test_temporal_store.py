@@ -9,6 +9,7 @@ from psycopg import sql
 
 from millesime.config import Settings
 from millesime.data.corpus import load_questions, load_versions
+from millesime.store import ingest as ingest_module
 from millesime.store.ingest import ingest
 from millesime.store.migrate import migrate
 from millesime.store.query import Store, snapshot
@@ -185,10 +186,10 @@ def test_overlap_is_rejected_by_the_database(ingested):
         connection.execute(insert)
 
 
-def test_ingest_rewrites_the_store_only_when_the_corpus_differs():
+def test_ingest_rewrites_the_store_only_when_the_corpus_differs(test_database):
     versions = load_versions(Settings.load().data_dir)
     sample = [v for v in versions if v.cid == ANNEX_ARTICLE]
-    with psycopg.connect(Settings.load().database_url) as connection:
+    with psycopg.connect(test_database) as connection:
         connection.execute("CREATE SCHEMA ingest_test")
         connection.execute("SET LOCAL search_path TO ingest_test, public")
         migrate(connection)
@@ -208,3 +209,34 @@ def test_ingest_rewrites_the_store_only_when_the_corpus_differs():
         connection.rollback()
 
     assert (unchanged, changed, stored) == ((1,), (0,), (len(sample) - 1,))
+
+
+def test_a_change_to_the_code_that_shapes_the_rows_rewrites_the_store(
+    test_database, monkeypatch, tmp_path
+):
+    assert {path.name for path in ingest_module.SHAPING_SOURCES} == {"ingest.py", "intervals.py"}
+    assert all(path.is_file() for path in ingest_module.SHAPING_SOURCES)
+    source = tmp_path / "rules.py"
+    source.write_text("latest start wins")
+    monkeypatch.setattr(ingest_module, "SHAPING_SOURCES", (source,))
+    sample = [v for v in load_versions(Settings.load().data_dir) if v.cid == ANNEX_ARTICLE]
+    with psycopg.connect(test_database) as connection:
+        connection.execute("CREATE SCHEMA ingest_test")
+        connection.execute("SET LOCAL search_path TO ingest_test, public")
+        migrate(connection)
+        ingest(connection, sample)
+        connection.execute("INSERT INTO chunk (hash, prefix, body) VALUES ('\\x00', 'p', 'b')")
+        connection.execute(
+            "INSERT INTO chunk_version SELECT version_id, 0, '\\x00', '' "
+            "FROM version_interval LIMIT 1"
+        )
+        count = "SELECT count(*) FROM chunk_version"
+
+        ingest(connection, sample)
+        unchanged = connection.execute(count).fetchone()
+        source.write_text("highest version wins")
+        ingest(connection, sample)
+        changed = connection.execute(count).fetchone()
+        connection.rollback()
+
+    assert (unchanged, changed) == ((1,), (0,))

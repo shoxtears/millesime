@@ -50,8 +50,8 @@ class IngestedStore:
 
 
 @pytest.fixture(scope="session")
-def ingested():
-    """The whole corpus, ingested once into the test database."""
+def test_database() -> str:
+    """The URL of the test database, created on first use. Tests write nowhere else."""
     settings = Settings.load()
     name = conninfo_to_dict(settings.test_database_url)["dbname"]
     with psycopg.connect(settings.database_url, autocommit=True) as server:
@@ -60,6 +60,13 @@ def ingested():
             is None
         ):
             server.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(str(name))))
-    with psycopg.connect(settings.test_database_url, autocommit=True) as connection:
+    return settings.test_database_url
+
+
+@pytest.fixture(scope="session")
+def ingested(test_database):
+    """The whole corpus, ingested once into the test database."""
+    with psycopg.connect(test_database, autocommit=True) as connection:
         migrate(connection)
-        yield IngestedStore(connection, ingest(connection, load_versions(settings.data_dir)))
+        versions = load_versions(Settings.load().data_dir)
+        yield IngestedStore(connection, ingest(connection, versions))

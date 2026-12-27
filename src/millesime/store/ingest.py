@@ -5,6 +5,7 @@ import json
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import astuple, dataclass
+from pathlib import Path
 
 import psycopg
 from psycopg.rows import TupleRow
@@ -14,6 +15,10 @@ from millesime.config import Settings
 from millesime.data.corpus import RawVersion, load_versions
 from millesime.store.intervals import Interval, quarantine_reason, resolve_intervals
 from millesime.store.migrate import migrate
+
+# The code that shapes the stored rows. The input alone does not tell whether the store is
+# current: a changed column or rule has to rewrite it.
+SHAPING_SOURCES: tuple[Path, ...] = (Path(__file__), Path(__file__).with_name("intervals.py"))
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,8 +62,10 @@ def ingest(conn: psycopg.Connection[TupleRow], versions: Sequence[RawVersion]) -
 def _content_hash(
     versions: Sequence[RawVersion], intervals: Sequence[Interval], reasons: Mapping[str, str]
 ) -> str:
-    """Over everything a rewrite would store, so that a change of the rules counts too."""
+    """Over everything a rewrite would store and the code that stores it."""
     digest = hashlib.sha256()
+    for source in SHAPING_SOURCES:
+        digest.update(hashlib.sha256(source.read_bytes()).digest())
     rows = sorted(versions, key=lambda v: (v.cid, v.version_id))
     for part in (*map(astuple, rows), *map(astuple, intervals), *sorted(reasons.items())):
         digest.update(json.dumps(part, default=str).encode())

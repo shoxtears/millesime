@@ -3,15 +3,26 @@
 A program decides amount, unit, date, version and quote. Whether a condition agrees with gold
 and whether the text supports a claim is left to a judge: `claims_to_judge` says which claims,
 and scoring takes the verdicts.
+
+The text of a version, here and in gold span offsets, is its canonical text
+(`millesime.article_text.article_text`, `ArticleVersion.text`), never the upstream plain
+text: that one differs in spaces and table cells, so a correct quote would not be found in it.
 """
 
 from collections.abc import Mapping, Sequence
+from datetime import date
 from enum import StrEnum
 from typing import Literal
 
 from pydantic import BaseModel
 
-from millesime.quantities import Quantity, normalise, parse_quantity, same_quantity
+from millesime.quantities import (
+    Quantity,
+    find_quantities,
+    normalise,
+    parse_quantity,
+    same_quantity,
+)
 from millesime.schema import Answer, BenchCase, Category, Claim, GoldProposition, GoldQuestion
 
 Condition = Literal["consistent", "missing", "contradicts"]
@@ -24,8 +35,10 @@ class ReasonCode(StrEnum):
     WRONG_VERSION = "wrong_version"
     WRONG_QUANTITY = "wrong_quantity"
     WRONG_UNIT = "wrong_unit"
+    UNREADABLE_AMOUNT = "unreadable_amount"
     QUOTE_NOT_IN_VERSION = "quote_not_in_version"
     QUOTE_OUTSIDE_SPAN = "quote_outside_span"
+    QUOTE_WITHOUT_AMOUNT = "quote_without_amount"
     CONDITION_CONTRADICTS = "condition_contradicts"
     CONDITION_MISSING = "condition_missing"
     UNSUPPORTED = "unsupported"
@@ -38,11 +51,32 @@ _ERRORS = frozenset(
         ReasonCode.WRONG_VERSION,
         ReasonCode.WRONG_QUANTITY,
         ReasonCode.WRONG_UNIT,
+        ReasonCode.UNREADABLE_AMOUNT,
         ReasonCode.QUOTE_NOT_IN_VERSION,
         ReasonCode.CONDITION_CONTRADICTS,
         ReasonCode.UNSUPPORTED,
     }
 )
+
+
+class Period(BaseModel, frozen=True):
+    """A period during which a version applies, `valid_to` excluded."""
+
+    valid_from: date
+    valid_to: date | None
+
+
+class VersionFacts(BaseModel, frozen=True):
+    """What the program knows about a version: its canonical text and when it applies."""
+
+    text: str
+    periods: tuple[Period, ...]
+
+    def in_force(self, on: date) -> bool:
+        return any(
+            period.valid_from <= on and (period.valid_to is None or on < period.valid_to)
+            for period in self.periods
+        )
 
 
 class Reason(BaseModel, frozen=True):
@@ -94,19 +128,19 @@ class CaseScore(BaseModel, frozen=True):
 
 
 def claims_to_judge(
-    answer: Answer, gold: GoldQuestion, texts: Mapping[str, str]
+    answer: Answer, gold: GoldQuestion, facts: Mapping[str, VersionFacts]
 ) -> list[JudgeItem]:
     """The claims the program cannot settle: all those without a program-decided error."""
     if gold.action != "answer" or answer.action != "answer":
         return []
-    failed = {reason.claim for reason in _program_errors(answer, gold, texts)}
+    failed = {reason.claim for reason in _program_errors(answer, gold, facts)}
     return [
         JudgeItem(
             question_id=gold.question_id,
             claim_index=index,
             claim=claim,
             propositions=tuple(p for p in gold.propositions if p.version_id == claim.version_id),
-            version_text=texts[claim.version_id],
+            version_text=facts[claim.version_id].text,
         )
         for index, claim in enumerate(answer.claims)
         if index not in failed
@@ -116,7 +150,7 @@ def claims_to_judge(
 def score_question(
     answer: Answer | None,
     gold: GoldQuestion,
-    texts: Mapping[str, str],
+    facts: Mapping[str, VersionFacts],
     judgements: Sequence[ClaimJudgement],
 ) -> QuestionScore:
     """`answer` is None when the system produced nothing usable: not shown, never grounded."""
@@ -126,7 +160,7 @@ def score_question(
     elif answer.action != gold.action:
         reasons, error = [Reason(code=ReasonCode.WRONG_ACTION)], shown
     elif shown:
-        reasons = _check_claims(answer, gold, texts, judgements)
+        reasons = _check_claims(answer, gold, facts, judgements)
         error = any(reason.code in _ERRORS for reason in reasons)
     else:
         reasons, error = [], False
@@ -145,12 +179,12 @@ def score_question(
 def score_case(
     answers: Mapping[str, Answer | None],
     case: BenchCase,
-    texts: Mapping[str, str],
+    facts: Mapping[str, VersionFacts],
     judgements: Mapping[str, Sequence[ClaimJudgement]],
 ) -> CaseScore:
     """`answers` and `judgements` are keyed by question id."""
     questions = tuple(
-        score_question(answers[gold.question_id], gold, texts, judgements.get(gold.question_id, ()))
+        score_question(answers[gold.question_id], gold, facts, judgements.get(gold.question_id, ()))
         for gold in case.questions
     )
     return CaseScore(
@@ -166,13 +200,13 @@ def score_case(
 def _check_claims(
     answer: Answer,
     gold: GoldQuestion,
-    texts: Mapping[str, str],
+    facts: Mapping[str, VersionFacts],
     judgements: Sequence[ClaimJudgement],
 ) -> list[Reason]:
-    reasons = _program_errors(answer, gold, texts)
+    reasons = _program_errors(answer, gold, facts)
     verdicts = {judgement.claim_index: judgement for judgement in judgements}
     consistent: set[int] = set()
-    for item in claims_to_judge(answer, gold, texts):
+    for item in claims_to_judge(answer, gold, facts):
         index = item.claim_index
         if (verdict := verdicts.get(index)) is None:
             raise JudgementMissing(gold.question_id, index)
@@ -188,8 +222,10 @@ def _check_claims(
         for index, claim in enumerate(answer.claims):
             if not _states(claim, proposition):
                 continue
-            if not _overlaps_span(claim.quote, proposition, texts[proposition.version_id]):
+            if not _overlaps_span(claim.quote, proposition, facts[proposition.version_id].text):
                 code = ReasonCode.QUOTE_OUTSIDE_SPAN
+            elif not _contains_amount(claim.quote, proposition):
+                code = ReasonCode.QUOTE_WITHOUT_AMOUNT
             elif index not in consistent:
                 code = ReasonCode.CONDITION_MISSING
             else:
@@ -201,20 +237,25 @@ def _check_claims(
     return reasons
 
 
-def _program_errors(answer: Answer, gold: GoldQuestion, texts: Mapping[str, str]) -> list[Reason]:
+def _program_errors(
+    answer: Answer, gold: GoldQuestion, facts: Mapping[str, VersionFacts]
+) -> list[Reason]:
     errors: list[Reason] = []
     gold_versions = {p.version_id for p in gold.propositions}
     for index, claim in enumerate(answer.claims):
         for_date = {p.version_id for p in gold.propositions if p.on == claim.on}
-        if claim.version_id not in (for_date or gold_versions):
+        # A version outside gold may be unknown; its claim is already wrong.
+        known = facts.get(claim.version_id)
+        if known is None and claim.version_id in gold_versions:
+            raise KeyError(f"no facts for gold version {claim.version_id}")
+        if claim.version_id not in (for_date or gold_versions) or (
+            known is not None and not known.in_force(claim.on)
+        ):
             errors.append(Reason(code=ReasonCode.WRONG_VERSION, claim=index))
         elif code := _displaces_gold(claim, answer, gold):
             errors.append(Reason(code=code, claim=index))
-        # The text of a version outside gold may be unknown; its claim is already wrong.
-        if (text := texts.get(claim.version_id)) is None:
-            if claim.version_id in gold_versions:
-                raise KeyError(f"no text for gold version {claim.version_id}")
-        elif not (quote := normalise(claim.quote)) or quote not in text:
+        quote = normalise(claim.quote)
+        if known is not None and (not quote or quote not in known.text):
             errors.append(Reason(code=ReasonCode.QUOTE_NOT_IN_VERSION, claim=index))
     return errors
 
@@ -228,7 +269,9 @@ def _displaces_gold(claim: Claim, answer: Answer, gold: GoldQuestion) -> ReasonC
     if not missing:
         return None
     stated = parse_quantity(claim.value, claim.unit)
-    if stated and any(stated.value == _gold_quantity(p).value for p in missing):
+    if stated is None:
+        return ReasonCode.UNREADABLE_AMOUNT
+    if any(stated.value == _gold_quantity(p).value for p in missing):
         return ReasonCode.WRONG_UNIT
     return ReasonCode.WRONG_QUANTITY
 
@@ -252,11 +295,15 @@ def _gold_quantity(proposition: GoldProposition) -> Quantity:
 def _overlaps_span(quote: str, proposition: GoldProposition, text: str) -> bool:
     quote = normalise(quote)
     start = text.find(quote) if quote else -1
-    span_length = proposition.span_end - proposition.span_start
-    enough = min(_MIN_OVERLAP, span_length, len(quote))
+    enough = min(_MIN_OVERLAP, proposition.span_end - proposition.span_start)
     while start >= 0:
         overlap = min(start + len(quote), proposition.span_end) - max(start, proposition.span_start)
         if overlap >= enough:
             return True
         start = text.find(quote, start + 1)
     return False
+
+
+def _contains_amount(quote: str, proposition: GoldProposition) -> bool:
+    wanted = _gold_quantity(proposition)
+    return any(same_quantity(found, wanted) for found in find_quantities(normalise(quote)))

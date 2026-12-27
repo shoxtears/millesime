@@ -4,6 +4,7 @@ Kept apart from the model code so that whatever formats a query or a document, i
 fine-tuned model later, reads it from here.
 """
 
+import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -17,6 +18,17 @@ class EmbedderSpec:
     query_template: str = "{text}"
     document_template: str = "{text}"
     padding_side: Literal["left", "right"] = "right"
+
+    @property
+    def key(self) -> str:
+        """What vectors are stored under: another revision or other weights give other vectors.
+
+        For a local directory this reads all the weights, so take it once.
+        """
+        if self.revision is not None:
+            return f"{self.name}@{self.revision[:8]}"
+        directory = Path(self.name).resolve()
+        return f"{directory.name}@{_directory_digest(directory)[:8]}"
 
     def format_query(self, text: str) -> str:
         return self.query_template.format(text=text)
@@ -41,6 +53,28 @@ QWEN3 = EmbedderSpec(
 BGE_M3 = EmbedderSpec(name="BAAI/bge-m3", revision="5617a9f61b028005a4858fdac845db406aefb181")
 
 SPECS = {spec.name: spec for spec in (QWEN3, BGE_M3)}
+
+
+_WEIGHTS = {".safetensors", ".bin", ".pt"}
+
+
+def _directory_digest(directory: Path) -> str:
+    """Over the weight files and configuration, training checkpoints left aside."""
+    files = sorted(
+        path.relative_to(directory)
+        for path in directory.rglob("*")
+        if path.is_file()
+        and (path.suffix in _WEIGHTS or path.name == "modules.json" or "config" in path.name)
+    )
+    files = [file for file in files if not file.parts[0].startswith("checkpoint-")]
+    if not any(file.suffix in _WEIGHTS for file in files):
+        raise ValueError(f"no model weights in {directory}")
+    digest = hashlib.sha256()
+    for file in files:
+        with (directory / file).open("rb") as content:
+            of_file = hashlib.file_digest(content, "sha256").hexdigest()
+        digest.update(f"{file.as_posix()}\0{of_file}\n".encode())
+    return digest.hexdigest()
 
 
 def model_cache(local_dir: Path) -> Path:

@@ -22,7 +22,7 @@ class SentenceTransformerEmbedder:
     """Normalised float32 vectors, computed in float16 on the Mac GPU when there is one."""
 
     def __init__(self, spec: EmbedderSpec, local_dir: Path, device: Device | None = None) -> None:
-        self.name = spec.name
+        self.key = spec.key
         self.spec = spec
         self.device: Device = device or ("mps" if torch.backends.mps.is_available() else "cpu")
         self._model = SentenceTransformer(
@@ -50,7 +50,7 @@ class SentenceTransformerEmbedder:
     def _dimensions(self) -> int:
         dimensions = self._model.get_embedding_dimension()
         if dimensions is None:
-            raise ValueError(f"{self.name} does not say how long its vectors are")
+            raise ValueError(f"{self.key} does not say how long its vectors are")
         return dimensions
 
     def _encode(self, texts: list[str]) -> np.ndarray:

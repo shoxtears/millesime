@@ -3,11 +3,13 @@
 import json
 from pathlib import Path
 
+import anthropic
 import httpx2
 import pytest
 from fakes import request
 
 from millesime.llm import AnthropicTransport, OutcomeUnknown, RetryableStatus
+from millesime.llm.errors import RequestRejected
 
 MESSAGE = {
     "id": "msg_1",
@@ -112,3 +114,52 @@ def test_batch_results_are_read_back_by_custom_id(tmp_path: Path):
     assert items["a"].reply is not None
     assert items["a"].reply.text == "15 %"
     assert (items["b"].reply, items["b"].error) == (None, "expired")
+
+
+SECRET = "sk-ant-test"
+
+
+def reachable(error: BaseException) -> list[object]:
+    """Everything found by following `__cause__`, `__context__` and `args`."""
+    found: list[object] = []
+    queue: list[object] = [error]
+    while queue:
+        item = queue.pop()
+        if any(item is seen for seen in found):
+            continue
+        found.append(item)
+        if isinstance(item, BaseException):
+            queue += [item.__cause__, item.__context__, *item.args]
+    return found
+
+
+def rejected(http: httpx2.Request) -> httpx2.Response:
+    error = {"type": "invalid_request_error", "message": f"bad key {SECRET}"}
+    return httpx2.Response(400, json={"type": "error", "error": error})
+
+
+def dropped(http: httpx2.Request) -> httpx2.Response:
+    raise httpx2.ReadError(f"reset while sending {SECRET}")
+
+
+CALLS = {
+    "send": lambda api: api.send(request(), timeout=600),
+    "submit": lambda api: api.submit_batch({"a": request("a")}),
+    "ended": lambda api: api.batch_ended("msgbatch_1"),
+    "results": lambda api: list(api.batch_results("msgbatch_1")),
+}
+
+
+@pytest.mark.parametrize("handler", [rejected, dropped])
+@pytest.mark.parametrize("call", CALLS)
+def test_a_raised_error_leads_to_nothing_that_holds_the_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, handler, call: str
+):
+    monkeypatch.setattr("time.sleep", lambda seconds: None)
+
+    with pytest.raises((RequestRejected, OutcomeUnknown)) as raised:
+        CALLS[call](transport(tmp_path, handler))
+
+    for item in reachable(raised.value):
+        assert not isinstance(item, anthropic.AnthropicError | httpx2.HTTPError)
+        assert SECRET not in str(item)

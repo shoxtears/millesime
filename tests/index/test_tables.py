@@ -1,4 +1,6 @@
 # ruff: noqa: RUF001 -- the dash of French statutory numbering is what is under test.
+import hashlib
+import json
 from collections.abc import Sequence
 from datetime import date
 from decimal import Decimal
@@ -39,15 +41,22 @@ VERSIONS = [
 ]
 
 
+def vector_of(text: str) -> np.ndarray:
+    """A unit vector of its own for every text."""
+    seed = int.from_bytes(hashlib.sha256(text.encode()).digest()[:8])
+    vector = np.random.default_rng(seed).standard_normal(1024).astype(np.float32)
+    return vector / np.linalg.norm(vector)
+
+
 class CountingEmbedder:
-    name = "test/counting"
+    key = "test/counting@00000000"
 
     def __init__(self) -> None:
         self.texts: list[str] = []
 
     def encode_documents(self, texts: Sequence[str]) -> np.ndarray:
         self.texts += texts
-        return np.full((len(texts), 1024), 1 / 32, dtype=np.float32)
+        return np.stack([vector_of(text) for text in texts])
 
     def encode_query(self, text: str) -> np.ndarray:
         return np.zeros(1024, dtype=np.float32)
@@ -89,6 +98,38 @@ def test_rebuilding_keeps_the_vectors_and_drops_chunks_no_version_uses(scratch):
 
     assert embed_missing(scratch, embedder) == 0
     assert (count(scratch, "chunk"), count(scratch, "chunk_embedding")) == (2, 2)
+
+
+class InterruptedEmbedder(CountingEmbedder):
+    """Stops on the second batch, as a killed run would."""
+
+    def encode_documents(self, texts: Sequence[str]) -> np.ndarray:
+        if self.texts:
+            raise KeyboardInterrupt
+        return super().encode_documents(texts)
+
+
+def test_each_vector_is_stored_with_its_own_text_across_an_interrupted_run(scratch):
+    # Stored in another order than by length, which is the order they are embedded in.
+    for number, length in enumerate([3, 9, 1, 7, 5]):
+        scratch.execute(
+            "INSERT INTO chunk (hash, prefix, body) VALUES (%s, 'p', %s)",
+            [bytes([number]), "mot " * length],
+        )
+    with pytest.raises(KeyboardInterrupt):
+        embed_missing(scratch, InterruptedEmbedder(), commit_every=2)
+    resumed = CountingEmbedder()
+
+    assert embed_missing(scratch, resumed, commit_every=2) == 3
+    stored = scratch.execute(
+        "SELECT c.content, e.embedding::text, e.model FROM chunk c "
+        "JOIN chunk_embedding e USING (hash)"
+    ).fetchall()
+    assert len(stored) == 5
+    for content, embedding, model in stored:
+        # halfvec keeps about three digits.
+        assert np.allclose(json.loads(embedding), vector_of(content), atol=1e-3)
+        assert model == resumed.key
 
 
 @pytest.mark.parametrize("query", ["foncière", "fonciere", "l'impot"])

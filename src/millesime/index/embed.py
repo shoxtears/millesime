@@ -24,7 +24,8 @@ _COMMIT_EVERY = 256
 
 
 class Embedder(Protocol):
-    name: str
+    key: str
+    """Stored with each vector: `EmbedderSpec.key`. Queries filter on it."""
 
     def encode_documents(self, texts: Sequence[str]) -> np.ndarray: ...
 
@@ -44,44 +45,46 @@ def load_embedder(name: str) -> Embedder:
     return SentenceTransformerEmbedder(spec, Settings.load().local_dir)
 
 
-def embed_missing(conn: psycopg.Connection[TupleRow], embedder: Embedder) -> int:
+def embed_missing(
+    conn: psycopg.Connection[TupleRow], embedder: Embedder, *, commit_every: int = _COMMIT_EVERY
+) -> int:
     """Store a vector for every chunk that has none for this model; return how many."""
-    _create_partition(conn, embedder.name)
-    missing = _missing(conn, embedder.name)
+    _create_partition(conn, embedder.key)
+    missing = _missing(conn, embedder.key)
     started = time.monotonic()
-    for start in range(0, len(missing), _COMMIT_EVERY):
-        batch = missing[start : start + _COMMIT_EVERY]
+    for start in range(0, len(missing), commit_every):
+        batch = missing[start : start + commit_every]
         vectors = embedder.encode_documents([content for _, content in batch])
         with conn.transaction(), conn.cursor() as cursor:
             cursor.executemany(
                 "INSERT INTO chunk_embedding (model, hash, embedding) VALUES (%s, %s, %s::halfvec)",
                 [
-                    (embedder.name, digest, str(vector.tolist()))
+                    (embedder.key, digest, str(vector.tolist()))
                     for (digest, _), vector in zip(batch, vectors, strict=True)
                 ],
             )
         done = start + len(batch)
         rate = done / (time.monotonic() - started)
-        print(f"{embedder.name}: {done}/{len(missing)}, {rate:.1f} chunks/s", flush=True)
+        print(f"{embedder.key}: {done}/{len(missing)}, {rate:.1f} chunks/s", flush=True)
     return len(missing)
 
 
-def _missing(conn: psycopg.Connection[TupleRow], model: str) -> list[tuple[bytes, str]]:
+def _missing(conn: psycopg.Connection[TupleRow], key: str) -> list[tuple[bytes, str]]:
     """Longest first, so that texts of one batch have about the same length."""
     return conn.execute(
         "SELECT c.hash, c.content FROM chunk c WHERE NOT EXISTS "
         "(SELECT 1 FROM chunk_embedding e WHERE e.model = %s AND e.hash = c.hash) "
         "ORDER BY length(c.content) DESC, c.hash",
-        [model],
+        [key],
     ).fetchall()
 
 
-def _create_partition(conn: psycopg.Connection[TupleRow], model: str) -> None:
-    slug = "".join(c if c.isalnum() else "_" for c in model.lower())[-40:]
+def _create_partition(conn: psycopg.Connection[TupleRow], key: str) -> None:
+    slug = "".join(c if c.isalnum() else "_" for c in key.lower())[-40:]
     conn.execute(
         sql.SQL(
             "CREATE TABLE IF NOT EXISTS {} PARTITION OF chunk_embedding FOR VALUES IN ({})"
-        ).format(sql.Identifier(f"chunk_embedding_{slug}"), sql.Literal(model))
+        ).format(sql.Identifier(f"chunk_embedding_{slug}"), sql.Literal(key))
     )
 
 

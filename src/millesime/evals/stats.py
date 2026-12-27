@@ -62,6 +62,9 @@ def mcnemar_exact(a: Sequence[bool], b: Sequence[bool]) -> float:
 
 def upper_bound(k: int, n: int, conf: float = 0.95) -> float:
     """One-sided Clopper-Pearson upper bound for k successes out of n."""
+    # scipy answers for no trials at all, and "0 of 0" must not read as a measurement.
+    if n < 1:
+        raise ValueError("k successes out of no trials have no bound")
     return confidence_limits(k, n, conf, "less")[1]
 
 

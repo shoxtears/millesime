@@ -73,3 +73,8 @@ def test_holm() -> None:
     adjusted = holm({"a": 0.01, "b": 0.04, "c": 0.03, "d": 0.5})
     assert adjusted == pytest.approx({"a": 0.04, "c": 0.09, "b": 0.09, "d": 0.5})
     assert holm({"a": 0.6, "b": 0.7}) == {"a": 1.0, "b": 1.0}
+
+
+def test_a_bound_on_nothing_is_refused() -> None:
+    with pytest.raises(ValueError, match="k"):
+        upper_bound(0, 0)

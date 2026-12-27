@@ -10,6 +10,8 @@ import psycopg
 from psycopg import sql
 from psycopg.rows import TupleRow, class_row
 
+from millesime.article_text import article_text
+
 
 @dataclass(frozen=True, slots=True)
 class ArticleVersion:
@@ -27,6 +29,11 @@ class ArticleVersion:
     nota: str
     valid_from: date
     valid_to: date | None
+
+    @property
+    def text(self) -> str:
+        """What quotes and gold spans refer to; `body_text` is only the upstream rendering."""
+        return article_text(self.body_html, self.body_text)
 
 
 _SELECT = sql.SQL(
