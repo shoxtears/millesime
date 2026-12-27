@@ -16,11 +16,61 @@ Not recorded yet.
 
 ## How to run
 
-`make setup data up ingest index`, then `make api`.
+With Docker only, no API key, answers replayed from recorded model calls:
+
+```bash
+make demo
+```
+
+The page is at http://localhost:3100. The first start downloads the corpus and builds a
+database of its own; `make demo-down` stops it.
+
+To work on the code (Python 3.13 with `uv`, Docker for PostgreSQL):
+
+```bash
+make setup data up ingest index
+make ci
+make api
+```
+
+`make index` downloads two embedding models and embeds every version of every article, which
+takes hours on a laptop. Live questions need an Anthropic key and `MILLESIME_API_MODE=live`; every call is
+checked against a spending limit before it is sent. `make mcp` serves the same tools to an MCP
+client.
 
 ## Architecture
 
-The diagram is not drawn yet.
+```mermaid
+flowchart LR
+    C[("Corpus<br/>CGI, annexes and LPF<br/>1979 to 2026")] --> I["Ingest<br/>one version per article and day"]
+    I --> P[("PostgreSQL 18<br/>temporal primary key<br/>BM25 and vectors")]
+
+    Q["Question"] --> D["Resolve the date<br/>rules, then a model"]
+    D -->|no date given| ASK["Ask for it"]
+    D --> S["Search the versions<br/>in force on that date<br/>BM25 + dense, reranked"]
+    P --> S
+    S --> E["Judge the evidence<br/>search again, twice at most"]
+    E -->|lacking| S
+    E -->|still lacking| R["Refuse"]
+    E --> A["Answer in a schema<br/>quote, amount, date, condition"]
+    A --> V["Verify by program<br/>one repair"]
+    V -->|violation left| R
+    V --> G["Abstention gate<br/>second sample, calibrated threshold"]
+    G -->|risky| R
+    G --> O["Quoted answer<br/>API, MCP, web page"]
+```
+
+The diagram shows the agent. The single pass it is compared with resolves the date, searches
+once and answers; the same verifier and gate stand between either system and the reader.
+
+| Part | Where | Why it is built this way |
+| --- | --- | --- |
+| One version per article and day | `store/`, `migrations/` | [The database forbids two](docs/adr/0002-temporal-primary-key.md) |
+| Search on a date | `retrieval/`, `index/` | [Exact vector search after the date filter](docs/adr/0001-exact-vector-search.md), [no GraphRAG](docs/adr/0005-no-graph-rag.md) |
+| Date reading | `dates/` | Rules read written dates; a model only names words, and the program computes the date |
+| Citation check | `answer/verifier.py` | [A program, not a model](docs/adr/0003-verifier-without-a-model.md) |
+| Benchmark | `bench/`, `evals/` | [One article, one case](docs/adr/0006-one-article-one-case.md), [dataset card](docs/dataset-card.md) |
+| Spending limit, recorded calls | `llm/` | The cost is reserved before a call is sent; a stored reply is never paid twice |
 
 ## Results
 
@@ -143,7 +193,17 @@ H4 (safe to show): not run.
 
 ## Limits
 
-See [what this evaluation cannot show](docs/PREREGISTRATION.md).
+- It reports the text in force on a date. Whether that text applies to a given taxpayer is a
+  legal question it does not answer.
+- The benchmark asks for amounts, rates and periods that changed between two versions. It says
+  nothing about interpretation, or about answers that need several articles.
+- The questions were written and checked by models from gold records computed by a program. No
+  lawyer has audited them, and real questions are messier.
+- The corpus ends on 2026-08-05 and leaves out administrative doctrine and case law.
+- The verifier trusts the corpus and does not see meaning: a right quote with the wrong
+  taxpayer passes it.
+
+The full list is in [section 8 of the protocol](docs/PREREGISTRATION.md#8-what-this-evaluation-cannot-show).
 
 ## What did not work
 
