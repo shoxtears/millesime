@@ -1,0 +1,39 @@
+-include Makefile.local
+
+.PHONY: setup data up down lint types test test-db ci
+
+setup:
+	uv sync
+
+data:
+	uv run python -m millesime.data.fetch
+
+up:
+	docker compose up -d --wait db
+
+# Never pass -v here: the database volume survives `down`.
+down:
+	docker compose --profile observability down
+
+lint:
+	uv run ruff check .
+	uv run ruff format --check .
+
+types:
+	uv run pyright
+
+test:
+	uv run pytest -m "not db"
+
+test-db:
+	uv run pytest -m db
+
+# Sequential sub-makes keep the order under -j. In CI a missing corpus or database must
+# fail the run, never skip it.
+ci:
+	$(MAKE) lint
+	$(MAKE) types
+	$(MAKE) data
+	$(MAKE) up
+	MILLESIME_REQUIRE_ALL=1 $(MAKE) test
+	MILLESIME_REQUIRE_ALL=1 $(MAKE) test-db

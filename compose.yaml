@@ -1,0 +1,32 @@
+name: millesime
+
+services:
+  db:
+    image: paradedb/paradedb:latest-pg18@sha256:b02c2d1c725da4332d2973e6db2494683686e850f400c1a0cea11eeea7054b37
+    environment:
+      # Local development only; the port is bound to the loopback interface.
+      POSTGRES_USER: millesime
+      POSTGRES_PASSWORD: millesime
+      POSTGRES_DB: millesime
+    ports:
+      - "127.0.0.1:5441:5432"
+    volumes:
+      # Postgres 18 images keep PGDATA in a versioned directory below this path.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # TCP, because the temporary server used during initialisation only listens on a socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U millesime -d millesime"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+    mem_limit: 3g
+
+  phoenix:
+    image: arizephoenix/phoenix:latest@sha256:73fa68ce4f8351c7dd51a94c0bae78ddad7ee9a8808c26041e7c6a8a3f489bfc
+    profiles: ["observability"]
+    ports:
+      # UI and OTLP over HTTP.
+      - "127.0.0.1:6106:6006"
+
+volumes:
+  db-data:
