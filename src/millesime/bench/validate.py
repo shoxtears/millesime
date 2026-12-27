@@ -17,11 +17,12 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import date
+from decimal import Decimal
 from functools import cached_property
 from pathlib import Path
-from typing import Protocol
+from typing import Annotated, Protocol
 
-from pydantic import BaseModel, JsonValue, ValidationError
+from pydantic import BaseModel, BeforeValidator, JsonValue, ValidationError
 
 from millesime.article_text import article_lines, article_text
 from millesime.bench.codex_cli import CodexClient, CodexItem, Reply, pack
@@ -158,8 +159,25 @@ _LAW_NUMBER = re.compile(
 _MONTHS = r"janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre"
 
 
+def _written(value: object) -> object:
+    """A JSON number as French text, where only the comma is read as the decimal point.
+
+    GPT writes amounts as numbers: "1.125" read as text would be one thousand one hundred
+    and twenty-five.
+    """
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return value
+    digits = format(Decimal(repr(value)), "f")
+    if "." in digits:
+        digits = digits.rstrip("0").rstrip(".")
+    return digits.replace(".", ",")
+
+
+_Value = Annotated[str, BeforeValidator(_written)]
+
+
 class _Amount(BaseModel, frozen=True):
-    value: str
+    value: _Value
     unit: str
     quote: str
 
@@ -175,7 +193,7 @@ class _CorpusReply(BaseModel, frozen=True):
 
 class _Named(BaseModel, frozen=True):
     label: str
-    value: str
+    value: _Value
     unit: str
 
 

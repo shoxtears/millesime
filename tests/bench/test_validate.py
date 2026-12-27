@@ -5,20 +5,28 @@ import sys
 from collections.abc import Callable
 from datetime import date
 from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from millesime.bench.codex_cli import CodexClient, CodexExec, CodexFailed, CodexItem
 from millesime.bench.date_phrases import DatePhrase
 from millesime.bench.generate import Amount, Candidate, GoldRecord, Passage, Wording
 from millesime.bench.masking import replies_dir
 from millesime.bench.splits import SplitQuota
-from millesime.bench.validate import candidates_path, projection, validate
+from millesime.bench.validate import (
+    _GoldReply,
+    _RivalReply,
+    candidates_path,
+    projection,
+    validate,
+)
 from millesime.config import Settings
 from millesime.data.corpus import RawVersion
 from millesime.llm import LLM, BatchItem, LLMRequest, RawReply, RecordStore, SpendLedger
-from millesime.quantities import Unit, find_quantities
+from millesime.quantities import Unit, find_quantities, parse_quantity
 from millesime.schema import BenchCase, GoldProposition, GoldQuestion
 
 # Answers every item with its own question, the way the CLI writes its last message to `-o`.
@@ -815,3 +823,63 @@ def test_a_second_run_asks_only_about_the_new_wording(tmp_path):
         asked = [data["question"] for data in vendor.seen]
         assert asked
         assert set(asked) <= {prompt.prompt for prompt in second.case.questions}
+
+
+def amounts_as_numbers(data: dict) -> dict:
+    """GPT writes amounts as JSON numbers, not as the strings asked for."""
+    reply = reads_the_text(data)
+    for amount in [*reply.get("amounts", []), *reply.get("passages", [])]:
+        value = float(amount["value"])
+        amount["value"] = int(value) if value.is_integer() else value
+    return reply
+
+
+def test_amounts_written_as_json_numbers_are_read(tmp_path):
+    gpt = Vendor(amounts_as_numbers)
+
+    result = run(tmp_path, [twin()], gpt=gpt, answerable=5)
+
+    assert [case.case_id for case in result.kept] == ["dev-explicit_twin-0001"]
+    assert gpt.seen
+
+
+@pytest.mark.parametrize(
+    ("written", "value", "unit"),
+    [
+        ("20", "20", "EUR"),
+        ("25.66", "25,66", "EUR"),
+        ("0.125", "0,125", "%"),
+        ("1.125", "1,125", "%"),
+        ("1200", "1200", "EUR"),
+        ("20.0", "20", "EUR"),
+        ('"25,66"', "25,66", "EUR"),
+    ],
+)
+def test_a_number_in_a_reply_keeps_its_decimal_point(written, value, unit):
+    gold = f'{{"status":"answer","amounts":[{{"value":{written},"unit":"{unit}","quote":"q"}}]}}'
+    rival = f'{{"passages":[{{"label":"P1","value":{written},"unit":"{unit}"}}]}}'
+
+    (amount,) = _GoldReply.model_validate_json(gold).amounts
+    (named,) = _RivalReply.model_validate_json(rival).passages
+
+    assert (amount.value, named.value) == (value, value)
+    quantity = parse_quantity(amount.value, unit)
+    assert quantity is not None
+    assert quantity.value == Fraction(written.strip('"').replace(",", "."))
+
+
+def test_a_boolean_is_no_amount():
+    with pytest.raises(ValidationError):
+        _RivalReply.model_validate_json('{"passages":[{"label":"P1","value":true,"unit":"%"}]}')
+
+
+def test_a_run_without_a_usable_line_keeps_the_raw_reply_outside_the_repository(tmp_path):
+    cli = client(tmp_path, fake_cli(tmp_path))
+
+    with pytest.raises(CodexFailed) as failure:
+        cli.ask("Echo.", items(2), valid=lambda reply: False)
+
+    log = Path(str(failure.value).split("see ")[1])
+    assert '"echo": "question 1"' in log.read_text()
+    assert not log.is_relative_to(Path.cwd())
+    log.unlink()

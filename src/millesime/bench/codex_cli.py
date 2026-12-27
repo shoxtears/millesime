@@ -115,9 +115,7 @@ class CodexExec:
                 raise CodexFailed(f"codex exec did not finish: {error}") from None
             if done.returncode != 0 or not out.is_file():
                 # The error output may repeat the prompt, so it goes to a file, not the console.
-                handle, log = tempfile.mkstemp(prefix="codex-", suffix=".log")
-                with os.fdopen(handle, "w") as file:
-                    file.write(done.stderr)
+                log = _logged(done.stderr)
                 raise CodexFailed(f"codex exec exited {done.returncode}, see {log}")
             return out.read_text()
 
@@ -168,10 +166,12 @@ class CodexClient:
         if self._run is None:
             raise CodexFailed(f"{len(pending)} replies are not stored and this is a replay")
         answered = False
+        raw: list[str] = []
         for _ in range(_ATTEMPTS):
             # The id sent is taken from the key: an item id could tell the model what is expected.
             by_id = {key[:16]: key for key in pending}
             text = self._run(_prompt(instruction, {key[:16]: i for key, i in pending.items()}))
+            raw.append(text)
             for line in text.split("\n"):
                 reply = _read(line)
                 if reply is None or not valid(reply):
@@ -185,7 +185,10 @@ class CodexClient:
                 return
         if not answered and len(pending) > 1:
             # One bad item is a verdict on the item; a run with nothing in it is not.
-            raise CodexFailed(f"codex exec returned no usable line for {len(pending)} items")
+            raise CodexFailed(
+                f"codex exec returned no usable line for {len(pending)} items, "
+                f"see {_logged('\n'.join(raw))}"
+            )
         for key, item in pending.items():
             self._record(key, instruction, item, "", _NO_ANSWER)
 
@@ -204,6 +207,14 @@ class CodexClient:
                 latency_ms=0,
             )
         )
+
+
+def _logged(text: str) -> str:
+    """A log file outside the repository: replies and error output can repeat the items."""
+    handle, log = tempfile.mkstemp(prefix="codex-", suffix=".log")
+    with os.fdopen(handle, "w") as file:
+        file.write(text)
+    return log
 
 
 def _request(instruction: str, item: CodexItem) -> dict[str, JsonValue]:
