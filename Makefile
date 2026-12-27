@@ -1,6 +1,6 @@
 -include Makefile.local
 
-.PHONY: setup data up down ingest index lint types test test-db ci
+.PHONY: setup data up down ingest index eligibility splits lint types test test-db ci
 
 setup:
 	uv sync
@@ -18,6 +18,13 @@ ingest:
 index:
 	uv run python -m millesime.index.build
 	uv run python -m millesime.index.embed
+
+eligibility:
+	uv run python -m millesime.bench.eligibility
+
+# COMMIT is the commit that added the protocol and the quotas.
+splits:
+	uv run python -m millesime.bench.splits --protocol-commit $(COMMIT)
 
 # Never pass -v here: the database volume survives `down`.
 down:

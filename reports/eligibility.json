@@ -1,0 +1,180 @@
+{
+  "freeze": "2026-08-05",
+  "exclusion_table": [
+    {
+      "name": "two winning versions",
+      "before": 8076,
+      "removed": 2589,
+      "after": 5487
+    },
+    {
+      "name": "amount replaced",
+      "before": 5487,
+      "removed": 4569,
+      "after": 918
+    },
+    {
+      "name": "not in FiscalQA",
+      "before": 918,
+      "removed": 37,
+      "after": 881
+    },
+    {
+      "name": "amount unique in both versions",
+      "before": 881,
+      "removed": 113,
+      "after": 768
+    },
+    {
+      "name": "no limiting nota",
+      "before": 768,
+      "removed": 83,
+      "after": 685
+    },
+    {
+      "name": "no clause limiting the article",
+      "before": 685,
+      "removed": 10,
+      "after": 675
+    },
+    {
+      "name": "no date condition in the passage",
+      "before": 675,
+      "removed": 59,
+      "after": 616
+    },
+    {
+      "name": "31 days in force on both sides",
+      "before": 616,
+      "removed": 57,
+      "after": 559
+    },
+    {
+      "name": "no near duplicate elsewhere",
+      "before": 559,
+      "removed": 31,
+      "after": 528
+    },
+    {
+      "name": "passage of usable length",
+      "before": 528,
+      "removed": 9,
+      "after": 519
+    }
+  ],
+  "eligible_articles": 519,
+  "eligible_changes": 14954,
+  "replaced_amount_not_eligible_articles": 399,
+  "by_code": {
+    "CGI": {
+      "articles": 414,
+      "changes": 13322
+    },
+    "CGI annexe I": {
+      "articles": 3,
+      "changes": 5
+    },
+    "CGI annexe II": {
+      "articles": 26,
+      "changes": 259
+    },
+    "CGI annexe III": {
+      "articles": 31,
+      "changes": 758
+    },
+    "CGI annexe IV": {
+      "articles": 28,
+      "changes": 406
+    },
+    "LPF": {
+      "articles": 17,
+      "changes": 204
+    }
+  },
+  "by_unit": {
+    "%": {
+      "articles": 130,
+      "changes": 2288
+    },
+    "EUR": {
+      "articles": 102,
+      "changes": 5355
+    },
+    "F": {
+      "articles": 131,
+      "changes": 2310
+    },
+    "F to EUR": {
+      "articles": 255,
+      "changes": 4407
+    },
+    "an": {
+      "articles": 32,
+      "changes": 436
+    },
+    "an to mois": {
+      "articles": 1,
+      "changes": 3
+    },
+    "h": {
+      "articles": 1,
+      "changes": 2
+    },
+    "h to jour": {
+      "articles": 1,
+      "changes": 4
+    },
+    "jour": {
+      "articles": 18,
+      "changes": 79
+    },
+    "jour to mois": {
+      "articles": 3,
+      "changes": 10
+    },
+    "mois": {
+      "articles": 16,
+      "changes": 54
+    },
+    "mois to an": {
+      "articles": 4,
+      "changes": 6
+    }
+  },
+  "by_kind": {
+    "currency_conversion": {
+      "articles": 255,
+      "changes": 4407
+    },
+    "other_unit": {
+      "articles": 8,
+      "changes": 23
+    },
+    "same_unit": {
+      "articles": 375,
+      "changes": 10524
+    }
+  },
+  "by_decade": {
+    "1980s": {
+      "articles": 136,
+      "changes": 1491
+    },
+    "1990s": {
+      "articles": 148,
+      "changes": 1588
+    },
+    "2000s": {
+      "articles": 335,
+      "changes": 3094
+    },
+    "2010s": {
+      "articles": 218,
+      "changes": 5286
+    },
+    "2020s": {
+      "articles": 98,
+      "changes": 3495
+    }
+  }
+}

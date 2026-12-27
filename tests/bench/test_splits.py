@@ -1,0 +1,219 @@
+import json
+import subprocess
+from datetime import date, timedelta
+from decimal import Decimal
+from pathlib import Path
+
+import pytest
+
+from millesime.bench.splits import (
+    ProtocolError,
+    Quotas,
+    SplitQuota,
+    apportion,
+    draw,
+    read_protocol,
+    write,
+)
+from millesime.data.corpus import RawVersion
+
+FREEZE = date(2026, 8, 5)
+FISCAL = frozenset({"fiscal"})
+QUOTAS = Quotas(
+    dev=SplitQuota(
+        explicit_twin=2, implicit_date=1, comparison=1, refusal=1, outside_corpus=3, dateless=1
+    ),
+    calibration=SplitQuota(
+        explicit_twin=2, implicit_date=1, comparison=1, refusal=1, outside_corpus=3, dateless=1
+    ),
+    test=SplitQuota(
+        explicit_twin=4, implicit_date=2, comparison=2, refusal=2, outside_corpus=3, dateless=2
+    ),
+)
+COMMIT = "1" * 40
+
+
+def version(
+    cid: str,
+    number: int,
+    text: str,
+    start: date,
+    end: date = date(2999, 1, 1),
+    nota: str = "",
+) -> RawVersion:
+    return RawVersion(
+        version_id=f"{cid}-{number}",
+        cid=cid,
+        num=cid,
+        status="VIGUEUR",
+        html=f"<p>{text}</p>",
+        text=text,
+        nota=nota,
+        start=start,
+        end=end,
+        version_no=Decimal(number),
+        code_id="LEGITEXT000006069577",
+        section_path="",
+    )
+
+
+def changing(cid: str, nota: str = "") -> list[RawVersion]:
+    # Every word group carries the article name, so that no two articles look alike.
+    body = f"Le droit {cid} frappant les actes {cid} déposés au greffe {cid} est fixé à {{}} net."
+    return [
+        version(cid, 1, body.format("3 %"), date(1990, 1, 1), date(2005, 3, 1), nota),
+        version(cid, 2, body.format("4 %"), date(2005, 3, 1), nota=nota),
+    ]
+
+
+def corpus() -> list[RawVersion]:
+    long_text = "Les redevables tiennent un registre des opérations de leur entreprise. " * 4
+    versions = [v for n in range(40) for v in changing(f"eligible{n:02}")]
+    versions += changing("fiscal")
+    for n in range(8):
+        versions += changing(f"noted{n}", nota="Applicable aux exercices clos.")
+    for n in range(8):
+        versions.append(version(f"repealed{n}", 1, long_text, date(1979, 7, 1), date(2001, 1, 1)))
+    for n in range(5):
+        versions.append(version(f"plain{n}", 1, long_text, date(1979, 7, 1)))
+    versions.append(version("short", 1, "Abrogé.", date(1979, 7, 1)))
+    return versions
+
+
+def table(commit: str = COMMIT):
+    return draw(commit, corpus(), QUOTAS, fiscal_cids=FISCAL)
+
+
+def test_splits_share_no_article() -> None:
+    cids = [row.cid for row in table().rows]
+
+    assert len(cids) == len(set(cids)) == 40 + 1 + 8 + 8 + 5
+
+
+def test_pools_claim_in_order() -> None:
+    by_cid = {row.cid: (row.split, row.category) for row in table().rows}
+
+    assert by_cid["fiscal"] == ("fiscalqa", "")
+    assert {by_cid[f"noted{n}"][1] for n in range(8)} == {"dateless"}
+    assert {by_cid[f"repealed{n}"][1] for n in range(8)} == {"refusal"}
+    assert {by_cid[f"plain{n}"] for n in range(5)} == {("train", "")}
+    assert "short" not in by_cid
+
+
+def test_quotas_are_respected() -> None:
+    counts = table().counts
+
+    assert counts["dev"] == {
+        "explicit_twin": 5,
+        "implicit_date": 3,
+        "comparison": 2,
+        "refusal": 2,
+        "dateless": 2,
+    }
+    assert counts["calibration"] == counts["dev"]
+    assert counts["test"] == {
+        "explicit_twin": 10,
+        "implicit_date": 5,
+        "comparison": 5,
+        "refusal": 4,
+        "dateless": 4,
+    }
+    for split, quota in (("dev", QUOTAS.dev), ("test", QUOTAS.test)):
+        assert counts[split]["explicit_twin"] >= quota.explicit_twin
+
+
+def test_ranks_run_from_one_in_every_pool() -> None:
+    pools: dict[tuple[str, str], list[int]] = {}
+    for row in table().rows:
+        pools.setdefault((row.split, row.category), []).append(row.rank)
+
+    assert all(ranks == list(range(1, len(ranks) + 1)) for ranks in pools.values())
+
+
+def test_dates_lie_inside_their_intervals() -> None:
+    drawn = [r for r in table().rows if r.category in ("explicit_twin", "comparison")]
+    assert drawn
+    for row in drawn:
+        assert row.old_date is not None
+        assert row.new_date is not None
+        assert (row.old_version, row.new_version) == (f"{row.cid}-1", f"{row.cid}-2")
+        assert row.change_index == 0
+        assert date(1990, 1, 16) <= row.old_date <= date(2005, 3, 1) - timedelta(days=1)
+        assert date(2005, 3, 16) <= row.new_date <= FREEZE
+
+
+def test_dates_stay_inside_the_window() -> None:
+    """Versions from before 1979-07-01 are dated only from 15 days into the window."""
+    old_start, window_side_end = date(1950, 4, 30), date(1980, 1, 19)
+    versions = []
+    for n in range(30):
+        body = f"Le droit early{n} frappant les actes early{n} du greffe early{n} est de {{}} net."
+        versions += [
+            version(f"early{n}", 1, body.format("3 %"), old_start, window_side_end),
+            version(f"early{n}", 2, body.format("4 %"), window_side_end),
+        ]
+        versions += [
+            version(f"gone{n}", 1, body.replace("early", "gone").format("3 %"), old_start,
+                    date(1979, 7, 1)),
+            version(f"gone{n}", 2, body.replace("early", "gone").format("4 %"), date(1979, 7, 1)),
+        ]  # fmt: skip
+
+    rows = draw(COMMIT, versions, QUOTAS, fiscal_cids=FISCAL).rows
+
+    drawn = [r for r in rows if r.change_index is not None]
+    assert {r.cid[:4] for r in drawn} == {"earl"}
+    assert len(drawn) == 30
+    for row in drawn:
+        assert row.old_date is not None
+        assert date(1979, 7, 16) <= row.old_date <= window_side_end - timedelta(days=1)
+
+
+def test_same_commit_same_bytes(tmp_path: Path) -> None:
+    for name in ("a", "b"):
+        write(table(), tmp_path / name, {"corpus": "abc"})
+
+    for file in ("articles.csv", "manifest.json"):
+        assert (tmp_path / "a" / file).read_bytes() == (tmp_path / "b" / file).read_bytes()
+    manifest = json.loads((tmp_path / "a" / "manifest.json").read_text())
+    assert manifest["protocol_commit"] == COMMIT
+    assert manifest["dataset_sha256"] == {"corpus": "abc"}
+    assert manifest["quotas"]["test"]["comparison"] == 2
+
+
+def test_another_commit_another_draw() -> None:
+    assert table().rows != table("2" * 40).rows
+
+
+def test_apportion_by_largest_remainder() -> None:
+    assert apportion(10, [1, 1, 1]) == [4, 3, 3]
+    assert apportion(7, [100, 120, 300]) == [1, 2, 4]
+    assert apportion(5, [0, 0]) == [0, 0]
+
+
+def git(root: Path, *args: str) -> str:
+    identity = ["-c", "user.name=t", "-c", "user.email=t@example.test"]
+    command = ["git", "-C", str(root), *identity, *args]
+    return subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def test_protocol_must_be_committed_and_unchanged(tmp_path: Path) -> None:
+    git(tmp_path, "init", "-q")
+    quotas = tmp_path / "data" / "splits" / "quotas.json"
+    protocol = tmp_path / "docs" / "PREREGISTRATION.md"
+    quotas.parent.mkdir(parents=True)
+    protocol.parent.mkdir()
+    quotas.write_text(QUOTAS.model_dump_json())
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-qm", "quotas only")
+    with pytest.raises(ProtocolError, match=r"PREREGISTRATION\.md"):
+        read_protocol(tmp_path, git(tmp_path, "rev-parse", "HEAD"))
+
+    protocol.write_text("protocol")
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-qm", "protocol")
+    full = git(tmp_path, "rev-parse", "HEAD")
+
+    assert read_protocol(tmp_path, full[:8]) == (full, QUOTAS)
+    protocol.write_text("edited")
+    with pytest.raises(ProtocolError, match="differs"):
+        read_protocol(tmp_path, full)
