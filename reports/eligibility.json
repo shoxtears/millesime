@@ -26,91 +26,97 @@
       "after": 768
     },
     {
-      "name": "no limiting nota",
+      "name": "same ordinals in the sentence",
       "before": 768,
-      "removed": 83,
-      "after": 685
+      "removed": 20,
+      "after": 748
+    },
+    {
+      "name": "no limiting nota",
+      "before": 748,
+      "removed": 85,
+      "after": 663
     },
     {
       "name": "no clause limiting the article",
-      "before": 685,
-      "removed": 10,
-      "after": 675
+      "before": 663,
+      "removed": 9,
+      "after": 654
     },
     {
       "name": "no date condition in the passage",
-      "before": 675,
-      "removed": 59,
-      "after": 616
+      "before": 654,
+      "removed": 60,
+      "after": 594
     },
     {
       "name": "31 days in force on both sides",
-      "before": 616,
-      "removed": 57,
-      "after": 559
+      "before": 594,
+      "removed": 55,
+      "after": 539
     },
     {
       "name": "no near duplicate elsewhere",
-      "before": 559,
-      "removed": 31,
-      "after": 528
+      "before": 539,
+      "removed": 33,
+      "after": 506
     },
     {
       "name": "passage of usable length",
-      "before": 528,
+      "before": 506,
       "removed": 9,
-      "after": 519
+      "after": 497
     }
   ],
-  "eligible_articles": 519,
-  "eligible_changes": 14954,
-  "replaced_amount_not_eligible_articles": 399,
+  "eligible_articles": 497,
+  "eligible_changes": 13660,
+  "replaced_amount_not_eligible_articles": 421,
   "by_code": {
     "CGI": {
-      "articles": 414,
-      "changes": 13322
+      "articles": 397,
+      "changes": 12153
     },
     "CGI annexe I": {
       "articles": 3,
       "changes": 5
     },
     "CGI annexe II": {
-      "articles": 26,
-      "changes": 259
+      "articles": 24,
+      "changes": 251
     },
     "CGI annexe III": {
-      "articles": 31,
-      "changes": 758
+      "articles": 28,
+      "changes": 700
     },
     "CGI annexe IV": {
       "articles": 28,
-      "changes": 406
+      "changes": 360
     },
     "LPF": {
       "articles": 17,
-      "changes": 204
+      "changes": 191
     }
   },
   "by_unit": {
     "%": {
-      "articles": 130,
-      "changes": 2288
+      "articles": 118,
+      "changes": 2092
     },
     "EUR": {
-      "articles": 102,
-      "changes": 5355
+      "articles": 98,
+      "changes": 5047
     },
     "F": {
-      "articles": 131,
-      "changes": 2310
+      "articles": 127,
+      "changes": 2127
     },
     "F to EUR": {
-      "articles": 255,
-      "changes": 4407
+      "articles": 245,
+      "changes": 3937
     },
     "an": {
-      "articles": 32,
-      "changes": 436
+      "articles": 29,
+      "changes": 314
     },
     "an to mois": {
       "articles": 1,
@@ -125,56 +131,56 @@
       "changes": 4
     },
     "jour": {
-      "articles": 18,
-      "changes": 79
+      "articles": 15,
+      "changes": 69
     },
     "jour to mois": {
       "articles": 3,
       "changes": 10
     },
     "mois": {
-      "articles": 16,
-      "changes": 54
+      "articles": 15,
+      "changes": 50
     },
     "mois to an": {
-      "articles": 4,
-      "changes": 6
+      "articles": 3,
+      "changes": 5
     }
   },
   "by_kind": {
     "currency_conversion": {
-      "articles": 255,
-      "changes": 4407
+      "articles": 245,
+      "changes": 3937
     },
     "other_unit": {
       "articles": 8,
-      "changes": 23
+      "changes": 22
     },
     "same_unit": {
-      "articles": 375,
-      "changes": 10524
+      "articles": 354,
+      "changes": 9701
     }
   },
   "by_decade": {
     "1980s": {
-      "articles": 136,
-      "changes": 1491
+      "articles": 133,
+      "changes": 1400
     },
     "1990s": {
-      "articles": 148,
-      "changes": 1588
+      "articles": 137,
+      "changes": 1445
     },
     "2000s": {
-      "articles": 335,
-      "changes": 3094
+      "articles": 317,
+      "changes": 2779
     },
     "2010s": {
-      "articles": 218,
-      "changes": 5286
+      "articles": 203,
+      "changes": 4853
     },
     "2020s": {
-      "articles": 98,
-      "changes": 3495
+      "articles": 91,
+      "changes": 3183
     }
   }
 }

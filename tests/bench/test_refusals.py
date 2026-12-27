@@ -1,6 +1,8 @@
 from datetime import date
 from decimal import Decimal
 
+import pytest
+
 from millesime.bench.refusals import (
     OUTSIDE_TOPICS,
     ArticleIndex,
@@ -117,6 +119,25 @@ def test_a_number_carried_by_another_cid_is_in_force() -> None:
     draws = plan_refusals([row("first", "40")], index(), SEED)
 
     assert draws["first"].kind == "c"
+
+
+@pytest.mark.parametrize(
+    ("cid", "num", "drawn", "served"),
+    [
+        ("gone", "20", "a", "a"),
+        ("gone", "20", "c", "c"),
+        ("late", "10", "c", None),
+        ("moved", "30", "a", None),
+    ],
+)
+def test_a_row_serves_only_the_kind_it_was_drawn_for(
+    cid: str, num: str, drawn: str, served: str | None
+) -> None:
+    drawn_row = row(cid, num).model_copy(update={"refusal_kind": drawn})
+
+    draw = plan_refusals([drawn_row], index(), SEED).get(cid)
+
+    assert (draw.kind if draw else None) == served
 
 
 def test_outside_topics_are_many_and_distinct() -> None:

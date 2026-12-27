@@ -48,6 +48,9 @@ _MAX_CHARS = 1200
 _SHINGLE = 5
 _JACCARD = 0.6
 _MASK = "§"
+_FRANCS_PER_EURO = Fraction("6.55957")
+# How far a threshold converted to euros may be rounded and still be the same threshold.
+_ROUNDING = Fraction(2, 100)
 # Below this many articles, starting processes costs more than it saves.
 _PARALLEL_FROM = 500
 
@@ -258,6 +261,30 @@ def exclusion_table(
     return screen(versions, fiscal_cids=fiscal_cids).table
 
 
+def is_clean(change: Change) -> bool:
+    """True when no other amount of the passage moved, apart from a conversion to euros."""
+    old, new = _other_amounts(change.old), _other_amounts(change.new)
+    return len(old) == len(new) and all(map(_says_the_same, old, new))
+
+
+def _other_amounts(side: Side) -> list[Quantity]:
+    found = find_quantities(f"{side.context} {side.span}")
+    drawn = parse_quantity(side.value, side.unit.value) or find_quantities(side.value)[0]
+    start = len(side.context) + 1
+    position = next(
+        i for i, q in enumerate(found) if q.start >= start - 1 and same_quantity(q, drawn)
+    )
+    return found[:position] + found[position + 1 :]
+
+
+def _says_the_same(old: Quantity, new: Quantity) -> bool:
+    if same_quantity(old, new):
+        return True
+    if (old.unit, new.unit) != (Unit.FRF, Unit.EUR):
+        return False
+    return abs(old.value / _FRANCS_PER_EURO - new.value) <= _ROUNDING * new.value
+
+
 def fiscalqa_cids(data_dir: Path) -> frozenset[str]:
     """Articles of every temporal FiscalQA question, the out-of-scope ones included."""
     records = json.loads((data_dir / QUESTIONS_PATH).read_bytes())
@@ -312,6 +339,7 @@ def screen(
 
     keep("not in FiscalQA", lambda cid, _: cid not in excluded)
     keep("amount unique in both versions", lambda _, c: _is_unique(c))
+    keep("same ordinals in the sentence", lambda _, c: _same_ordinals(c))
     keep(
         "no limiting nota",
         lambda _, c: not (_nota_limits(c.old.version.nota) or _nota_limits(c.new.version.nota)),
@@ -676,6 +704,38 @@ def _is_unique(candidate: _Candidate) -> bool:
         and candidate.new.count(new) == 1
         and candidate.old.count(new) == 0
     )
+
+
+_MONTH_NAMES = (
+    "janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre"
+)
+_ORDINAL = re.compile(
+    rf"\b(premiers?|premières?|1er|1re|secondes?|seconds?|\w+ièmes?)\b(?! (?:{_MONTH_NAMES})\b)",
+    re.IGNORECASE,
+)
+_LIST_NUMBER = re.compile(
+    r"\(*\s*(\d{1,3}|[IVX]+|[A-Za-z])(?: ?(bis|ter|quater|quinquies))? ?(?:°|º|o\b|\)|\.)"
+)
+
+
+def _ordinals(sentence: str) -> tuple[list[str], tuple[str | None, ...]]:
+    """The ordinal words of a sentence and the list number it starts with."""
+    words: list[str] = []
+    for match in _ORDINAL.finditer(sentence):
+        word = match[1].lower().removesuffix("s")
+        if word in ("premier", "première", "1er", "1re"):
+            word = "1"
+        elif word in ("second", "seconde", "deuxième"):
+            word = "2"
+        words.append(word)
+    number = _LIST_NUMBER.match(sentence)
+    return sorted(words), number.groups() if number else ()
+
+
+def _same_ordinals(candidate: _Candidate) -> bool:
+    """Amounts of "la première part" and "la seconde part" are two rules, not one that changed."""
+    old, new = (document.passage(index).span for document, index, *_ in candidate.sides())
+    return _ordinals(old) == _ordinals(new)
 
 
 _MONTH = r"(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)"

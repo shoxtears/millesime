@@ -2,6 +2,7 @@ import json
 import subprocess
 from datetime import date, timedelta
 from decimal import Decimal
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -73,8 +74,8 @@ def corpus() -> list[RawVersion]:
     for n in range(8):
         versions += changing(f"noted{n}", nota="Applicable aux exercices clos.")
     for n in range(8):
-        versions.append(version(f"repealed{n}", 1, long_text, date(1979, 7, 1), date(2001, 1, 1)))
-    for n in range(5):
+        versions.append(version(f"repealed{n}", 1, long_text, date(1985, 1, 1), date(2001, 1, 1)))
+    for n in range(30):
         versions.append(version(f"plain{n}", 1, long_text, date(1979, 7, 1)))
     versions.append(version("short", 1, "Abrogé.", date(1979, 7, 1)))
     return versions
@@ -87,7 +88,7 @@ def table(commit: str = COMMIT):
 def test_splits_share_no_article() -> None:
     cids = [row.cid for row in table().rows]
 
-    assert len(cids) == len(set(cids)) == 40 + 1 + 8 + 8 + 5
+    assert len(cids) == len(set(cids))
 
 
 def test_pools_claim_in_order() -> None:
@@ -96,8 +97,53 @@ def test_pools_claim_in_order() -> None:
     assert by_cid["fiscal"] == ("fiscalqa", "")
     assert {by_cid[f"noted{n}"][1] for n in range(8)} == {"dateless"}
     assert {by_cid[f"repealed{n}"][1] for n in range(8)} == {"refusal"}
-    assert {by_cid[f"plain{n}"] for n in range(5)} == {("train", "")}
-    assert "short" not in by_cid
+    assert {by_cid[f"plain{n}"] for n in range(30)} >= {("train", "")}
+    assert by_cid.get("short", ("", "refusal"))[1] == "refusal"
+
+
+def test_refusal_and_dateless_pools_stop_at_five_times_their_quota() -> None:
+    quotas = QUOTAS.model_copy(
+        update={"test": QUOTAS.test.model_copy(update={"refusal": 0, "dateless": 0})}
+    )
+
+    rows = draw(COMMIT, corpus(), quotas, fiscal_cids=FISCAL).rows
+
+    assert sum(r.category == "refusal" for r in rows) == 10
+    assert sum(r.category == "dateless" for r in rows) == 8  # fewer than the cap of 10
+
+
+def test_refusal_pool_alternates_the_two_kinds() -> None:
+    rows = [r for r in table().rows if r.category == "refusal"]
+
+    assert len(rows) == 20
+    for split in ("dev", "calibration"):
+        kinds = [r.refusal_kind for r in rows if r.split == split]
+        assert len(kinds) == 5
+        assert all(a != b for a, b in pairwise(kinds))
+    for row in rows:
+        assert row.refusal_kind == ("a" if row.cid.startswith("repealed") else "c")
+
+
+def test_only_clean_changes_are_drawn_when_there_is_one() -> None:
+    versions = []
+    for n in range(30):
+        body = f"Le droit mixed{n} du greffe mixed{n} est de {{}} au-delà de {{}} par acte net."
+        versions += [
+            version(
+                f"mixed{n}", 1, body.format("3 %", "100 F"), date(1990, 1, 1), date(2000, 1, 1)
+            ),
+            version(
+                f"mixed{n}", 2, body.format("4 %", "100 F"), date(2000, 1, 1), date(2010, 1, 1)
+            ),
+            version(f"mixed{n}", 3, body.format("5 %", "900 F"), date(2010, 1, 1)),
+        ]
+
+    drawn = [r for r in draw(COMMIT, versions, QUOTAS, fiscal_cids=FISCAL).rows if r.old_date]
+
+    # Each article also has changes across the version that moved the other amount.
+    assert len(drawn) == 30
+    assert all(r.clean for r in drawn)
+    assert {(r.old_version[-1], r.new_version[-1]) for r in drawn} == {("1", "2")}
 
 
 def test_quotas_are_respected() -> None:
@@ -107,7 +153,7 @@ def test_quotas_are_respected() -> None:
         "explicit_twin": 5,
         "implicit_date": 3,
         "comparison": 2,
-        "refusal": 2,
+        "refusal": 5,
         "dateless": 2,
     }
     assert counts["calibration"] == counts["dev"]
@@ -115,11 +161,9 @@ def test_quotas_are_respected() -> None:
         "explicit_twin": 10,
         "implicit_date": 5,
         "comparison": 5,
-        "refusal": 4,
+        "refusal": 10,
         "dateless": 4,
     }
-    for split, quota in (("dev", QUOTAS.dev), ("test", QUOTAS.test)):
-        assert counts[split]["explicit_twin"] >= quota.explicit_twin
 
 
 def test_ranks_run_from_one_in_every_pool() -> None:
@@ -178,6 +222,9 @@ def test_same_commit_same_bytes(tmp_path: Path) -> None:
     assert manifest["protocol_commit"] == COMMIT
     assert manifest["dataset_sha256"] == {"corpus": "abc"}
     assert manifest["quotas"]["test"]["comparison"] == 2
+    header, *lines = (tmp_path / "a" / "articles.csv").read_text().splitlines()
+    assert header.endswith("change_index,clean,refusal_kind")
+    assert any(line.endswith(",0,true,") for line in lines)
 
 
 def test_another_commit_another_draw() -> None:

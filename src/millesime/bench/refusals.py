@@ -146,17 +146,17 @@ def plan_refusals(
 ) -> dict[str, RefusalDraw]:
     """Kind and date for each row that can serve, keeping the two kinds level in rank order.
 
-    A row that can serve either takes the kind that has fewer so far. Rows that can serve
-    neither are left out.
+    A row drawn for one kind (`refusal_kind`) serves that kind only. A row without one takes
+    the kind that has fewer so far. Rows that cannot serve are left out.
     """
     counts = {"a": 0, "c": 0}
     draws: dict[str, RefusalDraw] = {}
     for row in sorted(rows, key=lambda r: r.rank):
-        early = _draw_c(index, row, seed)
+        early = None if row.refusal_kind == "a" else _draw_c(index, row, seed)
         # The text comparison is the costly part, so it is skipped when (c) is due anyway.
         if early is not None and counts["c"] < counts["a"]:
             draw = RefusalDraw(kind="c", on=early)
-        elif (late := _draw_a(index, row, seed)) is not None:
+        elif row.refusal_kind != "c" and (late := _draw_a(index, row, seed)) is not None:
             draw = RefusalDraw(kind="a", on=late)
         elif early is not None:
             draw = RefusalDraw(kind="c", on=early)

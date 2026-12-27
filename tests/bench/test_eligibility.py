@@ -9,6 +9,7 @@ from millesime.bench.eligibility import (
     Change,
     eligible_changes,
     exclusion_table,
+    is_clean,
     sample_text,
     screen,
 )
@@ -183,7 +184,7 @@ def test_table_counts_articles_step_by_step() -> None:
         ("not in FiscalQA", 2, 1, 1),
     ]
     assert steps[-1].after == 1
-    assert len(steps) == 10
+    assert len(steps) == 11
 
 
 @pytest.mark.parametrize(
@@ -297,6 +298,45 @@ def test_span_is_a_line_or_a_table_row(body: str, span: str) -> None:
     )
 
     assert change.new.span == span
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("Une seconde part, au plus égale à 20 % de ce surplus, compense les communes.",
+         "Une première part, au plus égale à 27 % de ce surplus, compense les communes."),
+        ("2° Une part égale à 20 % de ce surplus sert à compenser les communes.",
+         "3° Une part égale à 27 % de ce surplus sert à compenser les communes."),
+    ],
+)  # fmt: skip
+def test_pair_across_different_ordinals_is_dropped(old: str, new: str) -> None:
+    assert excluded_at(article("A", old, new)) == "same ordinals in the sentence"
+
+
+@pytest.mark.parametrize(
+    ("old_bound", "new_bound", "clean"),
+    [
+        ("250 000 F", "250 000 F", True),
+        ("250 000 F", "38 000 €", True),
+        ("250 000 F", "45 000 €", False),
+        ("250.100 F", "478.240 F", False),
+    ],
+)
+def test_clean_change_leaves_the_other_amounts_alone(
+    old_bound: str, new_bound: str, clean: bool
+) -> None:
+    body = "Le taux de {} frappe la fraction des revenus des ménages qui dépasse {} par part."
+
+    (change, *_) = [
+        c
+        for c in eligible_changes(
+            article("A", body.format("60 %", old_bound), body.format("56 %", new_bound)),
+            fiscal_cids=NONE,
+        )
+        if c.old.unit is Unit.PERCENT
+    ]
+
+    assert is_clean(change) is clean
 
 
 def test_amount_repeated_in_the_version_is_not_unique() -> None:

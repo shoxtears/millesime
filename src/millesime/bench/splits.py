@@ -11,7 +11,7 @@ import io
 import json
 import subprocess
 import sys
-from collections.abc import Collection, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Sequence
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Literal
@@ -25,6 +25,7 @@ from millesime.bench.eligibility import (
     Change,
     Side,
     fiscalqa_cids,
+    is_clean,
     screen,
 )
 from millesime.config import Settings
@@ -35,6 +36,8 @@ PROTOCOL_PATH = "docs/PREREGISTRATION.md"
 QUOTAS_PATH = "data/splits/quotas.json"
 
 _MIN_TRAINING_CHARS = 200
+# Refusal and dateless reserves stop here, so that the rest of the corpus is left for training.
+_POOL_PER_CASE = 5
 _PURPOSES = (
     "fiscalqa",
     "eligible",
@@ -94,6 +97,10 @@ class SplitRow(BaseModel, frozen=True):
     old_date: date | None = None
     new_date: date | None = None
     change_index: int | None = None
+    clean: bool | None = None
+    """Whether the drawn change leaves every other amount of its passage alone."""
+    refusal_kind: Literal["a", "c", ""] = ""
+    """(a) not in force on some date of the window; (c) in the corpus since its first day."""
 
 
 class SplitTable(BaseModel, frozen=True):
@@ -133,6 +140,22 @@ def _shuffled(seed: str, cids: Iterable[str]) -> list[str]:
     return sorted(cids, key=lambda cid: _hash(seed, cid))
 
 
+def _alternate(first: Sequence[str], second: Sequence[str], size: int) -> list[tuple[str, str]]:
+    """Up to `size` of (article, kind), taking kind (a) and (c) in turn, each article once."""
+    queues = {"a": iter(first), "c": iter(second)}
+    taken: dict[str, str] = {}
+    kind = "a"
+    while len(taken) < size and queues:
+        if kind in queues:
+            cid = next((c for c in queues[kind] if c not in taken), None)
+            if cid is None:
+                del queues[kind]
+            else:
+                taken[cid] = kind
+        kind = "c" if kind == "a" else "a"
+    return list(taken.items())
+
+
 def _drawn_day(seed: str, cid: str, side: Side) -> date:
     """Uniform over the interval inside the window, leaving out its first 15 days."""
     first = max(side.valid_from, WINDOW_START) + timedelta(days=15)
@@ -161,12 +184,15 @@ def draw(
     by_id = {v.version_id: v for v in versions}
     covered: dict[str, date] = {}
     gaps: set[str] = set()
+    early: set[str] = set()
     long_enough: set[str] = set()
     latest: dict[str, RawVersion] = {}
     for interval in resolve_intervals(versions):
         if interval.valid_from > FREEZE:
             continue
         cid, version = interval.cid, by_id[interval.version_id]
+        if cid not in latest and interval.valid_from <= WINDOW_START:
+            early.add(cid)
         # Intervals come by date, so a start after what is covered so far leaves a gap.
         if interval.valid_from > covered.get(cid, WINDOW_START):
             gaps.add(cid)
@@ -215,7 +241,10 @@ def draw(
         for category, count in zip(_ARTICLE_CATEGORIES, apportion(size, weights), strict=True):
             for rank, cid in enumerate(ranked[start : start + count], start=1):
                 found = changes[cid]
-                index = int(_hash(seeds["change"], cid), 16) % len(found)
+                choices = [i for i, c in enumerate(found) if is_clean(c)]
+                clean = bool(choices)
+                choices = choices or list(range(len(found)))
+                index = choices[int(_hash(seeds["change"], cid), 16) % len(choices)]
                 change = found[index]
                 rows.append(
                     row(cid, split, category, rank).model_copy(
@@ -225,22 +254,42 @@ def draw(
                             "old_date": _drawn_day(seeds["old_date"], cid, change.old),
                             "new_date": _drawn_day(seeds["new_date"], cid, change.new),
                             "change_index": index,
+                            "clean": clean,
                         }
                     )
                 )
             start += count
 
-    for category, pool in (
-        ("dateless", screening.replaced_cids - changes.keys()),
-        ("refusal", {cid for cid in gaps if latest[cid].num}),
-    ):
-        ranked = _shuffled(seeds[category], pool - claimed)
-        start = 0
+    def capped(category: str, pool: Callable[[int], list[tuple[str, str]]]) -> None:
+        """Divide the first `_POOL_PER_CASE` articles per case between the splits."""
         weights = [getattr(quotas.of(split), category) for split in _SPLITS]
+        ranked = pool(_POOL_PER_CASE * sum(weights))
+        start = 0
         for split, count in zip(_SPLITS, apportion(len(ranked), weights), strict=True):
-            for rank, cid in enumerate(ranked[start : start + count], start=1):
-                rows.append(row(cid, split, category, rank))
+            for rank, (cid, kind) in enumerate(ranked[start : start + count], start=1):
+                rows.append(
+                    row(cid, split, category, rank).model_copy(update={"refusal_kind": kind})
+                )
             start += count
+
+    capped(
+        "dateless",
+        lambda size: [
+            (cid, "")
+            for cid in _shuffled(
+                seeds["dateless"], screening.replaced_cids - changes.keys() - claimed
+            )[:size]
+        ],
+    )
+    named = {cid for cid in latest if latest[cid].num} - claimed
+    capped(
+        "refusal",
+        lambda size: _alternate(
+            _shuffled(seeds["refusal"], (gaps & named) - claimed),
+            _shuffled(seeds["refusal"], (early & named) - claimed),
+            size,
+        ),
+    )
 
     whole_pool("train", long_enough - claimed)
 
@@ -255,7 +304,11 @@ def write(table: SplitTable, directory: Path, dataset_sha256: dict[str, str]) ->
     buffer = io.StringIO()
     writer = csv.DictWriter(buffer, fieldnames=list(SplitRow.model_fields), lineterminator="\n")
     writer.writeheader()
-    writer.writerows(r.model_dump(mode="json") for r in table.rows)
+    for row in table.rows:
+        record = row.model_dump(mode="json")
+        if row.clean is not None:
+            record["clean"] = "true" if row.clean else "false"
+        writer.writerow(record)
     (directory / "articles.csv").write_bytes(buffer.getvalue().encode())
     manifest = {
         "protocol_commit": table.protocol_commit,
