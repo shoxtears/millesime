@@ -5,6 +5,7 @@ import pytest
 
 from millesime.evals.decisions import (
     agent_worth_its_cost,
+    h3_cutoff,
     power_h4,
     safe_to_show,
     tuning_helps,
@@ -28,7 +29,7 @@ def h2(better: int, worse: int, same: int, agent_cost: float = 3.0):
 
 def h3(better: int, worse: int, same: int):
     tuned, base = paired(better, worse, same)
-    return tuning_helps([f"a{i}" for i in range(len(tuned))], tuned, base, seed=SEED)
+    return tuning_helps([f"a{i}" for i in range(len(tuned))], tuned, base, k=5, seed=SEED)
 
 
 @pytest.mark.parametrize("rule", [h2, h3])
@@ -55,8 +56,41 @@ def test_no_discordant_unit_shows_nothing(rule) -> None:
     result = rule(0, 0, 33)
 
     assert (result.difference, result.lower, result.upper, result.p_value) == (0, 0, 0, 1)
-    assert result.verdict == "not_supported"
-    assert result.reason
+    assert result.verdict == "insufficient_evidence"
+    assert "same result on every" in result.reason
+
+
+def test_a_cost_above_the_bar_comes_before_identical_results() -> None:
+    assert h2(0, 0, 33, agent_cost=4.1).verdict == "not_supported"
+
+
+@pytest.mark.parametrize(
+    ("found", "missed", "k"),
+    [(9, 1, 5), (91, 9, 1), (8, 2, 5), (10, 0, 1)],
+)
+def test_h3_is_measured_at_5_unless_recall_there_is_above_90_percent(
+    found: int, missed: int, k: int
+) -> None:
+    articles = [f"a{i}" for i in range(found + missed)]
+
+    cutoff = h3_cutoff(articles, [True] * found + [False] * missed)
+
+    assert (cutoff.k, cutoff.articles, cutoff.questions) == (k, found + missed, found + missed)
+
+
+def test_h3_cutoff_is_exact_where_floats_are_not() -> None:
+    # Seven articles at exactly 0.9: a float mean can come out above 0.9.
+    articles = [f"a{i}" for i in range(7) for _ in range(10)]
+    found = ([True] * 9 + [False]) * 7
+
+    assert h3_cutoff(articles, found).k == 5
+
+
+def test_h3_cutoff_weighs_articles_equally() -> None:
+    # 10 of 11 questions are found, but one of the two articles is not found at all.
+    cutoff = h3_cutoff(["big"] * 10 + ["small"], [True] * 10 + [False])
+
+    assert (cutoff.k, cutoff.recall_at_5, cutoff.articles, cutoff.questions) == (5, 0.5, 2, 11)
 
 
 def test_a_gain_at_too_high_a_cost_is_not_supported() -> None:
@@ -87,8 +121,9 @@ def test_h3_weighs_articles_equally_and_signs_their_mean_difference() -> None:
     tuned = [False] * 4 + [True] * 3
     base = [True] * 4 + [False] * 3
 
-    result = tuning_helps(articles, tuned, base, seed=SEED)
+    result = tuning_helps(articles, tuned, base, k=1, seed=SEED)
 
+    assert result.k == 1
     assert (result.questions, result.articles) == (7, 4)
     assert (result.better, result.worse, result.tied) == (3, 1, 0)
     assert result.difference == pytest.approx(0.5)
@@ -96,7 +131,7 @@ def test_h3_weighs_articles_equally_and_signs_their_mean_difference() -> None:
 
 def test_mismatched_or_empty_input_is_refused() -> None:
     with pytest.raises(ValueError, match="length"):
-        tuning_helps(["a"], [True, False], [True], seed=SEED)
+        tuning_helps(["a"], [True, False], [True], k=5, seed=SEED)
     with pytest.raises(ValueError, match="length"):
         agent_worth_its_cost([True], [True], [1.0], [], seed=SEED)
     with pytest.raises(ValueError, match="empty"):
@@ -121,7 +156,7 @@ def test_without_an_effect_the_rule_rarely_passes_where_the_bootstrap_alone_does
         if rule == "h2":
             result = agent_worth_its_cost(new, old, [1.0] * 33, [1.0] * 33, seed=run)
         else:
-            result = tuning_helps([f"a{i}" for i in range(33)], new, old, seed=run)
+            result = tuning_helps([f"a{i}" for i in range(33)], new, old, k=5, seed=run)
         passed.append(result.verdict == "supported")
         bootstrap_alone.append(result.lower > 0)
 

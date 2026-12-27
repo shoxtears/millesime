@@ -7,6 +7,7 @@ a gain counts only when the bootstrap bound and an exact one-sided test both sho
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 from functools import cache
 from statistics import median
 from typing import Literal
@@ -23,6 +24,8 @@ _ALPHA = 0.05
 _RESAMPLES = 10_000
 _MAX_COST_RATIO = 4
 _MAX_ERROR_SHARE = 0.05
+# Above this recall@5 the metric is too near its ceiling to show a gain.
+_CEILING = Fraction(9, 10)
 
 
 class Gain(BaseModel, frozen=True):
@@ -60,14 +63,22 @@ class H2Result(Gain, frozen=True):
 
 
 class H3Result(Gain, frozen=True):
-    """Differences and recalls give every article the same weight."""
+    """Recall is article recall@k; differences and recalls give every article the same weight."""
 
     verdict: Verdict
     reason: str
+    k: int
     questions: int
     articles: int
     tuned_recall: float
     base_recall: float
+
+
+class H3Cutoff(BaseModel, frozen=True):
+    k: int
+    recall_at_5: float
+    articles: int
+    questions: int
 
 
 class H4Result(BaseModel, frozen=True):
@@ -104,7 +115,7 @@ def agent_worth_its_cost(
         verdict = "supported"
         reason = "The agent is grounded on more cases and its median cost is within the bar."
     else:
-        verdict, reason = _without_a_gain(gain)
+        verdict, reason = _without_a_gain(gain, "case")
     return H2Result(
         **gain.model_dump(),
         verdict=verdict,
@@ -118,22 +129,40 @@ def agent_worth_its_cost(
     )
 
 
+def h3_cutoff(articles: Sequence[str], found_at_5: Sequence[bool]) -> H3Cutoff:
+    """The k at which H3 is decided, chosen on dev from the base embedder in `dense`.
+
+    Position i is one question: its article and whether it was found among the first 5. A
+    comparison counts as found when both versions are found, each on its date.
+    """
+    questions = _paired_length(articles, found_at_5)
+    clusters = _clusters([int(found) for found in found_at_5], articles)
+    recall = sum(Fraction(c.difference, c.size) for c in clusters) / len(clusters)
+    return H3Cutoff(
+        k=5 if recall <= _CEILING else 1,
+        recall_at_5=float(recall),
+        articles=len(clusters),
+        questions=questions,
+    )
+
+
 def tuning_helps(
-    articles: Sequence[str], tuned: Sequence[bool], base: Sequence[bool], *, seed: int
+    articles: Sequence[str], tuned: Sequence[bool], base: Sequence[bool], *, k: int, seed: int
 ) -> H3Result:
     """H3. Position i of every argument is one question: its article and whether each
-    embedder found that article among the first five."""
+    embedder found that article among the first `k`, the k of `h3_cutoff`."""
     questions = _paired_length(articles, tuned, base)
     gain = _gain(tuned, base, articles, seed)
     if gain.shown:
         verdict: Verdict = "supported"
         reason = "Both the cluster bootstrap and the sign test show a gain over the articles."
     else:
-        verdict, reason = _without_a_gain(gain)
+        verdict, reason = _without_a_gain(gain, "article")
     return H3Result(
         **gain.model_dump(),
         verdict=verdict,
         reason=reason,
+        k=k,
         questions=questions,
         articles=len(set(articles)),
         tuned_recall=_mean_over_clusters(tuned, articles),
@@ -224,7 +253,9 @@ def _gain(
     )
 
 
-def _without_a_gain(gain: Gain) -> tuple[Verdict, str]:
+def _without_a_gain(gain: Gain, unit: str) -> tuple[Verdict, str]:
+    if not gain.better and not gain.worse:
+        return "insufficient_evidence", f"Both sides gave the same result on every {unit}."
     if gain.upper > 0:
         return "insufficient_evidence", "No gain is shown, but the data do not rule one out."
     return "not_supported", "The upper bound of the difference is not above zero."
