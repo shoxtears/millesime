@@ -1,8 +1,10 @@
+import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 from agent_fakes import Articles, FakeRetriever, Scripted, answer, evidence, plan, scripted_llm
+from pydantic import BaseModel
 
 from millesime.agent import agent
 from millesime.agent.confirmatory import (
@@ -13,6 +15,7 @@ from millesime.agent.confirmatory import (
     run_id,
     write_confirmatory,
 )
+from millesime.evals.confirmatory import add_listed
 from millesime.schema import BenchCase, GoldQuestion
 
 CASE = BenchCase(
@@ -31,6 +34,11 @@ CONFIGURATION = Configuration(
     cost_limit_usd=0.02,
     sample=0,
     prompts_hash="abc",
+    date_prompt_hash="def",
+    depth=20,
+    max_calls=8,
+    gate="g-agent",
+    first_cases=None,
 )
 
 
@@ -54,7 +62,18 @@ def repo(tmp_path: Path) -> Path:
     return tmp_path
 
 
+def list_gates(repo: Path, *systems: str) -> None:
+    for system in systems:
+        add_listed("gates", Gate(system=system, version=f"g-{system}"), root=repo)
+
+
+class Gate(BaseModel):
+    system: str
+    version: str
+
+
 def listed(repo: Path) -> None:
+    list_gates(repo, "agent", "single_pass")
     write_confirmatory(CONFIGURATION, root=repo)
     commit(repo)
 
@@ -106,6 +125,43 @@ def test_refuses_a_second_finished_run_but_replays_an_interrupted_one(repo):
     (directory / "manifest.json").write_text("{}")
     (repo / "runs" / "test_access.log").unlink()
     refused(repo, "already")
+
+
+def test_an_unfinished_run_resumes_only_at_the_commit_it_started_from(repo):
+    listed(repo)
+    open_confirmatory(CONFIGURATION, "final run", root=repo)
+    (repo / "fix.py").write_text("x = 1\n")
+    commit(repo)
+
+    with pytest.raises(Refused, match="started at"):
+        open_confirmatory(CONFIGURATION, "again", root=repo)
+
+
+def test_a_committed_start_outlives_a_deleted_runs_folder(repo):
+    listed(repo)
+    open_confirmatory(CONFIGURATION, "final run", root=repo)
+    git(repo, "add", "runs")
+    git(repo, "commit", "-q", "-m", "log")
+    shutil.rmtree(repo / "runs")
+
+    with pytest.raises(Refused, match="started at"):
+        open_confirmatory(CONFIGURATION, "again", root=repo)
+
+
+@pytest.mark.parametrize("gated", [(), ("agent",)])
+def test_refuses_until_the_gate_of_each_system_is_listed(repo, gated):
+    list_gates(repo, *gated)
+    write_confirmatory(CONFIGURATION, root=repo)
+    commit(repo)
+    refused(repo, "no gate")
+
+
+def test_refuses_a_gate_other_than_the_listed_one(repo):
+    listed(repo)
+    other = CONFIGURATION.model_copy(update={"gate": "older"})
+    write_confirmatory(other, root=repo)
+    commit(repo)
+    refused(repo, "listed gate", other)
 
 
 def test_a_stored_outcome_of_a_closed_split_holds_no_question_text(tmp_path):

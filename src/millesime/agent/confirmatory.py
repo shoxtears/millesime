@@ -16,6 +16,7 @@ from millesime.evals.confirmatory import (
     CONFIRMATORY_PATH,
     Refused,
     add_listed,
+    listed,
     require_permission,
 )
 from millesime.evals.runs import open_test_set
@@ -25,12 +26,15 @@ __all__ = [
     "CONFIRMATORY_PATH",
     "Configuration",
     "Refused",
+    "listed_gate",
     "open_confirmatory",
     "redact",
     "run_id",
     "write_confirmatory",
 ]
 
+# The systems with a safety layer: PREREG section 4 has both calibrated before the test.
+_GATED = ("agent", "single_pass")
 # Where a step keeps words of the question, or a model's rewording of it.
 _WORDING = frozenset({"query", "queries", "evidence"})
 
@@ -50,10 +54,29 @@ class Configuration(BaseModel, frozen=True):
     cost_limit_usd: float | None
     sample: int
     prompts_hash: str
+    date_prompt_hash: str
+    depth: int | None
+    max_calls: int | None
+    gate: str | None
+    """The version of the gate listed for the system."""
+    first_cases: int | None
+    """Only the first cases in rank order, spread over the categories; None for all."""
 
     @property
     def digest(self) -> str:
         return hashlib.sha256(self.model_dump_json().encode()).hexdigest()[:12]
+
+
+class _Gate(BaseModel):
+    """An entry under `gates`, written by `millesime.report`."""
+
+    system: str
+    version: str
+
+
+def listed_gate(system: str, *, root: Path = Path(".")) -> str | None:
+    entries = [_Gate.model_validate(e) for e in listed("gates", root=root)]
+    return next((e.version for e in entries if e.system == system), None)
 
 
 def run_id(configuration: Configuration, split: str, moment: str) -> str:
@@ -71,10 +94,21 @@ def open_confirmatory(
     configuration: Configuration, reason: str | None, *, root: Path = Path(".")
 ) -> list[BenchCase]:
     """The test cases, after every condition holds; the reading is logged."""
+    # Without the file, `require_permission` says what to do first.
+    if (root / CONFIRMATORY_PATH).is_file():
+        _check_gates(configuration, root)
     pattern = f"*-test-*-{configuration.digest}"
     require_permission("configurations", [(configuration, pattern)], reason, root=root)
     assert reason is not None
     return open_test_set(reason, root=root)
+
+
+def _check_gates(configuration: Configuration, root: Path) -> None:
+    for system in _GATED:
+        if listed_gate(system, root=root) is None:
+            raise Refused(f"no gate of {system} is listed in {CONFIRMATORY_PATH}")
+    if configuration.gate != listed_gate(configuration.system, root=root):
+        raise Refused("the configuration does not name the listed gate of its system")
 
 
 def redact(outcome: Outcome) -> Outcome:

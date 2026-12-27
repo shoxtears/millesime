@@ -4,22 +4,34 @@ from typing import cast
 
 import pytest
 from agent_fakes import Articles, FakeRetriever, Scripted, answer, scripted_llm
+from pydantic import BaseModel
 
 from millesime.agent import Outcome, single_pass
+from millesime.agent.common import DEPTH
 from millesime.agent.confirmatory import Refused
 from millesime.agent.evaluate import (
+    configuration,
     load_cases,
     parse_arguments,
     projection,
     score_bench,
     score_questions,
 )
+from millesime.agent.graph import MAX_CALLS
 from millesime.data.corpus import FiscalQuestion
+from millesime.dates.model import DATE_PROMPT_VERSION
+from millesime.evals.confirmatory import add_listed
 from millesime.evals.fiscalqa import Nugget
+from millesime.index.spec import SPECS
 from millesime.quantities import Unit
 from millesime.schema import BenchCase, GoldProposition, GoldQuestion
 
 PROMPT = "Quel était le taux de la taxe sur les jardins au 1er mars 2012 ?"
+
+
+class Gate(BaseModel):
+    system: str
+    version: str
 
 
 def case(case_id: str = "c1") -> BenchCase:
@@ -141,3 +153,43 @@ def test_the_test_split_is_not_run_in_part(tmp_path, extra):
 
     with pytest.raises(Refused, match="whole"):
         load_cases(arguments, root=tmp_path)
+
+
+def config(tmp_path, *arguments: str):
+    return configuration(parse_arguments(["--split", "test", *arguments]), root=tmp_path)
+
+
+def test_a_configuration_names_everything_that_changes_an_answer(tmp_path):
+    add_listed("gates", Gate(system="agent", version="abc123"), root=tmp_path)
+
+    searched = config(tmp_path, "--system", "agent")
+    closed = config(tmp_path, "--system", "closed_book")
+
+    assert searched.embedder == SPECS["BAAI/bge-m3"].key
+    assert (searched.depth, searched.max_calls, searched.gate) == (DEPTH, MAX_CALLS, "abc123")
+    assert searched.date_prompt_hash == closed.date_prompt_hash == DATE_PROMPT_VERSION
+    assert (closed.depth, closed.max_calls, closed.gate, closed.embedder) == (None,) * 4
+
+
+def test_other_weights_in_the_same_folder_are_another_configuration(tmp_path):
+    model = tmp_path / "tuned"
+    model.mkdir()
+    digests = []
+    for weights in ("one", "two"):
+        (model / "model.safetensors").write_text(weights)
+        digests.append(config(tmp_path, "--system", "single_pass", "--embedder", str(model)).digest)
+
+    assert digests[0] != digests[1]
+
+
+def test_the_larger_model_takes_a_named_share_of_the_first_cases(tmp_path):
+    bench = tmp_path / "data" / "bench"
+    bench.mkdir(parents=True)
+    cases = [case(f"dev-implicit_date-{rank:04}") for rank in (3, 1, 2, 4)]
+    (bench / "dev.jsonl").write_text("".join(f"{c.model_dump_json()}\n" for c in cases))
+    arguments = parse_arguments(["--system", "agent", "--first-cases", "2"])
+
+    chosen = load_cases(arguments, root=tmp_path)
+
+    assert [c.case_id[-1] for c in chosen] == ["1", "2"]
+    assert configuration(arguments, root=tmp_path).first_cases == 2

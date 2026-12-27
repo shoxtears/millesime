@@ -7,6 +7,8 @@
 The test split runs once per configuration: list the configuration with
 `--write-confirmatory`, commit `data/confirmatory.json`, then run with `--split test
 --reason "..."`. Its console output and its stored items hold no question text.
+The gate of each system with a safety layer is listed there first (`millesime.report`).
+`--first-cases 150` is the named share of the split that the larger model runs.
 """
 
 import argparse
@@ -30,6 +32,7 @@ from millesime.agent.confirmatory import (
     CONFIRMATORY_PATH,
     Configuration,
     Refused,
+    listed_gate,
     open_confirmatory,
     redact,
     run_id,
@@ -50,6 +53,7 @@ from millesime.answer.verifier import verify
 from millesime.config import Settings
 from millesime.data.corpus import QUESTIONS_PATH, FiscalQuestion, load_questions
 from millesime.dates import resolve
+from millesime.dates.model import DATE_PROMPT_VERSION
 from millesime.evals.aggregate import MetricsReport, Rate, aggregate
 from millesime.evals.cases import (
     CaseScore,
@@ -70,6 +74,8 @@ from millesime.evals.fiscalqa import (
 )
 from millesime.evals.judge import JUDGE_MODEL, JUDGE_PROMPT_VERSION, SYSTEM, Verdict, judge
 from millesime.evals.runs import RunManifest, load_split, write_run
+from millesime.evals.subset import first_cases
+from millesime.index.spec import SPECS, EmbedderSpec
 from millesime.llm import (
     LLM,
     LLMRequest,
@@ -437,7 +443,12 @@ def _prompts_hash() -> str:
     return hashlib.sha256((prompts_hash() + JUDGE_PROMPT_VERSION).encode()).hexdigest()
 
 
-def configuration(arguments: argparse.Namespace) -> Configuration:
+def _embedder_key(name: str) -> str:
+    """Names the weights: another model saved in the same folder is another configuration."""
+    return (SPECS.get(name) or EmbedderSpec(name=name, revision=None)).key
+
+
+def configuration(arguments: argparse.Namespace, *, root: Path = Path(".")) -> Configuration:
     """What makes a confirmatory arm. A setting the system ignores is left empty."""
     searches = arguments.system != "closed_book"
     embeds = searches and arguments.retriever not in _WITHOUT_EMBEDDER
@@ -445,21 +456,34 @@ def configuration(arguments: argparse.Namespace) -> Configuration:
         system=arguments.system,
         model=arguments.model,
         retriever=arguments.retriever if searches else None,
-        embedder=arguments.embedder if embeds else None,
+        embedder=_embedder_key(arguments.embedder) if embeds else None,
         passages=arguments.passages if searches else None,
         cost_limit_usd=arguments.cost_limit if arguments.system == "agent" else None,
         sample=arguments.sample,
         prompts_hash=_prompts_hash(),
+        date_prompt_hash=DATE_PROMPT_VERSION,
+        depth=DEPTH if searches else None,
+        max_calls=MAX_CALLS if arguments.system == "agent" else None,
+        gate=listed_gate(arguments.system, root=root),
+        first_cases=arguments.first_cases,
     )
 
 
 def load_cases(arguments: argparse.Namespace, *, root: Path = Path(".")) -> list[BenchCase]:
     """The cases of a benchmark split; `test` only for a listed configuration, run whole."""
     if arguments.split != "test":
-        return load_split(arguments.split, root=root)[: arguments.limit]
+        return _share(load_split(arguments.split, root=root), arguments)[: arguments.limit]
     if arguments.limit is not None or arguments.dry_run:
         raise Refused("test runs whole and once: no --limit, and project costs on calibration")
-    return open_confirmatory(configuration(arguments), arguments.reason, root=root)
+    listed = configuration(arguments, root=root)
+    return _share(open_confirmatory(listed, arguments.reason, root=root), arguments)
+
+
+def _share(cases: list[BenchCase], arguments: argparse.Namespace) -> list[BenchCase]:
+    if arguments.first_cases is None:
+        return cases
+    chosen = set(first_cases(cases, arguments.first_cases))
+    return [case for case in cases if case.case_id in chosen]
 
 
 def _write(
@@ -507,6 +531,11 @@ def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--system", required=True, choices=SYSTEMS)
     parser.add_argument("--split", default="dev", choices=_SPLITS)
     parser.add_argument("--limit", type=int, help="first N cases or questions")
+    parser.add_argument(
+        "--first-cases",
+        type=int,
+        help="of a benchmark split, the first N in rank order spread over the categories",
+    )
     parser.add_argument("--dry-run", action="store_true", help="project the cost, send nothing")
     parser.add_argument("--retriever", default="hybrid+rerank", help="an arm of `retrieval`")
     parser.add_argument("--embedder", default="BAAI/bge-m3", help="model name or directory")
@@ -582,6 +611,8 @@ def main() -> None:
             raise SystemExit(f"refused: {refusal}") from None
         questions: list[FiscalQuestion] = []
     else:
+        if arguments.first_cases is not None:
+            raise SystemExit("--first-cases is for a benchmark split")
         source = settings.data_dir / QUESTIONS_PATH
         questions = load_questions(settings.data_dir)[: arguments.limit]
         cases = _dry_cases(questions)
