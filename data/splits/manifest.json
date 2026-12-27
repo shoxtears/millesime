@@ -1,0 +1,89 @@
+{
+  "counts": {
+    "calibration": {
+      "comparison": 22,
+      "dateless": 100,
+      "explicit_twin": 38,
+      "implicit_date": 34,
+      "refusal": 100
+    },
+    "dev": {
+      "comparison": 14,
+      "dateless": 75,
+      "explicit_twin": 25,
+      "implicit_date": 23,
+      "refusal": 85
+    },
+    "fiscalqa": {
+      "all": 37
+    },
+    "test": {
+      "comparison": 73,
+      "dateless": 200,
+      "explicit_twin": 125,
+      "implicit_date": 114,
+      "refusal": 270
+    },
+    "train": {
+      "all": 6039
+    }
+  },
+  "dataset_sha256": {
+    "data/articles_cgi_versioned.parquet": "dabd76c9836c75b3d01fee39cbce94b1d67e8ecaf3cd0fcb9304a2946a0c8cb5",
+    "data/benchmark/questions.json": "ef7d86a1032f0d181a76071d6c739b93a4132d3f9315e15e933b50559fd6c5bc"
+  },
+  "protocol_commit": "0a6a91d76eb428558e7eef281cb3fdbc4241f97a",
+  "quotas": {
+    "calibration": {
+      "comparison": 21,
+      "dateless": 20,
+      "explicit_twin": 36,
+      "implicit_date": 33,
+      "outside_corpus": 10,
+      "refusal": 20
+    },
+    "dev": {
+      "comparison": 14,
+      "dateless": 15,
+      "explicit_twin": 24,
+      "implicit_date": 22,
+      "outside_corpus": 8,
+      "refusal": 17
+    },
+    "test": {
+      "comparison": 70,
+      "dateless": 40,
+      "explicit_twin": 120,
+      "implicit_date": 110,
+      "outside_corpus": 26,
+      "refusal": 54
+    }
+  },
+  "rules": {
+    "dateless_beyond_cap": 9,
+    "dateless_candidates": 384,
+    "drawn_amount": 295,
+    "drawn_clean": 442,
+    "drawn_duration": 56,
+    "drawn_restated_in_euros": 117,
+    "eligible_articles": 497,
+    "near_copy_eligible_dropped": 27,
+    "near_copy_of_fiscalqa_dropped": 2,
+    "near_copy_removed_from_train": 241,
+    "refusal_a_candidates": 5545,
+    "refusal_beyond_cap": 6711,
+    "refusal_c_candidates": 2771,
+    "refusal_taken_a": 304,
+    "refusal_taken_c": 151
+  },
+  "seeds": {
+    "change": "d7af5378c35ee61c1a20ca8ed8ae8808671161136b538f986e585e57e3ee5819",
+    "dateless": "7775f4f2abc14a5ac0e1b93fda4d3d93f97bfc9222a7dafb925c29bd518b619b",
+    "eligible": "5b00aefbe51f58ba22d3e240570e6e64d1e83314c804b28450105377142b5f39",
+    "fiscalqa": "c0067206d2374340779aa614a7170e0483256fdd202390506607d4c1c9077f88",
+    "new_date": "4c70a530384ded2fbaa89334e5d123c6793bb21932c0c6cdef82ba25d5e66248",
+    "old_date": "7fe46991c31d589b8e0f88aafdf9328a80e218f43d999ed1edacc5d73bb2d483",
+    "refusal": "5d95c6925ca4684d2e535d70dca0a897431fe4866f4665ff5162f6e2b18ba2ef",
+    "train": "8c50909cac563e807baaf85cae9594600391db6e18916ef36322b8bb978507c0"
+  }
+}
