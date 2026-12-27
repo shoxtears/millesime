@@ -86,6 +86,7 @@ from millesime.llm import (
     cost_nanousd,
     worst_case_input_tokens,
 )
+from millesime.retrieval.candidates import MissingVectors, require_vectors
 from millesime.retrieval.hits import Retriever
 from millesime.schema import BenchCase, GoldQuestion
 from millesime.store.query import ArticleVersion, Store
@@ -497,10 +498,14 @@ def load_cases(arguments: argparse.Namespace, *, root: Path = Path(".")) -> list
     """The cases of a benchmark split; `test` only for a listed configuration, run whole."""
     if arguments.split != "test":
         return _share(load_split(arguments.split, root=root), arguments)[: arguments.limit]
-    if arguments.limit is not None or arguments.dry_run:
-        raise Refused("test runs whole and once: no --limit, and project costs on calibration")
+    _whole(arguments)
     listed = configuration(arguments, root=root)
     return _share(open_confirmatory(listed, arguments.reason, root=root), arguments)
+
+
+def _whole(arguments: argparse.Namespace) -> None:
+    if arguments.limit is not None or arguments.dry_run:
+        raise Refused("test runs whole and once: no --limit, and project costs on calibration")
 
 
 def _share(cases: list[BenchCase], arguments: argparse.Namespace) -> list[BenchCase]:
@@ -588,14 +593,20 @@ def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 
 def _retriever(arguments: argparse.Namespace, settings: Settings) -> Retriever:
-    """The arm behind the result cache, which also keeps threads from searching at once."""
+    """The arm behind the result cache, which also keeps threads from searching at once.
+
+    The models are loaded here, after their vectors are found to be there.
+    """
+    conn = psycopg.connect(settings.database_url, autocommit=True)
+    embeds = arguments.retriever not in _WITHOUT_EMBEDDER
+    if embeds:
+        require_vectors(conn, _embedder_key(arguments.embedder), arguments.embedder)
     # Imported here: the arms load torch.
     from millesime.index.embed import load_embedder
     from millesime.retrieval.cache import cached
 
-    conn = psycopg.connect(settings.database_url, autocommit=True)
     embedder = None
-    if arguments.retriever not in _WITHOUT_EMBEDDER:
+    if embeds:
         embedder = load_embedder(arguments.embedder)
     return cached(
         arguments.retriever,
@@ -604,6 +615,14 @@ def _retriever(arguments: argparse.Namespace, settings: Settings) -> Retriever:
         embedder=embedder,
         today=settings.today,
         local_dir=settings.local_dir,
+    )
+
+
+def _llm(settings: Settings) -> LLM:
+    return LLM(
+        mode="live",
+        ledger=SpendLedger(settings.local_dir / "spend.sqlite"),
+        records=RecordStore(settings.local_dir / "records.sqlite", settings.recordings_dir),
     )
 
 
@@ -632,22 +651,26 @@ def main() -> None:
         return
     settings = Settings.load()
     closed = arguments.split == "test"
-    if arguments.split != "fiscalqa":
-        source = Path(f"data/bench/{arguments.split}.jsonl")
-        try:
+    if arguments.split == "fiscalqa" and arguments.first_cases is not None:
+        raise SystemExit("--first-cases is for a benchmark split")
+    # Everything that can fail comes before the cases: reading the test split notes its one start.
+    try:
+        if closed:
+            _whole(arguments)
+        store = Store(psycopg.connect(settings.database_url, autocommit=True))
+        retriever = None if arguments.system == "closed_book" else _retriever(arguments, settings)
+        llm = None if arguments.dry_run else _llm(settings)
+        if arguments.split != "fiscalqa":
+            source = Path(f"data/bench/{arguments.split}.jsonl")
             cases = load_cases(arguments)
-        except Refused as refusal:
-            raise SystemExit(f"refused: {refusal}") from None
-        questions: list[FiscalQuestion] = []
-    else:
-        if arguments.first_cases is not None:
-            raise SystemExit("--first-cases is for a benchmark split")
-        source = settings.data_dir / QUESTIONS_PATH
-        questions = load_questions(settings.data_dir)[: arguments.limit]
-        cases = _dry_cases(questions)
+            questions: list[FiscalQuestion] = []
+        else:
+            source = settings.data_dir / QUESTIONS_PATH
+            questions = load_questions(settings.data_dir)[: arguments.limit]
+            cases = _dry_cases(questions)
+    except (Refused, MissingVectors) as refusal:
+        raise SystemExit(f"refused: {refusal}") from None
 
-    store = Store(psycopg.connect(settings.database_url, autocommit=True))
-    retriever = None if arguments.system == "closed_book" else _retriever(arguments, settings)
     if arguments.dry_run:
         projected = projection(
             arguments.system,
@@ -665,11 +688,7 @@ def main() -> None:
         )
         return
 
-    llm = LLM(
-        mode="live",
-        ledger=SpendLedger(settings.local_dir / "spend.sqlite"),
-        records=RecordStore(settings.local_dir / "records.sqlite", settings.recordings_dir),
-    )
+    assert llm is not None
     system = _system(arguments, retriever, store, llm)
     models = (arguments.model,)
     if retriever is not None:

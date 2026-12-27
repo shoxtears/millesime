@@ -1,14 +1,18 @@
 import json
+import subprocess
+import sys
 from datetime import date
+from types import SimpleNamespace
 from typing import cast
 
+import psycopg
 import pytest
 from agent_fakes import Articles, FakeRetriever, Scripted, answer, scripted_llm
 from pydantic import BaseModel
 
 from millesime.agent import Outcome, evaluate, single_pass
 from millesime.agent.common import DEPTH
-from millesime.agent.confirmatory import Refused
+from millesime.agent.confirmatory import Refused, write_confirmatory
 from millesime.agent.evaluate import (
     configuration,
     load_cases,
@@ -251,3 +255,82 @@ def test_the_projection_of_a_second_sample_leaves_the_judge_out():
 
     assert second.expected_nanousd < first.expected_nanousd
     assert second.bound_nanousd < first.bound_nanousd
+
+
+class Chunks:
+    """A database that holds ten chunks, `embedded` of them with a vector."""
+
+    def __init__(self, embedded: int) -> None:
+        self.embedded = embedded
+
+    def execute(self, query, parameters=None):
+        return self
+
+    def fetchone(self):
+        return (10, self.embedded)
+
+
+def git(root, *arguments: str) -> None:
+    identity = ["-c", "user.name=t", "-c", "user.email=t@example.test"]
+    command = ["git", "-C", str(root), *identity, *arguments]
+    subprocess.run(command, check=True, capture_output=True)
+
+
+def listed_test_run(root, monkeypatch, *, embedded: int) -> list[str]:
+    """A repository in which one test run is allowed; the returned list notes model loads."""
+    bench = root / "data" / "bench"
+    bench.mkdir(parents=True)
+    (bench / "test.jsonl").write_text(f"{case().model_dump_json()}\n")
+    git(root, "init", "-q")
+    argv = ["--system", "single_pass", "--split", "test", "--reason", "final run"]
+    for system in ("agent", "single_pass"):
+        add_listed("gates", Gate(system=system, version=f"g-{system}"), root=root)
+    write_confirmatory(configuration(parse_arguments(argv), root=root), root=root)
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", "listed")
+
+    loads: list[str] = []
+
+    def load_embedder(name: str):
+        loads.append(name)
+        raise MemoryError("no room for the model")
+
+    monkeypatch.setitem(
+        sys.modules, "millesime.index.embed", SimpleNamespace(load_embedder=load_embedder)
+    )
+    monkeypatch.setattr(psycopg, "connect", lambda *a, **k: Chunks(embedded))
+    monkeypatch.setattr(sys, "argv", ["evaluate", *argv])
+    monkeypatch.chdir(root)
+    return loads
+
+
+def test_a_test_run_without_its_vectors_leaves_no_trace(tmp_path, monkeypatch):
+    loads = listed_test_run(tmp_path, monkeypatch, embedded=4)
+
+    with pytest.raises(SystemExit, match="refused: vectors of") as ended:
+        evaluate.main()
+
+    assert ended.value.code != 0
+    assert not loads
+    assert not (tmp_path / "runs").exists()
+
+
+def test_a_test_run_whose_model_does_not_load_leaves_no_trace(tmp_path, monkeypatch):
+    loads = listed_test_run(tmp_path, monkeypatch, embedded=10)
+
+    with pytest.raises(MemoryError):
+        evaluate.main()
+
+    assert loads
+    assert not (tmp_path / "runs").exists()
+
+
+@pytest.mark.parametrize("extra", [["--limit", "1"], ["--dry-run"]])
+def test_a_partial_test_run_is_refused_before_anything_is_loaded(tmp_path, monkeypatch, extra):
+    loads = listed_test_run(tmp_path, monkeypatch, embedded=10)
+    monkeypatch.setattr(sys, "argv", [*sys.argv, *extra])
+
+    with pytest.raises(SystemExit, match="whole"):
+        evaluate.main()
+
+    assert not loads
