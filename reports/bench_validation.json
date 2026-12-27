@@ -19,11 +19,10 @@
     },
     "dateless": {
       "candidates": 20,
-      "kept": 14,
-      "not_needed": 3,
+      "kept": 15,
+      "not_needed": 4,
       "quota": 15,
       "removed": {
-        "claude:not_gold": 1,
         "generator:unusable": 1
       },
       "wordings": {
@@ -36,20 +35,17 @@
         },
         "second": {
           "faults": {},
-          "kept": 0
+          "kept": 1
         }
       }
     },
     "explicit_twin": {
       "candidates": 25,
-      "kept": 20,
+      "kept": 24,
       "not_needed": 0,
       "quota": 24,
       "removed": {
-        "claude:rival_same_amount": 2,
-        "generator:copies_text": 1,
-        "generator:other_date": 1,
-        "generator:time_hint": 1
+        "claude:rival_same_amount": 1
       },
       "wordings": {
         "first": {
@@ -62,18 +58,19 @@
           "kept": 20
         },
         "second": {
-          "faults": {},
-          "kept": 0
+          "faults": {
+            "claude:rival_same_amount": 1
+          },
+          "kept": 4
         }
       }
     },
     "implicit_date": {
       "candidates": 23,
-      "kept": 20,
+      "kept": 22,
       "not_needed": 0,
       "quota": 22,
       "removed": {
-        "generator:copies_text": 2,
         "gpt:not_gold": 1
       },
       "wordings": {
@@ -85,21 +82,23 @@
           "kept": 20
         },
         "second": {
-          "faults": {},
-          "kept": 0
+          "faults": {
+            "gpt:not_gold": 1
+          },
+          "kept": 2
         }
       }
     },
     "outside_corpus": {
       "candidates": 11,
-      "kept": 7,
+      "kept": 8,
       "not_needed": 3,
       "quota": 8,
       "removed": {},
       "wordings": {
         "first": {
           "faults": {},
-          "kept": 7
+          "kept": 8
         },
         "second": {
           "faults": {},
@@ -109,43 +108,26 @@
     },
     "refusal": {
       "candidates": 23,
-      "kept": 15,
-      "not_needed": 5,
+      "kept": 17,
+      "not_needed": 6,
       "quota": 17,
-      "removed": {
-        "generator:copies_text": 1
-      },
+      "removed": {},
       "wordings": {
         "first": {
           "faults": {
             "generator:copies_text": 1
           },
-          "kept": 15
+          "kept": 16
         },
         "second": {
           "faults": {},
-          "kept": 0
+          "kept": 1
         }
       }
     },
     "shortfall": {
       "answerable_planned": 60,
-      "answerable_reached": 54,
-      "dateless": {
-        "cut": 1,
-        "planned": 15,
-        "reached": 15
-      },
-      "outside_corpus": {
-        "cut": 1,
-        "planned": 8,
-        "reached": 8
-      },
-      "refusal": {
-        "cut": 2,
-        "planned": 17,
-        "reached": 17
-      }
+      "answerable_reached": 60
     }
   }
 }
