@@ -151,3 +151,6 @@ class Diff(BaseModel, frozen=True):
     old_version_id: str
     new_version_id: str
     segments: tuple[Segment, ...]
+    # Set when either date is past the last day the corpus covers.
+    beyond_corpus: bool
+    notice: str

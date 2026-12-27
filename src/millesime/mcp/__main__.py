@@ -5,7 +5,8 @@ from millesime.mcp.server import build_server
 
 
 def main() -> None:
-    build_server(Settings.load().database_url).run("stdio")
+    settings = Settings.load()
+    build_server(settings.database_url, settings.today).run("stdio")
 
 
 if __name__ == "__main__":

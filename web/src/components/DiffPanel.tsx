@@ -73,6 +73,7 @@ export function DiffPanel({ timeline, shownId }: { timeline: Timeline; shownId: 
       </label>
       {!result && <p role="status">Comparing.</p>}
       {result?.error && <p role="alert">{result.error}</p>}
+      {result?.diff?.notice && <p className="warning">{result.diff.notice}</p>}
       {result?.diff && (
         <div className="law text" lang="fr" tabIndex={0} role="region" aria-label="Differences">
           {result.diff.segments.every((s) => s.kind === "equal") ? (

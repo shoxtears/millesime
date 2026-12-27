@@ -11,6 +11,7 @@ from millesime.api.safety import present
 from millesime.api.settings import Mode
 from millesime.api.shipped import Shipped
 from millesime.data.corpus import CODE_NAMES
+from millesime.dates import past_horizon
 from millesime.dates.parser import parse
 from millesime.demo.recordings import Recorded, Recordings
 from millesime.retrieval.arms import build
@@ -108,4 +109,4 @@ def _dates(question: str, today: date) -> tuple[date, ...]:
     parsed = parse(question, today)
     law = tuple(dict.fromkeys(c.date for c in parsed.candidates if c.role == "law"))
     clear = not parsed.unresolved and (len(law) == 1 or parsed.comparison)
-    return law if clear and all(day <= today for day in law) else ()
+    return law if clear and not any(past_horizon(day, today) for day in law) else ()

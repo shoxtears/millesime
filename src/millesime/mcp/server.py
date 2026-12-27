@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 from millesime.agent.lookup import clean_number
 from millesime.api.diff import Segment, diff_words
-from millesime.api.law import NoArticle, numbered
+from millesime.api.law import NoArticle, horizon_notice, numbered
 from millesime.data.corpus import CODE_NAMES
 from millesime.retrieval.arms import build
 from millesime.retrieval.candidates import Connection
@@ -36,7 +36,9 @@ _CodeArg = Annotated[Code, Field(description="The code that holds the article.")
 
 
 class Version(BaseModel, frozen=True):
-    """One version of an article; `valid_to` is the first day it no longer applies."""
+    """One version of an article; `valid_to` is the first day it no longer applies.
+
+    `beyond_corpus`: the date asked is past the last day the corpus covers; `notice` says so."""
 
     version_id: str
     num: str
@@ -44,22 +46,27 @@ class Version(BaseModel, frozen=True):
     valid_from: date
     valid_to: date | None
     quoted_law: str
-    notice: str = _NOTICE
+    beyond_corpus: bool
+    notice: str
 
 
 class Found(BaseModel, frozen=True):
     as_of: date
     results: tuple[Version, ...]
+    beyond_corpus: bool
+    notice: str
 
 
 class Compared(BaseModel, frozen=True):
     first: Version
     second: Version
     changes: tuple[Segment, ...]
-    notice: str = _NOTICE
+    beyond_corpus: bool
+    notice: str
 
 
-def build_server(database_url: str) -> MCPServer:
+def build_server(database_url: str, horizon: date) -> MCPServer:
+    """`horizon` is the last day the corpus covers."""
     server = MCPServer(
         "millesime",
         instructions="French tax law as in force on a date. Every tool needs the date. " + _NOTICE,
@@ -79,8 +86,11 @@ def build_server(database_url: str) -> MCPServer:
         """Passages of the articles in force on a date that share words with the query."""
         with connected() as connection:
             hits = build("bm25", connection).search(query, as_of, k)
+        beyond, notice = _labels((as_of,), horizon)
         return Found(
             as_of=as_of,
+            beyond_corpus=beyond,
+            notice=notice,
             results=tuple(
                 Version(
                     version_id=hit.version_id,
@@ -89,6 +99,8 @@ def build_server(database_url: str) -> MCPServer:
                     valid_from=hit.valid.start,
                     valid_to=hit.valid.end,
                     quoted_law=_quoted(hit.text),
+                    beyond_corpus=beyond,
+                    notice=notice,
                 )
                 for hit in hits
             ),
@@ -98,7 +110,7 @@ def build_server(database_url: str) -> MCPServer:
     def get_article(number: _Number, code: _CodeArg, as_of: _AsOf) -> Version:
         """The whole article in the version in force on a date."""
         with connected() as connection:
-            return _version(_on(Store(connection), number, code, as_of))
+            return _version(_on(Store(connection), number, code, as_of), as_of, horizon)
 
     @server.tool()
     def compare_versions(number: _Number, code: _CodeArg, first: _AsOf, second: _AsOf) -> Compared:
@@ -107,9 +119,12 @@ def build_server(database_url: str) -> MCPServer:
             store = Store(connection)
             old = _on(store, number, code, first)
             new = _on(store, number, code, second)
+        beyond, notice = _labels((first, second), horizon)
         return Compared(
-            first=_version(old),
-            second=_version(new),
+            first=_version(old, first, horizon),
+            second=_version(new, second, horizon),
+            beyond_corpus=beyond,
+            notice=notice,
             changes=tuple(diff_words(old.text, new.text)),
         )
 
@@ -123,8 +138,18 @@ def _on(store: Store, number: str, code: Code, on: date) -> ArticleVersion:
         raise ToolError(f"article {number} of {code} on {on}: {missing.message}") from None
 
 
-def _version(version: ArticleVersion) -> Version:
+def _labels(dates: tuple[date, ...], horizon: date) -> tuple[bool, str]:
+    """`beyond_corpus`, and the notice of a reply: the warning about quoted text always, then
+    the one about dates the corpus does not cover."""
+    beyond = horizon_notice(dates, horizon)
+    return bool(beyond), f"{_NOTICE} {beyond}".rstrip()
+
+
+def _version(version: ArticleVersion, on: date, horizon: date) -> Version:
+    beyond, notice = _labels((on,), horizon)
     return Version(
+        beyond_corpus=beyond,
+        notice=notice,
         version_id=version.version_id,
         num=version.num,
         code=CODE_NAMES.get(version.code_id, version.code_id),

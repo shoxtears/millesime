@@ -94,6 +94,10 @@
       },
       "Article": {
         "properties": {
+          "beyond_corpus": {
+            "title": "Beyond Corpus",
+            "type": "boolean"
+          },
           "cid": {
             "title": "Cid",
             "type": "string"
@@ -104,6 +108,10 @@
           },
           "nota": {
             "title": "Nota",
+            "type": "string"
+          },
+          "notice": {
+            "title": "Notice",
             "type": "string"
           },
           "num": {
@@ -140,6 +148,8 @@
           "version_id",
           "valid_from",
           "valid_to",
+          "beyond_corpus",
+          "notice",
           "cid",
           "num",
           "code",
@@ -358,12 +368,20 @@
       },
       "Diff": {
         "properties": {
+          "beyond_corpus": {
+            "title": "Beyond Corpus",
+            "type": "boolean"
+          },
           "cid": {
             "title": "Cid",
             "type": "string"
           },
           "new_version_id": {
             "title": "New Version Id",
+            "type": "string"
+          },
+          "notice": {
+            "title": "Notice",
             "type": "string"
           },
           "num": {
@@ -387,7 +405,9 @@
           "num",
           "old_version_id",
           "new_version_id",
-          "segments"
+          "segments",
+          "beyond_corpus",
+          "notice"
         ],
         "title": "Diff",
         "type": "object"
@@ -538,8 +558,16 @@
         "type": "object"
       },
       "Period": {
-        "description": "`valid_to` is the first day the version no longer applies, None while it applies.",
+        "description": "`valid_to` is the first day the version no longer applies, None while it applies.\n\n`beyond_corpus` marks a date past the last day the corpus covers, and `notice` says so: the\ndate asked for an article, the first day of a period in a timeline.",
         "properties": {
+          "beyond_corpus": {
+            "title": "Beyond Corpus",
+            "type": "boolean"
+          },
+          "notice": {
+            "title": "Notice",
+            "type": "string"
+          },
           "valid_from": {
             "format": "date",
             "title": "Valid From",
@@ -565,7 +593,9 @@
         "required": [
           "version_id",
           "valid_from",
-          "valid_to"
+          "valid_to",
+          "beyond_corpus",
+          "notice"
         ],
         "title": "Period",
         "type": "object"

@@ -51,6 +51,14 @@ export function TimelineBar({
       <p className="when">
         <output htmlFor="date">{date(on)}</output>: {described}.
       </p>
+      {/* The bar stops where the corpus does, so later periods are announced here. */}
+      {periods
+        .filter((p) => p.beyond_corpus)
+        .map((p) => (
+          <p className="warning" key={p.version_id + p.valid_from}>
+            Version from {date(p.valid_from)}. {p.notice}
+          </p>
+        ))}
       <div className="track">
         <div className="segments" aria-hidden="true">
           {periods.map((p, i) => (

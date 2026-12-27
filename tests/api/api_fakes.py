@@ -43,12 +43,15 @@ def raw(version_id, cid, num, line, start, end):
     )
 
 
-# 900 changes once; 901 applies, then nothing does, then it applies again and ends.
+# 900 changes once; 901 applies, then nothing does, then it applies again and ends; 902 has a
+# version already enacted for after the horizon.
 VERSIONS = [
     raw("OLD900", "CID-900", "900", OLD, 2000, 2015),
     raw("NEW900", "CID-900", "900", NEW, 2015, 2999),
     raw("A901", "CID-901", "901", "La redevance sur les serres est de 40 € par serre.", 2000, 2005),
     raw("B901", "CID-901", "901", "La redevance sur les serres est de 55 € par serre.", 2008, 2012),
+    raw("C902", "CID-902", "902", "Le droit sur les ruches est de 7 € par ruche.", 2015, 2027),
+    raw("D902", "CID-902", "902", "Le droit sur les ruches est de 9 € par ruche.", 2027, 2999),
 ]
 
 

@@ -31,6 +31,10 @@ FUTURE_REASON = (
     "La date demandée est postérieure à aujourd'hui : le texte applicable à cette date n'est "
     "pas connu."
 )
+FUTURE_SEVERAL_REASON = (
+    "Au moins une des dates demandées est postérieure à aujourd'hui : le texte applicable à "
+    "cette date n'est pas connu."
+)
 NO_PASSAGE_REASON = "Aucun article du corpus ne correspond à la question pour la date demandée."
 UNDATED_NO_PASSAGE_REASON = "Aucun article du corpus ne correspond à la question."
 
@@ -85,7 +89,8 @@ def draft(
         return Drafted(answer=answer, passages=shown, failure=None, calls=())
     if as_of.kind == "future" or not shown:
         absent = NO_PASSAGE_REASON if dated else UNDATED_NO_PASSAGE_REASON
-        reason = FUTURE_REASON if as_of.kind == "future" else absent
+        future = FUTURE_REASON if len(as_of.dates) == 1 else FUTURE_SEVERAL_REASON
+        reason = future if as_of.kind == "future" else absent
         answer = Answer(action="refuse", reason=reason)
         return Drafted(answer=answer, passages=shown, failure=None, calls=())
 

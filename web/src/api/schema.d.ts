@@ -179,12 +179,16 @@ export interface components {
         };
         /** Article */
         Article: {
+            /** Beyond Corpus */
+            beyond_corpus: boolean;
             /** Cid */
             cid: string;
             /** Code */
             code: string;
             /** Nota */
             nota: string;
+            /** Notice */
+            notice: string;
             /** Num */
             num: string;
             /** Text */
@@ -274,10 +278,14 @@ export interface components {
         };
         /** Diff */
         Diff: {
+            /** Beyond Corpus */
+            beyond_corpus: boolean;
             /** Cid */
             cid: string;
             /** New Version Id */
             new_version_id: string;
+            /** Notice */
+            notice: string;
             /** Num */
             num: string;
             /** Old Version Id */
@@ -351,8 +359,15 @@ export interface components {
         /**
          * Period
          * @description `valid_to` is the first day the version no longer applies, None while it applies.
+         *
+         *     `beyond_corpus` marks a date past the last day the corpus covers, and `notice` says so: the
+         *     date asked for an article, the first day of a period in a timeline.
          */
         Period: {
+            /** Beyond Corpus */
+            beyond_corpus: boolean;
+            /** Notice */
+            notice: string;
             /**
              * Valid From
              * Format: date

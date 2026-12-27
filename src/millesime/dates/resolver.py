@@ -3,6 +3,7 @@
 from datetime import date
 from typing import Literal
 
+from millesime.dates.horizon import past_horizon
 from millesime.dates.model import ask
 from millesime.dates.models import AsOf, Candidate, ParseResult
 from millesime.dates.parser import parse
@@ -55,9 +56,10 @@ def _as_of(
     source: Literal["parser", "model"],
     today: date,
 ) -> AsOf:
-    kind: Literal["point", "compare", "future"] = "compare"
-    if len(dates) == 1:
-        kind = "future" if dates[0] > today else "point"
+    kind: Literal["point", "compare", "future"] = "point" if len(dates) == 1 else "compare"
+    # One side past the horizon is enough: today's open text would pass for the law of that day.
+    if any(past_horizon(on, today) for on in dates):
+        kind = "future"
     return AsOf(kind=kind, dates=dates, evidence=evidence, confidence=confidence, source=source)
 
 

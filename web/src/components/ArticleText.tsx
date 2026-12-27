@@ -38,6 +38,7 @@ export function ArticleText({
   return (
     <section className="article" aria-labelledby="article-heading">
       <h2 id="article-heading">Text in force {period(version)}</h2>
+      {version.notice && <p className="warning">{version.notice}</p>}
       <div className="law text" lang="fr" ref={box} tabIndex={0} role="region" aria-label="Article text">
         {starts.map((start, i) => (
           <p key={start}>{pieces(text, start, starts[i + 1] ?? text.length, ranges)}</p>

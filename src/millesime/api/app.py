@@ -19,7 +19,14 @@ from millesime.agent.outcome import Step
 from millesime.api.backend import Backend
 from millesime.api.budget import Cancelled, DailyLimit
 from millesime.api.diff import diff_words
-from millesime.api.law import Article, NoArticle, Timeline, article_at, timeline
+from millesime.api.law import (
+    Article,
+    NoArticle,
+    Timeline,
+    article_at,
+    horizon_notice,
+    timeline,
+)
 from millesime.api.models import (
     Answered,
     ArticleError,
@@ -67,7 +74,7 @@ class _SameSiteOnly:
 def create_app(
     backend: Backend, *, database_url: str, corpus_date: date, settings: ApiSettings
 ) -> FastAPI:
-    mcp = build_server(database_url)
+    mcp = build_server(database_url, corpus_date)
     # Stateless: each call stands alone, so there is no session to keep or to expire.
     mcp_app = mcp.streamable_http_app(
         streamable_http_path="/mcp", stateless_http=True, json_response=True
@@ -211,11 +218,11 @@ def create_app(
 
     @app.get("/articles/{cid}", responses=_NOT_FOUND)
     def article(cid: str, law: Annotated[Store, Depends(store)], as_of: date) -> Article:
-        return article_at(law, cid, as_of)
+        return article_at(law, cid, as_of, corpus_date)
 
     @app.get("/articles/{cid}/timeline", responses=_NOT_FOUND)
     def article_timeline(cid: str, law: Annotated[Store, Depends(store)]) -> Timeline:
-        return timeline(law, cid)
+        return timeline(law, cid, corpus_date)
 
     @app.get("/articles/{cid}/diff", responses=_NOT_FOUND)
     def article_diff(
@@ -224,13 +231,17 @@ def create_app(
         first: Annotated[date, Query(alias="from")],
         second: Annotated[date, Query(alias="to")],
     ) -> Diff:
-        old, new = article_at(law, cid, first), article_at(law, cid, second)
+        old = article_at(law, cid, first, corpus_date)
+        new = article_at(law, cid, second, corpus_date)
+        notice = horizon_notice((first, second), corpus_date)
         return Diff(
             cid=cid,
             num=new.num,
             old_version_id=old.version_id,
             new_version_id=new.version_id,
             segments=tuple(diff_words(old.text, new.text)),
+            beyond_corpus=bool(notice),
+            notice=notice,
         )
 
     @app.get("/questions")

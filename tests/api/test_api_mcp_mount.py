@@ -46,3 +46,16 @@ def test_an_mcp_client_lists_the_tools_and_calls_one(url):
     assert {tool.name for tool in tools} == {"search_law", "get_article", "compare_versions"}
     assert not article.is_error
     assert article.structured_content["version_id"] == "OLD900"
+
+
+def test_the_mounted_server_labels_dates_past_the_horizon_of_the_api(url):
+    async def session():
+        async with Client(url) as client:
+            return [
+                await client.call_tool("get_article", {"number": "900", "code": "CGI", "as_of": on})
+                for on in ("2026-08-05", "2026-08-06")
+            ]
+
+    on_horizon, after = (result.structured_content for result in asyncio.run(session()))
+
+    assert (on_horizon["beyond_corpus"], after["beyond_corpus"]) == (False, True)

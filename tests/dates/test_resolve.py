@@ -1,3 +1,4 @@
+import json
 from datetime import date
 from pathlib import Path
 
@@ -84,3 +85,37 @@ def test_a_refused_or_cut_off_date_reply_fails(stop_reason: str, tmp_path: Path)
         resolve(UNSETTLED, TODAY, llm_answering(transport, tmp_path))
 
     assert len(transport.sent) == 1
+
+
+@pytest.mark.parametrize(
+    ("question", "kind"),
+    [
+        ("Comparez le taux au 1er mars 2012 et au 1er mars 2040.", "future"),
+        ("Comparez le taux au 1er mars 2040 et au 1er mars 2012.", "future"),
+        ("Quel était le taux au 27 décembre 2026 ?", "point"),
+        ("Quel sera le taux au 28 décembre 2026 ?", "future"),
+        ("Comparez le taux au 1er mars 2012 et au 27 décembre 2026.", "compare"),
+    ],
+)
+def test_one_date_past_the_horizon_makes_the_question_future(question: str, kind: str) -> None:
+    result = resolve(question, date(2026, 12, 27), None)
+
+    assert result.kind == kind
+    assert len(result.dates) == (2 if question.startswith("Comparez") else 1)
+
+
+@pytest.mark.parametrize("years", [("1999", "2040"), ("2040", "1999")])
+def test_the_models_dates_are_held_to_the_horizon_too(years: tuple[str, str], tmp_path) -> None:
+    question = (
+        f"Quel régime à l'époque de ma tante, vers {years[0]}, et plus loin, vers {years[1]} ?"
+    )
+    mentions = [
+        {"words": words, "role": "day_of_the_operation_asked_about", "counted_from": -1}
+        for words in years
+    ]
+    reply = json.dumps({"operation": "the tax", "mentions": mentions})
+    transport = ScriptedTransport({question: reply})
+
+    result = resolve(question, date(2026, 12, 27), llm_answering(transport, tmp_path))
+
+    assert (result.source, result.kind, len(result.dates)) == ("model", "future", 2)

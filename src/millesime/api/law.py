@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from millesime.data.corpus import CODE_NAMES
+from millesime.dates import past_horizon
 from millesime.store.query import ArticleVersion, Store
 
 Reason = Literal["unknown_article", "not_yet_created", "ended", "gap_in_corpus"]
@@ -19,12 +20,30 @@ class NoArticle(Exception):
         self.message = message
 
 
+def horizon_notice(dates: Sequence[date], horizon: date) -> str:
+    """What to say about the text given for `dates`: "" when the corpus covers them all."""
+    beyond = dict.fromkeys(on for on in dates if past_horizon(on, horizon))
+    if not beyond:
+        return ""
+    asked = " and ".join(on.isoformat() for on in beyond)
+    return (
+        f"The corpus ends on {horizon}; this is the text enacted so far for {asked}, "
+        "and later laws may change it."
+    )
+
+
 class Period(BaseModel, frozen=True):
-    """`valid_to` is the first day the version no longer applies, None while it applies."""
+    """`valid_to` is the first day the version no longer applies, None while it applies.
+
+    `beyond_corpus` marks a date past the last day the corpus covers, and `notice` says so: the
+    date asked for an article, the first day of a period in a timeline.
+    """
 
     version_id: str
     valid_from: date
     valid_to: date | None
+    beyond_corpus: bool
+    notice: str
 
 
 class Article(Period, frozen=True):
@@ -42,8 +61,11 @@ class Timeline(BaseModel, frozen=True):
     periods: tuple[Period, ...]
 
 
-def article(version: ArticleVersion) -> Article:
+def article(version: ArticleVersion, on: date, horizon: date) -> Article:
+    notice = horizon_notice((on,), horizon)
     return Article(
+        beyond_corpus=bool(notice),
+        notice=notice,
         cid=version.cid,
         version_id=version.version_id,
         num=version.num,
@@ -55,14 +77,14 @@ def article(version: ArticleVersion) -> Article:
     )
 
 
-def article_at(store: Store, cid: str, on: date) -> Article:
+def article_at(store: Store, cid: str, on: date, horizon: date) -> Article:
     found = store.in_force(cid, on)
     if found is None:
         raise absence(store.timeline(cid), on)
-    return article(found)
+    return article(found, on, horizon)
 
 
-def timeline(store: Store, cid: str) -> Timeline:
+def timeline(store: Store, cid: str, horizon: date) -> Timeline:
     versions = store.timeline(cid)
     if not versions:
         raise absence(versions, date.min)
@@ -71,10 +93,18 @@ def timeline(store: Store, cid: str) -> Timeline:
         cid=cid,
         num=last.num,
         code=CODE_NAMES.get(last.code_id, last.code_id),
-        periods=tuple(
-            Period(version_id=v.version_id, valid_from=v.valid_from, valid_to=v.valid_to)
-            for v in versions
-        ),
+        periods=tuple(_period(v, horizon) for v in versions),
+    )
+
+
+def _period(version: ArticleVersion, horizon: date) -> Period:
+    notice = horizon_notice((version.valid_from,), horizon)
+    return Period(
+        version_id=version.version_id,
+        valid_from=version.valid_from,
+        valid_to=version.valid_to,
+        beyond_corpus=bool(notice),
+        notice=notice,
     )
 
 
