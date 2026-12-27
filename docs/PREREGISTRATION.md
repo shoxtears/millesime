@@ -136,3 +136,8 @@ Entries are dated. Nothing above this section is edited after commit `0a6a91d`.
 
 1. *Date expressions of implicit cases (section 2, categories).* The date of a case is fixed by the draw. For one fixed date the script now offers the writer several events ("à la date du décès", "à la date de la cession", ...) and, when the writer finds that none fits the subject, further kinds of expression for the same date. In the first try on dev with a single expression per case, 2 of 3 implicit cases were unusable. The kind that was used is stored with the case. Date, article and gold do not change.
 2. *Metric of the pairwise arm comparisons (section 5).* The family with Holm's correction compares article recall at the k of H3 on the test split, with a two-sided exact sign test over articles. The section named the family and the correction but no metric.
+
+**2026-12-27, freeze of the question material, before any calibration or test question was written.**
+
+3. *Prompts and checks frozen (section 6).* The code and prompts that write and check questions are frozen as they stand in `src/millesime/bench`, git tree `082b107c0eba02606901712279d123afc485ea9a` (`git rev-parse <commit>:src/millesime/bench`). They produced the 100 dev cases. One run of the single pass on dev was read by the assistant that builds this project, 30 cases over all categories and every failure: no gold record was wrong. No lawyer took part.
+4. *What the judge counts as said (section 3).* A condition or a basis of counting that stands in the quote of a claim counts as said, because the quote is shown with the answer. On dev the judge had given opposite verdicts on the two halves of one twin for this reason alone. A quote does not repair a subject or a condition that says something else.
