@@ -70,11 +70,23 @@ PARSER_CASES = (
         "Au titre de l'année 2018, quel est le plafond de la décote ?",
         ("2018-01-01", "Au titre de l'année 2018"),
     ),
-    _case("Comment sont imposés les revenus de 2018 ?", ("2018-01-01", "revenus de 2018")),
+    _case("Comment sont imposés les revenus de 2018 ?", ("2018-12-31", "revenus de 2018")),
     _case(
         "Pour l'année 2005, quel est le montant de la déduction ?", ("2005-01-01", "l'année 2005")
     ),
-    _case("Au titre des revenus 2018, quel barème ?", ("2018-01-01", "Au titre des revenus 2018")),
+    _case("Au titre des revenus 2018, quel barème ?", ("2018-12-31", "Au titre des revenus 2018")),
+    _case(
+        "Quel barème pour les revenus perçus en 2018 ?", ("2018-12-31", "revenus perçus en 2018")
+    ),
+    _case(
+        "Comment se fait l'imposition des revenus de l'année 2018 ?",
+        ("2018-12-31", "revenus de l'année 2018"),
+    ),
+    _compare(
+        "Comparez le barème des revenus de 2017 et 2018.",
+        ("2017-12-31", "revenus de 2017"),
+        ("2018-12-31", "2018"),
+    ),
     # Accounting periods.
     _case(
         "Pour un exercice clos le 30 juin 2019, quel est le taux réduit ?",
@@ -221,6 +233,21 @@ PARSER_CASES = (
         "Une personne née le 5 mai 1950 a-t-elle droit à l'abattement aujourd'hui ?",
         ("2026-08-05", "aujourd'hui"),
     ),
+    _case("Quel taux en 2010 pour les sociétés constituées en 2004 ?", ("2010-01-01", "en 2010")),
+    _case(
+        "Pour les entreprises créées en 2004, quelle exonération au 1er mars 2009 ?",
+        ("2009-03-01", "1er mars 2009"),
+    ),
+    _case(
+        "Les immeubles achevés en 1989 sont-ils exonérés aujourd'hui ?",
+        ("2026-08-05", "aujourd'hui"),
+    ),
+    _case(
+        "Une société créée le 4 avril 2001 demande le régime au titre de son exercice clos le "
+        "31 décembre 2007 : quelles conditions ?",
+        ("2007-12-31", "31 décembre 2007"),
+    ),
+    _case("Quelle règle pour les sociétés constituées en 2004 ?", ("2004-01-01", "en 2004")),
     _case("Que prévoit l'article 1990 au 1er mai 2007 ?", ("2007-05-01", "1er mai 2007")),
     _missing("Que prévoit l'article 2000 A du code général des impôts ?"),
     _missing("Que prévoit l'article 1990 ?"),
@@ -257,11 +284,6 @@ MODEL_CASES = (
         "Le bail a été signé le 2 mai 2011 et la vente a eu lieu le 9 juin 2014 : quel taux "
         "pour la plus-value de la vente ?",
         ("2014-06-09", "la vente a eu lieu le 9 juin 2014"),
-    ),
-    _model(
-        "Une société créée le 4 avril 2001 demande le régime au titre de son exercice clos le "
-        "31 décembre 2007 : quelles conditions ?",
-        ("2007-12-31", "exercice clos le 31 décembre 2007"),
     ),
     _rejected(
         "Quel taux pour les logements achevés avant le 1er janvier 1990 ?",

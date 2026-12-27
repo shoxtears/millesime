@@ -5,7 +5,7 @@ is reported as unresolved instead of being guessed around.
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
 from millesime.dates.calendar import add_months, period_end
@@ -71,6 +71,11 @@ _OBSERVATION = _ending(
     r"[^.;:?!]{0,20}?\s(?:le|en))\s+(?:le\s+)?"
 )
 
+# Says when the taxpayer or the property began, which the rule may test without being of that day.
+_ORIGIN = _ending(r"\b(?:constitué|créé|achevé|construit|immatriculé)e?s?\s+(?:(?:en|le)\s+)?")
+# Income tax is triggered on 31 December, so the law of an income year is the one of that day.
+_INCOME = re.compile(r"(?:au\s+titre\s+des\s+)?revenus\b", re.IGNORECASE)
+
 _OFFSET = rf"(?P<count>{NUMBER})\s+(?P<unit>{DURATION_UNIT})\s+(?:jour\s+pour\s+jour\s+)?"
 _OFFSET_BEFORE = _ending(rf"{_OFFSET}(?P<direction>après|avant)\s+(?:le\s+|la\s+date\s+du\s+)?")
 # An offset inside a time limit is a condition of the rule, not a date.
@@ -134,6 +139,8 @@ class _Reading:
     rule: str
     confidence: float
     event: bool = False
+    income: bool = False
+    origin: bool = False
 
 
 def parse(question: str, today: date) -> ParseResult:
@@ -146,7 +153,11 @@ def parse(question: str, today: date) -> ParseResult:
         if expression.value is None:
             unresolved.append(question[expression.start : expression.end])
         else:
-            readings.append(_read(folded, expression, expression.value))
+            previous = readings[-1] if readings else None
+            value, income = _income_day(folded, expression, expression.value, previous)
+            reading = _read(folded, expression, value)
+            origin = _ORIGIN.search(folded, 0, expression.start) is not None
+            readings.append(replace(reading, income=income, origin=origin))
 
     consumed: list[tuple[int, int]] = [(r.start, r.end) for r in readings]
     consumed += [(e.start, e.end) for e in expressions]
@@ -171,6 +182,7 @@ def parse(question: str, today: date) -> ParseResult:
             unresolved.append(question[match.start() : match.end()])
             consumed.append((match.start(), match.end()))
 
+    readings = _set_aside_origins(readings)
     comparison = _compares(folded, readings)
     if not comparison:
         readings = _set_aside_asking_day(readings)
@@ -229,16 +241,25 @@ def _read(folded: str, expression: Expression, value: date) -> _Reading:
     return reading
 
 
-def _with_role(reading: _Reading, role: Role) -> _Reading:
-    return _Reading(
-        reading.value,
-        reading.start,
-        reading.end,
-        role,
-        reading.rule,
-        reading.confidence,
-        reading.event,
+def _income_day(
+    folded: str, expression: Expression, value: date, previous: _Reading | None
+) -> tuple[date, bool]:
+    """31 December for a year of income, including one listed after another ("2017 et 2018")."""
+    if expression.precision != "year":
+        return value, False
+    listed = (
+        previous is not None
+        and previous.income
+        and folded[expression.start : expression.end].isdigit()
+        and _LINK.fullmatch(folded, previous.end, expression.start) is not None
     )
+    if listed or _INCOME.match(folded, expression.start):
+        return period_end(value, "year"), True
+    return value, False
+
+
+def _with_role(reading: _Reading, role: Role) -> _Reading:
+    return replace(reading, role=role)
 
 
 def _add(value: date, number: int, unit: str) -> date:
@@ -282,6 +303,13 @@ def _compares(folded: str, readings: list[_Reading]) -> bool:
         return False
     between = folded[law[0].end : law[1].start]
     return _COMPARING.search(folded) is not None or _LINK.fullmatch(between) is not None
+
+
+def _set_aside_origins(readings: list[_Reading]) -> list[_Reading]:
+    """The date something began is a condition of the rule when another date can carry the law."""
+    if not any(r.role == "law" and not r.origin for r in readings):
+        return readings
+    return [_with_role(r, "condition") if r.role == "law" and r.origin else r for r in readings]
 
 
 def _set_aside_asking_day(readings: list[_Reading]) -> list[_Reading]:

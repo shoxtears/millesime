@@ -22,7 +22,8 @@ You are given a question in French about tax law. Say which date's law it asks a
   written date and any duration you counted from it.
 - Ignore dates that name a text (loi du ...), dates that are a condition of the rule, and the day
   the question is asked when an event carries the date.
-- A month or a year alone stands for its first day. Today is given; use it only for words that
+- A month or a year alone stands for its first day, a year of income (revenus de) for 31
+  December. Today is given; use it only for words that
   refer to it."""
 
 _SCHEMA: dict[str, JsonValue] = {
