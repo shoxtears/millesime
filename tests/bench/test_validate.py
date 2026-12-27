@@ -11,7 +11,7 @@ import pytest
 
 from millesime.bench.codex_cli import CodexClient, CodexExec, CodexFailed, CodexItem
 from millesime.bench.date_phrases import DatePhrase
-from millesime.bench.generate import Amount, Candidate, GoldRecord, Passage
+from millesime.bench.generate import Amount, Candidate, GoldRecord, Passage, Wording
 from millesime.bench.masking import replies_dir
 from millesime.bench.splits import SplitQuota
 from millesime.bench.validate import candidates_path, projection, validate
@@ -402,6 +402,7 @@ def test_good_candidates_of_every_kind_are_kept(tmp_path):
         "kept": 1,
         "quota": 1,
         "not_needed": 0,
+        "wordings": {"first": {"faults": {}, "kept": 1}, "second": {"faults": {}, "kept": 0}},
     }
 
 
@@ -544,6 +545,10 @@ def test_quotas_are_filled_in_rank_order_and_the_rest_is_not_asked(tmp_path):
         "kept": 2,
         "quota": 2,
         "not_needed": 2,
+        "wordings": {
+            "first": {"faults": {"script:article_reference": 1}, "kept": 2},
+            "second": {"faults": {}, "kept": 0},
+        },
     }
 
 
@@ -667,3 +672,116 @@ def test_validation_never_calls_our_retriever():
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
 
     assert done.stdout.strip() == "[]"
+
+
+def reworded(first: Candidate, fault: str) -> Candidate:
+    """The second wording of a case: what `generate --rewrite` appends."""
+    assert first.case is not None
+    case = first.case.model_copy(update={"notes": {"wording": "2"}})
+    return first.model_copy(update={"case": case, "attempt": 2, "first_fault": fault})
+
+
+NAMES_THE_ARTICLE = "Selon l'article 10 A, quel droit le 12 mars 1998 ?"
+
+
+def test_a_failed_wording_is_listed_with_its_question(tmp_path):
+    result = run(tmp_path, [twin(first=NAMES_THE_ARTICLE)], answerable=5)
+
+    (failure,) = result.failures
+    assert (failure.case_id, failure.fault) == (
+        "dev-explicit_twin-0001",
+        "script:article_reference",
+    )
+    assert failure.questions == (NAMES_THE_ARTICLE, ASK.format("le 1er juin 2005"))
+    assert failure.rivals == ()
+
+
+def test_faults_of_the_gold_and_of_the_corpus_are_not_reworded(tmp_path):
+    claude = Vendor(lambda data: {"in_corpus": True} if "texts" not in data else {})
+    bad_gold = twin(changes={"version_id": "new"})
+
+    result = run(tmp_path, [bad_gold, outside()], claude, answerable=5)
+
+    assert removals(result, "outside_corpus") == {"claude:in_corpus": 1}
+    assert removals(result, "explicit_twin") == {"gold:version_not_in_force": 1}
+    assert result.failures == []
+
+
+@pytest.mark.parametrize(("rejected", "listed"), [("copies_text", 1), ("unusable", 0)])
+def test_only_a_script_check_of_the_generator_is_a_fault_of_the_wording(tmp_path, rejected, listed):
+    wording = Wording(usable=True, reason="ok", question="Quel est le droit {DATE} ?")
+    failed = twin().model_copy(update={"case": None, "rejected": rejected, "wording": wording})
+
+    result = run(tmp_path, [failed], answerable=5)
+
+    assert [f.questions for f in result.failures] == [("Quel est le droit {DATE} ?",)] * listed
+
+
+def test_a_rival_fault_is_listed_with_the_passages_the_vendors_named(tmp_path):
+    result = run(tmp_path, [twin()], corpus=[*CORPUS, ANOTHER_RATE], answerable=5)
+
+    (failure,) = result.failures
+    assert failure.fault == "claude:rival_other_amount"
+    assert failure.rivals == (ANOTHER_RATE.text,)
+
+
+def test_no_more_than_three_rival_passages_are_listed(tmp_path):
+    others = [
+        version(
+            f"o{n}", f"o{n}", f"5{n}", f"Le droit de visa {n} est de {n + 2} F.", date(1990, 1, 1)
+        )
+        for n in range(5)
+    ]
+
+    result = run(tmp_path, [twin()], corpus=[*CORPUS, *others], answerable=5)
+
+    assert len(result.failures[0].rivals) == 3
+
+
+def test_the_latest_wording_is_judged_and_keeps_the_place_before_the_reserve(tmp_path):
+    first = twin(rank=1, first=NAMES_THE_ARTICLE)
+    candidates = [first, twin(rank=2), reworded(twin(rank=1), "script:article_reference")]
+
+    result = run(tmp_path, candidates, quota=1, answerable=1)
+
+    assert [case.case_id for case in result.kept] == ["dev-explicit_twin-0001"]
+    assert result.report["explicit_twin"]["candidates"] == 2
+    assert result.report["explicit_twin"]["wordings"] == {
+        "first": {"faults": {"script:article_reference": 1}, "kept": 0},
+        "second": {"faults": {}, "kept": 1},
+    }
+
+
+def test_a_second_failure_is_final(tmp_path):
+    first = twin(first=NAMES_THE_ARTICLE)
+    second = reworded(first, "claude:not_gold")
+
+    result = run(tmp_path, [first, second], answerable=5)
+
+    assert result.failures == []
+    assert result.report["explicit_twin"]["wordings"] == {
+        "first": {"faults": {"claude:not_gold": 1}, "kept": 0},
+        "second": {"faults": {"script:article_reference": 1}, "kept": 0},
+    }
+
+
+def test_a_second_run_asks_only_about_the_new_wording(tmp_path):
+    untouched, first = twin(rank=2), twin(rank=1, first=NAMES_THE_ARTICLE)
+    run(tmp_path, [first, untouched], answerable=2)
+    claude, gpt = Vendor(), Vendor()
+    second = reworded(
+        twin(
+            rank=1,
+            first="Quel droit est dû par visa le 12 mars 1998 ?",
+            second="Quel droit est dû par visa le 1er juin 2005 ?",
+        ),
+        "script:article_reference",
+    )
+
+    result = run(tmp_path, [first, untouched, second], claude, gpt, answerable=2)
+
+    assert len(result.kept) == 2
+    for vendor in (claude, gpt):
+        asked = [data["question"] for data in vendor.seen]
+        assert asked
+        assert set(asked) <= {prompt.prompt for prompt in second.case.questions}

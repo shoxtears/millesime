@@ -163,6 +163,20 @@ class Candidate(BaseModel, frozen=True):
     wording: Wording | None = None
     case: BenchCase | None = None
     rejected: str | None = None
+    attempt: int = 1
+    """1 for the first wording of a case, 2 for the one it gets if that one fails."""
+    first_fault: str = ""
+    """What was wrong with the first wording, on a second one."""
+
+
+class Failure(BaseModel, frozen=True):
+    """A case whose first wording failed validation: what a second one is told."""
+
+    case_id: str
+    fault: str
+    questions: tuple[str, ...]
+    rivals: tuple[str, ...] = ()
+    """Passages a vendor took to answer the question as well."""
 
 
 class Source:
@@ -483,10 +497,14 @@ def candidate_records(
 
 
 def wording_request(record: GoldRecord, source: Source) -> LLMRequest:
+    return _request(record)
+
+
+def _request(record: GoldRecord, *after: str) -> LLMRequest:
     template = _TEMPLATES.get(record.group, record.group)
     names = [template, *(["masked_common"] if record.group in _MASKED_GROUPS else [])]
     blocks = [(_PROMPTS / f"{name}.txt").read_text("utf-8").strip() for name in names]
-    blocks.append(_material(record))
+    blocks += [_material(record), *after]
     return LLMRequest(
         model=MODEL,
         system=(_PROMPTS / "system.txt").read_text("utf-8").strip(),
@@ -575,6 +593,19 @@ _TIME_HINT = re.compile(
     r"|maintenant|cette année|l'année en cours|récemment|en ce moment)\b",
     re.IGNORECASE,
 )
+# What `_fault` answers: the generator's rejections that a second wording can repair.
+SCRIPT_REJECTIONS = frozenset(
+    {
+        "date_expression",
+        "other_date",
+        "time_hint",
+        "article_not_named",
+        "article_reference",
+        "gold_amount",
+        "copies_text",
+        "too_long",
+    }
+)
 _DATELESS_HINT = re.compile(r"\ben vigueur\b|\{", re.IGNORECASE)
 _SECOND_SENTENCE = re.compile(r"[.?!](?=\s+[A-ZÀÂÉÈÊÎÔÇ])")
 _MAX_QUESTION_CHARS = 600
@@ -661,7 +692,7 @@ def _fault(question: str, record: GoldRecord) -> str | None:
     return None
 
 
-def _rendered(question: str, record: GoldRecord) -> BenchCase:
+def _rendered(question: str, record: GoldRecord, attempt: int) -> BenchCase:
     """The case with its question texts filled in."""
     texts: list[str] = []
     for position in range(len(record.case.questions)):
@@ -676,13 +707,21 @@ def _rendered(question: str, record: GoldRecord) -> BenchCase:
         q.model_copy(update={"prompt": text})
         for q, text in zip(record.case.questions, texts, strict=True)
     )
-    notes = record.case.notes | {"template": question}
+    notes = record.case.notes | {"template": question, "wording": str(attempt)}
     return record.case.model_copy(update={"questions": questions, "notes": notes})
 
 
-def _checked(record: GoldRecord, key: str, response: LLMResponse) -> Candidate:
+def _checked(
+    record: GoldRecord, key: str, response: LLMResponse, attempt: int = 1, first_fault: str = ""
+) -> Candidate:
     candidate = Candidate(
-        split=record.split, group=record.group, rank=record.rank, request_key=key, gold=record
+        split=record.split,
+        group=record.group,
+        rank=record.rank,
+        request_key=key,
+        gold=record,
+        attempt=attempt,
+        first_fault=first_fault,
     )
     if response.stop_reason != "end_turn":
         return candidate.model_copy(update={"rejected": f"stop_reason:{response.stop_reason}"})
@@ -697,18 +736,139 @@ def _checked(record: GoldRecord, key: str, response: LLMResponse) -> Candidate:
         rejected = "invalid_reply"
     else:
         rejected = _fault(question, record)
-    case = None if rejected else _rendered(question, record)
+    case = None if rejected else _rendered(question, record, attempt)
     return candidate.model_copy(update={"wording": wording, "rejected": rejected, "case": case})
 
 
 def generate(records: Sequence[GoldRecord], llm: LLM, source: Source) -> list[Candidate]:
     requests = [wording_request(record, source) for record in records]
-    send = llm.batch if len(requests) >= _BATCH_FROM else llm.map
-    responses = send(requests)
+    responses = _send(llm, requests)
     return [
         _checked(record, request.key(), response)
         for record, request, response in zip(records, requests, responses, strict=True)
     ]
+
+
+def _send(llm: LLM, requests: list[LLMRequest]) -> list[LLMResponse]:
+    send = llm.batch if len(requests) >= _BATCH_FROM else llm.map
+    return send(requests)
+
+
+# A second wording
+
+_TOO_UNCLEAR = (
+    "A reader who had the text of the provision could not give what was asked from the question."
+)
+_PROBLEMS = {
+    "date_expression": "The date slot or date expression was not written exactly as asked.",
+    "date_words": "The date slot or date expression was not written exactly as asked.",
+    "other_date": "The question contained a date or a year of its own.",
+    "dateless_has_date": "The question contained a date, and this one must give none.",
+    "time_hint": "The question contained a word that places it in time.",
+    "article_not_named": "The question did not name the article by its number and code.",
+    "article_reference": "The question referred to an article, a code or a paragraph.",
+    "law_number": "The question gave the number of a law or decree.",
+    "gold_amount": "The question stated an amount that answers it.",
+    "copies_text": "The question copied a long passage of the source word for word.",
+    "too_long": "The question was too long or had too many sentences.",
+    "twin_differs": "The two dated questions did not differ in their date alone.",
+    "not_gold": _TOO_UNCLEAR,
+    "rival_same_amount": "Another provision also answers the question, with the same figure.",
+    "rival_other_amount": "Another provision also answers the question, with another figure.",
+    "rival_gold_not_named": "A reader did not recognise the provision as answering the question.",
+}
+_NOT_SEEN_DATELESS = "A reader did not see that the answer to the question depends on the date."
+
+
+def failures_path(directory: Path, split: str) -> Path:
+    return directory / f"failures-{split}.jsonl"
+
+
+def _pending(directory: Path, split: str, limit: int | None) -> list[tuple[Candidate, Failure]]:
+    """The listed failures that have had no second wording yet, with their first one."""
+    candidates = _read_lines(Candidate, directory / f"{split}.jsonl")
+    by_case = {c.gold.case.case_id: c for c in candidates if c.gold is not None}
+    reworded = {c.gold.case.case_id for c in candidates if c.gold is not None and c.attempt > 1}
+    failures = _read_lines(Failure, failures_path(directory, split))
+    return [(by_case[f.case_id], f) for f in failures if f.case_id not in reworded][:limit]
+
+
+def _read_lines[Line: BaseModel](kind: type[Line], path: Path) -> list[Line]:
+    # split on bytes, not splitlines(): a question may contain U+2028.
+    return [kind.model_validate_json(line) for line in path.read_bytes().split(b"\n") if line]
+
+
+def _rewrite_request(candidate: Candidate, failure: Failure) -> LLMRequest:
+    record, wording = candidate.gold, candidate.wording
+    if record is None or wording is None:
+        raise ValueError(f"{failure.case_id} was never worded")
+    kind = failure.fault.split(":", 1)[-1]
+    dateless = kind == "not_gold" and record.group == "dateless"
+    blocks = [
+        (_PROMPTS / "rewrite.txt").read_text("utf-8").strip(),
+        f"First question: {normalise(wording.question)}\n"
+        f"Problem: {_NOT_SEEN_DATELESS if dateless else _PROBLEMS[kind]}",
+    ]
+    if failure.rivals:
+        gold = _quantities(record.amounts)
+        blocks.append((_PROMPTS / "rewrite_rivals.txt").read_text("utf-8").strip())
+        blocks += [
+            f"Other provision {n}: {_without_amounts(passage, gold)}"
+            for n, passage in enumerate(failure.rivals, start=1)
+        ]
+    return _request(record, *blocks)
+
+
+def _without_amounts(text: str, gold: Sequence[Quantity]) -> str:
+    for found in reversed(find_quantities(text)):
+        if any(same_quantity(found, wanted) for wanted in gold):
+            text = f"{text[: found.start]}[MONTANT]{text[found.end :]}"
+    return text
+
+
+def rewrite_requests(directory: Path, split: str, limit: int | None = None) -> list[LLMRequest]:
+    return [_rewrite_request(c, f) for c, f in _pending(directory, split, limit)]
+
+
+def rewrite_run(
+    directory: Path,
+    split: str,
+    llm: LLM | None,
+    *,
+    limit: int | None = None,
+    root: Path = Path("."),
+) -> None:
+    """Append a second wording for each listed failure. Without `llm`, send and write nothing."""
+    pending = _pending(directory, split, limit)
+    requests = rewrite_requests(directory, split, limit)
+    if llm is None:
+        if split == "dev":
+            for (_, failure), request in zip(pending, requests, strict=True):
+                print(f"=== {failure.case_id}\n{request.system}\n\n{request.prompt}\n")
+        for fault, count in sorted(Counter(f.fault for _, f in pending).items()):
+            print(f"{fault} {count}")
+        print(f"requests {len(requests)}")
+        return
+    if split == "test":
+        record_access("wording rewrite", "test", root=root)
+    added: list[Candidate] = []
+    responses = _send(llm, requests)
+    for (first, failure), request, response in zip(pending, requests, responses, strict=True):
+        assert first.gold is not None
+        added.append(_checked(first.gold, request.key(), response, 2, failure.fault))
+    path = directory / f"{split}.jsonl"
+    partial = path.with_name(f"{path.name}.part")
+    partial.write_bytes(
+        path.read_bytes() + "".join(f"{c.model_dump_json()}\n" for c in added).encode()
+    )
+    partial.replace(path)
+    _print_counts(added)
+
+
+def _print_counts(candidates: Sequence[Candidate]) -> None:
+    counts = Counter((c.group, c.rejected or "kept") for c in candidates)
+    for (group, outcome), count in sorted(counts.items()):
+        print(f"{group} {outcome} {count}")
 
 
 # Command line
@@ -761,10 +921,16 @@ def main_run(
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{split}.jsonl"
     path.write_text("".join(f"{c.model_dump_json()}\n" for c in candidates), "utf-8")
-    counts = Counter((c.group, c.rejected or "kept") for c in candidates)
-    for (group, outcome), count in sorted(counts.items()):
-        print(f"{group} {outcome} {count}")
+    _print_counts(candidates)
     return path
+
+
+def _live_llm(settings: Settings) -> LLM:
+    return LLM(
+        mode="live",
+        ledger=SpendLedger(settings.local_dir / "spend.sqlite"),
+        records=RecordStore(settings.local_dir / "records.sqlite", settings.recordings_dir),
+    )
 
 
 def main() -> None:
@@ -773,6 +939,9 @@ def main() -> None:
     parser.add_argument("--limit", type=int, help="candidates in all, or per category")
     parser.add_argument("--per-category", action="store_true")
     parser.add_argument("--dry-run", action="store_true", help="print the prompts, send nothing")
+    parser.add_argument(
+        "--rewrite", action="store_true", help="a second wording for the cases that failed"
+    )
     args = parser.parse_args()
     split: str = args.split
     limit: int | None = args.limit
@@ -780,6 +949,10 @@ def main() -> None:
     dry_run: bool = args.dry_run
 
     settings = Settings.load()
+    if args.rewrite:
+        llm = None if dry_run else _live_llm(settings)
+        rewrite_run(candidates_dir(split, settings), split, llm, limit=limit)
+        return
     table = read_table(Path("data/splits"))
     source = Source(load_versions(settings.data_dir), table.protocol_commit)
     if dry_run and split != "dev":
@@ -792,15 +965,10 @@ def main() -> None:
                 request = wording_request(record, source)
                 print(f"=== {record.case.case_id}\n{request.system}\n\n{request.prompt}\n")
         return
-    llm = LLM(
-        mode="live",
-        ledger=SpendLedger(settings.local_dir / "spend.sqlite"),
-        records=RecordStore(settings.local_dir / "records.sqlite", settings.recordings_dir),
-    )
     main_run(
         table,
         source,
-        llm,
+        _live_llm(settings),
         split,
         limit=limit,
         per_category=per_category,

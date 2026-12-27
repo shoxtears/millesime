@@ -8,13 +8,18 @@ from pathlib import Path
 import pytest
 
 from millesime.bench.generate import (
+    Candidate,
+    Failure,
     Source,
     build_gold,
     candidate_records,
     candidates_dir,
+    failures_path,
     generate,
     main_run,
     read_table,
+    rewrite_requests,
+    rewrite_run,
     wording_request,
 )
 from millesime.bench.splits import Quotas, SplitQuota, SplitRow, SplitTable, draw, write
@@ -393,3 +398,135 @@ def test_a_run_on_the_test_split_is_logged_and_prints_counts_only(
     printed = capsys.readouterr().out
     assert "secret" not in printed
     assert all(line.split()[-1].isdigit() for line in printed.splitlines())
+
+
+RIVAL = "Le droit des navires est fixé à 4 % ou à 7 % selon le port."
+
+
+def failed_first(
+    directory: Path,
+    table: SplitTable,
+    source: Source,
+    fault: str = "claude:rival_same_amount",
+    split: str = "dev",
+) -> Candidate:
+    """A candidate file with one worded twin, and the failures file validation left for it."""
+    _, candidate = answered(
+        directory, table, source, "explicit_twin", reply("Quel est le taux secret {DATE} ?")
+    )
+    assert candidate.case is not None
+    (directory / f"{split}.jsonl").write_text(f"{candidate.model_dump_json()}\n", "utf-8")
+    failure = Failure(
+        case_id=candidate.case.case_id,
+        fault=fault,
+        questions=tuple(q.prompt for q in candidate.case.questions),
+        rivals=(RIVAL,) if "rival" in fault else (),
+    )
+    failures_path(directory, split).write_text(f"{failure.model_dump_json()}\n", "utf-8")
+    return candidate
+
+
+def lines(path: Path) -> list[Candidate]:
+    return [Candidate.model_validate_json(line) for line in path.read_text("utf-8").splitlines()]
+
+
+def test_a_second_wording_keeps_the_gold_and_is_appended(
+    tmp_path: Path, table: SplitTable, source: Source
+) -> None:
+    first = failed_first(tmp_path, table, source)
+    sent: list[LLMRequest] = []
+
+    def answer(request: LLMRequest) -> str:
+        sent.append(request)
+        return reply("Quel taux frappe les actes déposés {DATE} ?")(request)
+
+    rewrite_run(tmp_path, "dev", fake_llm(tmp_path / "second", answer))
+
+    old, new = lines(tmp_path / "dev.jsonl")
+    assert old == first
+    assert (new.attempt, new.first_fault) == (2, "claude:rival_same_amount")
+    assert new.gold == first.gold
+    assert new.case is not None
+    assert first.case is not None
+    assert (new.case.case_id, new.rank) == (first.case.case_id, first.rank)
+    assert (first.case.notes["wording"], new.case.notes["wording"]) == ("1", "2")
+    (request,) = sent
+    assert first.gold is not None
+    assert wording_request(first.gold, source).prompt in request.prompt
+    assert "Quel est le taux secret {DATE} ?" in request.prompt
+    assert "what sets the target provision apart" in request.prompt
+    rival = request.prompt[request.prompt.index("Le droit des navires") :]
+    assert "[MONTANT]" in rival
+    assert "7 %" in rival
+    assert "3 %" not in request.prompt
+    assert "4 %" not in request.prompt
+
+
+@pytest.mark.parametrize(
+    "fault",
+    ["generator:gold_amount", "script:law_number", "gpt:not_gold", "gpt:rival_gold_not_named"],
+)
+def test_every_fault_of_a_wording_has_its_sentence(
+    tmp_path: Path, table: SplitTable, source: Source, fault: str
+) -> None:
+    first = failed_first(tmp_path, table, source, fault)
+    assert first.gold is not None
+
+    (request,) = rewrite_requests(tmp_path, "dev")
+
+    added = request.prompt.removeprefix(wording_request(first.gold, source).prompt)
+    assert "Problem: " in added
+
+
+def test_the_checks_apply_to_a_second_wording_and_it_is_not_reworded_again(
+    tmp_path: Path, table: SplitTable, source: Source
+) -> None:
+    failed_first(tmp_path, table, source)
+    rewrite_run(tmp_path, "dev", fake_llm(tmp_path / "second", reply("Vaut-il 4 % {DATE} ?")))
+
+    rewrite_run(tmp_path, "dev", fake_llm(tmp_path / "third", reply("Quel taux {DATE} ?")))
+
+    _, new = lines(tmp_path / "dev.jsonl")
+    assert (new.attempt, new.rejected, new.case) == (2, "gold_amount", None)
+
+
+@pytest.mark.parametrize(("split", "shown"), [("dev", True), ("calibration", False)])
+def test_a_dry_rewrite_sends_nothing_and_shows_questions_of_dev_only(
+    tmp_path: Path,
+    table: SplitTable,
+    source: Source,
+    capsys: pytest.CaptureFixture[str],
+    split: str,
+    shown: bool,
+) -> None:
+    failed_first(tmp_path, table, source, split=split)
+    before = (tmp_path / f"{split}.jsonl").read_bytes()
+    capsys.readouterr()
+
+    rewrite_run(tmp_path, split, None)
+
+    printed = capsys.readouterr().out
+    assert ("secret" in printed) == shown
+    assert "claude:rival_same_amount 1" in printed
+    assert (tmp_path / f"{split}.jsonl").read_bytes() == before
+
+
+def test_a_rewrite_of_the_test_split_is_logged_and_prints_counts_only(
+    tmp_path: Path, table: SplitTable, source: Source, capsys: pytest.CaptureFixture[str]
+) -> None:
+    identity = ["-c", "user.name=t", "-c", "user.email=t@example.test"]
+    for args in (["init", "-q"], ["commit", "-q", "--allow-empty", "-m", "start"]):
+        subprocess.run(["git", "-C", str(tmp_path), *identity, *args], check=True)
+    failed_first(tmp_path, table, source, split="test")
+    capsys.readouterr()
+
+    rewrite_run(
+        tmp_path,
+        "test",
+        fake_llm(tmp_path / "second", reply("Quel taux secret {DATE} ?")),
+        root=tmp_path,
+    )
+
+    (entry,) = (tmp_path / "runs" / "test_access.log").read_text().splitlines()
+    assert json.loads(entry)["reason"] == "wording rewrite"
+    assert "secret" not in capsys.readouterr().out

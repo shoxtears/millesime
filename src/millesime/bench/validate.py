@@ -25,7 +25,14 @@ from pydantic import BaseModel, JsonValue, ValidationError
 
 from millesime.article_text import article_lines, article_text
 from millesime.bench.codex_cli import CodexClient, CodexItem, Reply, pack
-from millesime.bench.generate import GROUPS, Candidate, GoldRecord
+from millesime.bench.generate import (
+    GROUPS,
+    SCRIPT_REJECTIONS,
+    Candidate,
+    Failure,
+    GoldRecord,
+    failures_path,
+)
 from millesime.bench.masking import (
     article_references,
     ask_claude,
@@ -53,6 +60,8 @@ RIVAL_STAGE = "bench-rivals"
 _ANSWERABLE = ("explicit_twin", "implicit_date", "comparison")
 _CUT_WITH_THEM = ("refusal", "outside_corpus", "dateless")
 _RIVALS = 5
+# How many of the named rivals a second wording is shown.
+_LISTED_RIVALS = 3
 _PASSAGE_CHARS = 1_200
 # Articles whose best line is worth comparing when the list is filled up.
 _SHORTLIST = 60
@@ -177,6 +186,17 @@ class _RivalReply(BaseModel, frozen=True):
     passages: tuple[_Named, ...]
 
 
+class _Shown(BaseModel, frozen=True):
+    label: str
+    text: str
+
+
+class _RivalShown(BaseModel, frozen=True):
+    """What a rival check showed, read back from its data."""
+
+    passages: tuple[_Shown, ...]
+
+
 class _Question(Protocol):
     """One question to both vendors, and what is wrong with a reply."""
 
@@ -190,6 +210,10 @@ class _Question(Protocol):
     def parse(self, text: str) -> BaseModel | None: ...
 
     def fault(self, reply: BaseModel | None) -> str | None: ...
+
+    def named(self, reply: BaseModel | None) -> list[str]:
+        """The texts of the rival passages a reply takes to answer."""
+        ...
 
 
 def _parsed(kind: type[BaseModel], text: str) -> BaseModel | None:
@@ -236,6 +260,9 @@ class _Ask:
         )
         return None if agree else "not_gold"
 
+    def named(self, reply: BaseModel | None) -> list[str]:
+        return []
+
 
 @dataclass(frozen=True)
 class _RivalAsk:
@@ -270,6 +297,17 @@ class _RivalAsk:
         if rivals:
             return "rival_other_amount"
         return None if reply.passages else "rival_gold_not_named"
+
+    def named(self, reply: BaseModel | None) -> list[str]:
+        if not isinstance(reply, _RivalReply):
+            return []
+        shown = _RivalShown.model_validate(self.data).passages
+        texts = {p.label: p.text for p in shown}
+        return [
+            texts[p.label]
+            for p in reply.passages
+            if p.label != self.gold_label and p.label in texts
+        ]
 
 
 class _Fault(Exception):
@@ -639,6 +677,8 @@ def _rival_asks(case: BenchCase, corpus: _Corpus, seed: str) -> list[_RivalAsk]:
 class Validation:
     kept: list[BenchCase] = field(default_factory=list[BenchCase])
     report: dict[str, dict[str, JsonValue]] = field(default_factory=dict[str, dict[str, JsonValue]])
+    failures: list[Failure] = field(default_factory=list[Failure])
+    """First wordings that failed on their wording, for `generate --rewrite`."""
     claude_keys: list[str] = field(default_factory=list[str])
     codex_items: dict[str, list[CodexItem]] = field(default_factory=dict[str, list[CodexItem]])
 
@@ -648,6 +688,8 @@ class _Checked:
     candidate: Candidate
     asks: list[_Ask] = field(default_factory=list[_Ask])
     fault: str | None = None
+    rivals: dict[str, None] = field(default_factory=dict[str, None])
+    """Rival passages either vendor named, in the order they were named."""
 
 
 def _check(candidate: Candidate, corpus: _Corpus) -> _Checked:
@@ -668,6 +710,7 @@ def _ask_vendors(
     codex: CodexClient,
     result: Validation,
     poll: float,
+    sound: Sequence[_Checked],
 ) -> dict[int, str]:
     """The first fault of each case. GPT is asked only about cases Claude let through."""
     faults: dict[int, str] = {}
@@ -680,6 +723,7 @@ def _ask_vendors(
         )
         result.claude_keys += keys
         for (n, ask), reply in zip(group, replies, strict=True):
+            sound[n].rivals |= dict.fromkeys(ask.named(reply))
             if reason := ask.fault(reply):
                 faults.setdefault(n, f"claude:{reason}")
         left = [(n, ask) for n, ask in group if n not in faults]
@@ -691,6 +735,7 @@ def _ask_vendors(
         for (n, ask), item in zip(left, items, strict=True):
             answer = answers[item.item_id]
             reply = None if answer is None else ask.parse(json.dumps(answer))
+            sound[n].rivals |= dict.fromkeys(ask.named(reply))
             if reason := ask.fault(reply):
                 faults.setdefault(n, f"gpt:{reason}")
     return faults
@@ -716,13 +761,13 @@ def _check_wave(
 ) -> None:
     """Both answerers, then rivals for the answerable cases they let through."""
     first = [(n, ask) for n, checked in enumerate(sound) for ask in checked.asks]
-    faults = _ask_vendors(first, llm, codex, result, poll)
+    faults = _ask_vendors(first, llm, codex, result, poll, sound)
     rivals: list[tuple[int, _Question]] = []
     for n, checked in enumerate(sound):
         case = checked.candidate.case
         if n not in faults and checked.candidate.group in _ANSWERABLE and case is not None:
             rivals += [(n, ask) for ask in _rival_asks(case, corpus, seed)]
-    faults |= _ask_vendors(rivals, llm, codex, result, poll)
+    faults |= _ask_vendors(rivals, llm, codex, result, poll, sound)
     for n, checked in enumerate(sound):
         checked.fault = faults.get(n)
 
@@ -751,6 +796,42 @@ def _shortfall(
     return note, cut
 
 
+def _latest(candidates: Sequence[Candidate]) -> list[Candidate]:
+    """The latest wording of each case."""
+    latest: dict[tuple[str, int], Candidate] = {}
+    for candidate in sorted(candidates, key=lambda c: c.attempt):
+        latest[candidate.group, candidate.rank] = candidate
+    return list(latest.values())
+
+
+def _failure(checked: _Checked) -> Failure | None:
+    """What a second wording is told, for a first one that failed on its wording."""
+    candidate, fault = checked.candidate, checked.fault
+    if fault is None or candidate.attempt > 1 or candidate.gold is None:
+        return None
+    stage, kind = fault.split(":", 1)
+    of_wording = (
+        stage == "script"
+        or (stage == "generator" and kind in SCRIPT_REJECTIONS)
+        or (stage in ("claude", "gpt") and (kind == "not_gold" or kind.startswith("rival_")))
+    )
+    if not of_wording:
+        return None
+    if candidate.case is not None:
+        questions = tuple(q.prompt for q in candidate.case.questions)
+    else:
+        assert candidate.wording is not None
+        questions = (candidate.wording.question,)
+    rivals = tuple(checked.rivals)[:_LISTED_RIVALS] if kind.startswith("rival_") else ()
+    return Failure(
+        case_id=candidate.gold.case.case_id, fault=fault, questions=questions, rivals=rivals
+    )
+
+
+def _wording(case: BenchCase) -> str:
+    return case.notes.get("wording", "1")
+
+
 def validate(
     candidates: Sequence[Candidate],
     versions: Sequence[RawVersion],
@@ -764,6 +845,8 @@ def validate(
     corpus = _Corpus(versions)
     result = Validation()
     by_group: dict[str, list[BenchCase]] = {}
+    faults: dict[str, tuple[Counter[str], Counter[str]]] = {}
+    candidates = _latest(candidates)
     for group in GROUPS:
         ranked = sorted((c for c in candidates if c.group == group), key=lambda c: c.rank)
         if not ranked:
@@ -771,6 +854,10 @@ def validate(
         quota: int = getattr(quotas, group)
         kept: list[BenchCase] = []
         removed: Counter[str] = Counter()
+        # A second wording carries the fault of its first one, whether or not it is needed now.
+        first = Counter(c.first_fault for c in ranked if c.attempt > 1)
+        second: Counter[str] = Counter()
+        faults[group] = (first, second)
         taken = 0
         while len(kept) < quota and taken < len(ranked):
             wave: list[_Checked] = []
@@ -788,6 +875,9 @@ def validate(
                     break
                 if checked.fault:
                     removed[checked.fault] += 1
+                    (second if checked.candidate.attempt > 1 else first)[checked.fault] += 1
+                    if failure := _failure(checked):
+                        result.failures.append(failure)
                 else:
                     assert checked.candidate.case is not None
                     kept.append(checked.candidate.case)
@@ -802,6 +892,15 @@ def validate(
     note, by_group = _shortfall(by_group, quotas)
     for group, cases in by_group.items():
         result.report[group]["kept"] = len(cases)
+        result.report[group]["wordings"] = {
+            name: {
+                "faults": dict(counted.items()),
+                "kept": sum(_wording(case) == attempt for case in cases),
+            }
+            for name, attempt, counted in zip(
+                ("first", "second"), ("1", "2"), faults[group], strict=True
+            )
+        }
         result.kept += cases
     result.report["shortfall"] = note
     return result
@@ -833,7 +932,7 @@ def projection(
     corpus = _Corpus(versions)
     passing: Counter[str] = Counter()
     stages: dict[tuple[str, str], list[_Question]] = {}
-    for candidate in sorted(candidates, key=lambda c: c.rank):
+    for candidate in sorted(_latest(candidates), key=lambda c: c.rank):
         checked = _check(candidate, corpus)
         if checked.fault:
             continue
@@ -907,13 +1006,18 @@ def main() -> None:
     if limit is not None:
         return
 
+    failures_path(source.parent, split).write_text(
+        "".join(f"{f.model_dump_json()}\n" for f in result.failures), "utf-8"
+    )
     write_dataset(BENCH_DIR / f"{split}.jsonl", result.kept)
     update_report(split, dict(result.report))
     if args.live:
         store = RecordStore(settings.local_dir / "records.sqlite", replies)
-        store.export_pack(f"claude-{split}", result.claude_keys)
+        # The first run's packs hold the replies behind the first faults and stay as they are.
+        tag = f"{split}-second" if any(c.attempt > 1 for c in candidates) else split
+        store.export_pack(f"claude-{tag}", result.claude_keys)
         for n, (instruction, items) in enumerate(result.codex_items.items()):
-            codex.export(f"codex-{split}-{n}", instruction, items)
+            codex.export(f"codex-{tag}-{n}", instruction, items)
 
 
 if __name__ == "__main__":

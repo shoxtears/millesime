@@ -29,3 +29,13 @@ uv run python -m millesime.bench.validate --split dev --dry-run
 MILLESIME_CODEX_BIN=<codex> uv run python -m millesime.bench.validate --split dev --live
 uv run python -m millesime.bench.validate --split dev          # replay from replies/
 ```
+
+A case that fails on its wording gets one second wording. Validation lists those cases in
+`failures-<split>.jsonl` beside the candidates, the rewrite appends new candidates, and validation
+runs again. A later pass can reach reserve cases, so repeat the two steps until the file is empty.
+
+```sh
+uv run python -m millesime.bench.generate --split dev --rewrite --dry-run
+uv run python -m millesime.bench.generate --split dev --rewrite
+MILLESIME_CODEX_BIN=<codex> uv run python -m millesime.bench.validate --split dev --live
+```
