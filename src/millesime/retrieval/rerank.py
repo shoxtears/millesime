@@ -14,6 +14,9 @@ _BATCH = 8
 
 
 class Reranker(Protocol):
+    key: str
+    """Model and revision: stored results are kept under it."""
+
     def score(self, query: str, passages: Sequence[str]) -> list[float]:
         """The probability, one per passage, that it answers the query."""
         ...
@@ -21,6 +24,8 @@ class Reranker(Protocol):
 
 class CrossEncoderReranker:
     """float16 on the Mac GPU when there is one."""
+
+    key = f"{RERANKER}@{REVISION[:8]}"
 
     def __init__(self, local_dir: Path) -> None:
         # Imported here: torch takes seconds, and only one arm needs it.

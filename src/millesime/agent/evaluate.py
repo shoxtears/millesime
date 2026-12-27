@@ -13,8 +13,6 @@ import argparse
 import hashlib
 import json
 import subprocess
-import threading
-import time
 from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -80,7 +78,7 @@ from millesime.llm import (
     cost_nanousd,
     worst_case_input_tokens,
 )
-from millesime.retrieval.hits import Hit, Retriever
+from millesime.retrieval.hits import Retriever
 from millesime.schema import BenchCase, GoldQuestion
 from millesime.store.query import ArticleVersion, Store
 
@@ -391,44 +389,6 @@ def _dump(verdict: Verdict) -> JsonValue:
     return verdict.model_dump(mode="json")
 
 
-class _Locked:
-    """One embedder and one connection serve every thread, a search at a time.
-
-    The wait for the lock is kept apart so that it does not count as latency of the system.
-    """
-
-    def __init__(self, retriever: Retriever) -> None:
-        self.name = retriever.name
-        self.requires_date = retriever.requires_date
-        self._retriever = retriever
-        self._lock = threading.Lock()
-        self._waited = threading.local()
-
-    def search(self, query: str, as_of: date | None, k: int) -> list[Hit]:
-        started = time.monotonic()
-        with self._lock:
-            self._waited.ms = self.waited_ms() + round((time.monotonic() - started) * 1000)
-            return self._retriever.search(query, as_of, k)
-
-    def waited_ms(self) -> int:
-        return getattr(self._waited, "ms", 0)
-
-
-class _Timed:
-    """Takes the wait for the shared retriever out of the latency of a case."""
-
-    def __init__(self, system: System, retriever: _Locked) -> None:
-        self.name = system.name
-        self._system = system
-        self._retriever = retriever
-
-    def run(self, question: str, *, sample: int = 0) -> Outcome:
-        before = self._retriever.waited_ms()
-        outcome = self._system.run(question, sample=sample)
-        waited = self._retriever.waited_ms() - before
-        return outcome.model_copy(update={"latency_ms": max(0, outcome.latency_ms - waited)})
-
-
 def _summary(costs: Sequence[int], latencies_ms: Sequence[int]) -> str:
     cost = np.percentile(np.asarray(costs), [50, 95]) / 1e9
     latency = np.percentile(np.asarray(latencies_ms), [50, 95]) / 1000
@@ -569,16 +529,24 @@ def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def _retriever(arguments: argparse.Namespace, settings: Settings) -> _Locked:
+def _retriever(arguments: argparse.Namespace, settings: Settings) -> Retriever:
+    """The arm behind the result cache, which also keeps threads from searching at once."""
     # Imported here: the arms load torch.
     from millesime.index.embed import load_embedder
-    from millesime.retrieval.arms import build
+    from millesime.retrieval.cache import cached
 
     conn = psycopg.connect(settings.database_url, autocommit=True)
     embedder = None
     if arguments.retriever not in _WITHOUT_EMBEDDER:
         embedder = load_embedder(arguments.embedder)
-    return _Locked(build(arguments.retriever, conn, embedder=embedder, today=settings.today))
+    return cached(
+        arguments.retriever,
+        conn,
+        path=settings.local_dir / "retrieval_cache.sqlite",
+        embedder=embedder,
+        today=settings.today,
+        local_dir=settings.local_dir,
+    )
 
 
 def _dry_cases(questions: Sequence[FiscalQuestion]) -> list[BenchCase]:
@@ -691,7 +659,7 @@ def main() -> None:
 
 
 def _system(
-    arguments: argparse.Namespace, retriever: _Locked | None, store: Store, llm: LLM
+    arguments: argparse.Namespace, retriever: Retriever | None, store: Store, llm: LLM
 ) -> System:
     model: str = arguments.model
     limit: int = arguments.passages
@@ -699,12 +667,8 @@ def _system(
         return closed_book(store, llm, model=model)
     if arguments.system == "agent":
         cost_limit: float = arguments.cost_limit
-        system = agent(
-            retriever, store, llm, model=model, passages=limit, cost_limit_usd=cost_limit
-        )
-    else:
-        system = single_pass(retriever, store, llm, model=model, passages=limit)
-    return _Timed(system, retriever)
+        return agent(retriever, store, llm, model=model, passages=limit, cost_limit_usd=cost_limit)
+    return single_pass(retriever, store, llm, model=model, passages=limit)
 
 
 if __name__ == "__main__":

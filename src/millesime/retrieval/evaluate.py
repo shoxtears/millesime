@@ -1,7 +1,10 @@
 """Recall and latency of every arm: `python -m millesime.retrieval.evaluate --split dev`.
 
-FiscalQA original is always measured; the dev cases of the benchmark join it once
-`data/bench/dev.jsonl` exists. Every dated arm is given the gold date, so that the numbers
+With `dev` or `calibration`, FiscalQA original is measured too, and the cases of the split
+once its file exists. `test` and `fiscalqa_masked` run alone and once: list the arms with
+`--write-confirmatory`, commit `data/confirmatory.json`, then pass `--reason`. Results come
+from the cache of `millesime.retrieval.cache`; `--refresh` computes and times them again.
+Every dated arm is given the gold date, so that the numbers
 measure retrieval and not the reading of dates. Each invocation records the arms it was
 asked for and leaves the other entries of the report as they are.
 """
@@ -9,7 +12,6 @@ asked for and leaves the other entries of the report as they are.
 import argparse
 import hashlib
 import subprocess
-import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
@@ -23,21 +25,37 @@ from millesime.bench.masking import load_annotations, wording_of
 from millesime.config import Settings
 from millesime.data.corpus import QUESTIONS_PATH, load_questions
 from millesime.evals.aggregate import RankedVersion, Rankings, recall_at_k
-from millesime.evals.runs import RunManifest, load_split, write_run
+from millesime.evals.confirmatory import (
+    CONFIRMATORY_PATH,
+    Refused,
+    RetrievalConfiguration,
+    add_listed,
+    require_permission,
+)
+from millesime.evals.runs import (
+    RunManifest,
+    load_split,
+    open_masked_set,
+    open_test_set,
+    write_run,
+)
 from millesime.index.embed import Embedder, load_embedder
 from millesime.index.report import update_report
-from millesime.index.spec import SPECS
+from millesime.index.spec import SPECS, EmbedderSpec
 from millesime.quantities import Unit
-from millesime.retrieval.arms import ARMS, build
+from millesime.retrieval.arms import ARMS
+from millesime.retrieval.cache import CachedRetriever, cached
 from millesime.retrieval.hits import Retriever
-from millesime.retrieval.rerank import RERANKER, REVISION, CrossEncoderReranker, Reranker
+from millesime.retrieval.rerank import CrossEncoderReranker, Reranker
 from millesime.schema import BenchCase, GoldProposition, GoldQuestion
 
 REPORT_PATH = Path("reports/retrieval_dev.json")
 
 _CUTS = (1, 5, 10)
 _WARM_UP = 5
-_NEEDS_EMBEDDER = ("static-dense", "dense", "hybrid", "hybrid+rerank")
+_WITHOUT_EMBEDDER = ("regex-lookup", "bm25")
+_CLOSED = ("test", "fiscalqa_masked")
+_STRATA = {"named": "names the article", "never_named": "does not"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,18 +101,6 @@ def recall_table(queries: Sequence[Query], rankings: Rankings) -> dict[str, dict
 def percentiles(seconds: Sequence[float]) -> dict[str, float]:
     p50, p95 = np.percentile(np.asarray(seconds), [50, 95])
     return {"p50": round(float(p50), 4), "p95": round(float(p95), 4)}
-
-
-def latency(retriever: Retriever, queries: Sequence[Query]) -> dict[str, float]:
-    """Warm: the first searches, repeated, are not counted."""
-    for query in queries[:_WARM_UP]:
-        retriever.search(query.prompt, query.on, max(_CUTS))
-    seconds: list[float] = []
-    for query in queries:
-        started = time.perf_counter()
-        retriever.search(query.prompt, query.on, max(_CUTS))
-        seconds.append(time.perf_counter() - started)
-    return percentiles(seconds)
 
 
 def fiscalqa_queries(data_dir: Path) -> list[Query]:
@@ -185,6 +191,56 @@ def _datasets(split: str, data_dir: Path) -> list[_Dataset]:
     return datasets
 
 
+def configurations(
+    arms: Sequence[str], embedders: Sequence[str]
+) -> list[tuple[RetrievalConfiguration, str | None]]:
+    """Each arm once per embedder it uses, with the name to load that embedder by."""
+    runs: list[tuple[RetrievalConfiguration, str | None]] = []
+    for arm in arms:
+        for name in [None] if arm in _WITHOUT_EMBEDDER else embedders:
+            key = None
+            if name is not None:
+                key = (SPECS.get(name) or EmbedderSpec(name=name, revision=None)).key
+            reranker = CrossEncoderReranker.key if "rerank" in arm else None
+            runs.append((RetrievalConfiguration(arm=arm, embedder=key, reranker=reranker), name))
+    return runs
+
+
+def closed_run_id(configuration: RetrievalConfiguration, split: str, moment: str) -> str:
+    """Ends with the configuration, which is how a finished run of it is found again."""
+    return f"retrieval-{moment}-{split}-{configuration.arm}-{configuration.digest}"
+
+
+def closed_queries(
+    split: str,
+    runs: Sequence[RetrievalConfiguration],
+    reason: str | None,
+    *,
+    root: Path = Path("."),
+) -> list[Query]:
+    """The questions of a confirmatory set, after every arm is found permitted."""
+    require_permission(
+        "retrieval",
+        [(c, f"retrieval-*-{split}-*-{c.digest}") for c in runs],
+        reason,
+        root=root,
+    )
+    assert reason is not None
+    if split == "test":
+        return dev_queries(open_test_set(reason, root=root))
+    return [
+        Query(
+            question_id=question.qid,
+            prompt=question.masked_prompt,
+            on=question.date,
+            cid=question.article_cid,
+            version_id=question.version_id,
+            stratum=_STRATA[question.stratum],
+        )
+        for question in open_masked_set(reason, root=root)
+    ]
+
+
 def _git(*arguments: str) -> str:
     command = ["git", *arguments]
     return subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
@@ -197,11 +253,20 @@ def _record(
     templates: str,
     rankings: Rankings,
     timing: dict[str, float],
+    *,
+    configuration: RetrievalConfiguration | None = None,
 ) -> str:
+    """`configuration` names the run of a closed set."""
     now = datetime.now(UTC)
+    moment = f"{now:%Y%m%dT%H%M%S}"
     slug = "-".join(m.split("/")[-1].split("@")[0] for m in models) or "no-model"
+    run_id = (
+        closed_run_id(configuration, dataset.name, moment)
+        if configuration and dataset.name in _CLOSED
+        else f"retrieval-{moment}-{dataset.name}-{arm}-{slug}"
+    )
     manifest = RunManifest(
-        run_id=f"retrieval-{now:%Y%m%dT%H%M%S}-{dataset.name}-{arm}-{slug}",
+        run_id=run_id,
         created_at=now,
         git_commit=_git("rev-parse", "HEAD"),
         git_dirty=bool(_git("status", "--porcelain", "--", "src", "migrations")),
@@ -231,50 +296,96 @@ def _record(
     return manifest.run_id
 
 
+def _sample(queries: Sequence[Query], count: int) -> list[Query]:
+    """Spread over the whole set, which may be ordered by article."""
+    size = min(count, len(queries))
+    return [queries[i * len(queries) // size] for i in range(size)]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", default="dev", choices=("dev", "calibration"))
+    parser.add_argument("--split", default="dev", choices=("dev", "calibration", *_CLOSED))
     parser.add_argument("--arms", nargs="+", default=list(ARMS[:-1]), choices=ARMS)
     parser.add_argument("--embedders", nargs="+", default=list(SPECS))
     parser.add_argument("--latency-queries", type=int, default=100)
+    parser.add_argument("--refresh", action="store_true", help="compute and time again")
+    parser.add_argument("--reason", help="why a closed set is read; goes to the access log")
+    parser.add_argument(
+        "--write-confirmatory",
+        action="store_true",
+        help=f"add these arms to {CONFIRMATORY_PATH} and stop",
+    )
     arguments = parser.parse_args()
+    runs = configurations(arguments.arms, arguments.embedders)
+    if arguments.write_confirmatory:
+        for configuration, _ in runs:
+            state = "added to" if add_listed("retrieval", configuration) else "already in"
+            print(f"{configuration.model_dump_json()} {state} {CONFIRMATORY_PATH}")
+        return
     settings = Settings.load()
-    datasets = _datasets(arguments.split, settings.data_dir)
-    # Spread over the whole set, which is ordered by article.
-    questions = datasets[0].queries
-    count: int = min(arguments.latency_queries, len(questions))
-    sample = [questions[i * len(questions) // count] for i in range(count)]
+    split: str = arguments.split
+    closed = split in _CLOSED
+    if closed:
+        try:
+            queries = closed_queries(split, [c for c, _ in runs], arguments.reason)
+        except Refused as refusal:
+            raise SystemExit(f"refused: {refusal}") from None
+        datasets = [_Dataset(split, queries, Path(f"data/bench/{split}.jsonl"))]
+    else:
+        datasets = _datasets(split, settings.data_dir)
+    count: int = arguments.latency_queries
     reranker: Reranker | None = None
     embedders: dict[str, Embedder] = {}
 
     with psycopg.connect(settings.database_url, autocommit=True) as conn:
-        for arm in arguments.arms:
-            needs_embedder = arm in _NEEDS_EMBEDDER or arm == "hybrid+rerank+tuned"
-            for name in arguments.embedders if needs_embedder else [None]:
-                if name is not None and name not in embedders:
-                    embedders[name] = load_embedder(name)
-                embedder = embedders[name] if name is not None else None
-                models: tuple[str, ...] = (embedder.key,) if embedder else ()
-                if "rerank" in arm:
-                    reranker = reranker or CrossEncoderReranker(settings.local_dir)
-                    models += (f"{RERANKER}@{REVISION[:8]}",)
-                retriever = build(
-                    arm, conn, embedder=embedder, reranker=reranker, today=settings.today
+        for configuration, name in runs:
+            if name is not None and name not in embedders:
+                embedders[name] = load_embedder(name)
+            if configuration.reranker is not None:
+                reranker = reranker or CrossEncoderReranker(settings.local_dir)
+            retriever: CachedRetriever = cached(
+                configuration.arm,
+                conn,
+                path=settings.local_dir / "retrieval_cache.sqlite",
+                embedder=embedders[name] if name is not None else None,
+                reranker=reranker,
+                today=settings.today,
+                refresh=arguments.refresh,
+            )
+            retriever.warm_up(
+                [(q.prompt, q.on) for q in datasets[0].queries[:_WARM_UP]], max(_CUTS)
+            )
+            embedder = configuration.embedder
+            label = f"{configuration.arm} [{embedder}]" if embedder else configuration.arm
+            for dataset in datasets:
+                rankings = rank(retriever, dataset.queries)
+                timing = percentiles(
+                    [
+                        retriever.timed(q.prompt, q.on, max(_CUTS))[1]
+                        for q in _sample(dataset.queries, count)
+                    ]
                 )
-                label = f"{arm} [{embedder.key}]" if embedder else arm
-                timing = latency(retriever, sample)
                 spec = SPECS.get(name or "")
-                templates = spec.query_template + spec.document_template if spec else ""
-                for dataset in datasets:
-                    rankings = rank(retriever, dataset.queries)
-                    table = recall_table(dataset.queries, rankings)
-                    run_id = _record(dataset, arm, models, templates, rankings, timing)
-                    update_report(
-                        f"{dataset.name}: {label}",
-                        {"run_id": run_id, "latency_s": {**timing}, "recall": {**table}},
-                        REPORT_PATH,
-                    )
-                    print(dataset.name, label, timing, _line(table), flush=True)
+                run_id = _record(
+                    dataset,
+                    configuration.arm,
+                    tuple(m for m in (configuration.embedder, configuration.reranker) if m),
+                    spec.query_template + spec.document_template if spec else "",
+                    rankings,
+                    timing,
+                    configuration=configuration,
+                )
+                if closed:
+                    # Nothing to tune on leaves a confirmatory run.
+                    print(run_id, f"{len(dataset.queries)} questions", flush=True)
+                    continue
+                table = recall_table(dataset.queries, rankings)
+                update_report(
+                    f"{dataset.name}: {label}",
+                    {"run_id": run_id, "latency_s": {**timing}, "recall": {**table}},
+                    REPORT_PATH,
+                )
+                print(dataset.name, label, timing, _line(table), flush=True)
 
 
 def _line(table: dict[str, dict[str, JsonValue]]) -> str:

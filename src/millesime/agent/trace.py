@@ -13,6 +13,7 @@ from millesime.agent.outcome import HitRef, Outcome, Step, StopReason
 from millesime.answer.verifier import Violation
 from millesime.dates import AsOf
 from millesime.llm import LLM, LLMRequest, LLMResponse, cost_nanousd, worst_case_input_tokens
+from millesime.retrieval.cache import time_owed
 from millesime.schema import Answer
 
 _LISTENER: ContextVar[Callable[[Step], None] | None] = ContextVar("step_listener", default=None)
@@ -89,6 +90,7 @@ class Trace:
         note = Note()
         first = len(self.llm.responses)
         waited = self.llm.seconds_in_calls
+        owed = time_owed()
         started = time.monotonic()
         try:
             yield note
@@ -97,8 +99,10 @@ class Trace:
             raise
         finally:
             calls = self.llm.responses[first:]
-            # A replayed call returns at once: its recorded latency stands for it.
+            # A replayed call returns at once: its recorded latency stands for it. So does a
+            # stored search result, through `time_owed`.
             local = time.monotonic() - started - (self.llm.seconds_in_calls - waited)
+            local = max(0.0, local + time_owed() - owed)
             self.steps.append(
                 Step(
                     node=node,

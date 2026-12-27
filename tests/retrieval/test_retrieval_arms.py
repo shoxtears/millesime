@@ -2,10 +2,12 @@
 number in three codes."""
 
 import hashlib
+import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
+from typing import cast
 
 import numpy as np
 import psycopg
@@ -14,11 +16,14 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from psycopg.rows import TupleRow
 
+from millesime.agent.trace import Trace
 from millesime.data.corpus import RawVersion
 from millesime.index.chunker import chunk_article
 from millesime.index.embed import embed_missing
 from millesime.index.tables import replace_chunks, winning_versions
+from millesime.llm import LLM
 from millesime.retrieval import DATED_ARMS, Hit, build
+from millesime.retrieval.cache import cached
 from millesime.store.ingest import ingest
 from millesime.store.migrate import migrate
 
@@ -133,6 +138,8 @@ def corpus(empty_store):
 
 class FakeReranker:
     """Prefers the passage that shares most words with the query."""
+
+    key = "test/shared-words"
 
     def score(self, query, passages):
         words = set(query.lower().split())
@@ -300,6 +307,8 @@ def test_ambiguous_lookup_is_a_miss(corpus, prompt):
 
 def test_the_reranker_orders_the_fused_candidates(corpus):
     class Contrary:
+        key = "test/contrary"
+
         def score(self, query, passages):
             return [1.0 if "jeux" in passage else 0.1 for passage in passages]
 
@@ -326,3 +335,105 @@ def test_the_tuned_arm_is_the_reranking_arm_under_its_own_name(corpus):
     assert tuned.search("déduction", date(2005, 1, 1), 3) == arm(corpus, "hybrid+rerank").search(
         "déduction", date(2005, 1, 1), 3
     )
+
+
+class NoModel:
+    def call(self, request):
+        raise AssertionError("retrieval calls no model")
+
+
+class Slow(FakeReranker):
+    """Takes long enough to tell a computed result from a stored one, and counts its work."""
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def score(self, query, passages):
+        self.calls += 1
+        time.sleep(0.2)
+        return super().score(query, passages)
+
+
+def stored(corpus, tmp_path, reranker, name="hybrid+rerank", embedder=None, **options):
+    return cached(
+        name,
+        corpus.connection,
+        path=tmp_path / "cache.sqlite",
+        embedder=embedder or corpus.embedder,
+        reranker=reranker,
+        today=TODAY,
+        **options,
+    )
+
+
+ON = date(2005, 1, 1)
+
+
+def test_a_stored_result_is_the_same_and_keeps_the_time_it_first_took(corpus, tmp_path):
+    reranker = Slow()
+    first, taken = stored(corpus, tmp_path, reranker).timed("frais professionnels", ON, 5)
+
+    again, reported = stored(corpus, tmp_path, reranker).timed("frais professionnels", ON, 5)
+
+    assert again == first
+    assert again == arm(corpus, "hybrid+rerank").search("frais professionnels", ON, 5)
+    assert reranker.calls == 1
+    assert taken >= 0.2
+    assert reported == taken
+
+
+def test_a_run_record_counts_the_first_time_not_the_cache_hit(corpus, tmp_path):
+    retriever = stored(corpus, tmp_path, Slow())
+    retriever.search("jeux", ON, 5)
+    trace = Trace(cast("LLM", NoModel()))
+
+    started = time.monotonic()
+    with trace.step("search"):
+        retriever.search("jeux", ON, 5)
+
+    assert time.monotonic() - started < 0.2
+    assert trace.steps[0].latency_ms >= 200
+
+
+def test_refreshing_measures_again(corpus, tmp_path):
+    reranker = Slow()
+    stored(corpus, tmp_path, reranker).search("jeux", ON, 5)
+
+    stored(corpus, tmp_path, reranker, refresh=True).search("jeux", ON, 5)
+
+    assert reranker.calls == 2
+
+
+def test_a_changed_component_never_returns_an_old_result(corpus, tmp_path):
+    reranker = Slow()
+    stored(corpus, tmp_path, reranker).search("jeux", ON, 5)
+
+    stored(corpus, tmp_path, reranker).search("jeux", ON, 4)
+    stored(corpus, tmp_path, reranker).search("jeux", date(2006, 1, 1), 5)
+
+    other = Slow()
+    other.key = "test/another-revision"
+    stored(corpus, tmp_path, other).search("jeux", ON, 5)
+
+    with corpus.connection.transaction(force_rollback=True):
+        corpus.connection.execute("DELETE FROM chunk_version WHERE version_id = 'D1'")
+        hits = stored(corpus, tmp_path, reranker).search("jeux", ON, 20)
+        assert "D1" not in {
+            hit.version_id for hit in stored(corpus, tmp_path, reranker).search("jeux", ON, 5)
+        }
+
+    assert hits
+    assert (reranker.calls, other.calls) == (5, 1)
+
+
+def test_the_stored_arms_behave_like_the_arms(corpus, tmp_path):
+    for name in ("regex-lookup", "static-dense", "bm25"):
+        query = "Au 3 mai 1996, que dit l'article 39 du CGI ?"
+        on = None if name != "bm25" else ON
+        retriever = stored(corpus, tmp_path, None, name)
+
+        assert retriever.search(query, on, 5) == arm(corpus, name).search(query, on, 5)
+        assert retriever.search(query, on, 5) == arm(corpus, name).search(query, on, 5)
+
+    with pytest.raises(ValueError, match="date"):
+        stored(corpus, tmp_path, None, "bm25").search("jeux", None, 5)
