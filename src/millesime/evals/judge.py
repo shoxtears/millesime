@@ -7,6 +7,7 @@ system wrote a claim and two systems that wrote the same claim share one verdict
 import hashlib
 import json
 from collections.abc import Sequence
+from itertools import batched
 from pathlib import Path
 
 from pydantic import BaseModel, JsonValue, ValidationError
@@ -18,6 +19,9 @@ JUDGE_MODEL = "claude-opus-5-6"
 JUDGE_PROMPT_VERSION = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:12]
 _MAX_TOKENS = 4_000
 _RETRY_OFFSET = 100
+# A batch is reserved at its worst case, many times its real cost: all claims of a split at once
+# could hit the spend cap after the answers are paid for.
+_CHUNK = 50
 
 SYSTEM = """\
 Vous contrôlez une affirmation tirée d'une réponse à une question de droit fiscal français. Un \
@@ -70,7 +74,10 @@ class Verdict(BaseModel, frozen=True):
 
 
 def judge(items: Sequence[JudgeItem], llm: LLM) -> list[Verdict]:
-    """One batch, and a second one for the replies that could not be read."""
+    """Batches of a chunk of claims, and again for the replies that could not be read.
+
+    Each batch is settled before the next is reserved; if one fails, the finished ones are stored.
+    """
     replies: dict[int, _Reply] = {}
     costs = [0] * len(items)
     # Items with the same prompt share one call, which must be counted once.
@@ -79,13 +86,14 @@ def judge(items: Sequence[JudgeItem], llm: LLM) -> list[Verdict]:
         pending = [index for index in range(len(items)) if index not in replies]
         if not pending:
             break
-        requests = [judge_request(items[index], sample=sample) for index in pending]
-        for index, response in zip(pending, llm.batch(requests), strict=True):
-            if response.key not in paid:
-                paid.add(response.key)
-                costs[index] += response.cost_nanousd
-            if reply := _read(response):
-                replies[index] = reply
+        for chunk in batched(pending, _CHUNK, strict=False):
+            requests = [judge_request(items[index], sample=sample) for index in chunk]
+            for index, response in zip(chunk, llm.batch(requests), strict=True):
+                if response.key not in paid:
+                    paid.add(response.key)
+                    costs[index] += response.cost_nanousd
+                if reply := _read(response):
+                    replies[index] = reply
     return [_verdict(item, replies.get(i), costs[i]) for i, item in enumerate(items)]
 
 

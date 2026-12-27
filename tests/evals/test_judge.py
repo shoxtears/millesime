@@ -1,8 +1,17 @@
 from datetime import date
 
+import pytest
+
 from millesime.evals.cases import JudgeItem
 from millesime.evals.judge import judge
-from millesime.llm import LLM, BatchItem, RawReply, RecordStore, SpendLedger
+from millesime.llm import (
+    LLM,
+    BatchItem,
+    BatchItemsFailed,
+    RawReply,
+    RecordStore,
+    SpendLedger,
+)
 from millesime.quantities import Unit
 from millesime.schema import Claim, GoldProposition
 
@@ -110,3 +119,56 @@ def test_an_unreadable_verdict_is_asked_again_then_counted_against_the_claim(tmp
     assert not verdict.readable
     assert not verdict.judgement.supported
     assert [r.sample for r in transport.requests] == [0, 100]
+
+
+def distinct(count):
+    base = item("q")
+    return [
+        base.model_copy(
+            update={
+                "claim_index": n,
+                "claim": base.claim.model_copy(update={"condition": f"case {n}"}),
+            }
+        )
+        for n in range(count)
+    ]
+
+
+class Watched(Batches):
+    """Notes how many replies were read before each submission; batch `down` fails."""
+
+    def __init__(self, *texts, down=None):
+        super().__init__(*texts)
+        self.down = down
+        self.read_before = []
+
+    def submit_batch(self, requests):
+        self.read_before.append(len(self.requests))
+        return super().submit_batch(requests)
+
+    def batch_results(self, batch_id):
+        if batch_id == self.down:
+            return (BatchItem(custom_id, None, "overloaded") for custom_id in self._open[batch_id])
+        return super().batch_results(batch_id)
+
+
+def test_each_chunk_of_claims_is_settled_before_the_next_is_reserved(tmp_path):
+    transport = Watched(*[GOOD] * 120)
+
+    verdicts = judge(distinct(120), llm(transport, tmp_path))
+
+    assert [len(batch) for batch in transport._open.values()] == [50, 50, 20]
+    assert transport.read_before == [0, 50, 100]
+    assert len(verdicts) == 120
+    assert all(v.readable for v in verdicts)
+
+
+def test_a_failed_chunk_keeps_the_finished_ones_and_a_rerun_pays_for_the_rest(tmp_path):
+    with pytest.raises(BatchItemsFailed):
+        judge(distinct(60), llm(Watched(*[GOOD] * 50, down="batch-1"), tmp_path))
+    again = Watched(*[GOOD] * 10)
+
+    verdicts = judge(distinct(60), llm(again, tmp_path))
+
+    assert [len(batch) for batch in again._open.values()] == [10]
+    assert all(v.readable for v in verdicts)
