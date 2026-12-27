@@ -13,7 +13,8 @@ from millesime.dates.models import AsOf
 from millesime.llm import LLM, LLMRequest, LLMResponse
 from millesime.schema import Action, Answer, Claim
 
-MAX_TOKENS = 1200
+# Thinking counts against the limit: a tight one cuts answers off.
+MAX_TOKENS = 4000
 # Sample number of the second request, out of the range of the repeated samples of a run.
 _RETRY_OFFSET = 100
 
@@ -24,6 +25,7 @@ FUTURE_REASON = (
     "La date demandée est postérieure à aujourd'hui : le texte applicable à cette date n'est "
     "pas connu."
 )
+NO_PASSAGE_REASON = "Aucun article du corpus ne correspond à la question pour la date demandée."
 
 Failure = Literal["refusal", "cut_off", "invalid"]
 
@@ -62,13 +64,14 @@ def draft(
     feedback: Sequence[Violation] = (),
     stage: str = "answer",
 ) -> Drafted:
-    """A question without a usable date is settled here: no model may guess the date."""
+    """Without a usable date or a passage there is nothing for a model to decide."""
     shown = tuple(passages)
     if as_of.kind == "missing":
         answer = Answer(action="ask", reason=ASK_REASON)
         return Drafted(answer=answer, passages=shown, failure=None, calls=())
-    if as_of.kind == "future":
-        answer = Answer(action="refuse", reason=FUTURE_REASON)
+    if as_of.kind == "future" or not shown:
+        reason = FUTURE_REASON if as_of.kind == "future" else NO_PASSAGE_REASON
+        answer = Answer(action="refuse", reason=reason)
         return Drafted(answer=answer, passages=shown, failure=None, calls=())
 
     prompt = user_prompt(question, as_of.dates, shown, [_line(v) for v in feedback])

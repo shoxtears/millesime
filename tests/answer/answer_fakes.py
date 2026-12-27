@@ -72,11 +72,24 @@ class Corpus:
 
 
 @dataclass(frozen=True)
+class Span:
+    """Days a version applies, `end` excluded."""
+
+    start: date = date(1900, 1, 1)
+    end: date | None = None
+
+    def __contains__(self, on: date) -> bool:
+        return self.start <= on and (self.end is None or on < self.end)
+
+
+@dataclass(frozen=True)
 class FakeHit:
     version_id: str
     text: str = "texte"
     num: str = "900"
     code_id: str = "LEGITEXT000006069577"
+    cid: str = "CID-900"
+    valid: Span = Span()
 
 
 @dataclass

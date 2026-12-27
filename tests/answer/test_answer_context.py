@@ -1,14 +1,17 @@
 from datetime import date
 
-from answer_fakes import FakeHit
+from answer_fakes import NEW, Corpus, FakeHit, Span
 
 from millesime.answer.context import passages
 
 FIRST, SECOND = date(2012, 1, 1), date(2017, 1, 1)
 
 
-def hits(prefix: str, count: int) -> list[FakeHit]:
-    return [FakeHit(f"{prefix}{i}", text=f"texte {prefix}{i}") for i in range(count)]
+OLD_SPAN, NEW_SPAN = Span(end=date(2015, 1, 1)), Span(start=date(2015, 1, 1))
+
+
+def hits(prefix: str, count: int, valid: Span = OLD_SPAN) -> list[FakeHit]:
+    return [FakeHit(f"{prefix}{i}", text=f"texte {prefix}{i}", valid=valid) for i in range(count)]
 
 
 def test_one_date_keeps_rank_order_up_to_the_limit():
@@ -23,7 +26,7 @@ def test_one_date_keeps_rank_order_up_to_the_limit():
 
 
 def test_comparison_keeps_half_of_the_limit_for_each_date():
-    found = passages({FIRST: hits("a", 10), SECOND: hits("b", 10)}, limit=6)
+    found = passages({FIRST: hits("a", 10), SECOND: hits("b", 10, NEW_SPAN)}, limit=6)
 
     assert [p.version_id for p in found] == ["a0", "b0", "a1", "b1", "a2", "b2"]
 
@@ -31,7 +34,7 @@ def test_comparison_keeps_half_of_the_limit_for_each_date():
 def test_a_shared_version_appears_once_and_does_not_use_up_a_share():
     shared = FakeHit("s", text="texte s")
     found = passages(
-        {FIRST: [shared, *hits("a", 5)], SECOND: [shared, *hits("b", 5)]},
+        {FIRST: [shared, *hits("a", 5)], SECOND: [shared, *hits("b", 5, NEW_SPAN)]},
         limit=4,
     )
 
@@ -41,7 +44,7 @@ def test_a_shared_version_appears_once_and_does_not_use_up_a_share():
 
 
 def test_a_date_with_few_hits_leaves_room_to_the_other():
-    found = passages({FIRST: hits("a", 1), SECOND: hits("b", 10)}, limit=4)
+    found = passages({FIRST: hits("a", 1), SECOND: hits("b", 10, NEW_SPAN)}, limit=4)
 
     assert [p.version_id for p in found] == ["a0", "b0", "b1", "b2"]
 
@@ -52,3 +55,28 @@ def test_different_chunks_of_one_version_are_both_kept():
     )
 
     assert [p.text for p in found] == ["début\nfin"]
+
+
+def test_a_version_is_marked_for_every_asked_date_it_is_valid_on():
+    lasting = FakeHit("s", valid=Span(end=date(2020, 1, 1)))
+
+    found = passages({FIRST: [lasting], SECOND: []}, limit=4)
+
+    assert [p.in_force for p in found] == [(FIRST, SECOND)]
+
+
+def test_the_end_of_a_period_is_not_covered():
+    ending = FakeHit("s", valid=Span(end=SECOND))
+
+    found = passages({FIRST: [ending], SECOND: []}, limit=4)
+
+    assert [p.in_force for p in found] == [(FIRST,)]
+
+
+def test_the_store_knows_a_second_period_that_the_hit_does_not():
+    on = date(2017, 1, 1)
+    elsewhere = FakeHit(NEW, valid=Span(end=date(2013, 1, 1)))
+
+    found = passages({FIRST: [elsewhere], on: []}, limit=4, store=Corpus())
+
+    assert [p.in_force for p in found] == [(FIRST, on)]

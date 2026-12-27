@@ -70,7 +70,7 @@ def test_the_label_is_mapped_to_the_version(tmp_path: Path):
     assert (got.version_id, got.on, got.value, got.unit) == ("V-1", FIRST, "12", "%")
     assert drafted.passages == tuple(PASSAGES)
     (request,) = transport.sent
-    assert (request.effort, request.max_tokens, request.stage) == ("low", 1200, "answer")
+    assert (request.effort, request.max_tokens, request.stage) == ("low", 4000, "answer")
     assert QUESTION in request.prompt
     assert "Le taux est de 12 %." in request.prompt
     assert "V-1" not in request.prompt + request.system
@@ -152,3 +152,13 @@ def test_a_passage_cannot_close_its_own_delimiter(tmp_path: Path):
     )
 
     assert transport.sent[0].prompt.count("</passage>") == 1
+
+
+def test_no_passage_is_a_refusal_without_a_model_call(tmp_path: Path):
+    transport = ScriptedTransport([])
+
+    drafted = draft(QUESTION, as_of(), [], scripted_llm(transport, tmp_path), model=MODEL)
+
+    assert drafted.answer is not None
+    assert (drafted.answer.action, bool(drafted.answer.reason)) == ("refuse", True)
+    assert (drafted.calls, drafted.failure, transport.sent) == ((), None, [])
