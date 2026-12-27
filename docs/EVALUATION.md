@@ -13,7 +13,7 @@ Every number below is written by `make report` from the runs named in `reports/c
 <!-- report:access -->
 | Closed set | Readings of the file | Entries from making and checking it |
 | --- | --- | --- |
-| test split | 0 | 3 |
+| test split | 0 | 6 |
 | FiscalQA-masked | 0 | 0 |
 
 Source: `runs/test_access.log`.

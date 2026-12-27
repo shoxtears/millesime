@@ -22,10 +22,10 @@
    "count": null,
    "interval": null,
    "method": "entries of the access log, generation",
-   "n": 3,
+   "n": 6,
    "runs": [],
    "source": "runs/test_access.log",
-   "value": 3.0
+   "value": 6.0
   },
   "access.test.readings": {
    "count": null,
