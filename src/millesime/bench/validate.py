@@ -32,6 +32,7 @@ from millesime.bench.generate import (
     Failure,
     GoldRecord,
     failures_path,
+    states_a_date,
 )
 from millesime.bench.masking import (
     article_references,
@@ -155,12 +156,6 @@ _LAW_NUMBER = re.compile(
     re.IGNORECASE,
 )
 _MONTHS = r"janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre"
-_ANY_DATE = re.compile(
-    rf"\b(?:1er|\d{{1,2}})\s+(?:{_MONTHS})\b|\b(?:{_MONTHS})\s+(?:19|20)\d\d\b"
-    r"|\b\d{1,2}/\d{1,2}/\d{2,4}\b|\b\d{4}-\d\d-\d\d\b"
-    r"|\b(?:19|20)\d\d\b(?!\s*(?:F\b|francs|€|euros))",
-    re.IGNORECASE,
-)
 
 
 class _Amount(BaseModel, frozen=True):
@@ -407,7 +402,7 @@ def _script_fault(record: GoldRecord, case: BenchCase, numbers: set[str]) -> str
     if any(_LAW_NUMBER.search(prompt) for prompt in prompts):
         return "law_number"
     if record.group == "dateless":
-        if any(_ANY_DATE.search(prompt) for prompt in prompts):
+        if any(states_a_date(prompt) for prompt in prompts):
             return "dateless_has_date"
     elif not _has_date_words(record, prompts):
         return "date_words"

@@ -462,6 +462,12 @@ def test_a_dateless_side_must_stand_in_its_version(tmp_path):
     assert removals(result, "dateless") == {"gold:sentence_not_in_version": 1}
 
 
+def test_a_day_of_every_year_is_no_date_for_a_dateless_question(tmp_path):
+    result = run(tmp_path, [dateless("Quel est le droit de visa dû au 15 octobre ?")])
+
+    assert removals(result, "dateless") == {}
+
+
 def test_a_dateless_question_with_a_date_is_removed(tmp_path):
     result = run(tmp_path, [dateless("Quel était le droit de visa en 1998 ?")])
 

@@ -637,6 +637,7 @@ _ARTICLE_REFERENCE = re.compile(
 _MONTHS = "janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre"
 _OTHER_DATE = re.compile(
     rf"\b(?:1er|\d{{1,2}})\s+(?:{_MONTHS})\s+\d{{4}}"
+    r"|\b\d{1,2}/\d{1,2}/\d{2,4}\b|\b\d{4}-\d\d-\d\d\b"
     rf"|\b(?:{_MONTHS})\s+(?:19|20)\d\d"
     r"|(?<!\d )\b(?:19|20)\d\d\b(?!\s*(?:F\b|francs|€|euros|habitants|hectares|hectolitres"
     r"|kilogrammes|kg|tonnes|mètres|m2|cm3|km|litres))",
@@ -667,16 +668,20 @@ _MAX_QUESTION_CHARS = 600
 _COPIED_WORDS = 15
 
 
+def states_a_date(text: str) -> bool:
+    """A year, a month of a year or a full date. "le 15 octobre" alone recurs: it is a rule."""
+    return _OTHER_DATE.search(text) is not None
+
+
 def _strip_phrases(question: str, record: GoldRecord) -> str | None:
     """The question without its slots or date expression, or None if they are not as asked."""
     braces = re.findall(r"\{[^{}]*\}", question)
     if record.group == "implicit_date":
-        forms = [
-            (form, p.text)
-            for p in record.phrases
-            for form in (p.text, p.text[0].upper() + p.text[1:])
-        ]
-        present = [form for form, _ in forms if form in question]
+        # An expression that starts with a digit has one form, not two.
+        forms = dict.fromkeys(
+            form for p in record.phrases for form in (p.text, p.text[0].upper() + p.text[1:])
+        )
+        present = [form for form in forms if form in question]
         if braces or len(present) != 1 or question.count(present[0]) != 1:
             return None
         return question.replace(present[0], " ")
@@ -740,7 +745,7 @@ def _fault(question: str, record: GoldRecord) -> str | None:
     body = _strip_phrases(question, record)
     if body is None or (record.group == "dateless" and "{" in question):
         return "date_expression"
-    if _OTHER_DATE.search(body):
+    if states_a_date(body):
         return "other_date"
     if _hints_time(body, record) or (record.group == "dateless" and _DATELESS_HINT.search(body)):
         return "time_hint"

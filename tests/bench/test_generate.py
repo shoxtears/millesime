@@ -717,3 +717,36 @@ def test_the_retries_of_a_batch_go_by_batch_too(
     generate([record], llm, source)
 
     assert batches == [1, 1, 1]
+
+
+def test_a_date_expression_that_starts_with_a_digit_is_found(
+    tmp_path: Path, table: SplitTable, source: Source
+) -> None:
+    record = build_gold(rows(table, "implicit_date")[0], source)
+    text = "18 mois avant la cession, intervenue le 2 avril 2021"
+    phrase = record.phrases[0].model_copy(update={"text": text})
+    record = record.model_copy(update={"phrases": (phrase,)})
+
+    (candidate,) = generate(
+        [record], fake_llm(tmp_path, reply(f"Quel était le taux du droit, {text} ?")), source
+    )
+
+    assert candidate.rejected is None
+
+
+@pytest.mark.parametrize(
+    ("words", "reason"),
+    [
+        ("à verser au plus tard le 15 octobre", None),
+        ("à verser au plus tard le 15/10/1998", "other_date"),
+        ("à verser au 1998-10-15", "other_date"),
+    ],
+)
+def test_a_day_of_every_year_is_part_of_the_rule_and_no_date(
+    tmp_path: Path, table: SplitTable, source: Source, words: str, reason: str | None
+) -> None:
+    _, candidate = answered(
+        tmp_path, table, source, "dateless", reply(f"Quel est l'acompte {words} ?")
+    )
+
+    assert candidate.rejected == reason
