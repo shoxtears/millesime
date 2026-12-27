@@ -28,6 +28,8 @@ def _words(pattern: str) -> re.Pattern[str]:
 # Counted from today.
 _FROM_TODAY = _words(
     rf"il\s+y\s+a\s+{NUMBER}\s+{DURATION_UNIT}|avant-hier|après-demain|hier|demain"
+    # "dans les deux ans" is a time limit; "dans deux ans" is a day counted from today.
+    rf"|dans\s+{NUMBER}\s+{DURATION_UNIT}(?!\s+(?:suivant|après|à\s+compter|de|du)\b)"
     r"|(?:an|année|mois)\s+(?:derni(?:er|ère)|passée?|prochaine?)"
 )
 # Counted from another date of the question.
@@ -41,9 +43,12 @@ _PERIOD_AWAY = _words(
 _OFFSET_CUE = _words(
     r"après|plus\s+tard|plus\s+tôt|avant|à\s+compter|à\s+partir|suivant|majorée?|augmentée?|moins"
     r"|(?<!de\s)plus(?=\s+(?:\d|un))|il\s+y\s+a|terme|expiration|issue|au\s+bout"
+    rf"|dans(?=\s+{NUMBER}\s+{DURATION_UNIT})"
 )
 _BACKWARDS = _words(r"avant|plus\s+tôt|il\s+y\s+a")
-_DURATION = re.compile(rf"({NUMBER})\s+({DURATION_UNIT})", re.IGNORECASE)
+_DURATION = re.compile(rf"({NUMBER})\s+({DURATION_UNIT})(\s+et\s+demie?(?!\w))?", re.IGNORECASE)
+# What follows says the same duration again: "un an et demi, soit dix-huit mois".
+_RESTATED = _words(r"soit|c'est-à-dire")
 _END = _words(r"fin|dernier\s+jour|terme|clôture|exercice\s+clos")
 _UNKNOWABLE = _words(
     r"milieu|mi-\w+|entrée\s+en\s+vigueur|(?:premier\s+jour|début)\s+(?:de\s+l'|d'un\s+)?exercice\s+clos"
@@ -56,7 +61,10 @@ _NAMED_DAYS = re.compile(
     re.IGNORECASE,
 )
 _NAMED = {"no": (12, 25), "sa": (12, 31), "jo": (1, 1)}
-_INCOME_LEAD = re.compile(r"\brevenus\s+(?:[\w']+\s+){0,3}?\Z", re.IGNORECASE)
+# Also "les revenus de 2011 puis ceux de 2013".
+_INCOME_LEAD = re.compile(
+    r"\brevenus\s+(?:(?:[\w']+\s+){0,3}?|[^.;?!]*\b(?:ceux|celui)\s+(?:de\s+)?)\Z", re.IGNORECASE
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,6 +121,13 @@ def _derive(
             base = today
         else:
             earlier = _referred(index, mentions, question, today, seen, words, match.start())
+            # "l'année précédente" in a question with no date at all can only mean today's.
+            if (
+                earlier is None
+                and _PERIOD_AWAY.search(words)
+                and not _written(folded, 0, len(folded))
+            ):
+                earlier = today
             if earlier is None:
                 return None
             base = earlier
@@ -197,6 +212,9 @@ def _moved(day: date, words: str) -> date:
     if not _OFFSET_CUE.search(words):
         return day
     direction = -1 if _BACKWARDS.search(words) else 1
+    restated = _RESTATED.search(words)
+    if restated and _DURATION.search(words, 0, restated.start()):
+        words = words[: restated.start()]
     for match in _DURATION.finditer(words):
         number = count(match[1])
         if number is None:
@@ -204,10 +222,13 @@ def _moved(day: date, words: str) -> date:
         less = words[: match.start()].rstrip().lower().endswith("moins")
         number *= -1 if less else direction
         unit = match[2].lower()
+        half = (-1 if number < 0 else 1) if match[3] else 0
         if unit.startswith("jour"):
             day += timedelta(days=number)
         elif unit.startswith("semaine"):
             day += timedelta(weeks=number)
+        elif unit == "mois":
+            day = add_months(day, number) + timedelta(days=15 * half)
         else:
-            day = add_months(day, number if unit == "mois" else 12 * number)
+            day = add_months(day, 12 * number + 6 * half)
     return day

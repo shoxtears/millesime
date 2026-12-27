@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
-from cases import FRESH_CASES, MODEL_CASES, TODAY, Case
+from cases import MODEL_CASES, TODAY, Case
 from scripted import ScriptedTransport, llm_answering
 from test_resolve import outcome
 
@@ -13,15 +13,8 @@ from millesime.llm import LLM, RecordStore
 
 _FIXTURES = Path(__file__).parent / "fixtures"
 _ASKED = "day_of_the_operation_asked_about"
-# Fresh questions the live model step gets wrong. They were run once and left alone.
-_KNOWN_MISSES = (
-    "Ayant gagné au Loto",
-    "Quel plafond de versement valait l'année précédente",
-    "Le gérant a été nommé",
-    "Quel sera le montant du timbre fiscal dans deux ans",
-    "Qu'est-ce qui distingue le régime des frais de repas",
-    "Pour les revenus de 2011 puis ceux de 2013",
-)
+# The model calls a lottery win an earlier event, so the question goes unanswered.
+_KNOWN_MISSES = ("Ayant gagné au Loto",)
 
 
 def _recorded(case: Case) -> object:
@@ -30,7 +23,7 @@ def _recorded(case: Case) -> object:
     return pytest.param(case, marks=marks, id=case.question[:60])
 
 
-@pytest.mark.parametrize("case", [_recorded(c) for c in MODEL_CASES + FRESH_CASES])
+@pytest.mark.parametrize("case", [_recorded(c) for c in MODEL_CASES])
 def test_recorded_live_reply(case: Case, tmp_path: Path) -> None:
     records = RecordStore(tmp_path / "records.sqlite", _FIXTURES)
 

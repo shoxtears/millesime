@@ -1,11 +1,13 @@
 """Ask a model which words give the day of the operation, then work the day out ourselves."""
 
+import re
 from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, JsonValue, ValidationError
 
 from millesime.dates.derive import Mention, derive, quoted
+from millesime.dates.expressions import TODAY, fold
 from millesime.llm import LLM, LLMRequest
 
 _MODEL = "claude-haiku-5-5"
@@ -20,6 +22,12 @@ _ROLES = (
     "condition_of_the_rule",
     "start_of_a_count",
     "day_the_question_is_asked",
+)
+
+_ASKING = "day_the_question_is_asked"
+_COMPARING = re.compile(
+    r"par\s+rapport|\bcompar|\bdifférence|\bdiff[eè]re|\bdistingu|\bévolu|\bchangé|\ben\s+regard",
+    re.IGNORECASE,
 )
 
 _SYSTEM = """\
@@ -136,6 +144,13 @@ def ask(question: str, today: date, llm: LLM) -> Proposal | None:
         if day is None or match is None:
             return None
         found.setdefault(day, match[0])
+    # A past day set against "aujourd'hui" is a comparison, whatever role the model gave today.
+    if len(found) == 1 and min(found) < today and _COMPARING.search(question):
+        for mention in reply.mentions:
+            match = quoted(mention.words, question)
+            if mention.role == _ASKING and match and TODAY.search(fold(match[0])):
+                found[today] = match[0]
+                break
     if not 1 <= len(found) <= 2:
         return None
     return Proposal(dates=tuple(found), evidence=tuple(found.values()), confidence=_CONFIDENCE)

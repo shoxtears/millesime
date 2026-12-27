@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-27",
+  "commit": "31dfc05",
+  "model": "claude-haiku-5-5",
+  "effort": "low",
+  "cases": 50,
+  "right": 44,
+  "wrong_dates_with_confidence": 3,
+  "model_calls": 49,
+  "cost_usd": 0.009748,
+  "median_latency_ms": 914,
+  "note": "The program faults found by this run were fixed afterwards and no new unseen set was drawn."
+}

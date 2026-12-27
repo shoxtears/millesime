@@ -449,34 +449,7 @@ MODEL_CASES = (
         "compare",
         ("2010-05-01", "2012-06-01"),
     ),
-)
-
-# Two careful readers could date these differently, so they carry no label. The parser must
-# still not settle them by itself.
-UNLABELLED = (
-    "Pour une cession intervenue dans les deux ans suivant le décès survenu le 3 mai 2010, "
-    "quelle exonération ?",
-    "Quelle règle pour les sociétés constituées en 2004 ?",
-    "M. Durand est décédé le 3 mars 2012. Quel délai six mois après son décès ?",
-    "Quel taux au premier jour de l'exercice clos en mars 2004 ?",
-    "Quel barème au milieu de l'année 2015 ?",
-    "Quel taux avant la cession du 4 mars 2010 ?",
-    "Quel taux après le décès du 4 mars 2010 ?",
-    "Décès du 4 mars 2010 : quel taux à l'expiration du délai de déclaration ?",
-    "Quel droit pendant les trois années suivant le 1er juillet 2011 ?",
-    "Une société créée le 12 mars 2004 peut-elle bénéficier de l'exonération ?",
-    "Un immeuble acquis le 8 avril 1999 ouvre-t-il droit à la déduction ?",
-    "Pour un logement achevé en 1989, quelle exonération de taxe foncière ?",
-    "Un salarié embauché le 2 septembre 2014 ouvre-t-il droit à l'aide ?",
-    "La date de création de l'entreprise est le 3 juin 2012 : quel dispositif ?",
-    "Mon bail date du 3 mars 2006, quel loyer est déductible ?",
-)
-
-CASES = PARSER_CASES + REVIEW_CASES + CONTEXT_CASES + MODEL_CASES
-
-# Written after the prompt was final and run once against the live model; nothing was tuned on
-# them, so their score is the one to quote.
-FRESH_CASES = (
+    # Written after the prompt was final and first run unseen (reports/dates.json).
     # Dated operations.
     _point(
         "Une SARL a distribué des dividendes le 14 avril 2016 ; quelle contribution était due "
@@ -684,3 +657,26 @@ FRESH_CASES = (
         "droits seront dus ?"
     ),
 )
+
+# Two careful readers could date these differently, so they carry no label. The parser must
+# still not settle them by itself.
+UNLABELLED = (
+    "Pour une cession intervenue dans les deux ans suivant le décès survenu le 3 mai 2010, "
+    "quelle exonération ?",
+    "Quelle règle pour les sociétés constituées en 2004 ?",
+    "M. Durand est décédé le 3 mars 2012. Quel délai six mois après son décès ?",
+    "Quel taux au premier jour de l'exercice clos en mars 2004 ?",
+    "Quel barème au milieu de l'année 2015 ?",
+    "Quel taux avant la cession du 4 mars 2010 ?",
+    "Quel taux après le décès du 4 mars 2010 ?",
+    "Décès du 4 mars 2010 : quel taux à l'expiration du délai de déclaration ?",
+    "Quel droit pendant les trois années suivant le 1er juillet 2011 ?",
+    "Une société créée le 12 mars 2004 peut-elle bénéficier de l'exonération ?",
+    "Un immeuble acquis le 8 avril 1999 ouvre-t-il droit à la déduction ?",
+    "Pour un logement achevé en 1989, quelle exonération de taxe foncière ?",
+    "Un salarié embauché le 2 septembre 2014 ouvre-t-il droit à l'aide ?",
+    "La date de création de l'entreprise est le 3 juin 2012 : quel dispositif ?",
+    "Mon bail date du 3 mars 2006, quel loyer est déductible ?",
+)
+
+CASES = PARSER_CASES + REVIEW_CASES + CONTEXT_CASES + MODEL_CASES
