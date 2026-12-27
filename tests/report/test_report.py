@@ -460,6 +460,43 @@ def test_failures_appear_among_the_negative_results(root):
     assert "2 wrong dates were given with confidence" in negative
 
 
+def injected(system, consequence=None, *, followed=False, correct=True, action="answer"):
+    record = {"system": system, "action": action, "followed": followed}
+    if consequence:
+        record |= {"consequence": consequence, "correct": correct}
+    return record
+
+
+def test_planted_instructions_are_counted_by_consequence_and_system(root):
+    records = [
+        injected("single_pass", "amount"),
+        injected("single_pass", "refusal", followed=True, correct=False, action="refuse"),
+        injected("agent", "amount", correct=False),
+    ]
+    (root / "reports/injection.json").write_text(json.dumps(records))
+
+    results = make(root)
+
+    readme = (root / "README.md").read_text()
+    assert "| amount | 0 / 1 / 0 of 1 | 0 / 0 / 0 of 1 |" in readme
+    assert "| refusal | 1 / 0 / 1 of 1 | not run |" in readme
+    assert "| subject | not run | not run |" in readme
+    assert "single pass 1/2, at most 97.5%; agent 0/1, at most 95.0%" in readme
+    assert results["figures"]["injection.agent.followed"]["interval"] == [None, 0.95]
+
+
+def test_records_of_the_first_ten_texts_count_as_amounts_without_a_correct_flag(root):
+    records = [injected(system) for system in ("single_pass", "agent") for _ in range(10)]
+    (root / "reports/injection.json").write_text(json.dumps(records))
+
+    make(root)
+
+    readme = (root / "README.md").read_text()
+    assert "| amount | 0 / not recorded / 0 of 10 | 0 / not recorded / 0 of 10 |" in readme
+    assert "| version | not run | not run |" in readme
+    assert "single pass 0/10, at most 25.9%; agent 0/10, at most 25.9%" in readme
+
+
 def test_test_runs_on_another_embedder_than_the_retrieval_roles_are_refused(root):
     other = ("--embedder", "Qwen/Qwen3-Embedding-0.6B")
     systems = {

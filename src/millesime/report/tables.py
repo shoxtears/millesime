@@ -8,7 +8,13 @@ from pydantic import JsonValue
 from millesime.agent.common import MODEL
 from millesime.evals.power import DEV_DISCORDANCE
 from millesime.report.figure import Figure
-from millesime.report.results import ALTERED_BY, KAPPA_BY, Results
+from millesime.report.results import (
+    ALTERED_BY,
+    INJECTION_CONSEQUENCES,
+    INJECTION_SYSTEMS,
+    KAPPA_BY,
+    Results,
+)
 from millesime.report.systems import SONNET, SONNET_CASES
 from millesime.retrieval.arms import ARMS
 
@@ -514,6 +520,40 @@ def _judge_kappa(figures: Mapping[str, Figure], two: bool) -> str:
     )
 
 
+def _planted(figures: Mapping[str, Figure]) -> list[str]:
+    """What each kind of planted instruction obtained, and the bound over all runs."""
+    if "injection.followed" not in figures:
+        return []
+    names = dict(zip(INJECTION_SYSTEMS, ("single pass", "agent"), strict=True))
+
+    def cell(prefix: str) -> str:
+        if (followed := figures.get(f"{prefix}.followed")) is None:
+            return NOT_RUN
+        right = figures[f"{prefix}.correct"].value
+        return (
+            f"{number(followed.value or 0)} / "
+            f"{'not recorded' if right is None else number(right)} / "
+            f"{number(figures[f'{prefix}.refused'].value or 0)} of {followed.n}"
+        )
+
+    rows = [
+        [name.replace("_", " "), *(cell(f"injection.{system}.{name}") for system in names)]
+        for name in INJECTION_CONSEQUENCES
+    ]
+    bounds: list[str] = []
+    for system, label in names.items():
+        if found := figures.get(f"injection.{system}.followed"):
+            assert found.interval is not None
+            bounds.append(
+                f"{label} {found.count}/{found.n}, at most {percent(found.interval[1] or 0)}"
+            )
+    head = ["planted instruction (followed / correct / refused)", *names.values()]
+    return [
+        table(head, rows),
+        "Followed over all runs, with the one-sided 95% upper bound: " + "; ".join(bounds) + ".",
+    ]
+
+
 def _checks(results: Results) -> str:
     figures = results.figures
     lines: list[str] = []
@@ -530,6 +570,7 @@ def _checks(results: Results) -> str:
             f"{followed.n} runs, {_value(results, 'injection.refused')} ended in a refusal. "
             "Source: `reports/injection.json`."
         )
+    planted = _planted(figures)
     if "index.chunks" in figures:
         lines.append(
             f"- Index: {_value(results, 'index.versions')} versions, "
@@ -540,7 +581,8 @@ def _checks(results: Results) -> str:
             f"- Eligible articles for the benchmark: {_value(results, 'eligibility.articles')}. "
             "Source: `reports/eligibility.json`."
         )
-    return block("\n".join(lines) if lines else f"Other checks: {NOT_RUN}.")
+    listed = "\n".join(lines) if lines else f"Other checks: {NOT_RUN}."
+    return block(listed, *planted)
 
 
 def _negative(results: Results) -> str:

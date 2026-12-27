@@ -42,6 +42,9 @@ Typed text.
 <!-- report:negative -->
 <!-- /report -->
 
+<!-- report:checks -->
+<!-- /report -->
+
 <!-- report:h2 -->
 <!-- /report -->
 

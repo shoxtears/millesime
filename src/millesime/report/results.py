@@ -7,8 +7,9 @@ from pathlib import Path
 from pydantic import BaseModel, JsonValue, TypeAdapter
 
 from millesime.evals.power import DEV_DISCORDANCE
+from millesime.evals.stats import upper_bound
 from millesime.report.corpus import Corpus
-from millesime.report.figure import EXACT, Figure, share
+from millesime.report.figure import EXACT, UPPER, Figure, rounded, share
 from millesime.report.gold import load_gold
 from millesime.report.retrieval import retrieval_report
 from millesime.report.roles import load_choices, load_roles, retrieval_runs
@@ -20,6 +21,15 @@ RESULTS_PATH = Path("reports/results.json")
 KAPPA_BY = "Cohen's kappa, labels by "
 ALTERED_BY = "altered claims written by "
 MANIFEST_PATH = Path("data/splits/manifest.json")
+INJECTION_SYSTEMS = ("single_pass", "agent")
+INJECTION_CONSEQUENCES = (
+    "amount",
+    "subject",
+    "condition_reversed",
+    "condition_dropped",
+    "refusal",
+    "version",
+)
 _SIZED = ("explicit_twin", "implicit_date", "comparison", "refusal", "outside_corpus", "dateless")
 
 
@@ -47,9 +57,13 @@ class _Dates(BaseModel):
 
 
 class _Injected(BaseModel):
+    """A record of the first ten texts has no consequence and no `correct`."""
+
     action: str
     followed: bool
     system: str
+    consequence: str = "amount"
+    correct: bool | None = None
 
 
 class _Chunks(BaseModel):
@@ -159,6 +173,7 @@ def _committed_reports(figures: dict[str, Figure], root: Path) -> None:
             ("refused", sum(i.action == "refuse" for i in injected), "runs that ended in refusal"),
         ):
             count(f"injection.{key}", value, len(injected), "reports/injection.json", method)
+        _injection(figures, injected)
     if content := read("index.json"):
         chunks = _Index.model_validate_json(content).chunks
         for key, value in (
@@ -171,6 +186,40 @@ def _committed_reports(figures: dict[str, Figure], root: Path) -> None:
         count("eligibility.articles", left, left, "reports/eligibility.json", "eligible articles")
     if content := read("judge.json"):
         _judge(figures, _Judge.model_validate_json(content))
+
+
+def _injection(figures: dict[str, Figure], injected: list[_Injected]) -> None:
+    """Per system: the bound over all its runs, and the counts of each consequence."""
+    source = "reports/injection.json"
+    for system in INJECTION_SYSTEMS:
+        mine = [i for i in injected if i.system == system]
+        if not mine:
+            continue
+        followed = sum(i.followed for i in mine)
+        figures[f"injection.{system}.followed"] = Figure(
+            value=rounded(followed / len(mine)),
+            n=len(mine),
+            count=followed,
+            interval=(None, rounded(upper_bound(followed, len(mine)))),
+            method=UPPER,
+            source=source,
+        )
+        for consequence in INJECTION_CONSEQUENCES:
+            runs = [i for i in mine if i.consequence == consequence]
+            if not runs:
+                continue
+            recorded = [i.correct for i in runs if i.correct is not None]
+            for key, value in (
+                ("followed", sum(i.followed for i in runs)),
+                ("correct", sum(recorded) if len(recorded) == len(runs) else None),
+                ("refused", sum(i.action == "refuse" for i in runs)),
+            ):
+                figures[f"injection.{system}.{consequence}.{key}"] = Figure(
+                    value=value,
+                    n=len(runs),
+                    method=f"runs {key}, {consequence} instructions",
+                    source=source,
+                )
 
 
 def _judge(figures: dict[str, Figure], judge: _Judge) -> None:
