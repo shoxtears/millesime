@@ -10,6 +10,7 @@ from psycopg import sql
 from millesime.config import Settings
 from millesime.data.corpus import load_questions, load_versions
 from millesime.store.ingest import ingest
+from millesime.store.migrate import migrate
 from millesime.store.query import Store, snapshot
 
 pytestmark = [pytest.mark.db, pytest.mark.corpus]
@@ -182,3 +183,28 @@ def test_overlap_is_rejected_by_the_database(ingested):
 
     with pytest.raises(psycopg.errors.ExclusionViolation), connection.transaction():
         connection.execute(insert)
+
+
+def test_ingest_rewrites_the_store_only_when_the_corpus_differs():
+    versions = load_versions(Settings.load().data_dir)
+    sample = [v for v in versions if v.cid == ANNEX_ARTICLE]
+    with psycopg.connect(Settings.load().database_url) as connection:
+        connection.execute("CREATE SCHEMA ingest_test")
+        connection.execute("SET LOCAL search_path TO ingest_test, public")
+        migrate(connection)
+        ingest(connection, sample)
+        connection.execute("INSERT INTO chunk (hash, prefix, body) VALUES ('\\x00', 'p', 'b')")
+        connection.execute(
+            "INSERT INTO chunk_version SELECT version_id, 0, '\\x00', '' "
+            "FROM version_interval LIMIT 1"
+        )
+        count = "SELECT count(*) FROM chunk_version"
+
+        ingest(connection, sample[::-1])
+        unchanged = connection.execute(count).fetchone()
+        ingest(connection, sample[:-1])
+        changed = connection.execute(count).fetchone()
+        stored = connection.execute("SELECT count(*) FROM article_version").fetchone()
+        connection.rollback()
+
+    assert (unchanged, changed, stored) == ((1,), (0,), (len(sample) - 1,))

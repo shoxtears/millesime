@@ -1,8 +1,10 @@
 """Load the corpus into the store, replacing what was there."""
 
+import hashlib
+import json
 from collections import Counter
-from collections.abc import Sequence
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import astuple, dataclass
 
 import psycopg
 from psycopg.rows import TupleRow
@@ -10,7 +12,7 @@ from psycopg.types.range import Range
 
 from millesime.config import Settings
 from millesime.data.corpus import RawVersion, load_versions
-from millesime.store.intervals import quarantine_reason, resolve_intervals
+from millesime.store.intervals import Interval, quarantine_reason, resolve_intervals
 from millesime.store.migrate import migrate
 
 
@@ -23,50 +25,84 @@ class IngestReport:
 
 
 def ingest(conn: psycopg.Connection[TupleRow], versions: Sequence[RawVersion]) -> IngestReport:
-    """Rewrite the three store tables in one transaction, so readers never see half a corpus."""
+    """Rewrite the store in one transaction, so readers never see half a corpus.
+
+    Nothing is written when the stored corpus already matches: rewriting would empty the
+    chunk mapping and oblige the index to be rebuilt.
+    """
     reasons = {
         version.version_id: reason
         for version in versions
         if (reason := quarantine_reason(version)) is not None
     }
     intervals = resolve_intervals(versions)
+    digest = _content_hash(versions, intervals, reasons)
     with conn.transaction(), conn.cursor() as cursor:
-        # No CASCADE: if other tables come to reference these rows, emptying them must be explicit.
-        cursor.execute("TRUNCATE article_version, version_interval, quarantine")
-        with cursor.copy(
-            "COPY article_version (cid, version_id, code_id, num, version_no, status, "
-            "section_path, body_html, body_text, nota, raw_start, raw_end) FROM STDIN"
-        ) as copy:
-            for v in versions:
-                copy.write_row(
-                    (
-                        v.cid,
-                        v.version_id,
-                        v.code_id,
-                        v.num,
-                        v.version_no,
-                        v.status,
-                        v.section_path,
-                        v.html,
-                        v.text,
-                        v.nota,
-                        v.start,
-                        v.end,
-                    )
-                )
-        with cursor.copy("COPY version_interval (cid, valid, version_id) FROM STDIN") as copy:
-            for i in intervals:
-                copy.write_row((i.cid, Range(i.valid_from, i.valid_to, "[)"), i.version_id))
-        with cursor.copy("COPY quarantine (version_id, reason) FROM STDIN") as copy:
-            for item in reasons.items():
-                copy.write_row(item)
-        cursor.execute("ANALYZE article_version, version_interval, quarantine")
+        stored = cursor.execute("SELECT sha256 FROM corpus_state FOR UPDATE").fetchone()
+        if stored != (digest,):
+            _rewrite(cursor, versions, intervals, reasons)
+            cursor.execute(
+                "INSERT INTO corpus_state (sha256) VALUES (%s) "
+                "ON CONFLICT (only_row) DO UPDATE SET sha256 = EXCLUDED.sha256",
+                [digest],
+            )
     return IngestReport(
         rows=len(versions),
         quarantined=dict(Counter(reasons.values())),
         winners=len({i.version_id for i in intervals}),
         intervals=len(intervals),
     )
+
+
+def _content_hash(
+    versions: Sequence[RawVersion], intervals: Sequence[Interval], reasons: Mapping[str, str]
+) -> str:
+    """Over everything a rewrite would store, so that a change of the rules counts too."""
+    digest = hashlib.sha256()
+    rows = sorted(versions, key=lambda v: (v.cid, v.version_id))
+    for part in (*map(astuple, rows), *map(astuple, intervals), *sorted(reasons.items())):
+        digest.update(json.dumps(part, default=str).encode())
+        digest.update(b"\n")
+    return digest.hexdigest()
+
+
+def _rewrite(
+    cursor: psycopg.Cursor[TupleRow],
+    versions: Sequence[RawVersion],
+    intervals: Sequence[Interval],
+    reasons: Mapping[str, str],
+) -> None:
+    # No CASCADE: emptying a table that references these rows must be explicit. Chunks and
+    # embeddings stay, they depend on their text alone; the index build drops the unused ones.
+    cursor.execute("TRUNCATE article_version, version_interval, quarantine, chunk_version")
+    with cursor.copy(
+        "COPY article_version (cid, version_id, code_id, num, version_no, status, "
+        "section_path, body_html, body_text, nota, raw_start, raw_end) FROM STDIN"
+    ) as copy:
+        for v in versions:
+            copy.write_row(
+                (
+                    v.cid,
+                    v.version_id,
+                    v.code_id,
+                    v.num,
+                    v.version_no,
+                    v.status,
+                    v.section_path,
+                    v.html,
+                    v.text,
+                    v.nota,
+                    v.start,
+                    v.end,
+                )
+            )
+    with cursor.copy("COPY version_interval (cid, valid, version_id) FROM STDIN") as copy:
+        for i in intervals:
+            copy.write_row((i.cid, Range(i.valid_from, i.valid_to, "[)"), i.version_id))
+    with cursor.copy("COPY quarantine (version_id, reason) FROM STDIN") as copy:
+        for item in reasons.items():
+            copy.write_row(item)
+    cursor.execute("ANALYZE article_version, version_interval, quarantine")
 
 
 def main() -> None:

@@ -1,6 +1,6 @@
 -include Makefile.local
 
-.PHONY: setup data up down ingest lint types test test-db ci
+.PHONY: setup data up down ingest index lint types test test-db ci
 
 setup:
 	uv sync
@@ -13,6 +13,11 @@ up:
 
 ingest:
 	uv run python -m millesime.store.ingest
+
+# Needs `make ingest`; downloads the two embedding models into .local/ and embeds for a while.
+index:
+	uv run python -m millesime.index.build
+	uv run python -m millesime.index.embed
 
 # Never pass -v here: the database volume survives `down`.
 down:
