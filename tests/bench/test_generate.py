@@ -1,4 +1,5 @@
 import json
+import subprocess
 from collections.abc import Callable, Iterable, Mapping
 from datetime import date
 from decimal import Decimal
@@ -10,12 +11,14 @@ from millesime.bench.generate import (
     Source,
     build_gold,
     candidate_records,
+    candidates_dir,
     generate,
     main_run,
     read_table,
     wording_request,
 )
 from millesime.bench.splits import Quotas, SplitQuota, SplitRow, SplitTable, draw, write
+from millesime.config import Settings
 from millesime.data.corpus import RawVersion
 from millesime.llm import LLM, BatchItem, LLMRequest, RawReply, RecordStore, SpendLedger
 
@@ -337,3 +340,56 @@ def test_a_run_writes_one_line_per_candidate(tmp_path: Path, table: SplitTable) 
     assert len(lines) == len(candidate_records(loaded, source, "dev", limit=2, per_category=True))
     assert all(line["rejected"] for line in lines)
     assert all(line["request_key"] for line in lines if line["gold"])
+
+
+def test_the_strata_of_the_split_table_reach_the_notes(table: SplitTable, source: Source) -> None:
+    twin = rows(table, "explicit_twin")[0]
+    refused = rows(table, "refusal")[0]
+
+    notes = build_gold(twin, source).case.notes
+    assert notes["clean"] == "true"
+    assert notes["change_kind"] == twin.change_kind == "amount"
+    assert build_gold(refused, source).case.notes["refusal_kind"] == refused.refusal_kind != ""
+
+
+def test_closed_splits_are_written_outside_the_development_tree() -> None:
+    settings = Settings.load()
+
+    assert candidates_dir("dev", settings) == Path("data/bench/candidates")
+    for split in ("calibration", "test"):
+        assert candidates_dir(split, settings) == settings.local_dir / "bench" / "candidates"
+
+
+@pytest.mark.parametrize(("split", "logged"), [("test", 1), ("calibration", 0)])
+def test_a_run_on_the_test_split_is_logged_and_prints_counts_only(
+    tmp_path: Path,
+    table: SplitTable,
+    source: Source,
+    capsys: pytest.CaptureFixture[str],
+    split: str,
+    logged: int,
+) -> None:
+    identity = ["-c", "user.name=t", "-c", "user.email=t@example.test"]
+    for args in (["init", "-q"], ["commit", "-q", "--allow-empty", "-m", "start"]):
+        subprocess.run(["git", "-C", str(tmp_path), *identity, *args], check=True)
+
+    main_run(
+        table,
+        source,
+        fake_llm(tmp_path, reply("Quel était le taux secret {DATE} ?")),
+        split,
+        limit=1,
+        per_category=True,
+        out_dir=tmp_path / "out",
+        root=tmp_path,
+    )
+
+    log = tmp_path / "runs" / "test_access.log"
+    entries = log.read_text().splitlines() if log.exists() else []
+    assert len(entries) == logged
+    if entries:
+        entry = json.loads(entries[0])
+        assert (entry["name"], entry["reason"]) == ("test", "wording generation")
+    printed = capsys.readouterr().out
+    assert "secret" not in printed
+    assert all(line.split()[-1].isdigit() for line in printed.splitlines())

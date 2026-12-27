@@ -30,6 +30,7 @@ from millesime.bench.refusals import ArticleIndex, RefusalDraw, outside_cases, p
 from millesime.bench.splits import Quotas, SplitRow, SplitTable
 from millesime.config import Settings
 from millesime.data.corpus import CODE_NAMES, RawVersion, load_versions
+from millesime.evals.runs import record_access
 from millesime.llm import LLM, LLMRequest, LLMResponse, RecordStore, SpendLedger
 from millesime.quantities import (
     Quantity,
@@ -257,7 +258,7 @@ def _answerable(row: SplitRow, source: Source, case_id: str) -> GoldRecord:
     else:
         category = "comparison" if row.category == "comparison" else "implicit_date"
         questions = [_question(case_id, 1, "answer", *propositions)]
-    case = _case(row, case_id, category, questions, change_kind=change.kind)
+    case = _case(row, case_id, category, questions)
     return _record(row, case, source, [side for side, _ in dated], phrases)
 
 
@@ -285,7 +286,8 @@ def _masked(side: Side) -> str:
         q for q in find_quantities(side.span) if wanted is not None and same_quantity(wanted, q)
     ]
     if not found:
-        raise GoldMismatch(f"{side.version_id}: {side.value} {side.unit} is not in the span")
+        # No value in the message: it may be the answer to a test question.
+        raise GoldMismatch(f"{side.version_id}: the amount is not in the span")
     text = side.span
     for quantity in reversed(found):
         text = f"{text[: quantity.start]}[MONTANT]{text[quantity.end :]}"
@@ -325,6 +327,13 @@ def _case(
     questions: Sequence[GoldQuestion],
     **notes: str,
 ) -> BenchCase:
+    # The strata of the split table, so that results can be reported by them.
+    if row.clean is not None:
+        notes["clean"] = "true" if row.clean else "false"
+    if row.refusal_kind:
+        notes.setdefault("refusal_kind", row.refusal_kind)
+    if row.change_kind:
+        notes["change_kind"] = row.change_kind
     return BenchCase(
         case_id=case_id, category=category, cid=row.cid, questions=tuple(questions), notes=notes
     )
@@ -705,6 +714,13 @@ def generate(records: Sequence[GoldRecord], llm: LLM, source: Source) -> list[Ca
 # Command line
 
 
+def candidates_dir(split: str, settings: Settings) -> Path:
+    """Only dev is written where development reads; the other splits stay out of the tree."""
+    if split == "dev":
+        return Path("data/bench/candidates")
+    return settings.local_dir / "bench" / "candidates"
+
+
 def read_table(directory: Path) -> SplitTable:
     manifest = json.loads((directory / "manifest.json").read_text("utf-8"))
     with (directory / "articles.csv").open(encoding="utf-8", newline="") as file:
@@ -729,7 +745,11 @@ def main_run(
     limit: int | None,
     per_category: bool,
     out_dir: Path,
+    root: Path = Path("."),
 ) -> Path:
+    if split == "test":
+        # Logged before the first request, so that an interrupted run is on record too.
+        record_access("wording generation", "test", root=root)
     records = candidate_records(table, source, split, limit=limit, per_category=per_category)
     worded = iter(generate([r for r in records if isinstance(r, GoldRecord)], llm, source))
     candidates = [
@@ -762,6 +782,8 @@ def main() -> None:
     settings = Settings.load()
     table = read_table(Path("data/splits"))
     source = Source(load_versions(settings.data_dir), table.protocol_commit)
+    if dry_run and split != "dev":
+        parser.error("--dry-run prints questions' material and is for dev only")
     if dry_run:
         for record in candidate_records(
             table, source, split, limit=limit, per_category=per_category
@@ -782,7 +804,7 @@ def main() -> None:
         split,
         limit=limit,
         per_category=per_category,
-        out_dir=Path("data/bench/candidates"),
+        out_dir=candidates_dir(split, settings),
     )
 
 

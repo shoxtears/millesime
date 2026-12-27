@@ -102,18 +102,23 @@ def _covers(interval: Interval, on: date) -> bool:
     return interval.valid_from <= on and (interval.valid_to is None or on < interval.valid_to)
 
 
-def _gaps(intervals: Sequence[Interval]) -> list[tuple[date, date]]:
-    """First and last day, margins taken off, of each stretch of the window left uncovered."""
-    gaps: list[tuple[date, date]] = []
-    covered = WINDOW_START
-    for interval in intervals:
-        if interval.valid_from > covered:
-            gaps.append((covered, min(interval.valid_from - timedelta(days=1), FREEZE)))
-        covered = max(covered, interval.valid_to or date.max)
-    if covered <= FREEZE:
-        gaps.append((covered, FREEZE))
-    usable = [(first + _MARGIN, last - _MARGIN) for first, last in gaps]
-    return [(first, last) for first, last in usable if first <= last]
+def _outside_life(intervals: Sequence[Interval]) -> list[tuple[date, date]]:
+    """First and last day, margins taken off, of the window before and after the article's life.
+
+    A hole between two versions is left out: it shows that the corpus lacks a version, not
+    that the article was repealed.
+    """
+    if not intervals:
+        return []
+    spans: list[tuple[date, date]] = []
+    first = intervals[0].valid_from
+    if first > WINDOW_START:
+        spans.append((WINDOW_START, min(first - timedelta(days=1), FREEZE)))
+    end = max(interval.valid_to or date.max for interval in intervals)
+    if end <= FREEZE:
+        spans.append((max(end, WINDOW_START), FREEZE))
+    usable = [(start + _MARGIN, last - _MARGIN) for start, last in spans]
+    return [(start, last) for start, last in usable if start <= last]
 
 
 def _day_in(first: date, last: date, seed: str, label: str) -> date:
@@ -121,8 +126,8 @@ def _day_in(first: date, last: date, seed: str, label: str) -> date:
 
 
 def _draw_a(index: ArticleIndex, row: SplitRow, seed: str) -> date | None:
-    """A date in a gap, trying the gaps in seeded order until the text is gone too."""
-    gaps = _gaps(index.intervals(row.code_id, row.num))
+    """A date outside the article's life, taken only if its text is gone too."""
+    gaps = _outside_life(index.intervals(row.code_id, row.num))
     if not gaps:
         return None
     start = pick(seed, f"gap:{row.cid}", len(gaps))

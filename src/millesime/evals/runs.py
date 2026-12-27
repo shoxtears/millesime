@@ -86,15 +86,25 @@ def open_masked_set(reason: str, *, root: Path = Path(".")) -> list[MaskedQuesti
 
 def log_access(reason: str, name: str, *, root: Path = Path(".")) -> bytes:
     """Append an entry to `runs/test_access.log` and return the content it vouches for."""
+    if name not in _CLOSED_SPLITS:
+        raise ValueError(f"{name!r} is not a closed split")
+    content = _split_path(root, name).read_bytes()
+    record_access(reason, name, content, root=root)
+    return content
+
+
+def record_access(
+    reason: str, name: str, content: bytes | None = None, *, root: Path = Path(".")
+) -> None:
+    """The one writer of the access log. `content` is absent while a split is being made."""
     if not reason.strip():
         raise ValueError("opening a test set needs a reason")
     if name not in _CLOSED_SPLITS:
         raise ValueError(f"{name!r} is not a closed split")
-    content = _split_path(root, name).read_bytes()
     entry = {
         "time": datetime.now(UTC).isoformat(),
         "commit": _head_commit(root),
-        "sha256": hashlib.sha256(content).hexdigest(),
+        "sha256": None if content is None else hashlib.sha256(content).hexdigest(),
         "name": name,
         "reason": reason,
     }
@@ -102,7 +112,6 @@ def log_access(reason: str, name: str, *, root: Path = Path(".")) -> bytes:
     log.parent.mkdir(parents=True, exist_ok=True)
     with log.open("a", encoding="utf-8") as file:
         file.write(json.dumps(entry, ensure_ascii=False) + "\n")
-    return content
 
 
 def _split_path(root: Path, name: str) -> Path:

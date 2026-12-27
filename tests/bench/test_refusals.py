@@ -10,7 +10,8 @@ from millesime.bench.refusals import (
     plan_refusals,
 )
 from millesime.bench.splits import SplitRow
-from millesime.data.corpus import RawVersion
+from millesime.config import Settings
+from millesime.data.corpus import RawVersion, load_versions
 
 CGI = "LEGITEXT000006069577"
 FREEZE = date(2026, 8, 5)
@@ -154,3 +155,36 @@ def test_outside_cases_of_two_splits_share_no_topic() -> None:
     assert [case.rank for case in pools[0]] == list(range(1, len(pools[0]) + 1))
     assert all(date(1979, 7, 16) <= case.on <= FREEZE for case in pools[0])
     assert pools[0] == outside_cases("dev", weights, SEED)
+
+
+def test_a_hole_between_two_versions_is_not_a_repeal() -> None:
+    versions = [
+        version("holed", "50", body("holed"), date(1975, 1, 1), date(1980, 1, 11)),
+        version("holed", "50", body("holed"), date(1981, 3, 21), number=2),
+    ]
+    holed = row("holed", "50").model_copy(update={"refusal_kind": "a"})
+
+    for seed in range(20):
+        assert plan_refusals([holed], ArticleIndex(versions), str(seed)) == {}
+
+
+def test_the_kind_of_the_split_table_is_followed() -> None:
+    gone = row("gone", "20")
+
+    for kind in ("a", "c"):
+        planned = gone.model_copy(update={"refusal_kind": kind})
+        assert plan_refusals([planned], index(), SEED)["gone"].kind == kind
+    unservable = row("late", "10").model_copy(update={"refusal_kind": "c"})
+    assert plan_refusals([unservable], index(), SEED) == {}
+
+
+@pytest.mark.corpus
+def test_cgi_1394_is_never_refused_inside_its_hole() -> None:
+    versions = [v for v in load_versions(Settings.load().data_dir) if v.code_id == CGI]
+    found = ArticleIndex(versions)
+    cid = next(v.cid for v in versions if v.num == "1394")
+    article = row(cid, "1394").model_copy(update={"refusal_kind": "a"})
+
+    for seed in range(40):
+        draw = plan_refusals([article], found, str(seed)).get(cid)
+        assert draw is None or not date(1980, 1, 11) <= draw.on < date(1981, 3, 21)
