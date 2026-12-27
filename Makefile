@@ -1,6 +1,6 @@
 -include Makefile.local
 
-.PHONY: setup data up down ingest index eligibility splits lint types test test-db ci
+.PHONY: setup data up down ingest index eligibility splits api mcp demo-record lint types test test-db ci
 
 setup:
 	uv sync
@@ -25,6 +25,18 @@ eligibility:
 # COMMIT is the commit that added the protocol and the quotas.
 splits:
 	uv run python -m millesime.bench.splits --protocol-commit $(COMMIT)
+
+# Port 8100. Recorded mode by default; `MILLESIME_API_MODE=live make api` calls models.
+api:
+	uv run python -m millesime.api
+
+# Over stdio; see `python -m millesime.mcp --help` for streamable HTTP.
+mcp:
+	uv run python -m millesime.mcp
+
+# Paid calls. `make demo-record ARGS=--dry-run` projects the cost and sends nothing.
+demo-record:
+	uv run python -m millesime.demo.record $(ARGS)
 
 # Never pass -v here: the database volume survives `down`.
 down:

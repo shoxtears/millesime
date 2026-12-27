@@ -1,0 +1,130 @@
+"""What the routes send; the OpenAPI schema is built from these."""
+
+from datetime import date
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from millesime.api.diff import Segment
+from millesime.api.law import Reason
+from millesime.api.settings import Mode
+
+# `no_answer`: the run ended without one. `not_recorded`: recorded mode has nothing to replay.
+Action = Literal["answer", "ask", "refuse", "no_answer", "not_recorded"]
+Run = Literal["answer", "second_sample"]
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1)
+    today: date | None = None
+
+
+class StepEvent(BaseModel, frozen=True):
+    """`second_sample` is the run the safety layer compares the answer with."""
+
+    node: str
+    summary: str
+    cost_usd: float
+    latency_ms: int
+    run: Run
+
+
+class ClaimView(BaseModel, frozen=True):
+    """`quote_start` and `quote_end` are offsets into the text of the version."""
+
+    on: date
+    cid: str
+    version_id: str
+    num: str
+    code: str
+    valid_from: date
+    valid_to: date | None
+    subject: str
+    condition: str
+    value: str
+    unit: str
+    quote: str
+    quote_start: int
+    quote_end: int
+
+
+class WarningView(BaseModel, frozen=True):
+    claim: int
+    version_id: str
+    nota: str
+
+
+class ViolationView(BaseModel, frozen=True):
+    """The code only: the verifier's sentence repeats the amounts it rejects."""
+
+    code: str
+    claim: int | None
+
+
+class Decision(BaseModel, frozen=True):
+    """`gate` is None when none is fitted: the verifier alone then decides what is shown."""
+
+    shown: bool
+    withheld_by: Literal["verifier", "gate", "limit", "failure"] | None
+    gate: str | None
+    threshold: float | None
+    score: float | None
+
+
+class PassageView(BaseModel, frozen=True):
+    on: date
+    cid: str
+    version_id: str
+    num: str
+    code: str
+    valid_from: date
+    valid_to: date | None
+    text: str
+
+
+class Answered(BaseModel, frozen=True):
+    """The `answer` event of `/ask`, and the reply of `/static-answer`.
+
+    `message` is the text a reader sees. `passages` are given only when recorded mode has no
+    recording.
+    """
+
+    action: Action
+    message: str
+    dates: tuple[date, ...]
+    claims: tuple[ClaimView, ...] = ()
+    warnings: tuple[WarningView, ...] = ()
+    violations: tuple[ViolationView, ...] = ()
+    decision: Decision
+    passages: tuple[PassageView, ...] = ()
+    cost_usd: float
+    latency_ms: int
+    recorded: bool
+
+
+class ErrorEvent(BaseModel, frozen=True):
+    message: str
+
+
+class Health(BaseModel, frozen=True):
+    status: Literal["ok"]
+    mode: Mode
+    corpus_date: date
+    system: str
+    retriever: str
+    shipped_by: str
+    gate: str
+    threshold: float | None
+
+
+class ArticleError(BaseModel, frozen=True):
+    reason: Reason
+    message: str
+
+
+class Diff(BaseModel, frozen=True):
+    cid: str
+    num: str
+    old_version_id: str
+    new_version_id: str
+    segments: tuple[Segment, ...]

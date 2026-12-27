@@ -7,8 +7,10 @@ license-files = ["LICENSE", "NOTICE.md"]
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "anthropic>=2.25,<3",
+    "fastapi>=0.135",
     "httpx>=0.29",
     "langgraph>=1.3",
+    "mcp>=2.4,<3",
     "numpy>=2.5.5",
     "pgvector>=0.5",
     "polars>=2.2,<3",
@@ -21,6 +23,7 @@ dependencies = [
     "tokenizers>=0.23.3",
     "torch>=2.12",
     "transformers>=5",
+    "uvicorn>=0.58",
 ]
 
 [dependency-groups]
@@ -44,6 +47,10 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "PT", "ANN"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["ANN"]
+
+[tool.ruff.lint.isort]
+# `tests/mcp` would otherwise make the SDK look like code of this repo.
+known-third-party = ["mcp"]
 
 [tool.pyright]
 include = ["src", "tests"]

@@ -1,8 +1,9 @@
 """The account of one run: its steps, and a model client that counts and limits calls."""
 
 import time
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -13,6 +14,22 @@ from millesime.answer.verifier import Violation
 from millesime.dates import AsOf
 from millesime.llm import LLM, LLMRequest, LLMResponse, cost_nanousd, worst_case_input_tokens
 from millesime.schema import Answer
+
+_LISTENER: ContextVar[Callable[[Step], None] | None] = ContextVar("step_listener", default=None)
+
+
+@contextmanager
+def listening(listener: Callable[[Step], None]) -> Generator[None]:
+    """Call `listener` with each step of the runs made here, as soon as it finishes.
+
+    The systems return only the finished outcome; a context variable reaches their traces
+    without a parameter on every system. `listener` must not raise.
+    """
+    token = _LISTENER.set(listener)
+    try:
+        yield
+    finally:
+        _LISTENER.reset(token)
 
 
 class LimitReached(Exception):
@@ -91,6 +108,8 @@ class Trace:
                     latency_ms=round(local * 1000) + sum(call.latency_ms for call in calls),
                 )
             )
+            if listener := _LISTENER.get():
+                listener(self.steps[-1])
 
     def outcome(
         self,

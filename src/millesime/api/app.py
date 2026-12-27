@@ -1,0 +1,206 @@
+"""The routes. `create_app` takes the backend, so that tests give it a scripted one."""
+
+import asyncio
+import logging
+import threading
+from collections.abc import AsyncIterable, Iterator
+from contextlib import suppress
+from datetime import date
+from typing import Annotated, Any
+
+import psycopg
+from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.sse import EventSourceResponse, ServerSentEvent
+
+from millesime.agent.outcome import Step
+from millesime.api.backend import Backend
+from millesime.api.budget import Cancelled, DailyLimit
+from millesime.api.diff import diff_words
+from millesime.api.law import Article, NoArticle, Timeline, article_at, timeline
+from millesime.api.models import (
+    Answered,
+    ArticleError,
+    AskRequest,
+    Diff,
+    ErrorEvent,
+    Health,
+    Run,
+    StepEvent,
+)
+from millesime.api.settings import ORIGINS, ApiSettings
+from millesime.llm import BudgetExceeded, TransportError
+from millesime.store.query import Store
+
+_log = logging.getLogger("millesime.api")
+
+_BUSY = "The server is answering as many questions as it can. Try again in a moment."
+_NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"model": ArticleError}}
+
+
+def create_app(
+    backend: Backend, *, database_url: str, corpus_date: date, settings: ApiSettings
+) -> FastAPI:
+    app = FastAPI(title="Millésime", description="French tax law as in force on a date.")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(ORIGINS),
+        allow_methods=["GET", "POST"],
+        allow_headers=["content-type"],
+    )
+    slots = threading.BoundedSemaphore(settings.max_runs)
+
+    def checked_question(question: str) -> str:
+        if len(question) > settings.max_question_chars:
+            limit = settings.max_question_chars
+            raise HTTPException(422, f"a question holds at most {limit} characters")
+        return question
+
+    # A dependency: a stream has sent its status before its first line runs.
+    def checked_request(body: AskRequest) -> AskRequest:
+        checked_question(body.question)
+        if body.today and body.today > corpus_date:
+            raise HTTPException(422, f"the corpus ends on {corpus_date}: today cannot be later")
+        return body
+
+    def store() -> Iterator[Store]:
+        with psycopg.connect(database_url, autocommit=True) as connection:
+            yield Store(connection)
+
+    @app.exception_handler(NoArticle)
+    def no_article(_: object, error: NoArticle) -> JSONResponse:
+        body = ArticleError(reason=error.reason, message=error.message)
+        return JSONResponse(body.model_dump(), status_code=404)
+
+    @app.post(
+        "/ask",
+        response_class=EventSourceResponse,
+        responses={
+            200: {
+                "model": StepEvent | Answered | ErrorEvent,
+                "description": "Events `step`, then `answer`, or `error`.",
+            }
+        },
+    )
+    async def ask(
+        body: Annotated[AskRequest, Depends(checked_request)],
+    ) -> AsyncIterable[ServerSentEvent]:
+        if not slots.acquire(blocking=False):
+            yield _event("error", ErrorEvent(message=_BUSY))
+            return
+        loop = asyncio.get_running_loop()
+        events: asyncio.Queue[ServerSentEvent | None] = asyncio.Queue()
+        cancelled = threading.Event()
+
+        def send(event: ServerSentEvent | None) -> None:
+            # The loop is gone when the server stops during a run.
+            with suppress(RuntimeError):
+                loop.call_soon_threadsafe(events.put_nowait, event)
+
+        def on_step(step: Step, run: Run) -> None:
+            cost = step.cost_nanousd / 1e9
+            view = StepEvent(
+                node=step.node,
+                summary=step.summary,
+                cost_usd=cost,
+                latency_ms=step.latency_ms,
+                run=run,
+            )
+            send(_event("step", view))
+
+        def work() -> None:
+            # The slot is held until the run has stopped, not until the client has left.
+            try:
+                today = body.today or corpus_date
+                answered = backend.answer(
+                    body.question, today, on_step=on_step, cancelled=cancelled
+                )
+                send(_event("answer", answered))
+            except Cancelled:
+                pass
+            except Exception as error:
+                send(_event("error", ErrorEvent(message=_plain(error))))
+            finally:
+                slots.release()
+                send(None)
+
+        try:
+            threading.Thread(target=work, name="millesime-run", daemon=True).start()
+        except BaseException:
+            slots.release()
+            raise
+        try:
+            while (event := await events.get()) is not None:
+                yield event
+        finally:
+            cancelled.set()
+
+    @app.get("/static-answer")
+    def static_answer(question: Annotated[str, Query(min_length=1)]) -> Answered:
+        checked_question(question)
+        if not slots.acquire(blocking=False):
+            raise HTTPException(429, _BUSY)
+        try:
+            return backend.current_text(question, corpus_date, cancelled=threading.Event())
+        except Exception as error:
+            raise HTTPException(503, _plain(error)) from None
+        finally:
+            slots.release()
+
+    @app.get("/articles/{cid}", responses=_NOT_FOUND)
+    def article(cid: str, law: Annotated[Store, Depends(store)], as_of: date) -> Article:
+        return article_at(law, cid, as_of)
+
+    @app.get("/articles/{cid}/timeline", responses=_NOT_FOUND)
+    def article_timeline(cid: str, law: Annotated[Store, Depends(store)]) -> Timeline:
+        return timeline(law, cid)
+
+    @app.get("/articles/{cid}/diff", responses=_NOT_FOUND)
+    def article_diff(
+        cid: str,
+        law: Annotated[Store, Depends(store)],
+        first: Annotated[date, Query(alias="from")],
+        second: Annotated[date, Query(alias="to")],
+    ) -> Diff:
+        old, new = article_at(law, cid, first), article_at(law, cid, second)
+        return Diff(
+            cid=cid,
+            num=new.num,
+            old_version_id=old.version_id,
+            new_version_id=new.version_id,
+            segments=tuple(diff_words(old.text, new.text)),
+        )
+
+    @app.get("/health")
+    def health() -> Health:
+        shipped = backend.shipped
+        gate = shipped.gate
+        return Health(
+            status="ok",
+            mode=backend.mode,
+            corpus_date=corpus_date,
+            system=shipped.choice.system,
+            retriever=shipped.choice.retriever,
+            shipped_by="reports/shipped.json" if shipped.decided else "default, not yet decided",
+            gate=gate.version if gate else "no gate: the verifier alone decides what is shown",
+            threshold=gate.threshold if gate else None,
+        )
+
+    return app
+
+
+def _event(name: str, data: StepEvent | Answered | ErrorEvent) -> ServerSentEvent:
+    return ServerSentEvent(event=name, data=data)
+
+
+def _plain(error: Exception) -> str:
+    """What a client is told. An error's own text may hold internals and is not passed on."""
+    _log.error("a run failed: %s", type(error).__name__)
+    if isinstance(error, DailyLimit):
+        return "The daily spending limit of this server is reached."
+    if isinstance(error, BudgetExceeded):
+        return "The spending limit of the project is reached."
+    if isinstance(error, TransportError):
+        return "The model service failed."
+    return "The run failed."

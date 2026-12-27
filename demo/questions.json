@@ -1,0 +1,22 @@
+{
+  "questions": [
+    {
+      "id": "farm-deficits",
+      "question": "D'après le texte en vigueur au {date}, à partir de quel montant de revenus nets provenant d'autres catégories un déficit agricole cesse-t-il d'être imputable sur le revenu global du foyer ?",
+      "article": {"number": "156", "code": "CGI"},
+      "dates": ["2000-12-31", "2009-01-01", "2024-08-08"]
+    },
+    {
+      "id": "corporate-tax-rate",
+      "question": "Au {date}, quel est le taux normal de l'impôt sur les sociétés ?",
+      "article": {"number": "219", "code": "CGI"},
+      "dates": ["2016-03-01", "2020-03-01", "2023-03-01"]
+    },
+    {
+      "id": "reduced-vat",
+      "question": "Au {date}, quel est le taux réduit de la taxe sur la valeur ajoutée applicable aux produits destinés à l'alimentation humaine ?",
+      "article": {"number": "278-0 bis", "code": "CGI"},
+      "dates": ["2013-03-01", "2015-03-01", "2024-03-01"]
+    }
+  ]
+}
