@@ -1,4 +1,132 @@
 {
+  "calibration": {
+    "comparison": {
+      "candidates": 22,
+      "kept": 21,
+      "not_needed": 1,
+      "quota": 21,
+      "removed": {},
+      "wordings": {
+        "first": {
+          "faults": {
+            "claude:rival_same_amount": 1,
+            "generator:copies_text": 2,
+            "gpt:not_gold": 1
+          },
+          "kept": 18
+        },
+        "second": {
+          "faults": {},
+          "kept": 3
+        }
+      }
+    },
+    "dateless": {
+      "candidates": 26,
+      "kept": 20,
+      "not_needed": 1,
+      "quota": 20,
+      "removed": {
+        "generator:unusable": 5
+      },
+      "wordings": {
+        "first": {
+          "faults": {
+            "generator:copies_text": 2,
+            "generator:too_long": 1,
+            "generator:unusable": 5,
+            "script:article_reference": 1
+          },
+          "kept": 16
+        },
+        "second": {
+          "faults": {},
+          "kept": 4
+        }
+      }
+    },
+    "explicit_twin": {
+      "candidates": 38,
+      "kept": 36,
+      "not_needed": 2,
+      "quota": 36,
+      "removed": {},
+      "wordings": {
+        "first": {
+          "faults": {
+            "claude:not_gold": 1,
+            "generator:copies_text": 2,
+            "gpt:rival_same_amount": 1
+          },
+          "kept": 32
+        },
+        "second": {
+          "faults": {},
+          "kept": 4
+        }
+      }
+    },
+    "implicit_date": {
+      "candidates": 34,
+      "kept": 33,
+      "not_needed": 1,
+      "quota": 33,
+      "removed": {},
+      "wordings": {
+        "first": {
+          "faults": {
+            "claude:not_gold": 1,
+            "claude:rival_other_amount": 1,
+            "generator:copies_text": 2,
+            "gpt:rival_same_amount": 1
+          },
+          "kept": 28
+        },
+        "second": {
+          "faults": {},
+          "kept": 5
+        }
+      }
+    },
+    "outside_corpus": {
+      "candidates": 13,
+      "kept": 10,
+      "not_needed": 3,
+      "quota": 10,
+      "removed": {},
+      "wordings": {
+        "first": {
+          "faults": {},
+          "kept": 10
+        },
+        "second": {
+          "faults": {},
+          "kept": 0
+        }
+      }
+    },
+    "refusal": {
+      "candidates": 26,
+      "kept": 20,
+      "not_needed": 6,
+      "quota": 20,
+      "removed": {},
+      "wordings": {
+        "first": {
+          "faults": {},
+          "kept": 20
+        },
+        "second": {
+          "faults": {},
+          "kept": 0
+        }
+      }
+    },
+    "shortfall": {
+      "answerable_planned": 90,
+      "answerable_reached": 90
+    }
+  },
   "dev": {
     "comparison": {
       "candidates": 14,

@@ -214,18 +214,28 @@ By kind of change, refusal kind and wording: not run.
 <!-- report:sizes -->
 | Category (reached / planned) | dev | calibration | test |
 | --- | --- | --- | --- |
-| explicit twin | 24 / 24 | not run / 36 | not run / 120 |
-| implicit date | 22 / 22 | not run / 33 | not run / 110 |
-| comparison | 14 / 14 | not run / 21 | not run / 70 |
-| refusal | 17 / 17 | not run / 20 | not run / 54 |
-| outside corpus | 8 / 8 | not run / 10 | not run / 26 |
-| dateless | 15 / 15 | not run / 20 | not run / 40 |
+| explicit twin | 24 / 24 | 36 / 36 | not run / 120 |
+| implicit date | 22 / 22 | 33 / 33 | not run / 110 |
+| comparison | 14 / 14 | 21 / 21 | not run / 70 |
+| refusal | 17 / 17 | 20 / 20 | not run / 54 |
+| outside corpus | 8 / 8 | 10 / 10 | not run / 26 |
+| dateless | 15 / 15 | 20 / 20 | not run / 40 |
 <!-- /report -->
 
 ## The judge
 
 <!-- report:judge -->
-Agreement of the judge with labelled dev answers: not run.
+Agreement of the judge with labelled dev answers (first labels, by the assistant that built the project (Claude Opus 5.6, the model of the judge), without seeing its verdicts): 100.0% (60/60) [94.0, 100.0], Cohen's kappa: undefined.
+
+With the second labels, by GPT-6.1 Sol through the Codex CLI, without seeing its verdicts: 96.7% (58/60) [88.5, 99.6], Cohen's kappa: 0.00.
+
+Between the first and the second labels: 96.7% (58/60) [88.5, 99.6], Cohen's kappa: 0.00.
+
+37 dev cases were left out of the draw because their verdicts had been seen. No sampled claim had failed in a run.
+
+Kappa carries no information where nearly every claim has one label: in the first labels all 60 claims got the same one, in the second labels all but 2 got the same one, so chance agreement is complete or almost so; that is why the altered claims are there.
+
+Altered claims are claims of the same runs whose subject or condition was rewritten to be wrong, by the assistant that built the project (`data/judge_altered.jsonl`). The judge did not pass 100.0% (33/33) [89.4, 100.0] of them.
 <!-- /report -->
 
 ## Other checks

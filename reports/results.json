@@ -113,6 +113,117 @@
    "source": "reports/injection.json",
    "value": 1.0
   },
+  "judge.agreement": {
+   "count": 60,
+   "interval": [
+    0.940371,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 60,
+   "runs": [],
+   "source": "reports/judge.json",
+   "value": 1.0
+  },
+  "judge.altered": {
+   "count": 33,
+   "interval": [
+    0.894237,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%; altered claims written by the assistant that built the project",
+   "n": 33,
+   "runs": [],
+   "source": "reports/judge.json",
+   "value": 1.0
+  },
+  "judge.between.agreement": {
+   "count": 58,
+   "interval": [
+    0.884719,
+    0.995937
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 60,
+   "runs": [],
+   "source": "reports/judge.json",
+   "value": 0.966667
+  },
+  "judge.between.kappa": {
+   "count": null,
+   "interval": null,
+   "method": "Cohen's kappa between the labels by the assistant that built the project (Claude Opus 5.6, the model of the judge), without seeing its verdicts and by GPT-6.1 Sol through the Codex CLI, without seeing its verdicts",
+   "n": 60,
+   "runs": [],
+   "source": "reports/judge.json",
+   "value": 0.0
+  },
+  "judge.hard": {
+   "count": null,
+   "interval": null,
+   "method": "sampled claims of the hard stratum",
+   "n": 0,
+   "runs": [],
+   "source": "reports/judge.json",
+   "value": 0.0
+  },
+  "judge.kappa": {
+   "count": null,
+   "interval": null,
+   "method": "Cohen's kappa, labels by the assistant that built the project (Claude Opus 5.6, the model of the judge), without seeing its verdicts",
+   "n": 60,
+   "runs": [],
+   "source": "reports/judge.json",
+   "value": null
+  },
+  "judge.largest": {
+   "count": null,
+   "interval": null,
+   "method": "claims in the most frequent label",
+   "n": 60,
+   "runs": [],
+   "source": "reports/judge.json",
+   "value": 60.0
+  },
+  "judge.second.agreement": {
+   "count": 58,
+   "interval": [
+    0.884719,
+    0.995937
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 60,
+   "runs": [],
+   "source": "reports/judge.json",
+   "value": 0.966667
+  },
+  "judge.second.kappa": {
+   "count": null,
+   "interval": null,
+   "method": "Cohen's kappa, labels by GPT-6.1 Sol through the Codex CLI, without seeing its verdicts",
+   "n": 60,
+   "runs": [],
+   "source": "reports/judge.json",
+   "value": 0.0
+  },
+  "judge.second.largest": {
+   "count": null,
+   "interval": null,
+   "method": "claims in the most frequent label",
+   "n": 58,
+   "runs": [],
+   "source": "reports/judge.json",
+   "value": 58.0
+  },
+  "judge.skipped": {
+   "count": null,
+   "interval": null,
+   "method": "cases left out of the draw",
+   "n": 37,
+   "runs": [],
+   "source": "reports/judge.json",
+   "value": 37.0
+  },
   "recall.dev.bm25.all.article@1": {
    "count": 79,
    "interval": [
@@ -2192,6 +2303,15 @@
    "source": "data/splits/manifest.json",
    "value": 21.0
   },
+  "size.calibration.comparison.reached": {
+   "count": null,
+   "interval": null,
+   "method": "cases in the split",
+   "n": 21,
+   "runs": [],
+   "source": "data/bench/calibration.jsonl",
+   "value": 21.0
+  },
   "size.calibration.dateless.planned": {
    "count": null,
    "interval": null,
@@ -2199,6 +2319,15 @@
    "n": 20,
    "runs": [],
    "source": "data/splits/manifest.json",
+   "value": 20.0
+  },
+  "size.calibration.dateless.reached": {
+   "count": null,
+   "interval": null,
+   "method": "cases in the split",
+   "n": 20,
+   "runs": [],
+   "source": "data/bench/calibration.jsonl",
    "value": 20.0
   },
   "size.calibration.explicit_twin.planned": {
@@ -2210,6 +2339,15 @@
    "source": "data/splits/manifest.json",
    "value": 36.0
   },
+  "size.calibration.explicit_twin.reached": {
+   "count": null,
+   "interval": null,
+   "method": "cases in the split",
+   "n": 36,
+   "runs": [],
+   "source": "data/bench/calibration.jsonl",
+   "value": 36.0
+  },
   "size.calibration.implicit_date.planned": {
    "count": null,
    "interval": null,
@@ -2217,6 +2355,15 @@
    "n": 33,
    "runs": [],
    "source": "data/splits/manifest.json",
+   "value": 33.0
+  },
+  "size.calibration.implicit_date.reached": {
+   "count": null,
+   "interval": null,
+   "method": "cases in the split",
+   "n": 33,
+   "runs": [],
+   "source": "data/bench/calibration.jsonl",
    "value": 33.0
   },
   "size.calibration.outside_corpus.planned": {
@@ -2228,6 +2375,15 @@
    "source": "data/splits/manifest.json",
    "value": 10.0
   },
+  "size.calibration.outside_corpus.reached": {
+   "count": null,
+   "interval": null,
+   "method": "cases in the split",
+   "n": 10,
+   "runs": [],
+   "source": "data/bench/calibration.jsonl",
+   "value": 10.0
+  },
   "size.calibration.refusal.planned": {
    "count": null,
    "interval": null,
@@ -2235,6 +2391,15 @@
    "n": 20,
    "runs": [],
    "source": "data/splits/manifest.json",
+   "value": 20.0
+  },
+  "size.calibration.refusal.reached": {
+   "count": null,
+   "interval": null,
+   "method": "cases in the split",
+   "n": 20,
+   "runs": [],
+   "source": "data/bench/calibration.jsonl",
    "value": 20.0
   },
   "size.dev.comparison.planned": {
