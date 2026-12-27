@@ -1,5 +1,6 @@
 """The live backend with the real models. Importing it is cheap; building it loads them."""
 
+import logging
 from collections.abc import Callable
 
 import psycopg
@@ -75,10 +76,18 @@ def _clients(settings: Settings, daily: DailyBudget, *, keep: bool) -> Callable[
         kept = paid_llm(settings, daily)
         return lambda: kept
     ledger, transport = _ledger(settings), _transport(settings, daily)
+    _keep_requests_out_of_the_log()
     packs = Packs(settings.recordings_dir)
     return lambda: LLM(
         mode="live", ledger=ledger, records=QuestionRecords(packs), transport=transport
     )
+
+
+def _keep_requests_out_of_the_log() -> None:
+    """Under `ANTHROPIC_LOG=debug` the SDK logs the options of each request, question included.
+    It reads the variable when first imported, so this comes after the transport is built. Its
+    HTTP client logs request lines and headers, never a body."""
+    logging.getLogger("anthropic").setLevel(logging.WARNING)
 
 
 def _ledger(settings: Settings) -> SpendLedger:

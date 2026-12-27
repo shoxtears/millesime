@@ -1,6 +1,7 @@
 """A question can hold somebody's income or family: the live server keeps neither it nor the
 replies, unless a developer asks it to."""
 
+import logging
 import threading
 
 import pytest
@@ -45,9 +46,11 @@ def indexed(small_corpus, connection):
 
 @pytest.fixture
 def make(indexed, connection, tmp_path, monkeypatch):
-    def build_backend(replies, **api):
-        transport = Scripted(replies)
-        monkeypatch.setattr("millesime.api.live.AnthropicTransport", lambda env_file: transport)
+    def build_backend(answers, *, transport=None, **api):
+        scripted = Scripted(answers)
+        monkeypatch.setattr(
+            "millesime.api.live.AnthropicTransport", transport or (lambda env_file: scripted)
+        )
         retriever = build("bm25", connection)
         monkeypatch.setattr(
             "millesime.api.live.retrievers", lambda settings, choice: (retriever, retriever)
@@ -60,7 +63,7 @@ def make(indexed, connection, tmp_path, monkeypatch):
             }
         )
         shipped = Shipped(Choice(retriever="bm25"), False, GATE)
-        return live_backend(settings, ApiSettings(mode="live", **api), shipped), transport
+        return live_backend(settings, ApiSettings(mode="live", **api), shipped), scripted
 
     return build_backend
 
@@ -127,6 +130,38 @@ def test_a_run_is_not_traced_to_an_outside_service(make, monkeypatch):
     ask(backend)
 
     assert traced == [False, False, False]
+
+
+@pytest.mark.parametrize("keep", [False, True])
+def test_the_sdk_logs_no_question_unless_replies_are_kept(make, monkeypatch, caplog, keep):
+    caplog.set_level(logging.DEBUG)
+    logger = logging.getLogger("anthropic")
+    before = logger.level
+    sent = []
+
+    def sdk(env_file):
+        # What importing the SDK under ANTHROPIC_LOG=debug does, and what it then logs.
+        logger.setLevel(logging.DEBUG)
+
+        class Logging(Scripted):
+            def send(self, request, *, timeout):
+                logging.getLogger("anthropic._base_client").debug(
+                    "Request options: %s", request.prompt
+                )
+                sent.append(request)
+                return super().send(request, timeout=timeout)
+
+        return Logging(replies())
+
+    try:
+        backend, _ = make(replies(), transport=sdk, keep_replies=keep)
+
+        ask(backend)
+    finally:
+        logger.setLevel(before)
+
+    assert sent
+    assert ("QUESTIONSECRETE" in caplog.text) is keep
 
 
 def test_the_setting_is_read_from_the_environment(monkeypatch):

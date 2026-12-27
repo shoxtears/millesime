@@ -276,16 +276,23 @@ def create_app(
             system=shipped.choice.system,
             retriever=shipped.choice.retriever,
             shipped_by=_decided_by(shipped, backend.mode),
-            gate=gate.version if gate else "no gate: the verifier alone decides what is shown",
+            gate=gate.version if gate else _no_gate(shipped),
             threshold=gate.threshold if gate else None,
         )
 
     return app
 
 
+def _no_gate(shipped: Shipped) -> str:
+    refused = shipped.gate_refused
+    because = f" ({refused}; it is not served)" if refused else ""
+    return f"no gate: the verifier alone decides what is shown{because}"
+
+
 def _decided_by(shipped: Shipped, mode: Mode) -> str:
     if shipped.decided:
-        return "reports/shipped.json"
+        differs = f", but what is served {shipped.differs}" if shipped.differs else ""
+        return f"reports/shipped.json{differs}"
     if mode == "live":
         return "experimental: nothing is decided yet"
     return "default, not yet decided"

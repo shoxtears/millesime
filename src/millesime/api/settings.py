@@ -16,10 +16,12 @@ ORIGINS = ("http://localhost:3100", "http://127.0.0.1:3100")
 class ApiSettings(BaseModel, frozen=True):
     # Recorded by default: nothing is spent unless someone asks for it.
     mode: Mode = "recorded"
-    # Live mode without `reports/shipped.json` serves a system nobody has decided on.
+    # Live mode without `reports/shipped.json`, or serving something else than the run it records,
+    # serves what nobody has evaluated.
     experimental: bool = False
     # For development: record every prompt and reply in `.local/records.sqlite`. Off, the live
-    # server holds them in memory for one question and writes neither.
+    # server holds them in memory for one question, writes neither, and keeps the model SDK from
+    # logging its requests.
     keep_replies: bool = False
     host: str = "127.0.0.1"
     daily_usd: float = Field(default=0.50, ge=0)
