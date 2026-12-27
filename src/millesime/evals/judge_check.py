@@ -5,24 +5,44 @@ a sheet to label. The sheet holds what the judge sees and nothing else; the stra
 source of each row go to `<sheet>.key.json`, which is not to be read while labelling.
 
 `... score --labels <file> --labelled-by "<who>"` asks the judge about the same claims and writes
-`reports/judge.json` and `data/judge_labels.jsonl`. Replies the evaluation stored are reused;
-`--dry-run` says what the rest would cost and `--live` pays for them.
+`reports/judge.json` and `data/judge_labels.jsonl`. The pair of options may be given twice, for
+two sets of labels. Replies the evaluation stored are reused; `--dry-run` says what the rest would
+cost and `--live` pays for them.
+
+Where nearly every claim passes, agreement cannot tell the judge from one that always says yes.
+`... list --runs ...` writes the claims left outside the sheet, without verdicts, and
+`... altered --claims <file> --runs ...` asks the judge about rows that were made wrong on
+purpose from them.
 """
 
 import argparse
 import hashlib
 import json
 import random
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Literal
 
 import psycopg
-from pydantic import BaseModel, JsonValue, StrictBool, ValidationError
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    JsonValue,
+    StrictBool,
+    TypeAdapter,
+    ValidationError,
+)
 
 from millesime.agent.evaluate import Timelines, version_facts
 from millesime.config import Settings
-from millesime.evals.cases import Condition, JudgeItem, ReasonCode, claims_to_judge
+from millesime.evals.cases import (
+    ClaimJudgement,
+    Condition,
+    JudgeItem,
+    ReasonCode,
+    claims_to_judge,
+)
 from millesime.evals.judge import (
     JUDGE_MODEL,
     JUDGE_PROMPT_VERSION,
@@ -42,7 +62,7 @@ from millesime.llm import (
     cost_nanousd,
     worst_case_input_tokens,
 )
-from millesime.quantities import parse_quantity, same_quantity
+from millesime.quantities import normalise, parse_quantity, same_quantity
 from millesime.report.roles import BenchItem, is_judged, read_items, read_manifest
 from millesime.schema import BenchCase
 from millesime.store.query import Store
@@ -50,6 +70,7 @@ from millesime.store.query import Store
 SHEET_PATH = Path(".local/judge/sheet.jsonl")
 LABELS_PATH = Path("data/judge_labels.jsonl")
 REPORT_PATH = Path("reports/judge.json")
+POOL_PATH = Path(".local/judge/pool.jsonl")
 SEED = 20260805
 _SIZE = 60
 _JUDGE_REASONS = frozenset(
@@ -59,6 +80,7 @@ _JUDGE_REASONS = frozenset(
 _REPLIES_PER_ITEM = 2
 
 Stratum = Literal["hard", "other"]
+_Pair = tuple[Condition, bool]
 
 
 class Source(BaseModel, frozen=True):
@@ -79,6 +101,7 @@ class Entry(BaseModel, frozen=True):
 
 class Key(BaseModel, frozen=True):
     seed: int
+    skipped_cases: tuple[str, ...] = ()
     items: tuple[Entry, ...]
 
 
@@ -96,12 +119,21 @@ class Judged(BaseModel, frozen=True):
     reason: str
 
 
+class Given(BaseModel, frozen=True):
+    """What one labeller said of a claim."""
+
+    labelled_by: str
+    condition: Condition
+    supported: bool
+    note: str
+
+
 class LabelledItem(BaseModel, frozen=True):
     """A row of `data/judge_labels.jsonl`; the text of the version is left out."""
 
     id: str
     claim: dict[str, JsonValue]
-    label: Label
+    labels: tuple[Given, ...]
     verdict: Judged
     judge_prompt_version: str
 
@@ -113,22 +145,69 @@ class Agreement(BaseModel, frozen=True):
     cohen_kappa: float | None
 
 
-class JudgeReport(BaseModel, frozen=True):
-    """`agreed` and `cohen_kappa` are over the pair (condition, supported)."""
+class Comparison(Agreement, frozen=True):
+    """Two judgements of each claim. `agreed` and `cohen_kappa` are over the pair
+    (condition, supported)."""
 
-    labelled: int
-    agreed: int
-    cohen_kappa: float | None
-    labelled_by: str
     condition: Agreement
     supported: Agreement
     passes: Agreement
     """Whether the claim passes: supported and consistent, which the score asks of a gold fact."""
+    disagreements: tuple[str, ...]
+
+
+class Labeller(Comparison, frozen=True):
+    """One set of labels against the judge."""
+
+    labelled_by: str
+
+
+class Skipped(BaseModel, frozen=True):
+    count: int
+    ids: tuple[str, ...]
+
+
+class AgreementReport(BaseModel, frozen=True):
+    """The part of `reports/judge.json` that `score` writes."""
+
+    labelled: int
+    labellers: tuple[Labeller, ...]
+    """The 90% rule of the protocol applies to the first; a second one is reported only."""
+    between_labellers: Comparison | None
     judge_model: str
     judge_prompt_version: str
     seed: int
     unreadable: int
-    disagreements: tuple[str, ...]
+    skipped_cases: Skipped
+
+
+class Alteration(BaseModel, frozen=True):
+    """A row of the claims file: a real claim with its subject or condition made wrong."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    source: str
+    subject: str
+    condition: str
+    changed: str = Field(min_length=1)
+    """What was made wrong."""
+
+
+class Missed(BaseModel, frozen=True):
+    id: str
+    changed: str
+
+
+class AlteredReport(BaseModel, frozen=True):
+    """`altered` in `reports/judge.json`. A claim is caught when the judge does not pass it; an
+    unreadable verdict is not counted as a catch, although the score would count it against."""
+
+    n: int
+    caught: int
+    missed: tuple[Missed, ...]
+    unreadable: int
+    judge_model: str
+    judge_prompt_version: str
 
 
 def agreement(pairs: Sequence[tuple[object, object]]) -> Agreement:
@@ -252,36 +331,44 @@ def read_labels(path: Path, key: Key) -> list[Label]:
     return [found[entry.id] for entry in key.items]
 
 
-def compare(
-    labels: Sequence[Label], verdicts: Sequence[Verdict], *, labelled_by: str, seed: int
-) -> JudgeReport:
-    judged = [verdict.judgement for verdict in verdicts]
-    both = list(zip(labels, judged, strict=True))
-    pair = agreement([((a.condition, a.supported), (b.condition, b.supported)) for a, b in both])
-    return JudgeReport(
-        labelled=len(both),
+def compare(ids: Sequence[str], first: Sequence[_Pair], second: Sequence[_Pair]) -> Comparison:
+    """`first` and `second` hold (condition, supported) for the claims in `ids`."""
+    both = list(zip(first, second, strict=True))
+    pair = agreement(both)
+    return Comparison(
         agreed=pair.agreed,
         cohen_kappa=pair.cohen_kappa,
-        labelled_by=labelled_by,
-        condition=agreement([(a.condition, b.condition) for a, b in both]),
-        supported=agreement([(a.supported, b.supported) for a, b in both]),
-        passes=agreement(
-            [
-                (
-                    a.supported and a.condition == "consistent",
-                    b.supported and b.condition == "consistent",
-                )
-                for a, b in both
-            ]
-        ),
-        judge_model=JUDGE_MODEL,
-        judge_prompt_version=JUDGE_PROMPT_VERSION,
-        seed=seed,
-        unreadable=sum(not verdict.readable for verdict in verdicts),
-        disagreements=tuple(
-            a.id for a, b in both if (a.condition, a.supported) != (b.condition, b.supported)
-        ),
+        condition=agreement([(a[0], b[0]) for a, b in both]),
+        supported=agreement([(a[1], b[1]) for a, b in both]),
+        passes=agreement([(_passes(a), _passes(b)) for a, b in both]),
+        disagreements=tuple(i for i, (a, b) in zip(ids, both, strict=True) if a != b),
     )
+
+
+def alter(rows: Sequence[Alteration], entries: Sequence[Entry], sheet: Key) -> list[JudgeItem]:
+    """The source items with their subject and condition replaced; the rest stays."""
+    known = {entry.id: entry for entry in entries}
+    drawn = {entry.id for entry in sheet.items}
+    items: dict[str, JudgeItem] = {}
+    for number, row in enumerate(rows, start=1):
+        where = f"altered claim {number} ({row.source})"
+        if row.source in drawn:
+            raise SystemExit(f"{where}: its source is in the sheet")
+        if row.source not in known:
+            raise SystemExit(f"{where}: unknown source")
+        item = known[row.source].item
+        claim = item.claim
+        if (normalise(row.subject).strip(), normalise(row.condition).strip()) == (
+            normalise(claim.subject).strip(),
+            normalise(claim.condition).strip(),
+        ):
+            raise SystemExit(f"{where}: changes nothing")
+        replaced = {"subject": row.subject, "condition": row.condition}
+        altered = item.model_copy(update={"claim": claim.model_copy(update=replaced)})
+        if item_id(altered) in items:
+            raise SystemExit(f"{where}: same as an earlier row")
+        items[item_id(altered)] = altered
+    return list(items.values())
 
 
 def main(
@@ -294,6 +381,10 @@ def main(
     arguments = _parse_arguments(argv)
     if arguments.command == "sheet":
         _sheet(arguments, root, store)
+    elif arguments.command == "list":
+        _list(arguments, root, store)
+    elif arguments.command == "altered":
+        _altered(arguments, root, store, transport)
     else:
         _score(arguments, root, transport)
 
@@ -302,25 +393,39 @@ def _parse_arguments(argv: Sequence[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     sheet = commands.add_parser("sheet", help="draw claims of dev runs into a sheet to label")
-    sheet.add_argument("--runs", nargs="+", required=True, type=Path)
     sheet.add_argument("--size", type=int, default=_SIZE)
     sheet.add_argument("--seed", type=int, default=SEED)
     sheet.add_argument("--out", type=Path, default=SHEET_PATH)
     sheet.add_argument("--exclude", type=Path, help="labelled items whose claims are not drawn")
+    sheet.add_argument(
+        "--skip-cases", nargs="+", default=[], help="cases whose claims are not drawn"
+    )
     score = commands.add_parser("score", help="compare the judge with the labels")
-    score.add_argument("--labels", required=True, type=Path)
-    score.add_argument("--labelled-by", required=True, help="printed by the report as it is")
-    score.add_argument("--sheet", type=Path, default=SHEET_PATH, help="the sheet that was labelled")
-    paid = score.add_mutually_exclusive_group()
-    paid.add_argument("--dry-run", action="store_true", help="count the new calls, send nothing")
-    paid.add_argument("--live", action="store_true", help="pay for the replies not stored yet")
+    score.add_argument("--labels", required=True, type=Path, action="append")
+    score.add_argument(
+        "--labelled-by", required=True, action="append", help="printed by the report as it is"
+    )
+    pool = commands.add_parser("list", help="write the claims outside the sheet, to alter")
+    pool.add_argument("--out", type=Path, default=POOL_PATH)
+    altered = commands.add_parser("altered", help="ask the judge about claims made wrong")
+    altered.add_argument("--claims", required=True, type=Path)
+    for command in (sheet, pool, altered):
+        command.add_argument("--runs", nargs="+", required=True, type=Path)
+    for command in (score, pool, altered):
+        command.add_argument("--sheet", type=Path, default=SHEET_PATH, help="the sheet drawn")
+    for command in (score, altered):
+        paid = command.add_mutually_exclusive_group()
+        paid.add_argument(
+            "--dry-run", action="store_true", help="count the new calls, send nothing"
+        )
+        paid.add_argument("--live", action="store_true", help="pay for the replies not stored yet")
     return parser.parse_args(argv)
 
 
-def _sheet(arguments: argparse.Namespace, root: Path, store: Timelines | None) -> None:
+def _candidates(
+    arguments: argparse.Namespace, root: Path, store: Timelines | None
+) -> tuple[list[BenchCase], list[Entry]]:
     runs: list[Path] = arguments.runs
-    exclude: Path | None = arguments.exclude
-    out: Path = root / arguments.out
     cases = load_split("dev", root=root)
     content = (root / "data/bench/dev.jsonl").read_bytes()
     if store is None:
@@ -331,6 +436,18 @@ def _sheet(arguments: argparse.Namespace, root: Path, store: Timelines | None) -
         store,
         dataset_sha256=hashlib.sha256(content).hexdigest(),
     )
+    return cases, entries
+
+
+def _sheet(arguments: argparse.Namespace, root: Path, store: Timelines | None) -> None:
+    exclude: Path | None = arguments.exclude
+    skipped = sorted(set[str](arguments.skip_cases))
+    out: Path = root / arguments.out
+    cases, entries = _candidates(arguments, root, store)
+    # A mistyped id would draw the claims it was meant to keep out.
+    if unknown := set(skipped) - {case.case_id for case in cases}:
+        raise SystemExit(f"--skip-cases: not in dev: {', '.join(sorted(unknown))}")
+    entries = [entry for entry in entries if not _from_cases(entry, skipped)]
     if exclude is not None:
         seen = [item.claim for item in _labelled(root / exclude)]
         entries = [e for e in entries if sheet_row(e)["claim"] not in seen]
@@ -341,7 +458,8 @@ def _sheet(arguments: argparse.Namespace, root: Path, store: Timelines | None) -
         encoding="utf-8",
     )
     key_path = _key_path(out)
-    key_path.write_text(Key(seed=arguments.seed, items=tuple(drawn)).model_dump_json() + "\n")
+    key = Key(seed=arguments.seed, skipped_cases=tuple(skipped), items=tuple(drawn))
+    key_path.write_text(key.model_dump_json() + "\n")
     print(
         f"{len(drawn)} items in {out}. The sheet holds no verdict of the judge, no stratum, no "
         f"run and no system; those are in {key_path}, not to be opened before labelling ends.\n"
@@ -350,18 +468,112 @@ def _sheet(arguments: argparse.Namespace, root: Path, store: Timelines | None) -
     )
 
 
+def _list(arguments: argparse.Namespace, root: Path, store: Timelines | None) -> None:
+    sheet = _sheet_key(root / arguments.sheet)
+    drawn = {entry.id for entry in sheet.items}
+    _, entries = _candidates(arguments, root, store)
+    left = [
+        sheet_row(entry)
+        for entry in sorted(entries, key=lambda entry: entry.id)
+        if entry.id not in drawn and not _from_cases(entry, sheet.skipped_cases)
+    ]
+    out: Path = root / arguments.out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    blank = ("condition", "supported", "note")
+    out.write_text(
+        "".join(
+            json.dumps({k: v for k, v in row.items() if k not in blank}, ensure_ascii=False) + "\n"
+            for row in left
+        ),
+        encoding="utf-8",
+    )
+    print(f"{len(left)} claims outside the sheet in {out}, without verdicts")
+
+
+def _altered(
+    arguments: argparse.Namespace,
+    root: Path,
+    store: Timelines | None,
+    transport: Transport | None,
+) -> None:
+    rows = _read_alterations(root / arguments.claims)
+    sheet = _sheet_key(root / arguments.sheet)
+    _, entries = _candidates(arguments, root, store)
+    items = alter(rows, entries, sheet)
+    verdicts = _ask(items, arguments, transport)
+    if verdicts is None:
+        return
+    missed: list[Missed] = []
+    caught = 0
+    for row, verdict in zip(rows, verdicts, strict=True):
+        if verdict.readable and not _passes(_pair(verdict.judgement)):
+            caught += 1
+        else:
+            missed.append(Missed(id=row.source, changed=row.changed))
+    report = AlteredReport(
+        n=len(rows),
+        caught=caught,
+        missed=tuple(missed),
+        unreadable=sum(not verdict.readable for verdict in verdicts),
+        judge_model=JUDGE_MODEL,
+        judge_prompt_version=JUDGE_PROMPT_VERSION,
+    )
+    _merge(root, {"altered": report.model_dump(mode="json")})
+    print(f"caught {report.caught} of {report.n}; {report.unreadable} unreadable verdict(s)")
+    for miss in report.missed:
+        print(f"missed {miss.id}: {miss.changed}")
+
+
 def _score(arguments: argparse.Namespace, root: Path, transport: Transport | None) -> None:
-    labelled_by: str = arguments.labelled_by.strip()
-    if not labelled_by:
+    paths: list[Path] = arguments.labels
+    names = [name.strip() for name in list[str](arguments.labelled_by)]
+    if len(paths) != len(names) or len(paths) > 2:
+        raise SystemExit("--labels and --labelled-by go in pairs, one or two of them")
+    if not all(names):
         raise SystemExit("--labelled-by is empty: say who or what made the labels")
-    key = Key.model_validate_json(_key_path(root / arguments.sheet).read_bytes())
+    key = _sheet_key(root / arguments.sheet)
     if any(item_id(entry.item) != entry.id for entry in key.items):
         raise SystemExit("the judge's prompt changed since the sheet was drawn: draw a new one")
-    labels = read_labels(root / arguments.labels, key)
+    given = [read_labels(root / path, key) for path in paths]
 
+    verdicts = _ask([entry.item for entry in key.items], arguments, transport)
+    if verdicts is None:
+        return
+    ids = [entry.id for entry in key.items]
+    judged = [_pair(v.judgement) for v in verdicts]
+    labels = [[_pair(label) for label in of] for of in given]
+    report = AgreementReport(
+        labelled=len(ids),
+        labellers=tuple(
+            Labeller(labelled_by=name, **compare(ids, of, judged).model_dump())
+            for name, of in zip(names, labels, strict=True)
+        ),
+        between_labellers=compare(ids, labels[0], labels[1]) if len(labels) == 2 else None,
+        judge_model=JUDGE_MODEL,
+        judge_prompt_version=JUDGE_PROMPT_VERSION,
+        seed=key.seed,
+        unreadable=sum(not verdict.readable for verdict in verdicts),
+        skipped_cases=Skipped(count=len(key.skipped_cases), ids=key.skipped_cases),
+    )
+    _write_labels(root, key, names, given, verdicts)
+    _merge(root, report.model_dump(mode="json"))
+    print(_summary(report))
+    # Raw agreement below 90%, in whole numbers.
+    first = report.labellers[0]
+    if first.agreed * 10 < report.labelled * 9:
+        raise SystemExit(
+            f"raw agreement {first.agreed}/{report.labelled} is below 90%. The protocol: "
+            '"change the prompt on dev, check on 60 new answers" (section 3). Draw them with '
+            f"`sheet --exclude {LABELS_PATH}`."
+        )
+
+
+def _ask(
+    items: Sequence[JudgeItem], arguments: argparse.Namespace, transport: Transport | None
+) -> list[Verdict] | None:
+    """The evaluation's judge with its stored replies; None for a dry run."""
     settings = Settings.load()
     records = RecordStore(settings.local_dir / "records.sqlite", settings.recordings_dir)
-    items = [entry.item for entry in key.items]
     requests = [judge_request(item) for item in items]
     new = [request for request in requests if records.get(request.key()) is None]
     highest = _REPLIES_PER_ITEM * sum(
@@ -373,50 +585,42 @@ def _score(arguments: argparse.Namespace, root: Path, transport: Transport | Non
     )
     if arguments.dry_run:
         print(cost)
-        return
+        return None
     if arguments.live:
         ledger = SpendLedger(settings.local_dir / "spend.sqlite")
         llm = LLM(mode="live", ledger=ledger, records=records, transport=transport)
     else:
         llm = LLM(mode="replay", ledger=None, records=records)
     try:
-        verdicts = judge(items, llm)
+        return judge(items, llm)
     except RecordingMissing:
         raise SystemExit(f"{cost}. Pass --live to pay for them") from None
 
-    report = compare(labels, verdicts, labelled_by=labelled_by, seed=key.seed)
-    _write(root, report, key, labels, verdicts)
-    print(_summary(report))
-    # Raw agreement below 90%, in whole numbers.
-    if report.agreed * 10 < report.labelled * 9:
-        raise SystemExit(
-            f"raw agreement {report.agreed}/{report.labelled} is below 90%. The protocol: "
-            '"change the prompt on dev, check on 60 new answers" (section 3). Draw them with '
-            f"`sheet --exclude {LABELS_PATH}`."
-        )
 
-
-def _write(
+def _write_labels(
     root: Path,
-    report: JudgeReport,
     key: Key,
-    labels: Sequence[Label],
+    names: Sequence[str],
+    given: Sequence[Sequence[Label]],
     verdicts: Sequence[Verdict],
 ) -> None:
     # Rows of earlier rounds stay: they are published too, and `--exclude` must know them.
     rows = {row.id: row for row in _labelled(root / LABELS_PATH)}
-    for entry, label, verdict in zip(key.items, labels, verdicts, strict=True):
+    for position, (entry, verdict) in enumerate(zip(key.items, verdicts, strict=True)):
         rows[entry.id] = LabelledItem(
             id=entry.id,
             claim=entry.item.claim.model_dump(mode="json", exclude={"version_id"}),
-            label=label,
+            labels=tuple(
+                Given(labelled_by=name, **of[position].model_dump(exclude={"id"}))
+                for name, of in zip(names, given, strict=True)
+            ),
             verdict=Judged(
                 condition=verdict.judgement.condition,
                 supported=verdict.judgement.supported,
                 readable=verdict.readable,
                 reason=verdict.reason,
             ),
-            judge_prompt_version=report.judge_prompt_version,
+            judge_prompt_version=JUDGE_PROMPT_VERSION,
         )
     (root / LABELS_PATH).parent.mkdir(parents=True, exist_ok=True)
     (root / LABELS_PATH).write_text(
@@ -426,27 +630,76 @@ def _write(
         ),
         encoding="utf-8",
     )
-    (root / REPORT_PATH).parent.mkdir(parents=True, exist_ok=True)
-    dumped = report.model_dump(mode="json")
-    (root / REPORT_PATH).write_text(
-        json.dumps(dumped, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+
+
+def _merge(root: Path, part: Mapping[str, JsonValue]) -> None:
+    """Write one command's part of the report and keep what the other one wrote."""
+    path = root / REPORT_PATH
+    kept: dict[str, JsonValue] = {}
+    if path.is_file():
+        kept = TypeAdapter(dict[str, JsonValue]).validate_json(path.read_bytes())
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps({**kept, **part}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
     )
 
 
-def _summary(report: JudgeReport) -> str:
-    lines = [f"labels by {report.labelled_by}; {report.unreadable} unreadable verdict(s)"]
-    for name, found in (
-        (
-            "condition and supported",
-            Agreement(agreed=report.agreed, cohen_kappa=report.cohen_kappa),
-        ),
-        ("condition", report.condition),
-        ("supported", report.supported),
-        ("claim passes", report.passes),
-    ):
-        kappa = "undefined" if found.cohen_kappa is None else f"{found.cohen_kappa:.2f}"
-        lines.append(f"{name}: {found.agreed}/{report.labelled} agreed, kappa {kappa}")
+def _summary(report: AgreementReport) -> str:
+    lines = [f"{report.unreadable} unreadable verdict(s)"]
+    compared: list[tuple[str, Comparison]] = [
+        (f"judge against labels by {one.labelled_by}", one) for one in report.labellers
+    ]
+    if report.between_labellers is not None:
+        compared.append(("between the two sets of labels", report.between_labellers))
+    for title, found in compared:
+        lines.append(title)
+        for name, part in (
+            ("condition and supported", found),
+            ("condition", found.condition),
+            ("supported", found.supported),
+            ("claim passes", found.passes),
+        ):
+            kappa = "undefined" if part.cohen_kappa is None else f"{part.cohen_kappa:.2f}"
+            lines.append(f"  {name}: {part.agreed}/{report.labelled} agreed, kappa {kappa}")
     return "\n".join(lines)
+
+
+def _sheet_key(sheet: Path) -> Key:
+    path = _key_path(sheet)
+    if not path.is_file():
+        raise SystemExit(f"{path} is not there: draw the sheet first")
+    return Key.model_validate_json(path.read_bytes())
+
+
+def _read_alterations(path: Path) -> list[Alteration]:
+    rows: list[Alteration] = []
+    for number, line in enumerate(path.read_text(encoding="utf-8").split("\n"), start=1):
+        if not line.strip():
+            continue
+        try:
+            rows.append(Alteration.model_validate_json(line))
+        except ValidationError as error:
+            fields = ", ".join(".".join(map(str, e["loc"])) for e in error.errors())
+            raise SystemExit(
+                f"{path}, line {number}: not an altered claim ({fields}). It has source, "
+                "subject, condition and changed"
+            ) from None
+    if not rows:
+        raise SystemExit(f"{path} holds no altered claim")
+    return rows
+
+
+def _from_cases(entry: Entry, case_ids: Sequence[str]) -> bool:
+    return any(source.case_id in case_ids for source in entry.sources)
+
+
+def _pair(judgement: Label | ClaimJudgement) -> _Pair:
+    return judgement.condition, judgement.supported
+
+
+def _passes(pair: _Pair) -> bool:
+    condition, supported = pair
+    return supported and condition == "consistent"
 
 
 def _labelled(path: Path) -> list[LabelledItem]:

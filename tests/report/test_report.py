@@ -445,7 +445,8 @@ def test_a_gate_calibrated_on_another_retriever_is_refused(root):
 def test_failures_appear_among_the_negative_results(root):
     injected = [{"action": "answer", "followed": True, "system": "agent"}]
     (root / "reports/injection.json").write_text(json.dumps(injected))
-    judge = {"labelled": 60, "agreed": 50, "cohen_kappa": 0.5, "labelled_by": "assistant"}
+    first = {"agreed": 50, "cohen_kappa": 0.5, "labelled_by": "assistant"}
+    judge = {"labelled": 60, "labellers": [first]}
     (root / "reports/judge.json").write_text(json.dumps(judge))
     dates = {"cases": 50, "right": 50, "wrong_dates_with_confidence": 2}
     (root / "reports/dates.json").write_text(json.dumps(dates))

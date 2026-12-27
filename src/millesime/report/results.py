@@ -65,14 +65,31 @@ class _Eligibility(BaseModel):
     exclusion_table: list[_Exclusion]
 
 
-class _Judge(BaseModel):
-    """`reports/judge.json`: the judge against labels made without seeing its verdicts."""
-
-    labelled: int
+class _Agreement(BaseModel):
     agreed: int
     cohen_kappa: float | None
     """None when both sides used one single class."""
+
+
+class _Labeller(_Agreement):
     labelled_by: str
+
+
+class _Altered(BaseModel):
+    n: int
+    caught: int
+    judge_prompt_version: str
+
+
+class _Judge(BaseModel):
+    """`reports/judge.json`: the judge against labels made without seeing its verdicts, and on
+    claims made wrong on purpose. Either part may be absent."""
+
+    labelled: int = 0
+    labellers: tuple[_Labeller, ...] = ()
+    between_labellers: _Agreement | None = None
+    judge_prompt_version: str | None = None
+    altered: _Altered | None = None
 
 
 class _Access(BaseModel):
@@ -137,15 +154,32 @@ def _committed_reports(figures: dict[str, Figure], root: Path) -> None:
         left = _Eligibility.model_validate_json(content).exclusion_table[-1].after
         count("eligibility.articles", left, left, "reports/eligibility.json", "eligible articles")
     if content := read("judge.json"):
-        judge = _Judge.model_validate_json(content)
-        figures["judge.agreement"] = share(judge.agreed, judge.labelled, ()).model_copy(
+        _judge(figures, _Judge.model_validate_json(content))
+
+
+def _judge(figures: dict[str, Figure], judge: _Judge) -> None:
+    def compared(key: str, found: _Agreement, method: str) -> None:
+        figures[f"{key}agreement"] = share(found.agreed, judge.labelled, ()).model_copy(
             update={"source": "reports/judge.json"}
         )
-        figures["judge.kappa"] = Figure(
-            value=judge.cohen_kappa,
+        figures[f"{key}kappa"] = Figure(
+            value=found.cohen_kappa,
             n=judge.labelled,
-            method=f"Cohen's kappa, labels by {judge.labelled_by}",
+            method=method,
             source="reports/judge.json",
+        )
+
+    for key, one in zip(("judge.", "judge.second."), judge.labellers, strict=False):
+        compared(key, one, f"Cohen's kappa, labels by {one.labelled_by}")
+    if judge.between_labellers is not None:
+        first, second = (one.labelled_by for one in judge.labellers)
+        method = f"Cohen's kappa between the labels by {first} and by {second}"
+        compared("judge.between.", judge.between_labellers, method)
+    altered = judge.altered
+    # A figure of an older judge prompt says nothing about the one the agreement is for.
+    if altered and judge.judge_prompt_version in (None, altered.judge_prompt_version):
+        figures["judge.altered"] = share(altered.caught, altered.n, ()).model_copy(
+            update={"source": "reports/judge.json"}
         )
 
 

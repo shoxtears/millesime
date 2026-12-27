@@ -319,8 +319,10 @@ def test_agreement_and_kappa_match_the_figures_worked_by_hand(root):
     with pytest.raises(SystemExit, match="change the prompt on dev"):
         score(root, Judge(verdicts), "--live")
 
-    found = report(root)
-    assert (found["labelled"], found["agreed"]) == (10, 8)
+    whole = report(root)
+    (found,) = whole["labellers"]
+    assert (whole["labelled"], found["agreed"]) == (10, 8)
+    assert whole["between_labellers"] is None
     # Both sides: 7 pass, 2 reject, 1 missing. Chance 0.54, so (0.8 - 0.54) / 0.46.
     assert found["cohen_kappa"] == pytest.approx(13 / 23)
     assert found["condition"] == {"agreed": 8, "cohen_kappa": pytest.approx(13 / 23)}
@@ -328,16 +330,16 @@ def test_agreement_and_kappa_match_the_figures_worked_by_hand(root):
     # Passes: 7 of 10 on each side. Chance 0.58.
     assert found["passes"] == {"agreed": 8, "cohen_kappa": pytest.approx(11 / 21)}
     assert found["labelled_by"] == "a test script"
-    assert (found["judge_model"], found["judge_prompt_version"]) == (
+    assert (whole["judge_model"], whole["judge_prompt_version"]) == (
         JUDGE_MODEL,
         JUDGE_PROMPT_VERSION,
     )
-    assert found["seed"] == 20260805
+    assert whole["seed"] == 20260805
     disagree = {r["id"] for r in rows if r["claim"]["condition"] in ("cas 8", "cas 9")}
     assert set(found["disagreements"]) == disagree
     committed = (root / "data/judge_labels.jsonl").read_text().split("\n")
     first = json.loads(committed[0])
-    assert set(first) == {"id", "claim", "label", "verdict", "judge_prompt_version"}
+    assert set(first) == {"id", "claim", "labels", "verdict", "judge_prompt_version"}
     assert TEXT not in json.dumps({**first, "claim": None}, ensure_ascii=False)
     assert len([line for line in committed if line]) == 10
 
@@ -348,12 +350,21 @@ def test_kappa_of_one_single_class_is_null_and_the_report_says_undefined(root):
 
     score(root, Judge(), "--live")
 
-    found = report(root)
+    (found,) = report(root)["labellers"]
     assert found["agreed"] == 4
     assert found["cohen_kappa"] is None
     assert found["supported"]["cohen_kappa"] is None
+    results, block = rendered(root)
+    assert results.figures["judge.kappa"].value is None
+    assert "a test script: undefined." in block
+    assert "100.0% (4/4)" in block
+    assert "agreement describes this sample" in block
+
+
+def rendered(root):
+    """The report block built from the files in `root`, and the results behind it."""
     manifest = root / "data/splits/manifest.json"
-    manifest.parent.mkdir(parents=True)
+    manifest.parent.mkdir(parents=True, exist_ok=True)
     quotas = dict.fromkeys(
         (
             "explicit_twin",
@@ -367,11 +378,7 @@ def test_kappa_of_one_single_class_is_null_and_the_report_says_undefined(root):
     )
     manifest.write_text(json.dumps({"protocol_commit": "abc", "quotas": {"dev": quotas}}))
     results = build_results(root, corpus=Articles(), data_dir=root / "data/raw")
-    assert results.figures["judge.kappa"].value is None
-    block = RENDERERS["judge"](results)
-    assert "a test script: undefined." in block
-    assert "100.0% (4/4)" in block
-    assert "agreement describes this sample" in block
+    return results, RENDERERS["judge"](results)
 
 
 def test_a_new_sheet_leaves_out_the_labelled_answers(root):
@@ -392,3 +399,231 @@ def test_an_unjudged_run_is_not_read_as_one_without_failures(root):
 
     with pytest.raises(SystemExit, match="not judged"):
         sheet(root, run, size=1)
+
+
+def test_claims_of_skipped_cases_are_not_drawn_and_are_published(root):
+    run = make_run(root, ["plain"] * 6)
+
+    rows, key = sheet(root, run, "--skip-cases", "dev0", "dev3")
+
+    cases = {source["case_id"] for entry in key["items"] for source in entry["sources"]}
+    assert cases == {"dev1", "dev2", "dev4", "dev5"}
+    label(root, rows)
+    score(root, Judge(), "--live")
+    assert report(root)["skipped_cases"] == {"count": 2, "ids": ["dev0", "dev3"]}
+    with pytest.raises(SystemExit, match="only 3"):
+        sheet(root, run, "--skip-cases", "dev0", "dev1", "dev2")
+    with pytest.raises(SystemExit, match="dev99"):
+        sheet(root, run, "--skip-cases", "dev99")
+
+
+def two_labellers(root, transport, first="first.jsonl", second="second.jsonl"):
+    main(
+        root,
+        "score",
+        "--labels",
+        f".local/judge/{first}",
+        "--labelled-by",
+        "first script",
+        "--labels",
+        f".local/judge/{second}",
+        "--labelled-by",
+        "second script",
+        "--live",
+        transport=transport,
+    )
+
+
+def labels_as(root, rows, name, labels=None):
+    label(root, rows, labels)
+    (root / ".local/judge/labels.jsonl").rename(root / ".local/judge" / name)
+
+
+def test_two_labellers_are_reported_apart_and_compared_with_each_other(root):
+    rows, _ = sheet(root, make_run(root, ["plain"] * 10), size=10)
+    labels_as(root, rows, "first.jsonl")
+    labels_as(root, rows, "second.jsonl", {f"cas {n}": ("missing", True) for n in (0, 1)})
+
+    two_labellers(root, Judge())
+
+    found = report(root)
+    first, second = found["labellers"]
+    assert (first["labelled_by"], first["agreed"]) == ("first script", 10)
+    assert (second["labelled_by"], second["agreed"]) == ("second script", 8)
+    assert found["between_labellers"]["agreed"] == 8
+    assert len(found["between_labellers"]["disagreements"]) == 2
+    row = json.loads((root / "data/judge_labels.jsonl").read_text().split("\n")[0])
+    assert [given["labelled_by"] for given in row["labels"]] == ["first script", "second script"]
+    _, block = rendered(root)
+    assert "labels by first script" in block
+    assert "labels by second script: " in block
+    assert "between the labels by first script and by second script" in block
+    assert "human" not in block
+
+
+def test_the_90_percent_rule_reads_the_first_labeller_only(root):
+    rows, _ = sheet(root, make_run(root, ["plain"] * 4))
+    all_missing = {f"cas {n}": ("missing", True) for n in range(4)}
+    labels_as(root, rows, "first.jsonl")
+    labels_as(root, rows, "second.jsonl", all_missing)
+
+    two_labellers(root, Judge())
+
+    with pytest.raises(SystemExit, match="change the prompt on dev"):
+        two_labellers(root, Judge(), first="second.jsonl", second="first.jsonl")
+
+
+def test_labels_and_labellers_come_in_pairs(root):
+    rows, _ = sheet(root, make_run(root, ["plain"] * 4))
+    label(root, rows)
+
+    with pytest.raises(SystemExit, match="pairs"):
+        score(root, Judge(), "--labelled-by", "someone else")
+
+
+def pool(root, run, out=".local/judge/pool.jsonl"):
+    main(root, "list", "--runs", run)
+    return [json.loads(line) for line in (root / out).read_text().split("\n") if line]
+
+
+def altered(root, run, rows, transport, *extra):
+    path = root / ".local/judge/altered.jsonl"
+    path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
+    main(
+        root,
+        "altered",
+        "--claims",
+        ".local/judge/altered.jsonl",
+        "--runs",
+        run,
+        *extra,
+        transport=transport,
+    )
+
+
+def change(source, condition, changed="other case"):
+    return {"source": source, "subject": "taux", "condition": condition, "changed": changed}
+
+
+def test_the_pool_holds_the_candidates_left_for_altering(root):
+    run = make_run(root, ["plain"] * 8)
+    drawn, _ = sheet(root, run, "--skip-cases", "dev0")
+
+    rows = pool(root, run)
+
+    assert len(rows) == 8 - 4 - 1
+    assert not {row["id"] for row in rows} & {row["id"] for row in drawn}
+    assert "cas 0" not in {row["claim"]["condition"] for row in rows}
+    assert set(rows[0]) == {"id", "claim", "facts", "text"}
+
+
+def test_altered_claims_are_counted_as_caught_or_missed(root, capsys):
+    run = make_run(root, ["plain"] * 8)
+    sheet(root, run)
+    first, second, third, _ = pool(root, run)
+    transport = Judge({"faux 1": ("contradicts", True), "faux 2": ("consistent", False)})
+    rows = [
+        change(first["id"], "faux 1"),
+        change(second["id"], "faux 2"),
+        change(third["id"], "faux 3", "the judge lets this one through"),
+    ]
+
+    altered(root, run, rows, transport, "--dry-run")
+    assert "3 new calls" in capsys.readouterr().out
+    assert not transport.requests
+    with pytest.raises(SystemExit, match="--live"):
+        altered(root, run, rows, transport)
+    altered(root, run, rows, transport, "--live")
+
+    found = report(root)["altered"]
+    assert (found["caught"], found["n"]) == (2, 3)
+    assert found["missed"] == [{"id": third["id"], "changed": "the judge lets this one through"}]
+    assert found["judge_prompt_version"] == JUDGE_PROMPT_VERSION
+    sent = transport.requests[0]
+    assert (sent.stage, sent.model) == ("judge", JUDGE_MODEL)
+    assert "faux 1" in sent.prompt
+    assert TEXT in sent.prompt
+    capsys.readouterr()
+    altered(root, run, rows, None)
+    assert len(transport.requests) == 3
+
+
+def test_an_unreadable_verdict_does_not_count_as_caught(root):
+    run = make_run(root, ["plain"] * 5)
+    sheet(root, run)
+    (left,) = pool(root, run)
+
+    altered(root, run, [change(left["id"], "faux")], Judge({"faux": ("maybe", True)}), "--live")
+
+    found = report(root)["altered"]
+    assert (found["caught"], found["n"], found["unreadable"]) == (0, 1, 1)
+
+
+@pytest.mark.parametrize(
+    ("row", "message"),
+    [
+        (lambda sheet_id, left: change(left["id"], left["claim"]["condition"]), "changes nothing"),
+        (
+            lambda sheet_id, left: change(left["id"], left["claim"]["condition"] + "\u00a0"),
+            "changes nothing",
+        ),
+        (lambda sheet_id, left: change("nobody", "faux"), "unknown source"),
+        (lambda sheet_id, left: change(sheet_id, "faux"), "in the sheet"),
+        (lambda sheet_id, left: {**change(left["id"], "faux"), "value": "9"}, "line 1"),
+    ],
+)
+def test_altered_rows_that_cannot_be_counted_are_refused(root, row, message):
+    run = make_run(root, ["plain"] * 5)
+    drawn, _ = sheet(root, run)
+    (left,) = pool(root, run)
+    transport = Judge()
+
+    with pytest.raises(SystemExit, match=message):
+        altered(root, run, [row(drawn[0]["id"], left)], transport, "--live")
+
+    assert not transport.requests
+
+
+@pytest.mark.parametrize("altered_first", [True, False])
+def test_either_part_of_the_report_may_be_written_first(root, altered_first):
+    run = make_run(root, ["plain"] * 5)
+    rows, _ = sheet(root, run)
+    (left,) = pool(root, run)
+    label(root, rows)
+
+    def agreement_part():
+        score(root, Judge(), "--live")
+
+    def altered_part():
+        altered(
+            root, run, [change(left["id"], "faux")], Judge({"faux": ("missing", True)}), "--live"
+        )
+
+    for part in (altered_part, agreement_part) if altered_first else (agreement_part, altered_part):
+        part()
+
+    found = report(root)
+    assert found["altered"]["caught"] == 1
+    assert found["labellers"][0]["agreed"] == 4
+    _, block = rendered(root)
+    assert "did not pass: 100.0% (1/1)" in block
+    assert "100.0% (4/4)" in block
+
+
+def test_altered_claims_alone_are_reported_without_an_agreement(root):
+    run = make_run(root, ["plain"] * 5)
+    sheet(root, run)
+    (left,) = pool(root, run)
+
+    altered(root, run, [change(left["id"], "faux")], Judge(), "--live")
+
+    _, block = rendered(root)
+    assert "labelled dev answers: not run." in block
+    assert "did not pass: 0.0% (0/1)" in block
+    path = root / "reports/judge.json"
+    stale = json.loads(path.read_text())
+    stale["altered"]["judge_prompt_version"] = "old"
+    path.write_text(
+        json.dumps({**stale, "labelled": 0, "labellers": [], "judge_prompt_version": "new"})
+    )
+    assert "did not pass" not in rendered(root)[1]

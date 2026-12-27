@@ -364,16 +364,33 @@ def _protocol(results: Results) -> str:
 
 
 def _judge(results: Results) -> str:
-    agreement = results.figures.get("judge.agreement")
-    if agreement is None:
-        return block(f"Agreement of the judge with labelled dev answers: {NOT_RUN}.")
-    kappa = results.figures["judge.kappa"]
-    value = "undefined" if kappa.value is None else f"{kappa.value:.2f}"
-    return block(
-        f"Agreement of the judge with labelled dev answers: {rate(agreement)}, "
-        f"{kappa.method}: {value}. The sample is drawn with more hard cases than a run holds, "
-        "so agreement describes this sample."
-    )
+    figures = results.figures
+
+    def compared(title: str, key: str) -> str:
+        kappa = figures[f"{key}kappa"]
+        value = "undefined" if kappa.value is None else f"{kappa.value:.2f}"
+        return f"{title}: {rate(figures[f'{key}agreement'])}, {kappa.method}: {value}."
+
+    title = "Agreement of the judge with labelled dev answers"
+    if "judge.agreement" in figures:
+        lines = [
+            compared(title, "judge.") + " The sample is drawn with more hard cases than a run "
+            "holds, so agreement describes this sample."
+        ]
+    else:
+        lines = [f"{title}: {NOT_RUN}."]
+    if "judge.second.agreement" in figures:
+        lines.append(
+            compared("Agreement of the judge with a second set of labels", "judge.second.")
+        )
+    if "judge.between.agreement" in figures:
+        lines.append(compared("Agreement between the two sets of labels", "judge.between."))
+    if "judge.altered" in figures:
+        lines.append(
+            "Claims altered to be wrong that the judge did not pass: "
+            f"{rate(figures['judge.altered'])}."
+        )
+    return block("\n\n".join(lines))
 
 
 def _checks(results: Results) -> str:
