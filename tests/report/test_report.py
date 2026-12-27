@@ -16,6 +16,7 @@ from report_fakes import (
 )
 
 from millesime.abstain.gate import load_gate, save_gate, stamp
+from millesime.evals.runs import record_access
 from millesime.report.blocks import fill, hand_typed
 from millesime.report.build import build, check, eval_gate
 from millesime.report.gate_list import list_gate
@@ -192,6 +193,21 @@ def test_the_test_gold_keeps_no_wording_and_is_read_once(root):
     assert "Quel était le taux" not in extract
     log = (root / "runs/test_access.log").read_text().splitlines()
     assert len(log) == 1
+
+
+def test_checking_the_questions_is_not_counted_as_reading_the_test_split(root):
+    commit(root)
+    for reason, content in (
+        ("wording generation", None),
+        ("validation of wording", b"draft"),
+        ("confirmatory run", b"final"),
+    ):
+        record_access(reason, "test", content, root=root)
+
+    figures = make(root)["figures"]
+
+    assert figures["access.test.generation"]["value"] == 2
+    assert figures["access.test.readings"]["value"] == 1
 
 
 def test_the_scan_finds_a_hand_typed_percentage(root):

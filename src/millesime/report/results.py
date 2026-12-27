@@ -125,6 +125,7 @@ class _Judge(BaseModel):
 class _Access(BaseModel):
     name: str
     sha256: str | None
+    reason: str
 
 
 def build_results(root: Path, *, corpus: Corpus, data_dir: Path) -> Results:
@@ -308,14 +309,18 @@ def _category(case: BenchCase) -> str:
     return "outside_corpus" if case.notes.get("refusal_kind") == "b" else case.category
 
 
+def _reads(entry: _Access) -> bool:
+    return entry.sha256 is not None and entry.reason != "validation of wording"
+
+
 def _access(figures: dict[str, Figure], root: Path) -> None:
-    """An entry without a hash was written while the split was being made, not a reading."""
+    """Entries from writing and checking the questions are counted apart from the runs' readings."""
     path = root / "runs" / "test_access.log"
     lines = path.read_bytes().split(b"\n") if path.is_file() else []
     entries = [_Access.model_validate_json(line) for line in lines if line]
     for name in ("test", "fiscalqa_masked"):
         for kind, read in (("readings", True), ("generation", False)):
-            found = sum(e.name == name and (e.sha256 is not None) == read for e in entries)
+            found = sum(e.name == name and _reads(e) == read for e in entries)
             figures[f"access.{name}.{kind}"] = Figure(
                 value=found,
                 n=found,
