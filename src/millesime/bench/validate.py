@@ -28,7 +28,6 @@ from millesime.bench.masking import (
     build_codex,
     build_llm,
     claude_request,
-    log_test_access,
     projected_cost,
     update_report,
     write_dataset,
@@ -36,6 +35,7 @@ from millesime.bench.masking import (
 from millesime.bench.splits import Quotas, SplitQuota
 from millesime.config import Settings
 from millesime.data.corpus import CODE_NAMES, RawVersion, load_versions
+from millesime.evals.runs import log_access
 from millesime.llm import LLM, LLMRequest, RecordStore
 from millesime.quantities import Quantity, Unit, find_quantities, parse_quantity, same_quantity
 from millesime.schema import BenchCase, GoldProposition
@@ -587,7 +587,7 @@ def main() -> None:
     path = BENCH_DIR / f"{split}.jsonl"
     write_dataset(path, result.kept)
     if split == "test":
-        log_test_access(path, split, "built by the validation of the wording")
+        log_access("built by the validation of the wording", split)
     update_report(split, dict(result.report))
     if args.live:
         store = RecordStore(settings.local_dir / "records.sqlite", REPLIES_DIR)

@@ -4,9 +4,9 @@ import hashlib
 import json
 import subprocess
 from collections.abc import Mapping, Sequence
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
-from typing import ClassVar
+from typing import ClassVar, Literal
 
 from pydantic import BaseModel, JsonValue
 
@@ -14,6 +14,22 @@ from millesime.schema import BenchCase
 
 _OPEN_SPLITS = ("dev", "calibration")
 _CLOSED_SPLITS = ("test", "fiscalqa_masked")
+# The first record of every dataset file carries our canary string under this id.
+CANARY_ID = "_CANARY_"
+
+Stratum = Literal["named", "never_named"]
+
+
+class MaskedQuestion(BaseModel, frozen=True):
+    """A FiscalQA question with its article references removed."""
+
+    qid: str
+    original_prompt: str
+    masked_prompt: str
+    stratum: Stratum
+    article_cid: str
+    version_id: str
+    date: date
 
 
 class TestSetClosed(Exception):
@@ -52,14 +68,24 @@ def write_run(
 
 def load_split(name: str, *, root: Path = Path(".")) -> list[BenchCase]:
     if name in _CLOSED_SPLITS:
-        raise TestSetClosed(f"{name!r} is read through open_test_set(reason) only")
+        raise TestSetClosed(f"{name!r} is read through open_test_set or open_masked_set only")
     if name not in _OPEN_SPLITS:
         raise ValueError(f"unknown split: {name!r}")
-    return _parse(_split_path(root, name).read_bytes())
+    return _parse(_split_path(root, name).read_bytes(), BenchCase)
 
 
-def open_test_set(reason: str, name: str = "test", *, root: Path = Path(".")) -> list[BenchCase]:
-    """Read a confirmatory set, after appending who-read-what to `runs/test_access.log`."""
+def open_test_set(reason: str, *, root: Path = Path(".")) -> list[BenchCase]:
+    """Read the test split, after appending who-read-what to the access log."""
+    return _parse(log_access(reason, "test", root=root), BenchCase)
+
+
+def open_masked_set(reason: str, *, root: Path = Path(".")) -> list[MaskedQuestion]:
+    """Read FiscalQA-masked, logged like the test split."""
+    return _parse(log_access(reason, "fiscalqa_masked", root=root), MaskedQuestion)
+
+
+def log_access(reason: str, name: str, *, root: Path = Path(".")) -> bytes:
+    """Append an entry to `runs/test_access.log` and return the content it vouches for."""
     if not reason.strip():
         raise ValueError("opening a test set needs a reason")
     if name not in _CLOSED_SPLITS:
@@ -76,15 +102,20 @@ def open_test_set(reason: str, name: str = "test", *, root: Path = Path(".")) ->
     log.parent.mkdir(parents=True, exist_ok=True)
     with log.open("a", encoding="utf-8") as file:
         file.write(json.dumps(entry, ensure_ascii=False) + "\n")
-    return _parse(content)
+    return content
 
 
 def _split_path(root: Path, name: str) -> Path:
     return root / "data" / "bench" / f"{name}.jsonl"
 
 
-def _parse(content: bytes) -> list[BenchCase]:
-    return [BenchCase.model_validate_json(line) for line in content.splitlines() if line.strip()]
+def _parse[T: BaseModel](content: bytes, kind: type[T]) -> list[T]:
+    # split, not splitlines: a prompt may contain U+2028.
+    return [
+        kind.model_validate_json(line)
+        for line in content.split(b"\n")
+        if line.strip() and json.loads(line).get("case_id") != CANARY_ID
+    ]
 
 
 def _head_commit(root: Path) -> str:

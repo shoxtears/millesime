@@ -1,15 +1,17 @@
 import hashlib
 import json
 import subprocess
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pytest
 
 from millesime.evals.runs import (
+    MaskedQuestion,
     RunManifest,
     TestSetClosed,
     load_split,
+    open_masked_set,
     open_test_set,
     write_run,
 )
@@ -22,6 +24,16 @@ CASE = BenchCase(
     questions=(GoldQuestion(question_id="q", prompt="?", action="refuse", propositions=()),),
     notes={},
 )
+MASKED = MaskedQuestion(
+    qid="q1",
+    original_prompt="?",
+    masked_prompt="?",
+    stratum="never_named",
+    article_cid="c",
+    version_id="v",
+    date=date(2001, 3, 12),
+)
+CANARY = json.dumps({"case_id": "_CANARY_", "canary": "do not train on this"})
 
 
 def git(root: Path, *args: str) -> str:
@@ -35,7 +47,8 @@ def repo(tmp_path: Path) -> Path:
     bench = tmp_path / "data" / "bench"
     bench.mkdir(parents=True)
     for name in ("dev", "calibration", "test", "fiscalqa_masked"):
-        (bench / f"{name}.jsonl").write_text(CASE.model_dump_json() + "\n")
+        record = MASKED if name == "fiscalqa_masked" else CASE
+        (bench / f"{name}.jsonl").write_text(f"{CANARY}\n{record.model_dump_json()}\n")
     git(tmp_path, "init", "-q")
     git(tmp_path, "commit", "-q", "--allow-empty", "-m", "start")
     return tmp_path
@@ -59,7 +72,7 @@ def test_unknown_split_is_rejected(repo: Path) -> None:
 
 def test_open_test_set_is_logged(repo: Path) -> None:
     assert open_test_set("confirmatory run", root=repo) == [CASE]
-    open_test_set("masked run", "fiscalqa_masked", root=repo)
+    assert open_masked_set("masked run", root=repo) == [MASKED]
 
     log = (repo / "runs" / "test_access.log").read_text().splitlines()
     first, second = (json.loads(line) for line in log)
@@ -72,12 +85,10 @@ def test_open_test_set_is_logged(repo: Path) -> None:
     assert second["name"] == "fiscalqa_masked"
 
 
-@pytest.mark.parametrize(("reason", "name"), [("  ", "test"), ("why", "dev")])
-def test_open_test_set_rejects_bad_requests_without_logging(
-    repo: Path, reason: str, name: str
-) -> None:
-    with pytest.raises(ValueError, match=r"reason|closed"):
-        open_test_set(reason, name, root=repo)
+@pytest.mark.parametrize("opener", [open_test_set, open_masked_set])
+def test_opening_without_a_reason_is_rejected_and_not_logged(repo: Path, opener) -> None:
+    with pytest.raises(ValueError, match="reason"):
+        opener("  ", root=repo)
     assert not (repo / "runs").exists()
 
 

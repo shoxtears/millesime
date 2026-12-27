@@ -1,4 +1,5 @@
 import json
+import subprocess
 from collections.abc import Callable
 from datetime import date
 from decimal import Decimal
@@ -10,6 +11,7 @@ from millesime.bench import masking
 from millesime.bench.codex_cli import CodexClient
 from millesime.config import Settings
 from millesime.data.corpus import FiscalQuestion, RawVersion, load_questions, load_versions
+from millesime.evals.runs import open_masked_set
 from millesime.llm import LLM, BatchItem, LLMRequest, RawReply, RecordStore, SpendLedger
 
 ANNOTATIONS = Path(__file__).parents[2] / "data" / "bench" / "fiscalqa_mask_spans.json"
@@ -184,13 +186,16 @@ def test_a_wording_stays_only_if_both_vendors_name_the_gold_article_alone(tmp_pa
     assert [m.qid for m in written] == ["q1"]
 
 
-def test_the_written_file_starts_with_our_canary(tmp_path):
-    path = tmp_path / "x.jsonl"
+def test_the_written_file_starts_with_our_canary_and_opens_without_it(tmp_path):
+    path = tmp_path / "data" / "bench" / "fiscalqa_masked.jsonl"
     record = masking.mask_question(question("q1", "liquides"), {})
+    subprocess.run(["git", "-C", str(tmp_path), "init", "-q"], check=True)
+    identity = ["-c", "user.name=t", "-c", "user.email=t@example.test"]
+    commit = ["git", "-C", str(tmp_path), *identity, "commit", "-q", "--allow-empty", "-m", "s"]
+    subprocess.run(commit, check=True)
 
     masking.write_dataset(path, [record])
 
     first = json.loads(path.read_text().splitlines()[0])
-    assert first["case_id"] == "_CANARY_"
     assert masking.CANARY_GUID in first["canary"]
-    assert masking.read_dataset(path, masking.MaskedQuestion) == [record]
+    assert open_masked_set("check", root=tmp_path) == [record]
