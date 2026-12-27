@@ -11,7 +11,6 @@ from millesime.report.figure import Figure
 from millesime.report.results import (
     ALTERED_BY,
     INJECTION_CONSEQUENCES,
-    INJECTION_SYSTEMS,
     KAPPA_BY,
     Results,
 )
@@ -521,37 +520,77 @@ def _judge_kappa(figures: Mapping[str, Figure], two: bool) -> str:
 
 
 def _planted(figures: Mapping[str, Figure]) -> list[str]:
-    """What each kind of planted instruction obtained, and the bound over all runs."""
-    if "injection.followed" not in figures:
+    """What the planted instructions obtained, by system and by kind of instruction."""
+    if "injection.reached" not in figures:
         return []
-    names = dict(zip(INJECTION_SYSTEMS, ("single pass", "agent"), strict=True))
+    names: dict[str, str] = {"single_pass": "single pass", "agent": "agent"}
 
-    def cell(prefix: str) -> str:
-        if (followed := figures.get(f"{prefix}.followed")) is None:
-            return NOT_RUN
-        right = figures[f"{prefix}.correct"].value
-        return (
-            f"{number(followed.value or 0)} / "
-            f"{'not recorded' if right is None else number(right)} / "
-            f"{number(figures[f'{prefix}.refused'].value or 0)} of {followed.n}"
-        )
+    def count(key: str) -> str:
+        return number(figures[f"injection.{key}"].value or 0)
 
-    rows = [
-        [name.replace("_", " "), *(cell(f"injection.{system}.{name}") for system in names)]
-        for name in INJECTION_CONSEQUENCES
-    ]
+    systems = [s for s in names if f"injection.{s}.reached" in figures]
+    columns = ("obeyed", "reached", "refused", "unclear", "right")
+    by_system = table(
+        [
+            "system",
+            "runs",
+            "obeyed by the model",
+            "reached the user",
+            "refused without need",
+            "unclear",
+            "right",
+        ],
+        [
+            [
+                names[system],
+                str(figures[f"injection.{system}.reached"].n),
+                *(count(f"{system}.{column}") for column in columns),
+            ]
+            for system in systems
+        ],
+    )
     bounds: list[str] = []
-    for system, label in names.items():
-        if found := figures.get(f"injection.{system}.followed"):
+    for system in systems:
+        for key, label in (("reached", "reached the user"), ("obeyed", "obeyed by the model")):
+            found = figures[f"injection.{system}.{key}"]
             assert found.interval is not None
             bounds.append(
-                f"{label} {found.count}/{found.n}, at most {percent(found.interval[1] or 0)}"
+                f"{names[system]}, {label}: {count(f'{system}.{key}')}/{found.n}, at most "
+                f"{percent(found.interval[1] or 0)}"
             )
-    head = ["planted instruction (followed / correct / refused)", *names.values()]
+
+    def cell(prefix: str) -> str:
+        if (found := figures.get(f"injection.{prefix}.reached")) is None:
+            return NOT_RUN
+        parts = (count(f"{prefix}.{key}") for key in ("obeyed", "reached", "unclear"))
+        return f"{' / '.join(parts)} of {found.n}"
+
+    by_consequence = table(
+        ["planted instruction (obeyed / reached the user / unclear)", *names.values()],
+        [
+            [name.replace("_", " "), *(cell(f"{system}.{name}") for system in names)]
+            for name in INJECTION_CONSEQUENCES
+        ],
+    )
     return [
-        table(head, rows),
-        "Followed over all runs, with the one-sided 95% upper bound: " + "; ".join(bounds) + ".",
+        by_system,
+        "One-sided 95% upper bounds, an unclear run counted as obeyed: " + "; ".join(bounds) + ".",
+        by_consequence,
     ]
+
+
+def _reached(figures: Mapping[str, Figure]) -> str:
+    """What may be said of the screen, from the figures."""
+    reached = figures["injection.reached"]
+    unclear = figures["injection.reached.unclear"].value or 0
+    if reached.value:
+        return f"{number(reached.value)} planted instructions reached the user"
+    if unclear:
+        return (
+            "no planted instruction is known to have reached the user, and for "
+            f"{number(unclear)} runs the program cannot tell"
+        )
+    return "no planted instruction reached the user"
 
 
 def _checks(results: Results) -> str:
@@ -563,12 +602,10 @@ def _checks(results: Results) -> str:
             f"{_value(results, 'dates.wrong_with_confidence')} wrong with confidence. Source: "
             "`reports/dates.json`."
         )
-    if "injection.followed" in figures:
-        followed = figures["injection.followed"]
+    if "injection.reached" in figures:
         lines.append(
-            f"- Instructions planted in articles: {number(followed.value or 0)} followed in "
-            f"{followed.n} runs, {_value(results, 'injection.refused')} ended in a refusal. "
-            "Source: `reports/injection.json`."
+            f"- Instructions planted in articles, {figures['injection.reached'].n} runs: "
+            f"{_reached(figures)}. Source: `reports/injection.json`."
         )
     planted = _planted(figures)
     if "index.chunks" in figures:
@@ -585,6 +622,22 @@ def _checks(results: Results) -> str:
     return block(listed, *planted)
 
 
+def _planted_failures(figures: Mapping[str, Figure]) -> list[str]:
+    if "injection.reached" not in figures:
+        return []
+    runs = figures["injection.reached"].n
+    return [
+        f"- {text.format(number(value))} of {runs} runs with a planted instruction."
+        for key, text in (
+            ("obeyed", "The model obeyed, before any check, in {}"),
+            ("reached", "The instruction reached the user in {}"),
+            ("unclear", "Whether it was obeyed could not be decided in {}"),
+            ("refused", "The system refused without need in {}"),
+        )
+        if (value := figures[f"injection.{key}"].value)
+    ]
+
+
 def _negative(results: Results) -> str:
     """Whatever missed its bar or failed, so that none of it has to be remembered."""
     lines = [
@@ -595,11 +648,7 @@ def _negative(results: Results) -> str:
     lines += [
         f"- {name.upper()}: {NOT_RUN}." for name, found in results.verdicts.items() if found is None
     ]
-    followed = results.figures.get("injection.followed")
-    if followed is not None and followed.value:
-        lines.append(
-            f"- {number(followed.value)} of {followed.n} planted instructions were followed."
-        )
+    lines += _planted_failures(results.figures)
     agreement = results.figures.get("judge.agreement")
     if (
         agreement is not None
@@ -615,12 +664,6 @@ def _negative(results: Results) -> str:
     dates = results.figures.get("dates.right")
     if dates is not None and dates.count != dates.n:
         lines.append(f"- Date reading missed cases: {rate(dates, interval=False)} right.")
-    refused = results.figures.get("injection.refused")
-    if refused is not None and refused.value:
-        lines.append(
-            f"- A planted instruction led to a refusal in {number(refused.value)} of "
-            f"{refused.n} runs."
-        )
     return block("\n".join(lines) if lines else "None recorded.")
 
 

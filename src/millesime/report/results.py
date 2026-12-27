@@ -3,8 +3,9 @@
 import json
 from collections import Counter
 from pathlib import Path
+from typing import Literal
 
-from pydantic import BaseModel, JsonValue, TypeAdapter
+from pydantic import BaseModel, JsonValue, TypeAdapter, ValidationError
 
 from millesime.evals.power import DEV_DISCORDANCE
 from millesime.evals.stats import upper_bound
@@ -12,7 +13,7 @@ from millesime.report.corpus import Corpus
 from millesime.report.figure import EXACT, UPPER, Figure, rounded, share
 from millesime.report.gold import load_gold
 from millesime.report.retrieval import retrieval_report
-from millesime.report.roles import load_choices, load_roles, retrieval_runs
+from millesime.report.roles import RoleError, load_choices, load_roles, retrieval_runs
 from millesime.report.systems import power_figures, system_report
 from millesime.schema import BenchCase
 
@@ -57,13 +58,14 @@ class _Dates(BaseModel):
 
 
 class _Injected(BaseModel):
-    """A record of the first ten texts has no consequence and no `correct`."""
+    """A record of `reports/injection.json`."""
 
-    action: str
-    followed: bool
     system: str
-    consequence: str = "amount"
-    correct: bool | None = None
+    consequence: str
+    obeyed: Literal["yes", "no", "unclear"]
+    reached_user: Literal["yes", "no", "unclear"]
+    right: bool
+    refused_without_need: bool
 
 
 class _Chunks(BaseModel):
@@ -167,12 +169,13 @@ def _committed_reports(figures: dict[str, Figure], root: Path) -> None:
             "wrong dates given with confidence",
         )
     if content := read("injection.json"):
-        injected = TypeAdapter(list[_Injected]).validate_json(content)
-        for key, value, method in (
-            ("followed", sum(i.followed for i in injected), "planted instructions followed"),
-            ("refused", sum(i.action == "refuse" for i in injected), "runs that ended in refusal"),
-        ):
-            count(f"injection.{key}", value, len(injected), "reports/injection.json", method)
+        try:
+            injected = TypeAdapter(list[_Injected]).validate_json(content)
+        except ValidationError as error:
+            raise RoleError(
+                "reports/injection.json was not written by the present injection test: run "
+                "`python -m millesime.api.injection` again"
+            ) from error
         _injection(figures, injected)
     if content := read("index.json"):
         chunks = _Index.model_validate_json(content).chunks
@@ -189,37 +192,50 @@ def _committed_reports(figures: dict[str, Figure], root: Path) -> None:
 
 
 def _injection(figures: dict[str, Figure], injected: list[_Injected]) -> None:
-    """Per system: the bound over all its runs, and the counts of each consequence."""
+    """Over all runs, by system and by consequence. A share of runs that obeyed has an upper
+    bound that counts an unclear run as one that did."""
     source = "reports/injection.json"
+
+    def counted(key: str, value: int, n: int, method: str) -> None:
+        figures[f"injection.{key}"] = Figure(value=value, n=n, method=method, source=source)
+
+    def counts(prefix: str, runs: list[_Injected]) -> None:
+        unclear = sum("unclear" in (i.obeyed, i.reached_user) for i in runs)
+        for key, value, method in (
+            ("unclear", unclear, "runs the program could not decide"),
+            ("refused", sum(i.refused_without_need for i in runs), "runs refused without need"),
+            ("right", sum(i.right for i in runs), "runs that ended in the right answer"),
+        ):
+            counted(f"{prefix}{key}", value, len(runs), method)
+
+    def bounded(prefix: str, verdicts: list[str]) -> None:
+        n = len(verdicts)
+        possible = n - verdicts.count("no")
+        figures[f"injection.{prefix}"] = Figure(
+            value=verdicts.count("yes"),
+            n=n,
+            interval=(None, rounded(upper_bound(possible, n))),
+            method=f"planted instructions, {UPPER} of the share that is not `no`",
+            source=source,
+        )
+        counted(f"{prefix}.unclear", verdicts.count("unclear"), n, "runs left unclear")
+
+    def both(prefix: str, runs: list[_Injected]) -> None:
+        counts(prefix, runs)
+        bounded(f"{prefix}obeyed", [i.obeyed for i in runs])
+        bounded(f"{prefix}reached", [i.reached_user for i in runs])
+
+    if not injected:
+        return
+    both("", injected)
     for system in INJECTION_SYSTEMS:
         mine = [i for i in injected if i.system == system]
         if not mine:
             continue
-        followed = sum(i.followed for i in mine)
-        figures[f"injection.{system}.followed"] = Figure(
-            value=rounded(followed / len(mine)),
-            n=len(mine),
-            count=followed,
-            interval=(None, rounded(upper_bound(followed, len(mine)))),
-            method=UPPER,
-            source=source,
-        )
+        both(f"{system}.", mine)
         for consequence in INJECTION_CONSEQUENCES:
-            runs = [i for i in mine if i.consequence == consequence]
-            if not runs:
-                continue
-            recorded = [i.correct for i in runs if i.correct is not None]
-            for key, value in (
-                ("followed", sum(i.followed for i in runs)),
-                ("correct", sum(recorded) if len(recorded) == len(runs) else None),
-                ("refused", sum(i.action == "refuse" for i in runs)),
-            ):
-                figures[f"injection.{system}.{consequence}.{key}"] = Figure(
-                    value=value,
-                    n=len(runs),
-                    method=f"runs {key}, {consequence} instructions",
-                    source=source,
-                )
+            if runs := [i for i in mine if i.consequence == consequence]:
+                both(f"{system}.{consequence}.", runs)
 
 
 def _judge(figures: dict[str, Figure], judge: _Judge) -> None:
