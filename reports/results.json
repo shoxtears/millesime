@@ -165,6 +165,15 @@
    "source": "data/splits/manifest.json",
    "value": 14.0
   },
+  "size.dev.comparison.reached": {
+   "count": null,
+   "interval": null,
+   "method": "cases in the split",
+   "n": 14,
+   "runs": [],
+   "source": "data/bench/dev.jsonl",
+   "value": 14.0
+  },
   "size.dev.dateless.planned": {
    "count": null,
    "interval": null,
@@ -172,6 +181,15 @@
    "n": 15,
    "runs": [],
    "source": "data/splits/manifest.json",
+   "value": 15.0
+  },
+  "size.dev.dateless.reached": {
+   "count": null,
+   "interval": null,
+   "method": "cases in the split",
+   "n": 15,
+   "runs": [],
+   "source": "data/bench/dev.jsonl",
    "value": 15.0
   },
   "size.dev.explicit_twin.planned": {
@@ -183,6 +201,15 @@
    "source": "data/splits/manifest.json",
    "value": 24.0
   },
+  "size.dev.explicit_twin.reached": {
+   "count": null,
+   "interval": null,
+   "method": "cases in the split",
+   "n": 24,
+   "runs": [],
+   "source": "data/bench/dev.jsonl",
+   "value": 24.0
+  },
   "size.dev.implicit_date.planned": {
    "count": null,
    "interval": null,
@@ -190,6 +217,15 @@
    "n": 22,
    "runs": [],
    "source": "data/splits/manifest.json",
+   "value": 22.0
+  },
+  "size.dev.implicit_date.reached": {
+   "count": null,
+   "interval": null,
+   "method": "cases in the split",
+   "n": 22,
+   "runs": [],
+   "source": "data/bench/dev.jsonl",
    "value": 22.0
   },
   "size.dev.outside_corpus.planned": {
@@ -201,6 +237,15 @@
    "source": "data/splits/manifest.json",
    "value": 8.0
   },
+  "size.dev.outside_corpus.reached": {
+   "count": null,
+   "interval": null,
+   "method": "cases in the split",
+   "n": 8,
+   "runs": [],
+   "source": "data/bench/dev.jsonl",
+   "value": 8.0
+  },
   "size.dev.refusal.planned": {
    "count": null,
    "interval": null,
@@ -208,6 +253,15 @@
    "n": 17,
    "runs": [],
    "source": "data/splits/manifest.json",
+   "value": 17.0
+  },
+  "size.dev.refusal.reached": {
+   "count": null,
+   "interval": null,
+   "method": "cases in the split",
+   "n": 17,
+   "runs": [],
+   "source": "data/bench/dev.jsonl",
    "value": 17.0
   },
   "size.test.comparison.planned": {

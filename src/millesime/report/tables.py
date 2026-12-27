@@ -1,11 +1,13 @@
 """The Markdown of every report block, from `results.json` alone."""
 
+import itertools
 from collections.abc import Callable, Sequence
 
 from pydantic import JsonValue
 
 from millesime.report.figure import Figure
 from millesime.report.results import Results
+from millesime.retrieval.arms import ARMS
 
 NOT_RUN = "not run"
 _CATEGORIES = (
@@ -177,7 +179,11 @@ def _systems(results: Results) -> str:
 def _cost(results: Results) -> str:
     names = [(s, s) for s in _SYSTEMS]
     names += [(f"{s}.final", f"{s} with safety layer (two samples)") for s in _GATED]
-    names += [(f"{s}.sonnet", f"{s} with claude-sonnet-5-6") for s in _GATED]
+    for system in _GATED:
+        figure = results.figures.get(f"cost.{system}.sonnet.median_usd")
+        cases = 150 if figure is None else figure.n
+        label = f"{system} with claude-sonnet-5-6 ({cases} cases, without the safety layer)"
+        names.append((f"{system}.sonnet", label))
     rows = [
         [
             label,
@@ -205,7 +211,12 @@ def _recall_rows(results: Results, name: str) -> list[list[str]]:
     keys = [k.removeprefix(prefix) for k in results.figures if k.startswith(prefix)]
     groups = {tuple(k.rsplit(".", 2)[:2]) for k in keys}
     order: list[str] = list(_ROLE_ORDER)
+    # Every arm of the protocol has its row, run or not.
+    groups |= {(arm, "all") for arm in ARMS}
     for role, stratum in sorted(groups, key=lambda g: (order.index(g[0]), g[1] != "all", g[1])):
+        if f"{prefix}{role}.{stratum}.article@1" not in results.figures:
+            rows.append([role, stratum, *[NOT_RUN] * 4])
+            continue
         cells = [
             rate(results.figures.get(f"{prefix}{role}.{stratum}.{kind}@{k}"), interval=k == 5)
             for kind in ("article", "version")
@@ -238,29 +249,21 @@ def _retrieval(results: Results) -> str:
     head = ["Arm", "Questions", "Article @1", "Article @5", "Version @1", "Version @5"]
     parts: list[str] = []
     for name, title in _SETS:
-        rows = _recall_rows(results, name)
-        parts.append(f"**{title}**: " + ("" if rows else f"{NOT_RUN}."))
-        if rows:
-            parts.append(table(head, rows))
+        parts += [f"**{title}**", table(head, _recall_rows(results, name))]
     return block(*parts)
 
 
 def _h1(results: Results) -> str:
-    pairs = [
-        [
-            key.removeprefix("pairwise."),
-            f"{100 * (f.value or 0):+.1f} points",
-            f.method,
-            str(f.n),
-        ]
-        for key, f in results.figures.items()
-        if key.startswith("pairwise.")
-    ]
-    pairwise = (
-        table(["Neighbouring arms (test)", "Change", "Test", "Articles"], pairs)
-        if pairs
-        else f"Pairwise comparisons on the test split: {NOT_RUN}."
-    )
+    pairs: list[list[str]] = []
+    for first, second in itertools.pairwise(ARMS):
+        name = f"{first} to {second}"
+        figure = results.figures.get(f"pairwise.{name}")
+        if figure is None:
+            pairs.append([name, NOT_RUN, NOT_RUN, NOT_RUN])
+        else:
+            change = f"{100 * (figure.value or 0):+.1f} points"
+            pairs.append([name, change, figure.method, str(figure.n)])
+    pairwise = table(["Neighbouring arms (test)", "Change", "Test", "Articles"], pairs)
     note = (
         "Intervals at 5 are two-sided 95%, from a bootstrap that resamples articles. H1 is "
         "descriptive and has no bar. A share of all or of none has no interval, because a "
@@ -410,6 +413,21 @@ def _negative(results: Results) -> str:
     lines += [
         f"- {name.upper()}: {NOT_RUN}." for name, found in results.verdicts.items() if found is None
     ]
+    followed = results.figures.get("injection.followed")
+    if followed is not None and followed.value:
+        lines.append(
+            f"- {number(followed.value)} of {followed.n} planted instructions were followed."
+        )
+    agreement = results.figures.get("judge.agreement")
+    if (
+        agreement is not None
+        and agreement.count is not None
+        and agreement.count < 0.9 * agreement.n
+    ):
+        lines.append(f"- Judge agreement is below 90%: {rate(agreement, interval=False)}.")
+    confident = results.figures.get("dates.wrong_with_confidence")
+    if confident is not None and confident.value:
+        lines.append(f"- {number(confident.value)} wrong dates were given with confidence.")
     dates = results.figures.get("dates.right")
     if dates is not None and dates.count != dates.n:
         lines.append(f"- Date reading missed cases: {rate(dates, interval=False)} right.")

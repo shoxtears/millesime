@@ -1,18 +1,21 @@
 """H2, H4, H5 and the strata, from the listed system runs."""
 
+import json
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
-from pydantic import JsonValue
+from pydantic import BaseModel, JsonValue
 
-from millesime.abstain.gate import load_gate
+from millesime.abstain.gate import Gate, load_gate, stamp
 from millesime.abstain.stored import apply_gate
 from millesime.evals.aggregate import Rate, aggregate
 from millesime.evals.cases import CaseScore
 from millesime.evals.decisions import agent_worth_its_cost, safe_to_show
 from millesime.evals.fiscalqa import FiscalResponse, load_nuggets, score_fiscalqa
+from millesime.evals.subset import first_cases
+from millesime.index.spec import SPECS
 from millesime.report.corpus import Corpus
 from millesime.report.figure import UPPER, Figure, rounded, seed, share
 from millesime.report.gold import Gold, load_gold
@@ -20,15 +23,20 @@ from millesime.report.roles import (
     SYSTEM_ROLES,
     BenchItem,
     FiscalItem,
+    GateEntry,
     RoleError,
     Roles,
+    committed,
+    permitted,
     read_items,
     read_manifest,
+    run_directory,
     system_directories,
 )
 from millesime.schema import BenchCase
 
 SONNET = "claude-sonnet-5-6"
+SONNET_CASES = 150
 _GATED = ("single_pass", "agent")
 _METRICS = (
     ("grounded", "grounded_accuracy"),
@@ -77,19 +85,24 @@ def system_report(
         _measure(report, f"system.test.{system}", _scores(run.samples[0]), gold, run.ids[:1])
         _strata(report, system, _scores(run.samples[0]), gold, run.ids[:1])
         _spend(report, system, run.samples[:1], run.ids[:1])
-    _h2(report, test, protocol_commit)
+    _h2(report, root, test, protocol_commit)
     _safety(report, root, roles, test, gold, corpus)
     for system, run_ids in roles.sonnet.items():
         _known(system)
-        directories = system_directories(root, run_ids, system=system, split="test", model=SONNET)
-        samples = [read_items(d, BenchItem) for d in directories]
-        _spend(report, f"{system}.sonnet", samples, tuple(run_ids))
-        scores = _scores(samples[0])
-        cases = {c.case_id for c in gold.cases}
-        if not {s.case_id for s in scores} <= cases:
-            raise RoleError(f"{run_ids[0]} holds cases that are not in the test split")
-        kept = Gold([c for c in gold.cases if c.case_id in {s.case_id for s in scores}], "")
-        _measure(report, f"system.sonnet.{system}", scores, kept, tuple(run_ids[:1]))
+        directories = system_directories(
+            root, run_ids, system=system, split="test", model=SONNET, first_cases=SONNET_CASES
+        )
+        _gold(root, [_Run(directories, [])])
+        # One sample, without the safety layer: cost and accuracy are of the same answers.
+        items = read_items(directories[0], BenchItem)
+        first = set(first_cases(gold.cases, SONNET_CASES))
+        if sorted(item.case_id for item in items) != sorted(first):
+            raise RoleError(
+                f"{run_ids[0]} does not hold exactly the first {len(first)} cases of the test split"
+            )
+        kept = Gold([c for c in gold.cases if c.case_id in first], gold.sha256)
+        _spend(report, f"{system}.sonnet", [items], tuple(run_ids[:1]))
+        _measure(report, f"system.sonnet.{system}", _scores(items), kept, tuple(run_ids[:1]))
     return report
 
 
@@ -183,9 +196,21 @@ def _spend(
     )
 
 
-def _h2(report: Systems, test: dict[str, _Run], commit: str) -> None:
+def _h2(report: Systems, root: Path, test: dict[str, _Run], commit: str) -> None:
     if "agent" not in test or "single_pass" not in test:
         return
+    # The gate and the call budget belong to the system.
+    apart = {"system", "cost_limit_usd", "sample", "gate", "max_calls"}
+    sides = {
+        json.dumps(permitted(root, run_id).model_dump(exclude=apart), sort_keys=True)
+        for system in ("agent", "single_pass")
+        for run_id in test[system].ids
+    }
+    if len(sides) != 1:
+        raise RoleError(
+            "the two sides of H2 differ in more than the system and its cost limit: "
+            + " and ".join(sorted(sides))
+        )
     agent = {item.case_id: item for item in test["agent"].samples[0]}
     single = {item.case_id: item for item in test["single_pass"].samples[0]}
     if set(agent) != set(single):
@@ -224,8 +249,7 @@ def _safety(
         if run is None or path is None or len(run.directories) != 2:
             continue
         gate = load_gate(root / path)
-        if gate.system != system:
-            raise RoleError(f"{path} is the gate of {gate.system}, not of {system}")
+        _check_gate(root, path, gate, system, run)
         applied = apply_gate(gate, run.directories[0], run.directories[1], store=corpus)
         _measure(report, f"safety.{system}", applied.cases, gold, run.ids)
         _spend(report, f"{system}.final", run.samples, run.ids)
@@ -245,6 +269,69 @@ def _safety(
                 "answerable": coverage.n,
                 "runs": list(run.ids),
             }
+
+
+class _Calibration(BaseModel):
+    """What `reports/risk_coverage_<system>.json` says the threshold was chosen on."""
+
+    gate_version: str
+    runs: tuple[str, ...]
+
+
+class _Settings(BaseModel):
+    """What `config.json` of a system run records of its configuration."""
+
+    system: str
+    model: str
+    retriever: str
+    embedder: str
+    passages: int
+    cost_limit: float
+    depth: int
+    max_calls: int
+
+
+def _check_gate(root: Path, path: str, gate: Gate, system: str, test: _Run) -> None:
+    """The gate is the listed one and was calibrated on what the test runs ran."""
+    if gate.system != system:
+        raise RoleError(f"{path} is the gate of {gate.system}, not of {system}")
+    listed = [GateEntry.model_validate(e) for e in committed(root, "gates")]
+    if stamp(gate).version != gate.version or [e for e in listed if e.system == system] != [
+        GateEntry(system=system, version=gate.version)
+    ]:
+        raise RoleError(f"{path} is not the one gate listed for {system} in data/confirmatory.json")
+    record = root / Path(path).with_name(f"risk_coverage_{system}.json")
+    calibration = _Calibration.model_validate_json(record.read_bytes())
+    if calibration.gate_version != gate.version or not calibration.runs:
+        raise RoleError(
+            f"{record.name} does not say what the gate {gate.version} was calibrated on"
+        )
+    c = permitted(root, test.ids[0])
+    if {permitted(root, run_id).gate for run_id in test.ids} != {gate.version}:
+        raise RoleError(f"the test runs of {system} were not listed with the gate {gate.version}")
+    for run_id in calibration.runs:
+        directory = run_directory(root, run_id)
+        manifest = read_manifest(directory)
+        ran = _Settings.model_validate_json((directory / "config.json").read_bytes())
+        same = (
+            (manifest.split, manifest.prompts_hash) == ("calibration", c.prompts_hash)
+            and (ran.system, ran.model) == (c.system, c.model)
+            and c.retriever in (None, ran.retriever)
+            and (c.embedder is None or _same_embedder(ran.embedder, c.embedder))
+            and c.depth in (None, ran.depth)
+            and c.max_calls in (None, ran.max_calls)
+            and c.passages in (None, ran.passages)
+            and c.cost_limit_usd in (None, ran.cost_limit)
+        )
+        if not same:
+            raise RoleError(f"the gate of {system} was calibrated on {run_id}, set up otherwise")
+
+
+def _same_embedder(name: str, key: str) -> bool:
+    """`config.json` records the name or folder only; a folder is compared by its name."""
+    if spec := SPECS.get(name):
+        return spec.key == key
+    return Path(name).name == key.rsplit("@", 1)[0]
 
 
 def _fiscal(report: Systems, system: str, directories: Sequence[Path], data_dir: Path) -> None:

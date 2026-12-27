@@ -11,9 +11,11 @@ from millesime.report.gold import Gold, load_gold
 from millesime.report.roles import (
     BenchItem,
     RetrievalItem,
+    RoleError,
     load_roles,
     read_items,
     read_manifest,
+    retrieval_runs,
 )
 from millesime.retrieval.evaluate import REPORT_PATH, Query, recall_table
 from millesime.schema import BenchCase
@@ -33,6 +35,10 @@ def rescore(root: Path, *, corpus: Corpus) -> Rescored:
     listed = {run for of in roles.systems.values() for ids in of.values() for run in ids}
     listed |= {run for ids in roles.sonnet.values() for run in ids}
     summaries = _retrieval_summaries(root)
+    try:
+        retrieval_runs(root, roles)
+    except RoleError as error:
+        result.problems.append(str(error))
     golds: dict[str, Gold | None] = {}
     for path in sorted(root.glob("runs/*/manifest.json")):
         directory = path.parent

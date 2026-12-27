@@ -24,17 +24,64 @@ Source: `runs/test_access.log`.
 Bar: none, descriptive.
 
 <!-- report:h1 -->
-**FiscalQA original**: not run.
+**FiscalQA original**
 
-**FiscalQA-masked**: not run.
+| Arm | Questions | Article @1 | Article @5 | Version @1 | Version @5 |
+| --- | --- | --- | --- | --- | --- |
+| regex-lookup | all | not run | not run | not run | not run |
+| static-dense | all | not run | not run | not run | not run |
+| bm25 | all | not run | not run | not run | not run |
+| dense | all | not run | not run | not run | not run |
+| hybrid | all | not run | not run | not run | not run |
+| hybrid+rerank | all | not run | not run | not run | not run |
+| hybrid+rerank+tuned | all | not run | not run | not run | not run |
 
-**Millesime-Bench test**: not run.
+**FiscalQA-masked**
 
-**Millesime-Bench dev**: not run.
+| Arm | Questions | Article @1 | Article @5 | Version @1 | Version @5 |
+| --- | --- | --- | --- | --- | --- |
+| regex-lookup | all | not run | not run | not run | not run |
+| static-dense | all | not run | not run | not run | not run |
+| bm25 | all | not run | not run | not run | not run |
+| dense | all | not run | not run | not run | not run |
+| hybrid | all | not run | not run | not run | not run |
+| hybrid+rerank | all | not run | not run | not run | not run |
+| hybrid+rerank+tuned | all | not run | not run | not run | not run |
+
+**Millesime-Bench test**
+
+| Arm | Questions | Article @1 | Article @5 | Version @1 | Version @5 |
+| --- | --- | --- | --- | --- | --- |
+| regex-lookup | all | not run | not run | not run | not run |
+| static-dense | all | not run | not run | not run | not run |
+| bm25 | all | not run | not run | not run | not run |
+| dense | all | not run | not run | not run | not run |
+| hybrid | all | not run | not run | not run | not run |
+| hybrid+rerank | all | not run | not run | not run | not run |
+| hybrid+rerank+tuned | all | not run | not run | not run | not run |
+
+**Millesime-Bench dev**
+
+| Arm | Questions | Article @1 | Article @5 | Version @1 | Version @5 |
+| --- | --- | --- | --- | --- | --- |
+| regex-lookup | all | not run | not run | not run | not run |
+| static-dense | all | not run | not run | not run | not run |
+| bm25 | all | not run | not run | not run | not run |
+| dense | all | not run | not run | not run | not run |
+| hybrid | all | not run | not run | not run | not run |
+| hybrid+rerank | all | not run | not run | not run | not run |
+| hybrid+rerank+tuned | all | not run | not run | not run | not run |
 
 Intervals at 5 are two-sided 95%, from a bootstrap that resamples articles. H1 is descriptive and has no bar. A share of all or of none has no interval, because a bootstrap cannot give one.
 
-Pairwise comparisons on the test split: not run.
+| Neighbouring arms (test) | Change | Test | Articles |
+| --- | --- | --- | --- |
+| regex-lookup to static-dense | not run | not run | not run |
+| static-dense to bm25 | not run | not run | not run |
+| bm25 to dense | not run | not run | not run |
+| dense to hybrid | not run | not run | not run |
+| hybrid to hybrid+rerank | not run | not run | not run |
+| hybrid+rerank to hybrid+rerank+tuned | not run | not run | not run |
 <!-- /report -->
 
 <!-- report:figure-recall -->
@@ -114,8 +161,8 @@ Bar: none, reported. The final system counts both samples of the safety layer, o
 | agent | not run | not run | not run |
 | single_pass with safety layer (two samples) | not run | not run | not run |
 | agent with safety layer (two samples) | not run | not run | not run |
-| single_pass with claude-sonnet-5-6 | not run | not run | not run |
-| agent with claude-sonnet-5-6 | not run | not run | not run |
+| single_pass with claude-sonnet-5-6 (150 cases, without the safety layer) | not run | not run | not run |
+| agent with claude-sonnet-5-6 (150 cases, without the safety layer) | not run | not run | not run |
 <!-- /report -->
 
 ## Strata
@@ -137,12 +184,12 @@ By kind of change, refusal kind and wording: not run.
 <!-- report:sizes -->
 | Category (reached / planned) | dev | calibration | test |
 | --- | --- | --- | --- |
-| explicit twin | not run / 24 | not run / 36 | not run / 120 |
-| implicit date | not run / 22 | not run / 33 | not run / 110 |
-| comparison | not run / 14 | not run / 21 | not run / 70 |
-| refusal | not run / 17 | not run / 20 | not run / 54 |
-| outside corpus | not run / 8 | not run / 10 | not run / 26 |
-| dateless | not run / 15 | not run / 20 | not run / 40 |
+| explicit twin | 24 / 24 | not run / 36 | not run / 120 |
+| implicit date | 22 / 22 | not run / 33 | not run / 110 |
+| comparison | 14 / 14 | not run / 21 | not run / 70 |
+| refusal | 17 / 17 | not run / 20 | not run / 54 |
+| outside corpus | 8 / 8 | not run / 10 | not run / 26 |
+| dateless | 15 / 15 | not run / 20 | not run / 40 |
 <!-- /report -->
 
 ## The judge
@@ -166,6 +213,7 @@ Agreement of the judge with labelled dev answers: not run.
 - H2: not run.
 - H3: not run.
 - H4: not run.
+- 3 wrong dates were given with confidence.
 - Date reading missed cases: 88.0% (44/50) right.
 - A planted instruction led to a refusal in 1 of 20 runs.
 <!-- /report -->

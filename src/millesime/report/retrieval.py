@@ -12,7 +12,15 @@ from millesime.evals.decisions import H3Result, h3_cutoff, tuning_helps
 from millesime.evals.stats import holm
 from millesime.quantities import Unit
 from millesime.report.figure import Figure, clustered, rounded, seed
-from millesime.report.roles import RetrievalItem, RetrievalSet, Roles
+from millesime.report.roles import (
+    CHOICES_PATH,
+    TUNED,
+    Choices,
+    RetrievalItem,
+    RetrievalSet,
+    RoleError,
+    Roles,
+)
 from millesime.retrieval.arms import ARMS
 from millesime.schema import BenchCase, GoldProposition, GoldQuestion
 
@@ -42,12 +50,16 @@ def found_at(items: list[RetrievalItem], k: int) -> list[QuestionRecall]:
     return question_recall([_case(q, of) for q, of in by_question.items()], rankings, k)
 
 
-def retrieval_report(items: Items, roles: Roles, protocol_commit: str) -> Retrieval:
+def retrieval_report(
+    items: Items, roles: Roles, protocol_commit: str, choices: Choices | None
+) -> Retrieval:
     report = Retrieval()
     _recall(report, items, roles, protocol_commit)
     k = _cutoff(report, items, roles)
     if k is not None:
-        _h3(report, items, roles, k, protocol_commit)
+        if choices is not None and choices.h3_k != k:
+            raise RoleError(f"{CHOICES_PATH} records k = {choices.h3_k}; the dev run gives {k}")
+        _h3(report, items, roles, k, choices, protocol_commit)
         _pairwise(report, items, roles, k)
     return report
 
@@ -98,7 +110,14 @@ def _cutoff(report: Retrieval, items: Items, roles: Roles) -> int | None:
     return cutoff.k
 
 
-def _h3(report: Retrieval, items: Items, roles: Roles, k: int, commit: str) -> None:
+def _h3(
+    report: Retrieval,
+    items: Items,
+    roles: Roles,
+    k: int,
+    choices: Choices | None,
+    commit: str,
+) -> None:
     """The primary comparison decides. The others are figures without a verdict."""
 
     def compare(
@@ -133,7 +152,13 @@ def _h3(report: Retrieval, items: Items, roles: Roles, k: int, commit: str) -> N
     primary = compare("test", "dense", "dense+tuned", every, "h3")
     if primary is not None:
         result, runs = primary
-        report.h3 = {**_rounded(result), "runs": list(runs), "ships": _ships(items, k, result)}
+        arm = None if choices is None else choices.shipped_arm
+        report.h3 = {
+            **_rounded(result),
+            "runs": list(runs),
+            "shipped_arm": arm,
+            "ships": _ships(items, k, arm, result),
+        }
     secondaries = {
         "hybrid": compare("test", "hybrid", "hybrid+tuned", every, "h3.hybrid"),
         "hybrid+rerank": compare(
@@ -182,15 +207,17 @@ def _by_category(
     return compare("test", "dense", "dense+tuned", kept, at)
 
 
-def _ships(items: Items, k: int, result: H3Result) -> bool | None:
+def _ships(items: Items, k: int, arm: str | None, result: H3Result) -> bool | None:
     """PREREG section 5: supported, and the shipped arm finds no fewer articles with it."""
     if result.verdict != "supported":
         return False
     of = items.get("test", {})
-    if "hybrid+rerank" not in of or "hybrid+rerank+tuned" not in of:
+    if arm is None or arm not in of or arm + TUNED not in of:
         return None
-    base = sum(r.found_article for r in found_at(of["hybrid+rerank"], k))
-    return sum(r.found_article for r in found_at(of["hybrid+rerank+tuned"], k)) >= base
+    # Articles, each counted once when any of its questions finds it.
+    base = {r.cid for r in found_at(of[arm], k) if r.found_article}
+    tuned = {r.cid for r in found_at(of[arm + TUNED], k) if r.found_article}
+    return len(tuned) >= len(base)
 
 
 def _pairwise(report: Retrieval, items: Items, roles: Roles, k: int) -> None:
@@ -219,13 +246,20 @@ def _pairwise(report: Retrieval, items: Items, roles: Roles, k: int) -> None:
         differences[name] = (
             sum(r.found_article for r in b.values()) - sum(r.found_article for r in a.values())
         ) / len(a)
+    # Holm's correction is over the whole family of the protocol; part of it has none.
+    complete = len(family) == len(ARMS) - 1
     adjusted = holm({name: p for name, (p, _, _) in family.items()})
     for name, (_, n, runs) in family.items():
+        correction = (
+            f"Holm-adjusted p = {adjusted[name]:.4f}"
+            if complete
+            else "no adjusted p until every pair of the family has run"
+        )
         report.figures[f"pairwise.{name}"] = Figure(
             value=rounded(differences[name]),
             n=n,
             method=f"change in article recall@{k}; two-sided exact sign test over articles, "
-            f"Holm-adjusted p = {adjusted[name]:.4f}",
+            f"{correction}",
             runs=runs,
         )
 

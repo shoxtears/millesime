@@ -10,7 +10,7 @@ from millesime.report.corpus import Corpus
 from millesime.report.figure import Figure, share
 from millesime.report.gold import load_gold
 from millesime.report.retrieval import retrieval_report
-from millesime.report.roles import load_roles, retrieval_runs
+from millesime.report.roles import load_choices, load_roles, retrieval_runs
 from millesime.report.systems import system_report
 from millesime.schema import BenchCase
 
@@ -83,7 +83,8 @@ class _Access(BaseModel):
 def build_results(root: Path, *, corpus: Corpus, data_dir: Path) -> Results:
     splits = _Splits.model_validate_json((root / MANIFEST_PATH).read_bytes())
     roles = load_roles(root)
-    retrieval = retrieval_report(retrieval_runs(root, roles), roles, splits.protocol_commit)
+    items = retrieval_runs(root, roles)
+    retrieval = retrieval_report(items, roles, splits.protocol_commit, load_choices(root))
     systems = system_report(root, roles, corpus, splits.protocol_commit, data_dir)
     figures = {**retrieval.figures, **systems.figures}
     _committed_reports(figures, root)

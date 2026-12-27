@@ -3,16 +3,22 @@ import json
 import pytest
 from agent_fakes import Articles
 from report_fakes import (
+    BASE,
+    TUNED,
     bench_run,
     calibrate,
+    choices,
+    commit,
     gate,
     project,
     retrieval_run,
     roles,
 )
 
+from millesime.abstain.gate import load_gate, save_gate, stamp
 from millesime.report.blocks import fill, hand_typed
 from millesime.report.build import build, check, eval_gate
+from millesime.report.gate_list import list_gate
 from millesime.report.gold import extract_test_gold
 from millesime.report.roles import RoleError
 
@@ -26,6 +32,7 @@ def root(tmp_path, monkeypatch):
 
 
 def make(root):
+    commit(root)
     build(root, corpus=Articles(), data_dir=root / "data/raw")
     return json.loads((root / "reports/results.json").read_text())
 
@@ -40,26 +47,32 @@ def gate_problems(root):
 
 def full(root):
     """Every confirmatory role: the agent right everywhere, the single pass on one case."""
-    systems = {
-        split: {
+    sides = (("single_pass", 1), ("agent", 6))
+
+    def runs(split):
+        return {
             system: [
                 bench_run(root, system, split, right=right, sample=sample) for sample in (0, 1)
             ]
-            for system, right in (("single_pass", 1), ("agent", 6))
+            for system, right in sides
         }
-        for split in ("dev", "calibration", "test")
-    }
+
+    systems = {split: runs(split) for split in ("dev", "calibration")}
+    gates = {system: gate(root, system) for system, _ in sides}
+    for system in gates:
+        calibrate(root, system, systems["dev"][system], systems["calibration"][system])
+        # run_fit wrote its own gate over the one above; it is the one that counts.
+        list_gate(system, root=root)
+    # The gates are listed before the test runs, which name them.
+    systems["test"] = runs("test")
     sets = {
         "dev": {"dense": retrieval_run(root, "dev", "dense", 3)},
         "test": {
             "dense": retrieval_run(root, "test", "dense", 1),
-            "dense+tuned": retrieval_run(root, "test", "dense", 6, model="tuned"),
+            "dense+tuned": retrieval_run(root, "test", "dense", 6, model=TUNED),
         },
     }
-    gates = {system: gate(root, system) for system in ("single_pass", "agent")}
-    for system in gates:
-        calibrate(root, system, systems["dev"][system], systems["calibration"][system])
-        # run_fit wrote its own gate over the one above; it is the one that counts.
+    choices(root)
     roles(root, retrieval=sets, systems=systems, gates=gates)
     extract_test_gold("report after the confirmatory run", root=root)
     return systems, sets
@@ -71,7 +84,7 @@ def test_without_listed_runs_every_role_is_not_run_and_nothing_has_a_verdict(roo
     assert results["verdicts"] == {"h2": None, "h3": None, "h4": None}
     readme = (root / "README.md").read_text()
     assert "H2 (agent worth its cost): not run." in readme
-    assert "**FiscalQA original**: not run." in readme
+    assert "| bm25 | all | not run |" in readme
     assert differences(root) == []
 
 
@@ -196,3 +209,247 @@ def test_the_scan_ignores_blocks_names_and_allowed_entries():
 def test_a_broken_or_unknown_marker_is_an_error(text):
     with pytest.raises(ValueError, match="report"):
         fill(text, {"x": "1"})
+
+
+def test_a_tuned_embedder_of_another_base_gives_no_h3(root):
+    full(root)
+    choices(root, tuned_from="qwen@9")
+
+    with pytest.raises(RoleError, match="embedder"):
+        make(root)
+
+
+def test_two_base_embedders_over_the_roles_are_refused(root):
+    choices(root)
+    sets = {
+        "dev": {"dense": retrieval_run(root, "dev", "dense", 3)},
+        "test": {"hybrid": retrieval_run(root, "test", "hybrid", 3, model="qwen@9")},
+    }
+    roles(root, retrieval=sets)
+
+    with pytest.raises(RoleError, match="embedder"):
+        make(root)
+
+
+def test_h2_refuses_sides_that_differ_in_more_than_the_system(root):
+    other = ("--retriever", "bm25")
+    systems = {
+        "agent": [bench_run(root, "agent", "test", right=6)],
+        "single_pass": [bench_run(root, "single_pass", "test", right=1, extra=other)],
+    }
+    roles(root, systems={"test": systems})
+    extract_test_gold("report", root=root)
+
+    with pytest.raises(RoleError, match="differ"):
+        make(root)
+
+
+def test_h2_refuses_another_model_than_the_protocol_names(root):
+    other = ("--model", "claude-sonnet-5-6")
+    systems = {
+        system: [bench_run(root, system, "test", right=3, extra=other)]
+        for system in ("agent", "single_pass")
+    }
+    roles(root, systems={"test": systems})
+    extract_test_gold("report", root=root)
+
+    with pytest.raises(RoleError, match="claude-haiku-5-5"):
+        make(root)
+
+
+@pytest.mark.parametrize("split", ["test", "fiscalqa_masked"])
+def test_a_closed_retrieval_run_needs_a_listed_configuration(root, split):
+    run = retrieval_run(root, split, "bm25", 3, permit=False)
+    roles(root, retrieval={split: {"bm25": run}})
+
+    with pytest.raises(RoleError, match="configuration"):
+        make(root)
+
+
+def test_a_listing_that_is_not_committed_permits_nothing(root):
+    roles(root, retrieval={"test": {"bm25": retrieval_run(root, "test", "bm25", 3)}})
+    make(root)
+    run = retrieval_run(root, "test", "regex-lookup", 3)
+    roles(root, retrieval={"test": {"regex-lookup": run}})
+
+    with pytest.raises(RoleError, match="committed"):
+        differences(root)
+
+
+@pytest.mark.parametrize("split", ["dev", "test", "fiscalqa_original"])
+def test_a_retrieval_run_on_other_data_is_refused(root, split):
+    run = retrieval_run(root, split, "bm25", 3)
+    roles(root, retrieval={split: {"bm25": run}})
+    make(root)
+    if split == "fiscalqa_original":
+        manifest = root / "data/splits/manifest.json"
+        content = json.loads(manifest.read_text())
+        content["dataset_sha256"]["data/benchmark/questions.json"] = "0" * 64
+        manifest.write_text(json.dumps(content))
+    else:
+        path = root / f"data/bench/{split}.jsonl"
+        path.write_text(path.read_text() + "\n")
+
+    with pytest.raises(RoleError, match="changed"):
+        differences(root)
+
+
+def test_a_run_from_a_dirty_tree_is_refused(root):
+    run = retrieval_run(root, "dev", "bm25", 3)
+    manifest = root / "runs" / run / "manifest.json"
+    manifest.write_text(manifest.read_text().replace('"git_dirty": false', '"git_dirty": true'))
+    roles(root, retrieval={"dev": {"bm25": run}})
+
+    with pytest.raises(RoleError, match="uncommitted"):
+        make(root)
+
+
+def test_every_arm_is_printed_and_no_p_is_adjusted_in_part_of_the_family(root):
+    sets = {
+        "dev": {"dense": retrieval_run(root, "dev", "dense", 3)},
+        "test": {
+            "bm25": retrieval_run(root, "test", "bm25", 1),
+            "dense": retrieval_run(root, "test", "dense", 6),
+        },
+    }
+    roles(root, retrieval=sets)
+
+    make(root)
+
+    report = (root / "README.md").read_text()
+    assert "| hybrid+rerank+tuned | all | not run |" in report
+    assert "| bm25 to dense | +83.3 points |" in report
+    assert "| dense to hybrid | not run |" in report
+    assert "Holm-adjusted p =" not in report
+
+
+def test_the_whole_family_gets_adjusted_p_values(root):
+    arms = (
+        "regex-lookup",
+        "static-dense",
+        "bm25",
+        "dense",
+        "hybrid",
+        "hybrid+rerank",
+        "hybrid+rerank+tuned",
+    )
+    test = {
+        arm: retrieval_run(root, "test", arm, 3, model=TUNED if "tuned" in arm else BASE)
+        for arm in arms
+    }
+    choices(root)
+    roles(root, retrieval={"dev": {"dense": retrieval_run(root, "dev", "dense", 3)}, "test": test})
+
+    results = make(root)
+
+    methods = [f["method"] for k, f in results["figures"].items() if k.startswith("pairwise.")]
+    assert len(methods) == 6
+    assert all("Holm-adjusted p =" in method for method in methods)
+
+
+def test_shipping_counts_articles_on_the_recorded_arm(root):
+    # Two questions an article: the tuned side finds more questions and fewer whole articles.
+    sets = {
+        "dev": {"dense": retrieval_run(root, "dev", "dense", 3)},
+        "test": {
+            "dense": retrieval_run(root, "test", "dense", 2, per_article=2),
+            "dense+tuned": retrieval_run(root, "test", "dense", 12, model=TUNED, per_article=2),
+            # Base: 6 questions of 6 articles. Tuned: 8 questions of 4 articles.
+            "hybrid": retrieval_run(root, "test", "hybrid", {0, 2, 4, 6, 8, 10}, per_article=2),
+            "hybrid+tuned": retrieval_run(
+                root, "test", "hybrid", set(range(8)), model=TUNED, per_article=2
+            ),
+        },
+    }
+    choices(root, shipped_arm="hybrid")
+    roles(root, retrieval=sets)
+
+    h3 = make(root)["verdicts"]["h3"]
+
+    assert (h3["verdict"], h3["shipped_arm"], h3["ships"]) == ("supported", "hybrid", False)
+
+
+def test_the_sonnet_row_is_one_sample_on_the_first_cases(root, monkeypatch):
+    monkeypatch.setattr("millesime.report.systems.SONNET_CASES", 4)
+    full(root)
+    listed = json.loads((root / "reports/confirmatory.json").read_text())
+    large = ("--model", "claude-sonnet-5-6", "--cost-limit", "0.5", "--first-cases", "4")
+    run = bench_run(root, "agent", "test", right=4, count=4, extra=large)
+    roles(root, **listed, sonnet={"agent": [run]})
+
+    results = make(root)
+
+    figures = results["figures"]
+    assert figures["cost.agent.sonnet.median_usd"]["n"] == 4
+    assert figures["system.sonnet.agent.grounded"]["n"] == 4
+    assert (
+        "agent with claude-sonnet-5-6 (4 cases, without the safety layer)"
+        in (root / "README.md").read_text()
+    )
+
+
+def test_a_sonnet_run_on_other_cases_is_refused(root, monkeypatch):
+    monkeypatch.setattr("millesime.report.systems.SONNET_CASES", 4)
+    full(root)
+    listed = json.loads((root / "reports/confirmatory.json").read_text())
+    large = ("--model", "claude-sonnet-5-6", "--cost-limit", "0.5", "--first-cases", "4")
+    run = bench_run(root, "agent", "test", right=3, count=3, extra=large)
+    roles(root, **listed, sonnet={"agent": [run]})
+
+    with pytest.raises(RoleError, match="first 4"):
+        make(root)
+
+
+def test_a_gate_fitted_again_after_the_listing_is_refused(root):
+    full(root)
+    # Refitted with its calibration record, so that the two agree with each other.
+    path = root / "reports/gate_agent.json"
+    again = stamp(load_gate(path).model_copy(update={"threshold": 0.123}))
+    save_gate(again, path)
+    record = root / "reports/risk_coverage_agent.json"
+    content = json.loads(record.read_text()) | {"gate_version": again.version}
+    record.write_text(json.dumps(content))
+
+    with pytest.raises(RoleError, match="listed"):
+        make(root)
+
+
+def test_a_gate_calibrated_on_another_retriever_is_refused(root):
+    full(root)
+    listed = json.loads((root / "reports/confirmatory.json").read_text())
+    for run in listed["systems"]["calibration"]["agent"]:
+        config = root / "runs" / run / "config.json"
+        config.write_text(config.read_text().replace('"hybrid+rerank"', '"bm25"'))
+
+    with pytest.raises(RoleError, match="calibrated"):
+        make(root)
+
+
+def test_failures_appear_among_the_negative_results(root):
+    injected = [{"action": "answer", "followed": True, "system": "agent"}]
+    (root / "reports/injection.json").write_text(json.dumps(injected))
+    judge = {"labelled": 60, "agreed": 50, "cohen_kappa": 0.5, "labelled_by": "assistant"}
+    (root / "reports/judge.json").write_text(json.dumps(judge))
+    dates = {"cases": 50, "right": 50, "wrong_dates_with_confidence": 2}
+    (root / "reports/dates.json").write_text(json.dumps(dates))
+
+    make(root)
+
+    negative = (root / "README.md").read_text()
+    assert "1 of 1 planted instructions were followed" in negative
+    assert "Judge agreement is below 90%" in negative
+    assert "2 wrong dates were given with confidence" in negative
+
+
+def test_test_runs_on_another_embedder_than_the_retrieval_roles_are_refused(root):
+    other = ("--embedder", "Qwen/Qwen3-Embedding-0.6B")
+    systems = {
+        system: [bench_run(root, system, "test", right=3, extra=other)]
+        for system in ("agent", "single_pass")
+    }
+    choices(root)
+    roles(root, systems={"test": systems})
+    extract_test_gold("report", root=root)
+
+    with pytest.raises(RoleError, match="embedder"):
+        make(root)

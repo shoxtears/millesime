@@ -1,5 +1,6 @@
 """A small repository on disk whose run records come from the real writers."""
 
+import hashlib
 import json
 import subprocess
 from datetime import date
@@ -12,11 +13,16 @@ from millesime.abstain.gate import fit, save_gate, stamp
 from millesime.agent import evaluate, single_pass
 from millesime.agent.confirmatory import write_confirmatory
 from millesime.evals.aggregate import RankedVersion
+from millesime.evals.confirmatory import RetrievalConfiguration, add_listed
+from millesime.index.spec import SPECS
 from millesime.quantities import Unit
 from millesime.retrieval import evaluate as retrieval
 from millesime.schema import BenchCase, GoldProposition, GoldQuestion
 
 CASES = 6
+BASE = SPECS["BAAI/bge-m3"].key
+TUNED = "tuned@2"
+RERANKER = "reranker@3"
 README = """# T
 
 Typed text.
@@ -27,11 +33,24 @@ Typed text.
 <!-- report:retrieval -->
 <!-- /report -->
 
+<!-- report:h1 -->
+<!-- /report -->
+
+<!-- report:h5 -->
+<!-- /report -->
+
+<!-- report:negative -->
+<!-- /report -->
+
 <!-- report:figure-ladder -->
 <!-- /report -->
 
 Readings: <!-- report:test-readings --><!-- /report -->.
 """
+
+
+def case_id(split: str, number: int) -> str:
+    return f"{split}-implicit_date-{number:04d}"
 
 
 def case(case_id: str) -> BenchCase:
@@ -88,10 +107,19 @@ def project(root: Path) -> None:
         },
     )
     for split in ("dev", "calibration", "test"):
-        cases = [case(f"{split}{i}") for i in range(CASES)]
+        cases = [case(case_id(split, i)) for i in range(CASES)]
         path = root / "data/bench" / f"{split}.jsonl"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("".join(c.model_dump_json() + "\n" for c in cases))
+    masked = root / "data/bench/fiscalqa_masked.jsonl"
+    masked.write_text("{}\n")
+    questions = root / "data/raw/data/benchmark/questions.json"
+    _put(questions, [])
+    splits = root / "data/splits/manifest.json"
+    content = json.loads(splits.read_bytes())
+    digest = hashlib.sha256(questions.read_bytes()).hexdigest()
+    content["dataset_sha256"] = {"data/benchmark/questions.json": digest}
+    _put(splits, content)
     (root / "README.md").write_text(README)
     roles(root)
 
@@ -100,27 +128,59 @@ def roles(root: Path, **content: object) -> None:
     _put(root / "reports/confirmatory.json", content)
 
 
-def bench_run(root: Path, system: str, split: str, *, right: int, sample: int = 0) -> str:
+def choices(root: Path, **changes: object) -> None:
+    content = {
+        "base_embedder": BASE,
+        "tuned_embedder": TUNED,
+        "tuned_from": BASE,
+        "h3_k": 5,
+        "shipped_arm": "hybrid+rerank",
+    }
+    _put(root / "reports/choices.json", content | changes)
+
+
+def commit(root: Path) -> None:
+    """The list of permitted configurations counts once it is committed."""
+    if not (root / "data/confirmatory.json").is_file():
+        return
+    identity = ["-c", "user.name=t", "-c", "user.email=t@example.test"]
+    for command in (
+        ["add", "data/confirmatory.json"],
+        ["commit", "-q", "-m", "permit", "--allow-empty"],
+    ):
+        subprocess.run(["git", "-C", str(root), *identity, *command], check=True)
+
+
+def bench_run(
+    root: Path,
+    system: str,
+    split: str,
+    *,
+    right: int,
+    sample: int = 0,
+    count: int = CASES,
+    extra: tuple[str, ...] = (),
+) -> str:
     """A run that is right on the first `right` cases and cites the wrong version on the rest.
 
     Both roles are played by the single pass: the record does not differ in shape.
     """
-    cases = [case(f"{split}{i}") for i in range(CASES)]
+    cases = [case(case_id(split, i)) for i in range(count)]
     good = answer(("P1", "2012-03-01", "OLD900"))
     bad = answer(("P2", "2012-03-01", "OTHER"))
     bad["claims"][0].update(value="40", unit="€")  # type: ignore[index]
     verdict = {"condition": "consistent", "supported": True, "reason": "ok"}
-    replies: list[object] = [*[good] * right, *[bad] * (CASES - right)]
+    replies: list[object] = [*[good] * right, *[bad] * (count - right)]
     store = Articles()
-    scratch = root / ".local" / f"{system}-{split}-{sample}"
+    scratch = root / ".local" / f"{system}-{split}-{sample}-{len(extra)}-{count}"
     scratch.mkdir(parents=True)
-    judged: list[object] = [verdict] * CASES
+    judged: list[object] = [verdict] * count
     llm = scripted_llm(Scripted({"answer": replies, "judge": judged}), scratch)
     one = single_pass(FakeRetriever(store), store, llm)
     closed = split == "test"
     result = evaluate.score_bench(one, cases, store, llm, sample=sample, workers=1, closed=closed)
     arguments = evaluate.parse_arguments(
-        ["--system", system, "--split", split, "--sample", str(sample)]
+        ["--system", system, "--split", split, "--sample", str(sample), *extra]
     )
     directory = evaluate._write(
         arguments,
@@ -129,7 +189,7 @@ def bench_run(root: Path, system: str, split: str, *, right: int, sample: int = 
         result.costs,
         result.latencies_ms,
         result.judge_cost_nanousd,
-        (arguments.model,),
+        (arguments.model, arguments.embedder),
     )
     if closed:
         write_confirmatory(evaluate.configuration(arguments), root=root)
@@ -145,29 +205,61 @@ def _renamed(root: Path, old: str, new: str) -> str:
     return new
 
 
-def retrieval_run(root: Path, split: str, arm: str, found: int, model: str = "base") -> str:
-    """Six articles, one question each; the gold one is first for `found` of them."""
+def retrieval_run(
+    root: Path,
+    split: str,
+    arm: str,
+    found: int | set[int],
+    model: str | None = BASE,
+    *,
+    per_article: int = 1,
+    permit: bool = True,
+) -> str:
+    """Six articles; the gold one is first for the first `found` questions, or for those."""
+    found = set(range(found)) if isinstance(found, int) else found
     queries = [
-        retrieval.Query(f"q{i}", "question", date(2012, 3, 1), f"A{i}", f"V{i}", "implicit_date")
-        for i in range(CASES)
+        retrieval.Query(
+            f"q{i}",
+            "question",
+            date(2012, 3, 1),
+            f"A{i // per_article}",
+            f"V{i // per_article}",
+            "implicit_date",
+        )
+        for i in range(CASES * per_article)
     ]
     rankings = {
         (q.question_id, q.on): [
             RankedVersion(cid=q.cid, version_id=q.version_id)
-            if i < found
+            if i in found
             else RankedVersion(cid="other", version_id="other")
         ]
         for i, q in enumerate(queries)
     }
-    source = root / "data/bench/dev.jsonl"
-    return retrieval._record(
+    source = (
+        root / "data/raw/data/benchmark/questions.json"
+        if split == "fiscalqa_original"
+        else root / f"data/bench/{split}.jsonl"
+    )
+    if arm in ("regex-lookup", "bm25"):
+        model = None
+    reranker = RERANKER if "rerank" in arm else None
+    configuration = RetrievalConfiguration(arm=arm, embedder=model, reranker=reranker)
+    if permit and split in ("test", "fiscalqa_masked"):
+        add_listed("retrieval", configuration, root=root)
+    run = retrieval._record(
         retrieval._Dataset(split, queries, source),
         arm,
-        (model,),
+        tuple(m for m in (model, reranker) if m),
         "",
         rankings,
         {"p50": 0.1, "p95": 0.2},
+        configuration=configuration,
+        state=retrieval.RepositoryState(commit="0" * 40, dirty=False),
     )
+    if split in ("test", "fiscalqa_masked"):
+        return run
+    return _renamed(root, run, f"{run}-{len(list((root / 'runs').iterdir()))}")
 
 
 def gate(root: Path, system: str) -> str:
@@ -184,7 +276,7 @@ def calibrate(root: Path, system: str, dev: list[str], calibration: list[str]) -
         [root / "runs" / r for r in dev],
         [root / "runs" / r for r in calibration],
         store=Articles(),
-        dev_cases=[case(f"dev{i}") for i in range(CASES)],
+        dev_cases=[case(case_id("dev", i)) for i in range(CASES)],
         questions=[],
         nuggets={},
         root=root,

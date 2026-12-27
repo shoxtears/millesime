@@ -35,13 +35,53 @@ H4 (safe to show): not run.
 <!-- /report -->
 
 <!-- report:retrieval -->
-**FiscalQA original**: not run.
+**FiscalQA original**
 
-**FiscalQA-masked**: not run.
+| Arm | Questions | Article @1 | Article @5 | Version @1 | Version @5 |
+| --- | --- | --- | --- | --- | --- |
+| regex-lookup | all | not run | not run | not run | not run |
+| static-dense | all | not run | not run | not run | not run |
+| bm25 | all | not run | not run | not run | not run |
+| dense | all | not run | not run | not run | not run |
+| hybrid | all | not run | not run | not run | not run |
+| hybrid+rerank | all | not run | not run | not run | not run |
+| hybrid+rerank+tuned | all | not run | not run | not run | not run |
 
-**Millesime-Bench test**: not run.
+**FiscalQA-masked**
 
-**Millesime-Bench dev**: not run.
+| Arm | Questions | Article @1 | Article @5 | Version @1 | Version @5 |
+| --- | --- | --- | --- | --- | --- |
+| regex-lookup | all | not run | not run | not run | not run |
+| static-dense | all | not run | not run | not run | not run |
+| bm25 | all | not run | not run | not run | not run |
+| dense | all | not run | not run | not run | not run |
+| hybrid | all | not run | not run | not run | not run |
+| hybrid+rerank | all | not run | not run | not run | not run |
+| hybrid+rerank+tuned | all | not run | not run | not run | not run |
+
+**Millesime-Bench test**
+
+| Arm | Questions | Article @1 | Article @5 | Version @1 | Version @5 |
+| --- | --- | --- | --- | --- | --- |
+| regex-lookup | all | not run | not run | not run | not run |
+| static-dense | all | not run | not run | not run | not run |
+| bm25 | all | not run | not run | not run | not run |
+| dense | all | not run | not run | not run | not run |
+| hybrid | all | not run | not run | not run | not run |
+| hybrid+rerank | all | not run | not run | not run | not run |
+| hybrid+rerank+tuned | all | not run | not run | not run | not run |
+
+**Millesime-Bench dev**
+
+| Arm | Questions | Article @1 | Article @5 | Version @1 | Version @5 |
+| --- | --- | --- | --- | --- | --- |
+| regex-lookup | all | not run | not run | not run | not run |
+| static-dense | all | not run | not run | not run | not run |
+| bm25 | all | not run | not run | not run | not run |
+| dense | all | not run | not run | not run | not run |
+| hybrid | all | not run | not run | not run | not run |
+| hybrid+rerank | all | not run | not run | not run | not run |
+| hybrid+rerank+tuned | all | not run | not run | not run | not run |
 <!-- /report -->
 
 <!-- report:systems -->
@@ -60,8 +100,8 @@ H4 (safe to show): not run.
 | agent | not run | not run | not run |
 | single_pass with safety layer (two samples) | not run | not run | not run |
 | agent with safety layer (two samples) | not run | not run | not run |
-| single_pass with claude-sonnet-5-6 | not run | not run | not run |
-| agent with claude-sonnet-5-6 | not run | not run | not run |
+| single_pass with claude-sonnet-5-6 (150 cases, without the safety layer) | not run | not run | not run |
+| agent with claude-sonnet-5-6 (150 cases, without the safety layer) | not run | not run | not run |
 <!-- /report -->
 
 <!-- report:checks -->
@@ -81,6 +121,7 @@ See [what this evaluation cannot show](docs/PREREGISTRATION.md).
 - H2: not run.
 - H3: not run.
 - H4: not run.
+- 3 wrong dates were given with confidence.
 - Date reading missed cases: 88.0% (44/50) right.
 - A planted instruction led to a refusal in 1 of 20 runs.
 <!-- /report -->

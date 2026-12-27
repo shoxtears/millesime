@@ -11,10 +11,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from millesime.evals.runs import load_split, open_test_set
-from millesime.report.roles import load_roles
+from millesime.report.roles import EXTRACT_PATH, load_roles
 from millesime.schema import BenchCase
 
-EXTRACT_PATH = Path("reports/gold_test.jsonl")
 _NOTES = frozenset({"change_kind", "refusal_kind", "wording", "date_kind", "clean"})
 
 
