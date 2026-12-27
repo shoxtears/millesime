@@ -1,0 +1,88 @@
+import { useState, type FormEvent } from "react";
+import type { Health, Prepared } from "@/api/client";
+import { date } from "@/lib/format";
+
+export function Ask({
+  draft,
+  onDraft,
+  onAsk,
+  prepared,
+  shown,
+  mode,
+}: {
+  draft: string;
+  onDraft: (text: string) => void;
+  onAsk: (text: string) => void;
+  prepared: Prepared[];
+  shown: string | null;
+  mode: Health["mode"];
+}) {
+  // Open until a question is asked, then out of the way of the answer.
+  const [open, setOpen] = useState(true);
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!draft.trim()) return;
+    setOpen(false);
+    onAsk(draft.trim());
+  };
+
+  return (
+    <section className="ask" aria-label="Question">
+      <form onSubmit={submit}>
+        <label htmlFor="question">Your question, in French, with its date</label>
+        <div className="field">
+          <textarea
+            id="question"
+            lang="fr"
+            rows={3}
+            maxLength={1000}
+            value={draft}
+            placeholder="Au 1er mars 2016, quel est le taux normal de l'impôt sur les sociétés ?"
+            onChange={(e) => onDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) submit(e);
+            }}
+          />
+          <button type="submit" className="primary">
+            Ask
+          </button>
+        </div>
+      </form>
+
+      {prepared.length > 0 && (
+        <details
+          className="prepared"
+          open={open}
+          onToggle={(e) => setOpen(e.currentTarget.open)}
+        >
+          <summary>Prepared questions ({prepared.length})</summary>
+          <ul>
+            {prepared.map((question) => (
+              <li key={question.id} data-question={question.id}>
+                <p lang="fr" className="law">
+                  {question.text.replace("{date}", "[date]")}
+                </p>
+                <p className="choices">
+                  {question.dates.map((d) => (
+                    <button
+                      type="button"
+                      key={d.date}
+                      aria-pressed={d.text === shown}
+                      onClick={() => {
+                        setOpen(false);
+                        onAsk(d.text);
+                      }}
+                    >
+                      {date(d.date)}
+                      {mode === "recorded" && !d.recorded && ", not recorded"}
+                    </button>
+                  ))}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </section>
+  );
+}

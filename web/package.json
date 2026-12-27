@@ -1,0 +1,35 @@
+{
+  "name": "millesime-web",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.5.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "next dev --port ${WEB_PORT:-3100}",
+    "build": "next build",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "types": "openapi-typescript openapi.json --output src/api/schema.d.ts",
+    "test": "playwright test --project=page",
+    "serve": "next build && cp -r .next/static .next/standalone/.next/ && PORT=3100 HOSTNAME=localhost node .next/standalone/server.js",
+    "screenshots": "playwright test --project=screenshots",
+    "gif": "playwright test --project=gif && node scripts/gif.mjs"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3"
+  }
+}

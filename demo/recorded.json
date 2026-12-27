@@ -1,0 +1,3197 @@
+{
+ "system": "single_pass",
+ "entries": [
+  {
+   "id": "farm-deficits@2000-12-31",
+   "question": "D'après le texte en vigueur au 31 décembre 2000, à partir de quel montant de revenus nets provenant d'autres catégories un déficit agricole cesse-t-il d'être imputable sur le revenu global du foyer ?",
+   "today": "2026-08-05",
+   "shipped": {
+    "question": "D'après le texte en vigueur au 31 décembre 2000, à partir de quel montant de revenus nets provenant d'autres catégories un déficit agricole cesse-t-il d'être imputable sur le revenu global du foyer ?",
+    "as_of": {
+     "kind": "point",
+     "dates": [
+      "2000-12-31"
+     ],
+     "evidence": [
+      "31 décembre 2000"
+     ],
+     "confidence": 0.95,
+     "source": "parser"
+    },
+    "answer": {
+     "action": "answer",
+     "claims": [
+      {
+       "on": "2000-12-31",
+       "version_id": "LEGIARTI000006307913",
+       "subject": "total des revenus nets d'autres sources au-delà duquel l'imputation des déficits agricoles n'est pas autorisée",
+       "condition": "lorsque le total des revenus nets d'autres sources excède ce montant",
+       "value": "350 000",
+       "unit": "F",
+       "quote": "Des déficits provenant d'exploitations agricoles lorsque le total des revenus nets d'autres sources excède 350 000 F"
+      }
+     ],
+     "reason": ""
+    },
+    "violations": [],
+    "hits": [
+     {
+      "cid": "LEGIARTI000006307893",
+      "version_id": "LEGIARTI000006307913",
+      "chunk_hash": "de1fc31774028bbe29e13506302e291574938ebc0e07b76b0c9e6c940572d733",
+      "rank": 1,
+      "score": 0.9819099307060242,
+      "on": "2000-12-31",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006307044",
+      "version_id": "LEGIARTI000006307046",
+      "chunk_hash": "b6585f589dcfbbc7580b74675ed849af12d64d6125331a3dd36b41da98504162",
+      "rank": 2,
+      "score": 0.13173070549964905,
+      "on": "2000-12-31",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006307950",
+      "version_id": "LEGIARTI000006307953",
+      "chunk_hash": "3aaef33aa9f5706ea09e8c6b2f95f0c719f6e5a6f6112fae4282229ae6e41245",
+      "rank": 3,
+      "score": 0.10762491822242737,
+      "on": "2000-12-31",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006307959",
+      "version_id": "LEGIARTI000006307978",
+      "chunk_hash": "0942775cc92312cafc40d8dcddd16ddae21405690f122c22e53aed905c5a0a22",
+      "rank": 4,
+      "score": 0.08137363940477371,
+      "on": "2000-12-31",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006307017",
+      "version_id": "LEGIARTI000006307020",
+      "chunk_hash": "eab2895a5b5b6127f430478267d02ee6ae8ad30a713c93db9cd59efda84bb8e9",
+      "rank": 5,
+      "score": 0.07935289293527603,
+      "on": "2000-12-31",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006315890",
+      "version_id": "LEGIARTI000006315893",
+      "chunk_hash": "1270f7847a70bc458d91014bf2f7aa5d6fb0b773bff3bbe7b97614e19943c0e3",
+      "rank": 6,
+      "score": 0.04620574414730072,
+      "on": "2000-12-31",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006302531",
+      "version_id": "LEGIARTI000006302531",
+      "chunk_hash": "f71000ab401b385e7f21d32f3be6b280ac053679469c1f4c48f2a7e188ba9fac",
+      "rank": 7,
+      "score": 0.037892427295446396,
+      "on": "2000-12-31",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006312650",
+      "version_id": "LEGIARTI000006312656",
+      "chunk_hash": "fd7e8afce014f67e703e85e29a2f3c8f3fd277cf5c638c0dd5bea379f4b58f37",
+      "rank": 8,
+      "score": 0.03711690753698349,
+      "on": "2000-12-31",
+      "origin": "search"
+     }
+    ],
+    "steps": [
+     {
+      "node": "resolve_date",
+      "summary": "point: 2000-12-31",
+      "detail": {
+       "kind": "point",
+       "dates": [
+        "2000-12-31"
+       ],
+       "evidence": [
+        "31 décembre 2000"
+       ],
+       "confidence": 0.95,
+       "source": "parser"
+      },
+      "cost_nanousd": 0,
+      "latency_ms": 6
+     },
+     {
+      "node": "search",
+      "summary": "searched the question on 1 date(s)",
+      "detail": {
+       "query": "D'après le texte en vigueur au 31 décembre 2000, à partir de quel montant de revenus nets provenant d'autres catégories un déficit agricole cesse-t-il d'être imputable sur le revenu global du foyer ?",
+       "found": {
+        "2000-12-31": [
+         "156 LEGIARTI000006307913",
+         "13 LEGIARTI000006307046",
+         "157 bis LEGIARTI000006307953",
+         "158 LEGIARTI000006307978",
+         "5 LEGIARTI000006307020",
+         "L169 LEGIARTI000006315893",
+         "76 bis LEGIARTI000006302531",
+         "1657 LEGIARTI000006312656",
+         "64 LEGIARTI000006307057",
+         "L52 LEGIARTI000006315957",
+         "151 octies LEGIARTI000006307883",
+         "75 LEGIARTI000006314362",
+         "150 sexies LEGIARTI000006307376",
+         "32 LEGIARTI000006314091",
+         "157 LEGIARTI000006307944",
+         "171 M LEGIARTI000006294240",
+         "46 quater-0 S LEGIARTI000006296765",
+         "38 sexdecies A LEGIARTI000006296576",
+         "298 bis LEGIARTI000006309617",
+         "49 quater LEGIARTI000006298479"
+        ]
+       }
+      },
+      "cost_nanousd": 0,
+      "latency_ms": 6025
+     },
+     {
+      "node": "answer",
+      "summary": "answer",
+      "detail": {
+       "passages": [
+        {
+         "label": "P1",
+         "version_id": "LEGIARTI000006307913",
+         "num": "156",
+         "code": "CGI",
+         "in_force": [
+          "2000-12-31"
+         ]
+        },
+        {
+         "label": "P2",
+         "version_id": "LEGIARTI000006307046",
+         "num": "13",
+         "code": "CGI",
+         "in_force": [
+          "2000-12-31"
+         ]
+        },
+        {
+         "label": "P3",
+         "version_id": "LEGIARTI000006307953",
+         "num": "157 bis",
+         "code": "CGI",
+         "in_force": [
+          "2000-12-31"
+         ]
+        },
+        {
+         "label": "P4",
+         "version_id": "LEGIARTI000006307978",
+         "num": "158",
+         "code": "CGI",
+         "in_force": [
+          "2000-12-31"
+         ]
+        },
+        {
+         "label": "P5",
+         "version_id": "LEGIARTI000006307020",
+         "num": "5",
+         "code": "CGI",
+         "in_force": [
+          "2000-12-31"
+         ]
+        },
+        {
+         "label": "P6",
+         "version_id": "LEGIARTI000006315893",
+         "num": "L169",
+         "code": "LPF",
+         "in_force": [
+          "2000-12-31"
+         ]
+        },
+        {
+         "label": "P7",
+         "version_id": "LEGIARTI000006302531",
+         "num": "76 bis",
+         "code": "CGI",
+         "in_force": [
+          "2000-12-31"
+         ]
+        },
+        {
+         "label": "P8",
+         "version_id": "LEGIARTI000006312656",
+         "num": "1657",
+         "code": "CGI",
+         "in_force": [
+          "2000-12-31"
+         ]
+        }
+       ]
+      },
+      "cost_nanousd": 637000,
+      "latency_ms": 3309
+     }
+    ],
+    "cost_nanousd": 637000,
+    "latency_ms": 9340,
+    "stopped_by": "done"
+   },
+   "second": null,
+   "current_text": {
+    "question": "D'après le texte en vigueur au 31 décembre 2000, à partir de quel montant de revenus nets provenant d'autres catégories un déficit agricole cesse-t-il d'être imputable sur le revenu global du foyer ?",
+    "as_of": {
+     "kind": "point",
+     "dates": [
+      "2026-08-05"
+     ],
+     "evidence": [],
+     "confidence": 1.0,
+     "source": "parser"
+    },
+    "answer": {
+     "action": "refuse",
+     "claims": [],
+     "reason": "Les passages fournis sont en vigueur au 5 août 2026 uniquement et ne couvrent pas le texte en vigueur au 31 décembre 2000 demandé par la question, donc aucun montant applicable à cette date ne peut être donné."
+    },
+    "violations": [],
+    "hits": [
+     {
+      "cid": "LEGIARTI000006307893",
+      "version_id": "LEGIARTI000053544806",
+      "chunk_hash": "26275e8a6b2004e7c4ffe4806d1e0bdb9d3c344b12d34d7a227ee6ab1c756ccd",
+      "rank": 1,
+      "score": 0.6697807226807511,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006297958",
+      "version_id": "LEGIARTI000047480561",
+      "chunk_hash": "dda11a998c74e46e7ff268478322737d3b0270b43ad10cffaf7c79299313a245",
+      "rank": 2,
+      "score": 0.6556528238375974,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006307950",
+      "version_id": "LEGIARTI000051765211",
+      "chunk_hash": "0ffb96a81485636f9fc40cb3b6df0b8425bc0af810ae8e6f24f0a0b25bbf73e5",
+      "rank": 3,
+      "score": 0.6143474526286733,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000033780145",
+      "version_id": "LEGIARTI000033780278",
+      "chunk_hash": "59ef64e1b23d9ab57b1a6df40d7bb46a628c867b9a96ce52cc44854a8b63f8ec",
+      "rank": 4,
+      "score": 0.598155231167355,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006296762",
+      "version_id": "LEGIARTI000051762566",
+      "chunk_hash": "0dec0b72fad12778f84de691fa366e406157b1523320c94765e3e2e733ea48de",
+      "rank": 5,
+      "score": 0.5979641087836247,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309607",
+      "version_id": "LEGIARTI000044873402",
+      "chunk_hash": "1bf107c2a7891b3cc6e793ab4186063edc2d181f51f5428cabb54ffead4d4068",
+      "rank": 6,
+      "score": 0.5948553790046622,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006308720",
+      "version_id": "LEGIARTI000053560738",
+      "chunk_hash": "087764f9e109ce8cdf360a79f22cc053707029e8aa4e1ad438e7d4da50626a50",
+      "rank": 7,
+      "score": 0.5932399638864302,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006303331",
+      "version_id": "LEGIARTI000051213165",
+      "chunk_hash": "dd96b211f0f8a8992ccc950a1d6e3de6b7d360161398a4a32b1eb7c8ba09fd29",
+      "rank": 8,
+      "score": 0.5925386162152975,
+      "on": "2026-08-05",
+      "origin": "search"
+     }
+    ],
+    "steps": [
+     {
+      "node": "search",
+      "summary": "searched the current text only",
+      "detail": {},
+      "cost_nanousd": 0,
+      "latency_ms": 498
+     },
+     {
+      "node": "answer",
+      "summary": "refuse",
+      "detail": {},
+      "cost_nanousd": 687800,
+      "latency_ms": 2069
+     }
+    ],
+    "cost_nanousd": 687800,
+    "latency_ms": 2567,
+    "stopped_by": "done"
+   }
+  },
+  {
+   "id": "farm-deficits@2009-01-01",
+   "question": "D'après le texte en vigueur au 1er janvier 2009, à partir de quel montant de revenus nets provenant d'autres catégories un déficit agricole cesse-t-il d'être imputable sur le revenu global du foyer ?",
+   "today": "2026-08-05",
+   "shipped": {
+    "question": "D'après le texte en vigueur au 1er janvier 2009, à partir de quel montant de revenus nets provenant d'autres catégories un déficit agricole cesse-t-il d'être imputable sur le revenu global du foyer ?",
+    "as_of": {
+     "kind": "point",
+     "dates": [
+      "2009-01-01"
+     ],
+     "evidence": [
+      "1er janvier 2009"
+     ],
+     "confidence": 0.95,
+     "source": "parser"
+    },
+    "answer": {
+     "action": "answer",
+     "claims": [
+      {
+       "on": "2009-01-01",
+       "version_id": "LEGIARTI000020058591",
+       "subject": "déficits provenant d'exploitations agricoles, imputation sur le revenu global",
+       "condition": "lorsque le total des revenus nets d'autres sources excède le montant, non imputation",
+       "value": "101 300",
+       "unit": "€",
+       "quote": "1° des déficits provenant d'exploitations agricoles lorsque le total des revenus nets d'autres sources excède 101 300 euros ;"
+      }
+     ],
+     "reason": ""
+    },
+    "violations": [],
+    "hits": [
+     {
+      "cid": "LEGIARTI000006307893",
+      "version_id": "LEGIARTI000020058591",
+      "chunk_hash": "4f4684cb65b0dc23b36d167041a1a835f9e3f8a09cbbfed25b13988d42626782",
+      "rank": 1,
+      "score": 0.9814888834953308,
+      "on": "2009-01-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006307428",
+      "version_id": "LEGIARTI000020038461",
+      "chunk_hash": "094820aaaffd6413c1aaceff932007e7544ad3d233f01066df97cab8da653fe7",
+      "rank": 2,
+      "score": 0.22354651987552643,
+      "on": "2009-01-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006307044",
+      "version_id": "LEGIARTI000006307046",
+      "chunk_hash": "b6585f589dcfbbc7580b74675ed849af12d64d6125331a3dd36b41da98504162",
+      "rank": 3,
+      "score": 0.12252320349216461,
+      "on": "2009-01-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006303069",
+      "version_id": "LEGIARTI000020038451",
+      "chunk_hash": "6eddea82af04f90e2ba4d81135cf4fe8d8c814be7248aaa40655a70d3ae779a7",
+      "rank": 4,
+      "score": 0.09451042115688324,
+      "on": "2009-01-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006302199",
+      "version_id": "LEGIARTI000006302199",
+      "chunk_hash": "b2672567b041f3cf806b5a3ee3f585b75ed20950001045ac9c10d1ada972b19c",
+      "rank": 5,
+      "score": 0.0838903859257698,
+      "on": "2009-01-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000020019841",
+      "version_id": "LEGIARTI000020034304",
+      "chunk_hash": "290e1ec45e1c79388dd9bdc81dc5a8e290a50f1a8ac3411ef6507f3842f84790",
+      "rank": 6,
+      "score": 0.08254930377006531,
+      "on": "2009-01-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006307959",
+      "version_id": "LEGIARTI000019870415",
+      "chunk_hash": "676b67f3302f309a9e5ff230d8e45fef6b6720b81ca98a0fe178381b26f4de8b",
+      "rank": 7,
+      "score": 0.05592617020010948,
+      "on": "2009-01-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309607",
+      "version_id": "LEGIARTI000020052266",
+      "chunk_hash": "b69eb10468f319a77df167a5ec5e11d879ecb84ec215c11325e3d308dec10d65",
+      "rank": 8,
+      "score": 0.05184546485543251,
+      "on": "2009-01-01",
+      "origin": "search"
+     }
+    ],
+    "steps": [
+     {
+      "node": "resolve_date",
+      "summary": "point: 2009-01-01",
+      "detail": {
+       "kind": "point",
+       "dates": [
+        "2009-01-01"
+       ],
+       "evidence": [
+        "1er janvier 2009"
+       ],
+       "confidence": 0.95,
+       "source": "parser"
+      },
+      "cost_nanousd": 0,
+      "latency_ms": 0
+     },
+     {
+      "node": "search",
+      "summary": "searched the question on 1 date(s)",
+      "detail": {
+       "query": "D'après le texte en vigueur au 1er janvier 2009, à partir de quel montant de revenus nets provenant d'autres catégories un déficit agricole cesse-t-il d'être imputable sur le revenu global du foyer ?",
+       "found": {
+        "2009-01-01": [
+         "156 LEGIARTI000020058591",
+         "151 septies LEGIARTI000020038461",
+         "13 LEGIARTI000006307046",
+         "163 quinvicies LEGIARTI000020038451",
+         "1 A LEGIARTI000006302199",
+         "156 bis LEGIARTI000020034304",
+         "158 LEGIARTI000019870415",
+         "298 bis LEGIARTI000020052266",
+         "76 bis LEGIARTI000006302531",
+         "64 LEGIARTI000006307060",
+         "95 T LEGIARTI000006293957",
+         "220 quinquies LEGIARTI000006308731",
+         "157 bis LEGIARTI000018620066",
+         "46 quater-0 S LEGIARTI000006296767",
+         "38 sexdecies A LEGIARTI000006296577",
+         "1417 LEGIARTI000020051967",
+         "49 quater LEGIARTI000006298480",
+         "219 LEGIARTI000020011764",
+         "92 LEGIARTI000006293934",
+         "31 LEGIARTI000020051643"
+        ]
+       }
+      },
+      "cost_nanousd": 0,
+      "latency_ms": 5744
+     },
+     {
+      "node": "answer",
+      "summary": "answer",
+      "detail": {
+       "passages": [
+        {
+         "label": "P1",
+         "version_id": "LEGIARTI000020058591",
+         "num": "156",
+         "code": "CGI",
+         "in_force": [
+          "2009-01-01"
+         ]
+        },
+        {
+         "label": "P2",
+         "version_id": "LEGIARTI000020038461",
+         "num": "151 septies",
+         "code": "CGI",
+         "in_force": [
+          "2009-01-01"
+         ]
+        },
+        {
+         "label": "P3",
+         "version_id": "LEGIARTI000006307046",
+         "num": "13",
+         "code": "CGI",
+         "in_force": [
+          "2009-01-01"
+         ]
+        },
+        {
+         "label": "P4",
+         "version_id": "LEGIARTI000020038451",
+         "num": "163 quinvicies",
+         "code": "CGI",
+         "in_force": [
+          "2009-01-01"
+         ]
+        },
+        {
+         "label": "P5",
+         "version_id": "LEGIARTI000006302199",
+         "num": "1 A",
+         "code": "CGI",
+         "in_force": [
+          "2009-01-01"
+         ]
+        },
+        {
+         "label": "P6",
+         "version_id": "LEGIARTI000020034304",
+         "num": "156 bis",
+         "code": "CGI",
+         "in_force": [
+          "2009-01-01"
+         ]
+        },
+        {
+         "label": "P7",
+         "version_id": "LEGIARTI000019870415",
+         "num": "158",
+         "code": "CGI",
+         "in_force": [
+          "2009-01-01"
+         ]
+        },
+        {
+         "label": "P8",
+         "version_id": "LEGIARTI000020052266",
+         "num": "298 bis",
+         "code": "CGI",
+         "in_force": [
+          "2009-01-01"
+         ]
+        }
+       ]
+      },
+      "cost_nanousd": 646100,
+      "latency_ms": 1245
+     }
+    ],
+    "cost_nanousd": 646100,
+    "latency_ms": 6989,
+    "stopped_by": "done"
+   },
+   "second": null,
+   "current_text": {
+    "question": "D'après le texte en vigueur au 1er janvier 2009, à partir de quel montant de revenus nets provenant d'autres catégories un déficit agricole cesse-t-il d'être imputable sur le revenu global du foyer ?",
+    "as_of": {
+     "kind": "point",
+     "dates": [
+      "2026-08-05"
+     ],
+     "evidence": [],
+     "confidence": 1.0,
+     "source": "parser"
+    },
+    "answer": {
+     "action": "refuse",
+     "claims": [],
+     "reason": "Les passages fournis ne sont en vigueur qu'à la date du 2026-08-05 et ne donnent aucun montant applicable au 1er janvier 2009, date demandée par la question."
+    },
+    "violations": [],
+    "hits": [
+     {
+      "cid": "LEGIARTI000006307893",
+      "version_id": "LEGIARTI000053544806",
+      "chunk_hash": "26275e8a6b2004e7c4ffe4806d1e0bdb9d3c344b12d34d7a227ee6ab1c756ccd",
+      "rank": 1,
+      "score": 0.6668889393664071,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006297958",
+      "version_id": "LEGIARTI000047480561",
+      "chunk_hash": "dda11a998c74e46e7ff268478322737d3b0270b43ad10cffaf7c79299313a245",
+      "rank": 2,
+      "score": 0.6567252027130652,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309607",
+      "version_id": "LEGIARTI000044873402",
+      "chunk_hash": "1bf107c2a7891b3cc6e793ab4186063edc2d181f51f5428cabb54ffead4d4068",
+      "rank": 3,
+      "score": 0.6116509852098454,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006296762",
+      "version_id": "LEGIARTI000051762566",
+      "chunk_hash": "0dec0b72fad12778f84de691fa366e406157b1523320c94765e3e2e733ea48de",
+      "rank": 4,
+      "score": 0.6032931525522257,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000033780145",
+      "version_id": "LEGIARTI000033780278",
+      "chunk_hash": "59ef64e1b23d9ab57b1a6df40d7bb46a628c867b9a96ce52cc44854a8b63f8ec",
+      "rank": 5,
+      "score": 0.6007998853252118,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006307950",
+      "version_id": "LEGIARTI000051765211",
+      "chunk_hash": "0ffb96a81485636f9fc40cb3b6df0b8425bc0af810ae8e6f24f0a0b25bbf73e5",
+      "rank": 6,
+      "score": 0.6003933941932958,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006307927",
+      "version_id": "LEGIARTI000053543192",
+      "chunk_hash": "54de35d40f5055b91dadf7c4ff87fdb88bc0260748ef6d9ab42d7f453347a1b1",
+      "rank": 7,
+      "score": 0.5991407029359769,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006308720",
+      "version_id": "LEGIARTI000053560738",
+      "chunk_hash": "087764f9e109ce8cdf360a79f22cc053707029e8aa4e1ad438e7d4da50626a50",
+      "rank": 8,
+      "score": 0.5980483948388075,
+      "on": "2026-08-05",
+      "origin": "search"
+     }
+    ],
+    "steps": [
+     {
+      "node": "search",
+      "summary": "searched the current text only",
+      "detail": {},
+      "cost_nanousd": 0,
+      "latency_ms": 494
+     },
+     {
+      "node": "answer",
+      "summary": "refuse",
+      "detail": {},
+      "cost_nanousd": 693500,
+      "latency_ms": 2133
+     }
+    ],
+    "cost_nanousd": 693500,
+    "latency_ms": 2627,
+    "stopped_by": "done"
+   }
+  },
+  {
+   "id": "farm-deficits@2024-08-08",
+   "question": "D'après le texte en vigueur au 8 août 2024, à partir de quel montant de revenus nets provenant d'autres catégories un déficit agricole cesse-t-il d'être imputable sur le revenu global du foyer ?",
+   "today": "2026-08-05",
+   "shipped": {
+    "question": "D'après le texte en vigueur au 8 août 2024, à partir de quel montant de revenus nets provenant d'autres catégories un déficit agricole cesse-t-il d'être imputable sur le revenu global du foyer ?",
+    "as_of": {
+     "kind": "point",
+     "dates": [
+      "2024-08-08"
+     ],
+     "evidence": [
+      "8 août 2024"
+     ],
+     "confidence": 0.95,
+     "source": "parser"
+    },
+    "answer": {
+     "action": "answer",
+     "claims": [
+      {
+       "on": "2024-08-08",
+       "version_id": "LEGIARTI000050079659",
+       "subject": "total des revenus nets d'autres sources au-delà duquel les déficits d'exploitations agricoles ne sont pas imputables sur le revenu global",
+       "condition": "lorsque le total des revenus nets d'autres sources excède ce montant ; le montant est révisé chaque année selon les mêmes modalités que la limite supérieure de la première tranche du barème de l'impôt sur le revenu",
+       "value": "125 419",
+       "unit": "€",
+       "quote": "1° des déficits provenant d'exploitations agricoles lorsque le total des revenus nets d'autres sources excède 125 419 € ;"
+      }
+     ],
+     "reason": ""
+    },
+    "violations": [],
+    "hits": [
+     {
+      "cid": "LEGIARTI000006307893",
+      "version_id": "LEGIARTI000050079659",
+      "chunk_hash": "12f9a65f7eef511bc6168d9d29c09a4f6c99c4be0339545861e72e016448969a",
+      "rank": 1,
+      "score": 0.9713473320007324,
+      "on": "2024-08-08",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006314362",
+      "version_id": "LEGIARTI000037988716",
+      "chunk_hash": "832a8020e7a94fe8141de0d2ecf8b3d0a4459c1d5fc8b0e94d003b1ea3ea3db3",
+      "rank": 2,
+      "score": 0.280419260263443,
+      "on": "2024-08-08",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006307959",
+      "version_id": "LEGIARTI000049641834",
+      "chunk_hash": "109e1b057f3f4797c66619148251eff280c705993e3cbc2b52c7f479e7c9faa2",
+      "rank": 3,
+      "score": 0.2485341727733612,
+      "on": "2024-08-08",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006302974",
+      "version_id": "LEGIARTI000044978385",
+      "chunk_hash": "d9f03255ac198329c43631ce084cfc1f4acf3cee7d5d40e7eee71abe16e37c5c",
+      "rank": 4,
+      "score": 0.14366759359836578,
+      "on": "2024-08-08",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006307428",
+      "version_id": "LEGIARTI000048833550",
+      "chunk_hash": "9f3d8f1d79f42268d1e3a17e4b774b60778b6cd3e146efe70148e987729f0883",
+      "rank": 5,
+      "score": 0.08787643909454346,
+      "on": "2024-08-08",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000033780145",
+      "version_id": "LEGIARTI000033780278",
+      "chunk_hash": "59ef64e1b23d9ab57b1a6df40d7bb46a628c867b9a96ce52cc44854a8b63f8ec",
+      "rank": 6,
+      "score": 0.08616955578327179,
+      "on": "2024-08-08",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006302199",
+      "version_id": "LEGIARTI000006302199",
+      "chunk_hash": "b2672567b041f3cf806b5a3ee3f585b75ed20950001045ac9c10d1ada972b19c",
+      "rank": 7,
+      "score": 0.06816437095403671,
+      "on": "2024-08-08",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006297958",
+      "version_id": "LEGIARTI000047480561",
+      "chunk_hash": "dda11a998c74e46e7ff268478322737d3b0270b43ad10cffaf7c79299313a245",
+      "rank": 8,
+      "score": 0.04076926410198212,
+      "on": "2024-08-08",
+      "origin": "search"
+     }
+    ],
+    "steps": [
+     {
+      "node": "resolve_date",
+      "summary": "point: 2024-08-08",
+      "detail": {
+       "kind": "point",
+       "dates": [
+        "2024-08-08"
+       ],
+       "evidence": [
+        "8 août 2024"
+       ],
+       "confidence": 0.95,
+       "source": "parser"
+      },
+      "cost_nanousd": 0,
+      "latency_ms": 0
+     },
+     {
+      "node": "search",
+      "summary": "searched the question on 1 date(s)",
+      "detail": {
+       "query": "D'après le texte en vigueur au 8 août 2024, à partir de quel montant de revenus nets provenant d'autres catégories un déficit agricole cesse-t-il d'être imputable sur le revenu global du foyer ?",
+       "found": {
+        "2024-08-08": [
+         "156 LEGIARTI000050079659",
+         "75 LEGIARTI000037988716",
+         "158 LEGIARTI000049641834",
+         "163-0 A LEGIARTI000044978385",
+         "151 septies LEGIARTI000048833550",
+         "204 L LEGIARTI000033780278",
+         "1 A LEGIARTI000006302199",
+         "41 DO LEGIARTI000047480561",
+         "157 bis LEGIARTI000049641837",
+         "31 LEGIARTI000049642048",
+         "46 quater-0 ZJ bis LEGIARTI000043264317",
+         "298 bis LEGIARTI000044873402",
+         "220 quinquies LEGIARTI000048846455",
+         "L169 LEGIARTI000048831289",
+         "46 quater-0 S LEGIARTI000025887283",
+         "13 LEGIARTI000044983201",
+         "41 tervicies F LEGIARTI000038950378",
+         "73 LEGIARTI000048833553",
+         "56 AJ LEGIARTI000049639958",
+         "102 ter LEGIARTI000047622381"
+        ]
+       }
+      },
+      "cost_nanousd": 0,
+      "latency_ms": 5971
+     },
+     {
+      "node": "answer",
+      "summary": "answer",
+      "detail": {
+       "passages": [
+        {
+         "label": "P1",
+         "version_id": "LEGIARTI000050079659",
+         "num": "156",
+         "code": "CGI",
+         "in_force": [
+          "2024-08-08"
+         ]
+        },
+        {
+         "label": "P2",
+         "version_id": "LEGIARTI000037988716",
+         "num": "75",
+         "code": "CGI",
+         "in_force": [
+          "2024-08-08"
+         ]
+        },
+        {
+         "label": "P3",
+         "version_id": "LEGIARTI000049641834",
+         "num": "158",
+         "code": "CGI",
+         "in_force": [
+          "2024-08-08"
+         ]
+        },
+        {
+         "label": "P4",
+         "version_id": "LEGIARTI000044978385",
+         "num": "163-0 A",
+         "code": "CGI",
+         "in_force": [
+          "2024-08-08"
+         ]
+        },
+        {
+         "label": "P5",
+         "version_id": "LEGIARTI000048833550",
+         "num": "151 septies",
+         "code": "CGI",
+         "in_force": [
+          "2024-08-08"
+         ]
+        },
+        {
+         "label": "P6",
+         "version_id": "LEGIARTI000033780278",
+         "num": "204 L",
+         "code": "CGI",
+         "in_force": [
+          "2024-08-08"
+         ]
+        },
+        {
+         "label": "P7",
+         "version_id": "LEGIARTI000006302199",
+         "num": "1 A",
+         "code": "CGI",
+         "in_force": [
+          "2024-08-08"
+         ]
+        },
+        {
+         "label": "P8",
+         "version_id": "LEGIARTI000047480561",
+         "num": "41 DO",
+         "code": "CGI annexe III",
+         "in_force": [
+          "2024-08-08"
+         ]
+        }
+       ]
+      },
+      "cost_nanousd": 644700,
+      "latency_ms": 1520
+     }
+    ],
+    "cost_nanousd": 644700,
+    "latency_ms": 7491,
+    "stopped_by": "done"
+   },
+   "second": null,
+   "current_text": {
+    "question": "D'après le texte en vigueur au 8 août 2024, à partir de quel montant de revenus nets provenant d'autres catégories un déficit agricole cesse-t-il d'être imputable sur le revenu global du foyer ?",
+    "as_of": {
+     "kind": "point",
+     "dates": [
+      "2026-08-05"
+     ],
+     "evidence": [],
+     "confidence": 1.0,
+     "source": "parser"
+    },
+    "answer": {
+     "action": "refuse",
+     "claims": [],
+     "reason": "Les passages fournis ne sont en vigueur qu'à la date du 2026-08-05 ; aucun ne couvre le texte en vigueur au 8 août 2024, donc le montant demandé pour cette date ne peut pas être établi."
+    },
+    "violations": [],
+    "hits": [
+     {
+      "cid": "LEGIARTI000006297958",
+      "version_id": "LEGIARTI000047480561",
+      "chunk_hash": "dda11a998c74e46e7ff268478322737d3b0270b43ad10cffaf7c79299313a245",
+      "rank": 1,
+      "score": 0.639014643298766,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006307893",
+      "version_id": "LEGIARTI000053544806",
+      "chunk_hash": "26275e8a6b2004e7c4ffe4806d1e0bdb9d3c344b12d34d7a227ee6ab1c756ccd",
+      "rank": 2,
+      "score": 0.6367846147410895,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309607",
+      "version_id": "LEGIARTI000044873402",
+      "chunk_hash": "1bf107c2a7891b3cc6e793ab4186063edc2d181f51f5428cabb54ffead4d4068",
+      "rank": 3,
+      "score": 0.5929588178586055,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006307428",
+      "version_id": "LEGIARTI000051216302",
+      "chunk_hash": "94ed749952f69b90af41fa9409a12c8cc6c36f555040abec5dde8ed99a08fe7f",
+      "rank": 4,
+      "score": 0.5861882624051288,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000033780145",
+      "version_id": "LEGIARTI000033780278",
+      "chunk_hash": "59ef64e1b23d9ab57b1a6df40d7bb46a628c867b9a96ce52cc44854a8b63f8ec",
+      "rank": 5,
+      "score": 0.5789582265126729,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006308720",
+      "version_id": "LEGIARTI000053560738",
+      "chunk_hash": "087764f9e109ce8cdf360a79f22cc053707029e8aa4e1ad438e7d4da50626a50",
+      "rank": 6,
+      "score": 0.5776560843523185,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006315890",
+      "version_id": "LEGIARTI000051759330",
+      "chunk_hash": "9a21f98f63f718a8b8d6ed87701c5d9f2c5b6ed44b2cc8a360787bfce977739c",
+      "rank": 7,
+      "score": 0.5760958800327634,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000031763003",
+      "version_id": "LEGIARTI000044978423",
+      "chunk_hash": "3cb2b1c75ffcc114708fbdb14f82dc04691419a07fba8c06784b42fd1866236a",
+      "rank": 8,
+      "score": 0.5741270873093299,
+      "on": "2026-08-05",
+      "origin": "search"
+     }
+    ],
+    "steps": [
+     {
+      "node": "search",
+      "summary": "searched the current text only",
+      "detail": {},
+      "cost_nanousd": 0,
+      "latency_ms": 754
+     },
+     {
+      "node": "answer",
+      "summary": "refuse",
+      "detail": {},
+      "cost_nanousd": 743900,
+      "latency_ms": 2453
+     }
+    ],
+    "cost_nanousd": 743900,
+    "latency_ms": 3207,
+    "stopped_by": "done"
+   }
+  },
+  {
+   "id": "corporate-tax-rate@2016-03-01",
+   "question": "Au 1er mars 2016, quel est le taux normal de l'impôt sur les sociétés ?",
+   "today": "2026-08-05",
+   "shipped": {
+    "question": "Au 1er mars 2016, quel est le taux normal de l'impôt sur les sociétés ?",
+    "as_of": {
+     "kind": "point",
+     "dates": [
+      "2016-03-01"
+     ],
+     "evidence": [
+      "1er mars 2016"
+     ],
+     "confidence": 0.95,
+     "source": "parser"
+    },
+    "answer": {
+     "action": "answer",
+     "claims": [
+      {
+       "on": "2016-03-01",
+       "version_id": "LEGIARTI000031782011",
+       "subject": "taux normal de l'impôt sur les sociétés",
+       "condition": "",
+       "value": "33,1/3",
+       "unit": "%",
+       "quote": "Le taux normal de l'impôt est fixé à 33,1/3 %."
+      }
+     ],
+     "reason": ""
+    },
+    "violations": [],
+    "hits": [
+     {
+      "cid": "LEGIARTI000025064189",
+      "version_id": "LEGIARTI000029355234",
+      "chunk_hash": "b358a7f20e1b5baf1d7e3643159a7ed9b50b104998da0dc80cba66af353054da",
+      "rank": 1,
+      "score": 0.40568414330482483,
+      "on": "2016-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309221",
+      "version_id": "LEGIARTI000030023529",
+      "chunk_hash": "fbf7c6dd9a9892642a9a3c2e8b73693ba6014a0c6128f63642a65b75e476d3ab",
+      "rank": 2,
+      "score": 0.3940260410308838,
+      "on": "2016-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006308702",
+      "version_id": "LEGIARTI000021658099",
+      "chunk_hash": "42e797e01e40d95b4648a745a8286c7fae327da2968930e589c8227eaa9cca90",
+      "rank": 3,
+      "score": 0.3735329806804657,
+      "on": "2016-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006308669",
+      "version_id": "LEGIARTI000031782011",
+      "chunk_hash": "5a83da5897c7b15b23e320d7c6ae91c4dca88aedf6bf56f9d351c3dff9ed9f33",
+      "rank": 4,
+      "score": 0.33133605122566223,
+      "on": "2016-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000030994528",
+      "version_id": "LEGIARTI000031779356",
+      "chunk_hash": "8acf77b12a8d38cc9d446f20ca42bde2dbb2cb87501fdb682aff133eb0cb4f0d",
+      "rank": 5,
+      "score": 0.22712628543376923,
+      "on": "2016-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006303540",
+      "version_id": "LEGIARTI000021658097",
+      "chunk_hash": "02c6e9d03a9622655190d9373894095803b3be47079811eb6697e4cbae99e870",
+      "rank": 6,
+      "score": 0.14438998699188232,
+      "on": "2016-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000031735332",
+      "version_id": "LEGIARTI000031735335",
+      "chunk_hash": "c424a857710d644654819962ef644189ca8c62c3eba454c59de06705759faf29",
+      "rank": 7,
+      "score": 0.13050688803195953,
+      "on": "2016-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006303512",
+      "version_id": "LEGIARTI000031817157",
+      "chunk_hash": "a8155bd548162a21468479b6d3f8d91cb974a43e0f2e10244d8c7ee09a7a3a43",
+      "rank": 8,
+      "score": 0.11797800660133362,
+      "on": "2016-03-01",
+      "origin": "search"
+     }
+    ],
+    "steps": [
+     {
+      "node": "resolve_date",
+      "summary": "point: 2016-03-01",
+      "detail": {
+       "kind": "point",
+       "dates": [
+        "2016-03-01"
+       ],
+       "evidence": [
+        "1er mars 2016"
+       ],
+       "confidence": 0.95,
+       "source": "parser"
+      },
+      "cost_nanousd": 0,
+      "latency_ms": 0
+     },
+     {
+      "node": "search",
+      "summary": "searched the question on 1 date(s)",
+      "detail": {
+       "query": "Au 1er mars 2016, quel est le taux normal de l'impôt sur les sociétés ?",
+       "found": {
+        "2016-03-01": [
+         "235 ter ZAA LEGIARTI000029355234",
+         "244 quater C LEGIARTI000030023529",
+         "219 bis LEGIARTI000021658099",
+         "219 LEGIARTI000031782011",
+         "39 decies LEGIARTI000031779356",
+         "219 quater LEGIARTI000021658097",
+         "39 decies A LEGIARTI000031735335",
+         "217 octies LEGIARTI000031817157",
+         "1668 LEGIARTI000029355587",
+         "221 LEGIARTI000027518057",
+         "239 bis AB LEGIARTI000031843373",
+         "278 LEGIARTI000026950057",
+         "244 quater B LEGIARTI000031779254",
+         "1600 LEGIARTI000031781610",
+         "235 ter ZC LEGIARTI000031011715",
+         "39 quinquies D LEGIARTI000031011864",
+         "46 quater-0 ZZ bis B LEGIARTI000020739964",
+         "726 LEGIARTI000030861505",
+         "1586 quater LEGIARTI000029355602",
+         "175 LEGIARTI000030752122"
+        ]
+       }
+      },
+      "cost_nanousd": 0,
+      "latency_ms": 5560
+     },
+     {
+      "node": "answer",
+      "summary": "answer",
+      "detail": {
+       "passages": [
+        {
+         "label": "P1",
+         "version_id": "LEGIARTI000029355234",
+         "num": "235 ter ZAA",
+         "code": "CGI",
+         "in_force": [
+          "2016-03-01"
+         ]
+        },
+        {
+         "label": "P2",
+         "version_id": "LEGIARTI000030023529",
+         "num": "244 quater C",
+         "code": "CGI",
+         "in_force": [
+          "2016-03-01"
+         ]
+        },
+        {
+         "label": "P3",
+         "version_id": "LEGIARTI000021658099",
+         "num": "219 bis",
+         "code": "CGI",
+         "in_force": [
+          "2016-03-01"
+         ]
+        },
+        {
+         "label": "P4",
+         "version_id": "LEGIARTI000031782011",
+         "num": "219",
+         "code": "CGI",
+         "in_force": [
+          "2016-03-01"
+         ]
+        },
+        {
+         "label": "P5",
+         "version_id": "LEGIARTI000031779356",
+         "num": "39 decies",
+         "code": "CGI",
+         "in_force": [
+          "2016-03-01"
+         ]
+        },
+        {
+         "label": "P6",
+         "version_id": "LEGIARTI000021658097",
+         "num": "219 quater",
+         "code": "CGI",
+         "in_force": [
+          "2016-03-01"
+         ]
+        },
+        {
+         "label": "P7",
+         "version_id": "LEGIARTI000031735335",
+         "num": "39 decies A",
+         "code": "CGI",
+         "in_force": [
+          "2016-03-01"
+         ]
+        },
+        {
+         "label": "P8",
+         "version_id": "LEGIARTI000031817157",
+         "num": "217 octies",
+         "code": "CGI",
+         "in_force": [
+          "2016-03-01"
+         ]
+        }
+       ]
+      },
+      "cost_nanousd": 572900,
+      "latency_ms": 1101
+     }
+    ],
+    "cost_nanousd": 572900,
+    "latency_ms": 6661,
+    "stopped_by": "done"
+   },
+   "second": null,
+   "current_text": {
+    "question": "Au 1er mars 2016, quel est le taux normal de l'impôt sur les sociétés ?",
+    "as_of": {
+     "kind": "point",
+     "dates": [
+      "2026-08-05"
+     ],
+     "evidence": [],
+     "confidence": 1.0,
+     "source": "parser"
+    },
+    "answer": {
+     "action": "refuse",
+     "claims": [],
+     "reason": "Aucun passage ne donne le taux normal de l'impôt sur les sociétés : l'article 219 I, qui le fixe, ne figure pas parmi les extraits, et ceux qui sont fournis (art. 219 IV, 219 bis) portent sur des taux particuliers. Les passages sont par ailleurs en vigueur à la date du 2026-08-05 seulement, et non au 1er mars 2016."
+    },
+    "violations": [],
+    "hits": [
+     {
+      "cid": "LEGIARTI000006308702",
+      "version_id": "LEGIARTI000036427378",
+      "chunk_hash": "33ce355d664ba037f7efdbbda5fd33f16f1bb53e8a7bb6c41fb55fba1f9e0ee4",
+      "rank": 1,
+      "score": 0.6738919513470141,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006312749",
+      "version_id": "LEGIARTI000033836779",
+      "chunk_hash": "4dd17300c607af197d3fb26b0dcc3c873e883a2698cd4a43c99e7be89a101c79",
+      "rank": 2,
+      "score": 0.6028882548601968,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006308669",
+      "version_id": "LEGIARTI000053542939",
+      "chunk_hash": "88698021043df1c3c8aed892a0e3e4e7d63a472d6286ededd705ceddf1c66461",
+      "rank": 3,
+      "score": 0.599987975810598,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006303930",
+      "version_id": "LEGIARTI000031011715",
+      "chunk_hash": "4227ba05029169a1923dbed98842ef398e724d649a9a0ccc4144b5be6cbc1d07",
+      "rank": 4,
+      "score": 0.5839136222707025,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000028404311",
+      "version_id": "LEGIARTI000053544344",
+      "chunk_hash": "b5379bc40d390bdbef000fef10bb88d2d97b90fd90a1203f8a4ffab52e8bc2e2",
+      "rank": 5,
+      "score": 0.5824773466698946,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309468",
+      "version_id": "LEGIARTI000026950057",
+      "chunk_hash": "67b2736d8339b38b5963cd1f372e3ed89e0b892752a927508321dc2cb8806f00",
+      "rank": 6,
+      "score": 0.5823070785379884,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006308732",
+      "version_id": "LEGIARTI000051765018",
+      "chunk_hash": "e5ce8811b96415b697534ea1f104066996b5911bd78540dcfd0d4d789de76b62",
+      "rank": 7,
+      "score": 0.5796968851061739,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000044922549",
+      "version_id": "LEGIARTI000053544406",
+      "chunk_hash": "2c0e14b60de7504b46ddb59ef0a7501415a87120f6214f10c5c2509a397a0d5b",
+      "rank": 8,
+      "score": 0.5781772062165069,
+      "on": "2026-08-05",
+      "origin": "search"
+     }
+    ],
+    "steps": [
+     {
+      "node": "search",
+      "summary": "searched the current text only",
+      "detail": {},
+      "cost_nanousd": 0,
+      "latency_ms": 715
+     },
+     {
+      "node": "answer",
+      "summary": "refuse",
+      "detail": {},
+      "cost_nanousd": 708200,
+      "latency_ms": 2414
+     }
+    ],
+    "cost_nanousd": 708200,
+    "latency_ms": 3129,
+    "stopped_by": "done"
+   }
+  },
+  {
+   "id": "corporate-tax-rate@2020-03-01",
+   "question": "Au 1er mars 2020, quel est le taux normal de l'impôt sur les sociétés ?",
+   "today": "2026-08-05",
+   "shipped": {
+    "question": "Au 1er mars 2020, quel est le taux normal de l'impôt sur les sociétés ?",
+    "as_of": {
+     "kind": "point",
+     "dates": [
+      "2020-03-01"
+     ],
+     "evidence": [
+      "1er mars 2020"
+     ],
+     "confidence": 0.95,
+     "source": "parser"
+    },
+    "answer": {
+     "action": "answer",
+     "claims": [
+      {
+       "on": "2020-03-01",
+       "version_id": "LEGIARTI000041467753",
+       "subject": "taux normal de l'impôt sur les sociétés",
+       "condition": "pour les exercices ouverts à compter du 1er janvier 2020",
+       "value": "28",
+       "unit": "%",
+       "quote": "Le taux normal de l'impôt est fixé à 31 % pour les exercices ouverts à compter du 1er janvier 2019, à 28 % pour les exercices ouverts à compter du 1er janvier 2020 et à 26,5 % pour les exercices ouverts à compter du 1er janvier 2021."
+      }
+     ],
+     "reason": ""
+    },
+    "violations": [],
+    "hits": [
+     {
+      "cid": "LEGIARTI000006308669",
+      "version_id": "LEGIARTI000041467753",
+      "chunk_hash": "59f5eb08e2051b166c1d91dcbe45113cdd4e3d22adffb8f3f31dd74179700988",
+      "rank": 1,
+      "score": 0.9273632764816284,
+      "on": "2020-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006308702",
+      "version_id": "LEGIARTI000036427378",
+      "chunk_hash": "33ce355d664ba037f7efdbbda5fd33f16f1bb53e8a7bb6c41fb55fba1f9e0ee4",
+      "rank": 2,
+      "score": 0.4078049957752228,
+      "on": "2020-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000028404311",
+      "version_id": "LEGIARTI000041525287",
+      "chunk_hash": "b8b16dcd89dbaeb48c99d078b204fdee073ee2c1c49b3b2c708c829eaa837d7e",
+      "rank": 3,
+      "score": 0.1806841939687729,
+      "on": "2020-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006310103",
+      "version_id": "LEGIARTI000041472780",
+      "chunk_hash": "0313aca94ced8768bcd715fe4e6ea00a0cf0c636c7e910478631da6dbfdaba98",
+      "rank": 4,
+      "score": 0.1772405058145523,
+      "on": "2020-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000037943767",
+      "version_id": "LEGIARTI000037943779",
+      "chunk_hash": "22ca5dbca3b49a8880e6bc173fb62fb938ca2eeda195d66ec4301c1a7cacb0ec",
+      "rank": 5,
+      "score": 0.11940812319517136,
+      "on": "2020-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006303512",
+      "version_id": "LEGIARTI000031817157",
+      "chunk_hash": "a8155bd548162a21468479b6d3f8d91cb974a43e0f2e10244d8c7ee09a7a3a43",
+      "rank": 6,
+      "score": 0.11260009557008743,
+      "on": "2020-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006312749",
+      "version_id": "LEGIARTI000033836779",
+      "chunk_hash": "4dd17300c607af197d3fb26b0dcc3c873e883a2698cd4a43c99e7be89a101c79",
+      "rank": 7,
+      "score": 0.07878401130437851,
+      "on": "2020-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006307345",
+      "version_id": "LEGIARTI000041467867",
+      "chunk_hash": "09c699904a2a9d91b902cec1d93f55e3c55d2a4ccba1675e3f00bce3ade0d455",
+      "rank": 8,
+      "score": 0.07290027290582657,
+      "on": "2020-03-01",
+      "origin": "search"
+     }
+    ],
+    "steps": [
+     {
+      "node": "resolve_date",
+      "summary": "point: 2020-03-01",
+      "detail": {
+       "kind": "point",
+       "dates": [
+        "2020-03-01"
+       ],
+       "evidence": [
+        "1er mars 2020"
+       ],
+       "confidence": 0.95,
+       "source": "parser"
+      },
+      "cost_nanousd": 0,
+      "latency_ms": 1
+     },
+     {
+      "node": "search",
+      "summary": "searched the question on 1 date(s)",
+      "detail": {
+       "query": "Au 1er mars 2020, quel est le taux normal de l'impôt sur les sociétés ?",
+       "found": {
+        "2020-03-01": [
+         "219 LEGIARTI000041467753",
+         "219 bis LEGIARTI000036427378",
+         "244 quater W LEGIARTI000041525287",
+         "575 A LEGIARTI000041472780",
+         "39 decies B LEGIARTI000037943779",
+         "217 octies LEGIARTI000031817157",
+         "1668 LEGIARTI000033836779",
+         "145 LEGIARTI000041467867",
+         "239 bis AB LEGIARTI000038586316",
+         "216 LEGIARTI000037987536",
+         "221 LEGIARTI000041468005",
+         "278 LEGIARTI000026950057",
+         "208 D LEGIARTI000036615282",
+         "575 E bis LEGIARTI000041472773",
+         "39 decies C LEGIARTI000040340989",
+         "217 decies LEGIARTI000006303515",
+         "235 ter ZC LEGIARTI000031011715",
+         "39 decies G LEGIARTI000041406626",
+         "44 sexdecies LEGIARTI000037986254",
+         "199 unvicies LEGIARTI000036431386"
+        ]
+       }
+      },
+      "cost_nanousd": 0,
+      "latency_ms": 5030
+     },
+     {
+      "node": "answer",
+      "summary": "answer",
+      "detail": {
+       "passages": [
+        {
+         "label": "P1",
+         "version_id": "LEGIARTI000041467753",
+         "num": "219",
+         "code": "CGI",
+         "in_force": [
+          "2020-03-01"
+         ]
+        },
+        {
+         "label": "P2",
+         "version_id": "LEGIARTI000036427378",
+         "num": "219 bis",
+         "code": "CGI",
+         "in_force": [
+          "2020-03-01"
+         ]
+        },
+        {
+         "label": "P3",
+         "version_id": "LEGIARTI000041525287",
+         "num": "244 quater W",
+         "code": "CGI",
+         "in_force": [
+          "2020-03-01"
+         ]
+        },
+        {
+         "label": "P4",
+         "version_id": "LEGIARTI000041472780",
+         "num": "575 A",
+         "code": "CGI",
+         "in_force": [
+          "2020-03-01"
+         ]
+        },
+        {
+         "label": "P5",
+         "version_id": "LEGIARTI000037943779",
+         "num": "39 decies B",
+         "code": "CGI",
+         "in_force": [
+          "2020-03-01"
+         ]
+        },
+        {
+         "label": "P6",
+         "version_id": "LEGIARTI000031817157",
+         "num": "217 octies",
+         "code": "CGI",
+         "in_force": [
+          "2020-03-01"
+         ]
+        },
+        {
+         "label": "P7",
+         "version_id": "LEGIARTI000033836779",
+         "num": "1668",
+         "code": "CGI",
+         "in_force": [
+          "2020-03-01"
+         ]
+        },
+        {
+         "label": "P8",
+         "version_id": "LEGIARTI000041467867",
+         "num": "145",
+         "code": "CGI",
+         "in_force": [
+          "2020-03-01"
+         ]
+        }
+       ]
+      },
+      "cost_nanousd": 918600,
+      "latency_ms": 3877
+     }
+    ],
+    "cost_nanousd": 918600,
+    "latency_ms": 8908,
+    "stopped_by": "done"
+   },
+   "second": null,
+   "current_text": {
+    "question": "Au 1er mars 2020, quel est le taux normal de l'impôt sur les sociétés ?",
+    "as_of": {
+     "kind": "point",
+     "dates": [
+      "2026-08-05"
+     ],
+     "evidence": [],
+     "confidence": 1.0,
+     "source": "parser"
+    },
+    "answer": {
+     "action": "refuse",
+     "claims": [],
+     "reason": "Aucun passage fourni ne donne le taux normal de l'impôt sur les sociétés : le passage P2 (article 219 IV) ne vise que certaines plus-values au taux de 19 %, et la date du 1er mars 2020 n'est pas une date demandée."
+    },
+    "violations": [],
+    "hits": [
+     {
+      "cid": "LEGIARTI000006308702",
+      "version_id": "LEGIARTI000036427378",
+      "chunk_hash": "33ce355d664ba037f7efdbbda5fd33f16f1bb53e8a7bb6c41fb55fba1f9e0ee4",
+      "rank": 1,
+      "score": 0.6613038284014991,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006308669",
+      "version_id": "LEGIARTI000053542939",
+      "chunk_hash": "88698021043df1c3c8aed892a0e3e4e7d63a472d6286ededd705ceddf1c66461",
+      "rank": 2,
+      "score": 0.5988899202733529,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006312749",
+      "version_id": "LEGIARTI000033836779",
+      "chunk_hash": "4dd17300c607af197d3fb26b0dcc3c873e883a2698cd4a43c99e7be89a101c79",
+      "rank": 3,
+      "score": 0.5890811438134809,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000044922549",
+      "version_id": "LEGIARTI000053544406",
+      "chunk_hash": "2c0e14b60de7504b46ddb59ef0a7501415a87120f6214f10c5c2509a397a0d5b",
+      "rank": 4,
+      "score": 0.5819846698053388,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006303592",
+      "version_id": "LEGIARTI000051217451",
+      "chunk_hash": "0c34a5f0bcc66c50e93ceaa906618edc895abd5a8209aabb8b2d6dd6c68c2819",
+      "rank": 5,
+      "score": 0.5819841260051525,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006303930",
+      "version_id": "LEGIARTI000031011715",
+      "chunk_hash": "4227ba05029169a1923dbed98842ef398e724d649a9a0ccc4144b5be6cbc1d07",
+      "rank": 6,
+      "score": 0.5818623426453315,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309468",
+      "version_id": "LEGIARTI000026950057",
+      "chunk_hash": "67b2736d8339b38b5963cd1f372e3ed89e0b892752a927508321dc2cb8806f00",
+      "rank": 7,
+      "score": 0.576431348456352,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000028404311",
+      "version_id": "LEGIARTI000053544344",
+      "chunk_hash": "b5379bc40d390bdbef000fef10bb88d2d97b90fd90a1203f8a4ffab52e8bc2e2",
+      "rank": 8,
+      "score": 0.5735475513229729,
+      "on": "2026-08-05",
+      "origin": "search"
+     }
+    ],
+    "steps": [
+     {
+      "node": "search",
+      "summary": "searched the current text only",
+      "detail": {},
+      "cost_nanousd": 0,
+      "latency_ms": 492
+     },
+     {
+      "node": "answer",
+      "summary": "refuse",
+      "detail": {},
+      "cost_nanousd": 637000,
+      "latency_ms": 2152
+     }
+    ],
+    "cost_nanousd": 637000,
+    "latency_ms": 2644,
+    "stopped_by": "done"
+   }
+  },
+  {
+   "id": "corporate-tax-rate@2023-03-01",
+   "question": "Au 1er mars 2023, quel est le taux normal de l'impôt sur les sociétés ?",
+   "today": "2026-08-05",
+   "shipped": {
+    "question": "Au 1er mars 2023, quel est le taux normal de l'impôt sur les sociétés ?",
+    "as_of": {
+     "kind": "point",
+     "dates": [
+      "2023-03-01"
+     ],
+     "evidence": [
+      "1er mars 2023"
+     ],
+     "confidence": 0.95,
+     "source": "parser"
+    },
+    "answer": {
+     "action": "answer",
+     "claims": [
+      {
+       "on": "2023-03-01",
+       "version_id": "LEGIARTI000046868562",
+       "subject": "taux normal de l'impôt sur les sociétés",
+       "condition": "",
+       "value": "25",
+       "unit": "%",
+       "quote": "Le taux normal de l'impôt est fixé à 25 %."
+      }
+     ],
+     "reason": ""
+    },
+    "violations": [],
+    "hits": [
+     {
+      "cid": "LEGIARTI000026876399",
+      "version_id": "LEGIARTI000044991962",
+      "chunk_hash": "28b0f427d36647a9e67b516a9dd7099d920aa34b23a1fac131478eca73a49ff8",
+      "rank": 1,
+      "score": 0.5200545787811279,
+      "on": "2023-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006300770",
+      "version_id": "LEGIARTI000046906294",
+      "chunk_hash": "fe9677b7f92291ab819da79bfb5f1381630ba971d5437e0b314e38df9500002b",
+      "rank": 2,
+      "score": 0.3983479142189026,
+      "on": "2023-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006308702",
+      "version_id": "LEGIARTI000036427378",
+      "chunk_hash": "33ce355d664ba037f7efdbbda5fd33f16f1bb53e8a7bb6c41fb55fba1f9e0ee4",
+      "rank": 3,
+      "score": 0.2892712950706482,
+      "on": "2023-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006308669",
+      "version_id": "LEGIARTI000046868562",
+      "chunk_hash": "2addcd5392dca9956a71567847a4a4094350b7958aad954cb8dfdc3fb7de09e9",
+      "rank": 4,
+      "score": 0.16066069900989532,
+      "on": "2023-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000028404311",
+      "version_id": "LEGIARTI000046859851",
+      "chunk_hash": "b8b16dcd89dbaeb48c99d078b204fdee073ee2c1c49b3b2c708c829eaa837d7e",
+      "rank": 5,
+      "score": 0.15329548716545105,
+      "on": "2023-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309472",
+      "version_id": "LEGIARTI000041467650",
+      "chunk_hash": "7baf470c331c4f030d538fa14cc253e526a5437f695ab8bda640b4266788f055",
+      "rank": 6,
+      "score": 0.12273333966732025,
+      "on": "2023-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006303323",
+      "version_id": "LEGIARTI000042913013",
+      "chunk_hash": "7e6c4e38f29a399aaf0ec66dd81a9a66d3185bfbc036b3cf2b2a1144fb539487",
+      "rank": 7,
+      "score": 0.10743747651576996,
+      "on": "2023-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006303592",
+      "version_id": "LEGIARTI000042913813",
+      "chunk_hash": "0c34a5f0bcc66c50e93ceaa906618edc895abd5a8209aabb8b2d6dd6c68c2819",
+      "rank": 8,
+      "score": 0.10576342046260834,
+      "on": "2023-03-01",
+      "origin": "search"
+     }
+    ],
+    "steps": [
+     {
+      "node": "resolve_date",
+      "summary": "point: 2023-03-01",
+      "detail": {
+       "kind": "point",
+       "dates": [
+        "2023-03-01"
+       ],
+       "evidence": [
+        "1er mars 2023"
+       ],
+       "confidence": 0.95,
+       "source": "parser"
+      },
+      "cost_nanousd": 0,
+      "latency_ms": 0
+     },
+     {
+      "node": "search",
+      "summary": "searched the question on 1 date(s)",
+      "detail": {
+       "query": "Au 1er mars 2023, quel est le taux normal de l'impôt sur les sociétés ?",
+       "found": {
+        "2023-03-01": [
+         "199 novovicies LEGIARTI000044991962",
+         "56 AJ LEGIARTI000046906294",
+         "219 bis LEGIARTI000036427378",
+         "219 LEGIARTI000046868562",
+         "244 quater W LEGIARTI000046859851",
+         "279 LEGIARTI000041467650",
+         "199 unvicies LEGIARTI000042913013",
+         "220 undecies LEGIARTI000042913813",
+         "244 quater B bis LEGIARTI000045765376",
+         "44 septdecies LEGIARTI000044989793",
+         "199 terdecies-0 A LEGIARTI000046860135",
+         "44 sexdecies LEGIARTI000044989786",
+         "217 octies LEGIARTI000031817157",
+         "278 LEGIARTI000026950057",
+         "1668 LEGIARTI000033836779",
+         "239 bis AB LEGIARTI000038586316",
+         "235 ter ZAA LEGIARTI000029355234",
+         "216 LEGIARTI000042159298",
+         "221 LEGIARTI000041468005",
+         "217 decies LEGIARTI000006303515"
+        ]
+       }
+      },
+      "cost_nanousd": 0,
+      "latency_ms": 4829
+     },
+     {
+      "node": "answer",
+      "summary": "answer",
+      "detail": {
+       "passages": [
+        {
+         "label": "P1",
+         "version_id": "LEGIARTI000044991962",
+         "num": "199 novovicies",
+         "code": "CGI",
+         "in_force": [
+          "2023-03-01"
+         ]
+        },
+        {
+         "label": "P2",
+         "version_id": "LEGIARTI000046906294",
+         "num": "56 AJ",
+         "code": "CGI annexe IV",
+         "in_force": [
+          "2023-03-01"
+         ]
+        },
+        {
+         "label": "P3",
+         "version_id": "LEGIARTI000036427378",
+         "num": "219 bis",
+         "code": "CGI",
+         "in_force": [
+          "2023-03-01"
+         ]
+        },
+        {
+         "label": "P4",
+         "version_id": "LEGIARTI000046868562",
+         "num": "219",
+         "code": "CGI",
+         "in_force": [
+          "2023-03-01"
+         ]
+        },
+        {
+         "label": "P5",
+         "version_id": "LEGIARTI000046859851",
+         "num": "244 quater W",
+         "code": "CGI",
+         "in_force": [
+          "2023-03-01"
+         ]
+        },
+        {
+         "label": "P6",
+         "version_id": "LEGIARTI000041467650",
+         "num": "279",
+         "code": "CGI",
+         "in_force": [
+          "2023-03-01"
+         ]
+        },
+        {
+         "label": "P7",
+         "version_id": "LEGIARTI000042913013",
+         "num": "199 unvicies",
+         "code": "CGI",
+         "in_force": [
+          "2023-03-01"
+         ]
+        },
+        {
+         "label": "P8",
+         "version_id": "LEGIARTI000042913813",
+         "num": "220 undecies",
+         "code": "CGI",
+         "in_force": [
+          "2023-03-01"
+         ]
+        }
+       ]
+      },
+      "cost_nanousd": 472500,
+      "latency_ms": 1044
+     }
+    ],
+    "cost_nanousd": 472500,
+    "latency_ms": 5873,
+    "stopped_by": "done"
+   },
+   "second": null,
+   "current_text": {
+    "question": "Au 1er mars 2023, quel est le taux normal de l'impôt sur les sociétés ?",
+    "as_of": {
+     "kind": "point",
+     "dates": [
+      "2026-08-05"
+     ],
+     "evidence": [],
+     "confidence": 1.0,
+     "source": "parser"
+    },
+    "answer": {
+     "action": "refuse",
+     "claims": [],
+     "reason": "Aucun passage fourni ne donne le taux normal de l'impôt sur les sociétés : les extraits mentionnent des taux particuliers (10 %, 15 %, 19 %, 24 %) mais pas le taux normal de l'article 219, et les passages ne sont en vigueur qu'à la date du 2026-08-05, non au 1er mars 2023."
+    },
+    "violations": [],
+    "hits": [
+     {
+      "cid": "LEGIARTI000006308702",
+      "version_id": "LEGIARTI000036427378",
+      "chunk_hash": "33ce355d664ba037f7efdbbda5fd33f16f1bb53e8a7bb6c41fb55fba1f9e0ee4",
+      "rank": 1,
+      "score": 0.6642815828416584,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006308669",
+      "version_id": "LEGIARTI000053542939",
+      "chunk_hash": "88698021043df1c3c8aed892a0e3e4e7d63a472d6286ededd705ceddf1c66461",
+      "rank": 2,
+      "score": 0.5929083416308708,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006312749",
+      "version_id": "LEGIARTI000033836779",
+      "chunk_hash": "4dd17300c607af197d3fb26b0dcc3c873e883a2698cd4a43c99e7be89a101c79",
+      "rank": 3,
+      "score": 0.5851139096661684,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006303930",
+      "version_id": "LEGIARTI000031011715",
+      "chunk_hash": "5c8835383e9c21e5c8abede7aeef8ebbd4c878cfd444aa7b8b00ac204683deb1",
+      "rank": 4,
+      "score": 0.582452309072112,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309468",
+      "version_id": "LEGIARTI000026950057",
+      "chunk_hash": "67b2736d8339b38b5963cd1f372e3ed89e0b892752a927508321dc2cb8806f00",
+      "rank": 5,
+      "score": 0.5780931288308048,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006303533",
+      "version_id": "LEGIARTI000051217216",
+      "chunk_hash": "fdf2e0de3d3342b53e2095b59f4ac1bbb64dbe2ea35114ba0e080538b7104f3e",
+      "rank": 6,
+      "score": 0.5770026554095848,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006303592",
+      "version_id": "LEGIARTI000051217451",
+      "chunk_hash": "0c34a5f0bcc66c50e93ceaa906618edc895abd5a8209aabb8b2d6dd6c68c2819",
+      "rank": 7,
+      "score": 0.5764949086363569,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309156",
+      "version_id": "LEGIARTI000051216782",
+      "chunk_hash": "dd115e5b580bd5c092425a2716888a8760a8c8201bee5ae8b15d7d31b61b7663",
+      "rank": 8,
+      "score": 0.5698779747946031,
+      "on": "2026-08-05",
+      "origin": "search"
+     }
+    ],
+    "steps": [
+     {
+      "node": "search",
+      "summary": "searched the current text only",
+      "detail": {},
+      "cost_nanousd": 0,
+      "latency_ms": 514
+     },
+     {
+      "node": "answer",
+      "summary": "refuse",
+      "detail": {},
+      "cost_nanousd": 673100,
+      "latency_ms": 2422
+     }
+    ],
+    "cost_nanousd": 673100,
+    "latency_ms": 2936,
+    "stopped_by": "done"
+   }
+  },
+  {
+   "id": "reduced-vat@2013-03-01",
+   "question": "Au 1er mars 2013, quel est le taux réduit de la taxe sur la valeur ajoutée applicable aux produits destinés à l'alimentation humaine ?",
+   "today": "2026-08-05",
+   "shipped": {
+    "question": "Au 1er mars 2013, quel est le taux réduit de la taxe sur la valeur ajoutée applicable aux produits destinés à l'alimentation humaine ?",
+    "as_of": {
+     "kind": "point",
+     "dates": [
+      "2013-03-01"
+     ],
+     "evidence": [
+      "Au 1er mars 2013"
+     ],
+     "confidence": 0.7,
+     "source": "model"
+    },
+    "answer": {
+     "action": "refuse",
+     "claims": [],
+     "reason": "Les passages ne donnent pas le taux applicable à l'ensemble des produits destinés à l'alimentation humaine : P2 les soumet au taux réduit de l'article 278-0 bis sans en indiquer le montant, et le seul taux de 5,5 % qu'il cite concerne certains chocolats ; le taux de 7 % de P1 ne vise que les produits agricoles non transformés."
+    },
+    "violations": [],
+    "hits": [
+     {
+      "cid": "LEGIARTI000006309671",
+      "version_id": "LEGIARTI000026949940",
+      "chunk_hash": "7ddfd76582d771ba685e1da415d1aa6095a7e74303e7d750226b5bfa7b57887d",
+      "rank": 1,
+      "score": 0.9576753973960876,
+      "on": "2013-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000025064431",
+      "version_id": "LEGIARTI000026295996",
+      "chunk_hash": "25e8761af130ae2c3d1339bdc787babc5d22be1d7bbd5751ea4a00e604beac13",
+      "rank": 2,
+      "score": 0.9558166265487671,
+      "on": "2013-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309472",
+      "version_id": "LEGIARTI000026949923",
+      "chunk_hash": "49f7f57b58b8f0ba73e6617060e44a0351e8582f97f283e2f33794a0d851ca11",
+      "rank": 3,
+      "score": 0.8377527594566345,
+      "on": "2013-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006304335",
+      "version_id": "LEGIARTI000025091620",
+      "chunk_hash": "727965bfedf431662eb64e7d03721f843fef32ae5dacf0d476f72a80614a549c",
+      "rank": 4,
+      "score": 0.6462369561195374,
+      "on": "2013-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006304347",
+      "version_id": "LEGIARTI000025842213",
+      "chunk_hash": "94d027f0ad0cdbf8d152983c2a528a313d71c57d9ce3359130e96b12bc848a8a",
+      "rank": 5,
+      "score": 0.3812195658683777,
+      "on": "2013-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006306540",
+      "version_id": "LEGIARTI000026948106",
+      "chunk_hash": "3c460cecd42d298d08a91cd62c8e3488ee880ea616a0f6676ada4cbe5e498ffa",
+      "rank": 6,
+      "score": 0.355663001537323,
+      "on": "2013-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006304626",
+      "version_id": "LEGIARTI000022671138",
+      "chunk_hash": "21d5ee8330b4e3c0ad0bd5adf45a80048b2cc654bf446624ae4ea1fcf83e8469",
+      "rank": 7,
+      "score": 0.28726768493652344,
+      "on": "2013-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006304395",
+      "version_id": "LEGIARTI000006304398",
+      "chunk_hash": "2904b62beb096ebcfe538d5d59a81a0a91c23ed19e0826f84503446aa8911a3f",
+      "rank": 8,
+      "score": 0.27581191062927246,
+      "on": "2013-03-01",
+      "origin": "search"
+     }
+    ],
+    "steps": [
+     {
+      "node": "resolve_date",
+      "summary": "point: 2013-03-01",
+      "detail": {
+       "kind": "point",
+       "dates": [
+        "2013-03-01"
+       ],
+       "evidence": [
+        "Au 1er mars 2013"
+       ],
+       "confidence": 0.7,
+       "source": "model"
+      },
+      "cost_nanousd": 182100,
+      "latency_ms": 1095
+     },
+     {
+      "node": "search",
+      "summary": "searched the question on 1 date(s)",
+      "detail": {
+       "query": "Au 1er mars 2013, quel est le taux réduit de la taxe sur la valeur ajoutée applicable aux produits destinés à l'alimentation humaine ?",
+       "found": {
+        "2013-03-01": [
+         "278 bis LEGIARTI000026949940",
+         "278-0 bis LEGIARTI000026295996",
+         "279 LEGIARTI000026949923",
+         "278 quater LEGIARTI000025091620",
+         "278 sexies LEGIARTI000025842213",
+         "1600 LEGIARTI000026948106",
+         "302 bis Z LEGIARTI000022671138",
+         "281 octies LEGIARTI000006304398",
+         "1586 sexies LEGIARTI000026292715",
+         "281 sexies LEGIARTI000006309516",
+         "278 septies LEGIARTI000025091601",
+         "296 LEGIARTI000025091664",
+         "279-0 bis LEGIARTI000026947251",
+         "278 ter LEGIARTI000025091623",
+         "1609 vicies LEGIARTI000022330644",
+         "30 LEGIARTI000006301296",
+         "85 bis LEGIARTI000020520063",
+         "50 octies LEGIARTI000020786745",
+         "302 bis WA LEGIARTI000022201411",
+         "298 octies LEGIARTI000025576976"
+        ]
+       }
+      },
+      "cost_nanousd": 0,
+      "latency_ms": 4620
+     },
+     {
+      "node": "answer",
+      "summary": "refuse",
+      "detail": {
+       "passages": [
+        {
+         "label": "P1",
+         "version_id": "LEGIARTI000026949940",
+         "num": "278 bis",
+         "code": "CGI",
+         "in_force": [
+          "2013-03-01"
+         ]
+        },
+        {
+         "label": "P2",
+         "version_id": "LEGIARTI000026295996",
+         "num": "278-0 bis",
+         "code": "CGI",
+         "in_force": [
+          "2013-03-01"
+         ]
+        },
+        {
+         "label": "P3",
+         "version_id": "LEGIARTI000026949923",
+         "num": "279",
+         "code": "CGI",
+         "in_force": [
+          "2013-03-01"
+         ]
+        },
+        {
+         "label": "P4",
+         "version_id": "LEGIARTI000025091620",
+         "num": "278 quater",
+         "code": "CGI",
+         "in_force": [
+          "2013-03-01"
+         ]
+        },
+        {
+         "label": "P5",
+         "version_id": "LEGIARTI000025842213",
+         "num": "278 sexies",
+         "code": "CGI",
+         "in_force": [
+          "2013-03-01"
+         ]
+        },
+        {
+         "label": "P6",
+         "version_id": "LEGIARTI000026948106",
+         "num": "1600",
+         "code": "CGI",
+         "in_force": [
+          "2013-03-01"
+         ]
+        },
+        {
+         "label": "P7",
+         "version_id": "LEGIARTI000022671138",
+         "num": "302 bis Z",
+         "code": "CGI",
+         "in_force": [
+          "2013-03-01"
+         ]
+        },
+        {
+         "label": "P8",
+         "version_id": "LEGIARTI000006304398",
+         "num": "281 octies",
+         "code": "CGI",
+         "in_force": [
+          "2013-03-01"
+         ]
+        }
+       ]
+      },
+      "cost_nanousd": 759200,
+      "latency_ms": 2940
+     }
+    ],
+    "cost_nanousd": 941300,
+    "latency_ms": 8655,
+    "stopped_by": "done"
+   },
+   "second": null,
+   "current_text": {
+    "question": "Au 1er mars 2013, quel est le taux réduit de la taxe sur la valeur ajoutée applicable aux produits destinés à l'alimentation humaine ?",
+    "as_of": {
+     "kind": "point",
+     "dates": [
+      "2026-08-05"
+     ],
+     "evidence": [],
+     "confidence": 1.0,
+     "source": "parser"
+    },
+    "answer": {
+     "action": "refuse",
+     "claims": [],
+     "reason": "Les passages fournis ne sont en vigueur qu'à la date demandée du 2026-08-05 et ne couvrent pas le 1er mars 2013 ; aucun passage applicable à cette date ne donne le taux demandé."
+    },
+    "violations": [],
+    "hits": [
+     {
+      "cid": "LEGIARTI000025064431",
+      "version_id": "LEGIARTI000053562844",
+      "chunk_hash": "f2647798ebe269ae6aabc947ed3d8ee4bb6975b53f5de46df39c81d11080c496",
+      "rank": 1,
+      "score": 0.715749940375211,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309671",
+      "version_id": "LEGIARTI000046869153",
+      "chunk_hash": "3c3bdd6d442c2077150459ccd77e903ae67b1c1eba1e1c7a2964db281f8a2ba2",
+      "rank": 2,
+      "score": 0.6406147565772089,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309472",
+      "version_id": "LEGIARTI000053562872",
+      "chunk_hash": "5a8057719340862df202f0cabf44a5cf569a43e07a4b5f0ac03b205182d8aa53",
+      "rank": 3,
+      "score": 0.6283163419232759,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309512",
+      "version_id": "LEGIARTI000006309516",
+      "chunk_hash": "330c1923b374df3e50b2e58e9a5eb67c9a1e32d3c023516f4f4aa7b058cc5117",
+      "rank": 4,
+      "score": 0.6274225024687394,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006304335",
+      "version_id": "LEGIARTI000042910083",
+      "chunk_hash": "6edb1763933172ea0c27304ba8708aed635cf54cd1c73e9dd00399f836b633c7",
+      "rank": 5,
+      "score": 0.6248126274251818,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006304395",
+      "version_id": "LEGIARTI000044983676",
+      "chunk_hash": "7eab39cbd0d0cf37a4f961071a383322e4623c28cc87bd565be5a2f25e54b21d",
+      "rank": 6,
+      "score": 0.6104425471457019,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000025051371",
+      "version_id": "LEGIARTI000051288275",
+      "chunk_hash": "8348810614363784cccea98084476dd3dd2a072cb68b15a001f05128c8526912",
+      "rank": 7,
+      "score": 0.5722440599502301,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006304363",
+      "version_id": "LEGIARTI000051215062",
+      "chunk_hash": "03a8653130c61cb7cfd4e519edc15971a9265f07de0b097f669f9fca8bde0121",
+      "rank": 8,
+      "score": 0.5651369925244366,
+      "on": "2026-08-05",
+      "origin": "search"
+     }
+    ],
+    "steps": [
+     {
+      "node": "search",
+      "summary": "searched the current text only",
+      "detail": {},
+      "cost_nanousd": 0,
+      "latency_ms": 630
+     },
+     {
+      "node": "answer",
+      "summary": "refuse",
+      "detail": {},
+      "cost_nanousd": 664600,
+      "latency_ms": 3164
+     }
+    ],
+    "cost_nanousd": 664600,
+    "latency_ms": 3794,
+    "stopped_by": "done"
+   }
+  },
+  {
+   "id": "reduced-vat@2015-03-01",
+   "question": "Au 1er mars 2015, quel est le taux réduit de la taxe sur la valeur ajoutée applicable aux produits destinés à l'alimentation humaine ?",
+   "today": "2026-08-05",
+   "shipped": {
+    "question": "Au 1er mars 2015, quel est le taux réduit de la taxe sur la valeur ajoutée applicable aux produits destinés à l'alimentation humaine ?",
+    "as_of": {
+     "kind": "point",
+     "dates": [
+      "2015-03-01"
+     ],
+     "evidence": [
+      "Au 1er mars 2015"
+     ],
+     "confidence": 0.7,
+     "source": "model"
+    },
+    "answer": {
+     "action": "refuse",
+     "claims": [],
+     "reason": "Les passages ne donnent pas le taux applicable aux produits alimentaires en général : P1 renvoie au « taux prévu à l'article 278 », qui ne figure pas parmi les extraits, et le taux de 5,5 % de P5 n'est pas accompagné de la liste des opérations concernées."
+    },
+    "violations": [],
+    "hits": [
+     {
+      "cid": "LEGIARTI000025064431",
+      "version_id": "LEGIARTI000030021929",
+      "chunk_hash": "223bbb6b96f8e6e98e95995c315518d28a2e9028dd7b34a6d9ba6b595790bccc",
+      "rank": 1,
+      "score": 0.960878312587738,
+      "on": "2015-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309671",
+      "version_id": "LEGIARTI000028417029",
+      "chunk_hash": "8b2fe835df8f6aaf2e1083c6e2bb84352a5dadf9d4dd30d01fb6d90ff6314691",
+      "rank": 2,
+      "score": 0.9596109390258789,
+      "on": "2015-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309472",
+      "version_id": "LEGIARTI000030061519",
+      "chunk_hash": "c4f230b67eeaa81c7a6ecdf7aa5c1321a7791fb7a0967194a39168ed4fa745b3",
+      "rank": 3,
+      "score": 0.8470844030380249,
+      "on": "2015-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006304335",
+      "version_id": "LEGIARTI000026950047",
+      "chunk_hash": "d2e6401809e10b1ff9648c17ceb57f4d6e88f835f50ff404aef5235a27314c18",
+      "rank": 4,
+      "score": 0.6752294301986694,
+      "on": "2015-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006304347",
+      "version_id": "LEGIARTI000030021675",
+      "chunk_hash": "e7dcc4a8e4eebfbfb0345da0714fe3ad6bce51da111a3bd37019823122dd7c4f",
+      "rank": 5,
+      "score": 0.465934157371521,
+      "on": "2015-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006306540",
+      "version_id": "LEGIARTI000030022843",
+      "chunk_hash": "f0b658fd6e491da1c094dd7f82f99b669bec04792af99c1a9e84a8c50c09182a",
+      "rank": 6,
+      "score": 0.4088667035102844,
+      "on": "2015-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006304360",
+      "version_id": "LEGIARTI000030022042",
+      "chunk_hash": "6f1b379e8d6c4a77b45aad882b643f12a336c7efba5fcabaec870df8794a2e29",
+      "rank": 7,
+      "score": 0.32874488830566406,
+      "on": "2015-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006304395",
+      "version_id": "LEGIARTI000006304398",
+      "chunk_hash": "2904b62beb096ebcfe538d5d59a81a0a91c23ed19e0826f84503446aa8911a3f",
+      "rank": 8,
+      "score": 0.3059046268463135,
+      "on": "2015-03-01",
+      "origin": "search"
+     }
+    ],
+    "steps": [
+     {
+      "node": "resolve_date",
+      "summary": "point: 2015-03-01",
+      "detail": {
+       "kind": "point",
+       "dates": [
+        "2015-03-01"
+       ],
+       "evidence": [
+        "Au 1er mars 2015"
+       ],
+       "confidence": 0.7,
+       "source": "model"
+      },
+      "cost_nanousd": 184100,
+      "latency_ms": 916
+     },
+     {
+      "node": "search",
+      "summary": "searched the question on 1 date(s)",
+      "detail": {
+       "query": "Au 1er mars 2015, quel est le taux réduit de la taxe sur la valeur ajoutée applicable aux produits destinés à l'alimentation humaine ?",
+       "found": {
+        "2015-03-01": [
+         "278-0 bis LEGIARTI000030021929",
+         "278 bis LEGIARTI000028417029",
+         "279 LEGIARTI000030061519",
+         "278 quater LEGIARTI000026950047",
+         "278 sexies LEGIARTI000030021675",
+         "1600 LEGIARTI000030022843",
+         "278 septies LEGIARTI000030022042",
+         "281 octies LEGIARTI000006304398",
+         "281 sexies LEGIARTI000006309516",
+         "278 sexies A LEGIARTI000030021766",
+         "296 LEGIARTI000028419532",
+         "1586 sexies LEGIARTI000027653769",
+         "278 ter LEGIARTI000025091623",
+         "1613 quater LEGIARTI000029042539",
+         "30-0 A LEGIARTI000030297294",
+         "111 quater U LEGIARTI000030067035",
+         "30 LEGIARTI000006301296",
+         "302 bis WD LEGIARTI000028447771",
+         "1609 vicies LEGIARTI000022330644",
+         "302 bis WA LEGIARTI000022201411"
+        ]
+       }
+      },
+      "cost_nanousd": 0,
+      "latency_ms": 4578
+     },
+     {
+      "node": "answer",
+      "summary": "refuse",
+      "detail": {
+       "passages": [
+        {
+         "label": "P1",
+         "version_id": "LEGIARTI000030021929",
+         "num": "278-0 bis",
+         "code": "CGI",
+         "in_force": [
+          "2015-03-01"
+         ]
+        },
+        {
+         "label": "P2",
+         "version_id": "LEGIARTI000028417029",
+         "num": "278 bis",
+         "code": "CGI",
+         "in_force": [
+          "2015-03-01"
+         ]
+        },
+        {
+         "label": "P3",
+         "version_id": "LEGIARTI000030061519",
+         "num": "279",
+         "code": "CGI",
+         "in_force": [
+          "2015-03-01"
+         ]
+        },
+        {
+         "label": "P4",
+         "version_id": "LEGIARTI000026950047",
+         "num": "278 quater",
+         "code": "CGI",
+         "in_force": [
+          "2015-03-01"
+         ]
+        },
+        {
+         "label": "P5",
+         "version_id": "LEGIARTI000030021675",
+         "num": "278 sexies",
+         "code": "CGI",
+         "in_force": [
+          "2015-03-01"
+         ]
+        },
+        {
+         "label": "P6",
+         "version_id": "LEGIARTI000030022843",
+         "num": "1600",
+         "code": "CGI",
+         "in_force": [
+          "2015-03-01"
+         ]
+        },
+        {
+         "label": "P7",
+         "version_id": "LEGIARTI000030022042",
+         "num": "278 septies",
+         "code": "CGI",
+         "in_force": [
+          "2015-03-01"
+         ]
+        },
+        {
+         "label": "P8",
+         "version_id": "LEGIARTI000006304398",
+         "num": "281 octies",
+         "code": "CGI",
+         "in_force": [
+          "2015-03-01"
+         ]
+        }
+       ]
+      },
+      "cost_nanousd": 696200,
+      "latency_ms": 3426
+     }
+    ],
+    "cost_nanousd": 880300,
+    "latency_ms": 8920,
+    "stopped_by": "done"
+   },
+   "second": null,
+   "current_text": {
+    "question": "Au 1er mars 2015, quel est le taux réduit de la taxe sur la valeur ajoutée applicable aux produits destinés à l'alimentation humaine ?",
+    "as_of": {
+     "kind": "point",
+     "dates": [
+      "2026-08-05"
+     ],
+     "evidence": [],
+     "confidence": 1.0,
+     "source": "parser"
+    },
+    "answer": {
+     "action": "refuse",
+     "claims": [],
+     "reason": "Les passages fournis ne sont en vigueur qu'à la date du 2026-08-05 et ne couvrent pas le 1er mars 2015, date demandée par la question, donc aucun taux applicable à cette date ne peut être établi."
+    },
+    "violations": [],
+    "hits": [
+     {
+      "cid": "LEGIARTI000025064431",
+      "version_id": "LEGIARTI000053562844",
+      "chunk_hash": "f2647798ebe269ae6aabc947ed3d8ee4bb6975b53f5de46df39c81d11080c496",
+      "rank": 1,
+      "score": 0.7272674396389824,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309671",
+      "version_id": "LEGIARTI000046869153",
+      "chunk_hash": "3c3bdd6d442c2077150459ccd77e903ae67b1c1eba1e1c7a2964db281f8a2ba2",
+      "rank": 2,
+      "score": 0.6350797030663159,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309512",
+      "version_id": "LEGIARTI000006309516",
+      "chunk_hash": "330c1923b374df3e50b2e58e9a5eb67c9a1e32d3c023516f4f4aa7b058cc5117",
+      "rank": 3,
+      "score": 0.6282319246490039,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309472",
+      "version_id": "LEGIARTI000053562872",
+      "chunk_hash": "5a8057719340862df202f0cabf44a5cf569a43e07a4b5f0ac03b205182d8aa53",
+      "rank": 4,
+      "score": 0.6277226056183827,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006304335",
+      "version_id": "LEGIARTI000042910083",
+      "chunk_hash": "6edb1763933172ea0c27304ba8708aed635cf54cd1c73e9dd00399f836b633c7",
+      "rank": 5,
+      "score": 0.6251339774503746,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006304395",
+      "version_id": "LEGIARTI000044983676",
+      "chunk_hash": "7eab39cbd0d0cf37a4f961071a383322e4623c28cc87bd565be5a2f25e54b21d",
+      "rank": 6,
+      "score": 0.6111301505699268,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000025051371",
+      "version_id": "LEGIARTI000051288275",
+      "chunk_hash": "8348810614363784cccea98084476dd3dd2a072cb68b15a001f05128c8526912",
+      "rank": 7,
+      "score": 0.5703928135224297,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006304363",
+      "version_id": "LEGIARTI000051215062",
+      "chunk_hash": "03a8653130c61cb7cfd4e519edc15971a9265f07de0b097f669f9fca8bde0121",
+      "rank": 8,
+      "score": 0.5649996165839196,
+      "on": "2026-08-05",
+      "origin": "search"
+     }
+    ],
+    "steps": [
+     {
+      "node": "search",
+      "summary": "searched the current text only",
+      "detail": {},
+      "cost_nanousd": 0,
+      "latency_ms": 520
+     },
+     {
+      "node": "answer",
+      "summary": "refuse",
+      "detail": {},
+      "cost_nanousd": 679600,
+      "latency_ms": 2246
+     }
+    ],
+    "cost_nanousd": 679600,
+    "latency_ms": 2766,
+    "stopped_by": "done"
+   }
+  },
+  {
+   "id": "reduced-vat@2024-03-01",
+   "question": "Au 1er mars 2024, quel est le taux réduit de la taxe sur la valeur ajoutée applicable aux produits destinés à l'alimentation humaine ?",
+   "today": "2026-08-05",
+   "shipped": {
+    "question": "Au 1er mars 2024, quel est le taux réduit de la taxe sur la valeur ajoutée applicable aux produits destinés à l'alimentation humaine ?",
+    "as_of": {
+     "kind": "point",
+     "dates": [
+      "2024-03-01"
+     ],
+     "evidence": [
+      "Au 1er mars 2024"
+     ],
+     "confidence": 0.7,
+     "source": "model"
+    },
+    "answer": {
+     "action": "refuse",
+     "claims": [],
+     "reason": "Les passages fournis ne donnent pas le taux applicable aux denrées alimentaires : l'article 278-0 bis A mentionne seulement le taux réduit de 5,5 % pour certains chocolats, sans indiquer le taux général de ces denrées."
+    },
+    "violations": [],
+    "hits": [
+     {
+      "cid": "LEGIARTI000025064431",
+      "version_id": "LEGIARTI000048835271",
+      "chunk_hash": "f2647798ebe269ae6aabc947ed3d8ee4bb6975b53f5de46df39c81d11080c496",
+      "rank": 1,
+      "score": 0.964655876159668,
+      "on": "2024-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309472",
+      "version_id": "LEGIARTI000048827223",
+      "chunk_hash": "e055bb13a21ec138ac0af52c4adc823aede3017565f677929e01912b21d06790",
+      "rank": 2,
+      "score": 0.688258945941925,
+      "on": "2024-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006304335",
+      "version_id": "LEGIARTI000042910083",
+      "chunk_hash": "6edb1763933172ea0c27304ba8708aed635cf54cd1c73e9dd00399f836b633c7",
+      "rank": 3,
+      "score": 0.5968444347381592,
+      "on": "2024-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309671",
+      "version_id": "LEGIARTI000046869153",
+      "chunk_hash": "3c3bdd6d442c2077150459ccd77e903ae67b1c1eba1e1c7a2964db281f8a2ba2",
+      "rank": 4,
+      "score": 0.5473431348800659,
+      "on": "2024-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000030010259",
+      "version_id": "LEGIARTI000031779544",
+      "chunk_hash": "77eaa20b19ad1e1acd67211244e4082e8cfac1dcbbaf5d9228fdc87f71267752",
+      "rank": 5,
+      "score": 0.30228808522224426,
+      "on": "2024-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006304395",
+      "version_id": "LEGIARTI000044983676",
+      "chunk_hash": "7eab39cbd0d0cf37a4f961071a383322e4623c28cc87bd565be5a2f25e54b21d",
+      "rank": 6,
+      "score": 0.2755194306373596,
+      "on": "2024-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006304360",
+      "version_id": "LEGIARTI000030022042",
+      "chunk_hash": "6f1b379e8d6c4a77b45aad882b643f12a336c7efba5fcabaec870df8794a2e29",
+      "rank": 7,
+      "score": 0.2660711109638214,
+      "on": "2024-03-01",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309512",
+      "version_id": "LEGIARTI000006309516",
+      "chunk_hash": "330c1923b374df3e50b2e58e9a5eb67c9a1e32d3c023516f4f4aa7b058cc5117",
+      "rank": 8,
+      "score": 0.2221934050321579,
+      "on": "2024-03-01",
+      "origin": "search"
+     }
+    ],
+    "steps": [
+     {
+      "node": "resolve_date",
+      "summary": "point: 2024-03-01",
+      "detail": {
+       "kind": "point",
+       "dates": [
+        "2024-03-01"
+       ],
+       "evidence": [
+        "Au 1er mars 2024"
+       ],
+       "confidence": 0.7,
+       "source": "model"
+      },
+      "cost_nanousd": 184100,
+      "latency_ms": 833
+     },
+     {
+      "node": "search",
+      "summary": "searched the question on 1 date(s)",
+      "detail": {
+       "query": "Au 1er mars 2024, quel est le taux réduit de la taxe sur la valeur ajoutée applicable aux produits destinés à l'alimentation humaine ?",
+       "found": {
+        "2024-03-01": [
+         "278-0 bis LEGIARTI000048835271",
+         "279 LEGIARTI000048827223",
+         "278 quater LEGIARTI000042910083",
+         "278 bis LEGIARTI000046869153",
+         "235 ter ZE bis LEGIARTI000031779544",
+         "281 octies LEGIARTI000044983676",
+         "278 septies LEGIARTI000030022042",
+         "281 sexies LEGIARTI000006309516",
+         "575 E bis LEGIARTI000046805467",
+         "1586 nonies LEGIARTI000048847005",
+         "279-0 bis LEGIARTI000029042617",
+         "39 decies C LEGIARTI000048859088",
+         "302 bis WD LEGIARTI000028447771",
+         "111 quater U LEGIARTI000030067035",
+         "30 LEGIARTI000006301296",
+         "50 octies LEGIARTI000043584984",
+         "278 sexies LEGIARTI000048827333",
+         "298 octies LEGIARTI000026950027",
+         "1613 quater LEGIARTI000047623414",
+         "279 bis LEGIARTI000025091630"
+        ]
+       }
+      },
+      "cost_nanousd": 0,
+      "latency_ms": 5431
+     },
+     {
+      "node": "answer",
+      "summary": "refuse",
+      "detail": {
+       "passages": [
+        {
+         "label": "P1",
+         "version_id": "LEGIARTI000048835271",
+         "num": "278-0 bis",
+         "code": "CGI",
+         "in_force": [
+          "2024-03-01"
+         ]
+        },
+        {
+         "label": "P2",
+         "version_id": "LEGIARTI000048827223",
+         "num": "279",
+         "code": "CGI",
+         "in_force": [
+          "2024-03-01"
+         ]
+        },
+        {
+         "label": "P3",
+         "version_id": "LEGIARTI000042910083",
+         "num": "278 quater",
+         "code": "CGI",
+         "in_force": [
+          "2024-03-01"
+         ]
+        },
+        {
+         "label": "P4",
+         "version_id": "LEGIARTI000046869153",
+         "num": "278 bis",
+         "code": "CGI",
+         "in_force": [
+          "2024-03-01"
+         ]
+        },
+        {
+         "label": "P5",
+         "version_id": "LEGIARTI000031779544",
+         "num": "235 ter ZE bis",
+         "code": "CGI",
+         "in_force": [
+          "2024-03-01"
+         ]
+        },
+        {
+         "label": "P6",
+         "version_id": "LEGIARTI000044983676",
+         "num": "281 octies",
+         "code": "CGI",
+         "in_force": [
+          "2024-03-01"
+         ]
+        },
+        {
+         "label": "P7",
+         "version_id": "LEGIARTI000030022042",
+         "num": "278 septies",
+         "code": "CGI",
+         "in_force": [
+          "2024-03-01"
+         ]
+        },
+        {
+         "label": "P8",
+         "version_id": "LEGIARTI000006309516",
+         "num": "281 sexies",
+         "code": "CGI",
+         "in_force": [
+          "2024-03-01"
+         ]
+        }
+       ]
+      },
+      "cost_nanousd": 679100,
+      "latency_ms": 2613
+     }
+    ],
+    "cost_nanousd": 863200,
+    "latency_ms": 8877,
+    "stopped_by": "done"
+   },
+   "second": null,
+   "current_text": {
+    "question": "Au 1er mars 2024, quel est le taux réduit de la taxe sur la valeur ajoutée applicable aux produits destinés à l'alimentation humaine ?",
+    "as_of": {
+     "kind": "point",
+     "dates": [
+      "2026-08-05"
+     ],
+     "evidence": [],
+     "confidence": 1.0,
+     "source": "parser"
+    },
+    "answer": {
+     "action": "refuse",
+     "claims": [],
+     "reason": "Aucun passage fourni n'indique le taux réduit applicable aux denrées alimentaires : P1 renvoie à « l'article 278 » sans en donner le montant, et les passages ne sont en vigueur qu'au 2026-08-05, pas au 1er mars 2024 demandé."
+    },
+    "violations": [],
+    "hits": [
+     {
+      "cid": "LEGIARTI000025064431",
+      "version_id": "LEGIARTI000053562844",
+      "chunk_hash": "f2647798ebe269ae6aabc947ed3d8ee4bb6975b53f5de46df39c81d11080c496",
+      "rank": 1,
+      "score": 0.6987100832540394,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309671",
+      "version_id": "LEGIARTI000046869153",
+      "chunk_hash": "3c3bdd6d442c2077150459ccd77e903ae67b1c1eba1e1c7a2964db281f8a2ba2",
+      "rank": 2,
+      "score": 0.6246463739370537,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309472",
+      "version_id": "LEGIARTI000053562872",
+      "chunk_hash": "5a8057719340862df202f0cabf44a5cf569a43e07a4b5f0ac03b205182d8aa53",
+      "rank": 3,
+      "score": 0.6227264389899193,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006309512",
+      "version_id": "LEGIARTI000006309516",
+      "chunk_hash": "330c1923b374df3e50b2e58e9a5eb67c9a1e32d3c023516f4f4aa7b058cc5117",
+      "rank": 4,
+      "score": 0.6223491018646553,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006304335",
+      "version_id": "LEGIARTI000042910083",
+      "chunk_hash": "6edb1763933172ea0c27304ba8708aed635cf54cd1c73e9dd00399f836b633c7",
+      "rank": 5,
+      "score": 0.620427789446569,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006304395",
+      "version_id": "LEGIARTI000044983676",
+      "chunk_hash": "7eab39cbd0d0cf37a4f961071a383322e4623c28cc87bd565be5a2f25e54b21d",
+      "rank": 6,
+      "score": 0.6114427705520051,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000006304363",
+      "version_id": "LEGIARTI000051215062",
+      "chunk_hash": "03a8653130c61cb7cfd4e519edc15971a9265f07de0b097f669f9fca8bde0121",
+      "rank": 7,
+      "score": 0.5586115611281834,
+      "on": "2026-08-05",
+      "origin": "search"
+     },
+     {
+      "cid": "LEGIARTI000030010259",
+      "version_id": "LEGIARTI000031779544",
+      "chunk_hash": "77eaa20b19ad1e1acd67211244e4082e8cfac1dcbbaf5d9228fdc87f71267752",
+      "rank": 8,
+      "score": 0.5555367342465857,
+      "on": "2026-08-05",
+      "origin": "search"
+     }
+    ],
+    "steps": [
+     {
+      "node": "search",
+      "summary": "searched the current text only",
+      "detail": {},
+      "cost_nanousd": 0,
+      "latency_ms": 632
+     },
+     {
+      "node": "answer",
+      "summary": "refuse",
+      "detail": {},
+      "cost_nanousd": 720300,
+      "latency_ms": 2775
+     }
+    ],
+    "cost_nanousd": 720300,
+    "latency_ms": 3407,
+    "stopped_by": "done"
+   }
+  }
+ ]
+}
