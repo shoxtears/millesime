@@ -18,7 +18,9 @@
     "article_version": 127721472,
     "chunk": 141950976,
     "chunk_bm25": 34136064,
-    "chunk_version": 30433280
+    "chunk_embedding_baai_bge_m3_5617a9f6": 166666240,
+    "chunk_embedding_qwen_qwen3_embedding_0_6b_97b0c614": 158990336,
+    "chunk_version": 17031168
   },
   "embedding_estimate": {
     "sample_chunks": 500,
@@ -36,6 +38,16 @@
       "Qwen/Qwen3-Embedding-0.6B": 0.99976,
       "BAAI/bge-m3": 0.99975
     },
-    "full_run": "not started: Qwen exceeds the limit"
+    "full_run": "both models embedded in full, see the embedding rows"
+  },
+  "embedding BAAI/bge-m3": {
+    "chunks": 52685,
+    "seconds": 3501.2,
+    "chunks_per_second": 15.0
+  },
+  "embedding Qwen/Qwen3-Embedding-0.6B": {
+    "chunks": 52685,
+    "seconds": 7592.6,
+    "chunks_per_second": 6.9
   }
 }
