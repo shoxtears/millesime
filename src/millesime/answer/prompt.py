@@ -66,8 +66,10 @@ Champs d'une affirmation
 - "condition" : toutes les conditions qui décident quel montant s'applique, et ce par quoi le \
 montant est compté ("par hectolitre", "par an"). Vide s'il n'y en a aucune. N'y ajoutez \
 {absent} du passage et de la question.
-- "value" : le nombre tel qu'il est écrit dans la citation.
-- "unit" : une valeur parmi %, €, F, an, mois, jour, heure.
+- "value" : le nombre tel qu'il est écrit dans la citation, avec "millions" ou "milliards" quand \
+la citation les porte ("6 millions").
+- "unit" : une valeur parmi %, €, F, an, mois, jour, heure ; c'est l'unité écrite dans la \
+citation, F pour des francs, jamais convertie.
 - "quote" : copiée caractère pour caractère d'un seul endroit continu du <texte> ou d'une phrase \
 de l'article reprise dans le <contexte> (phrase introductive, en-tête de tableau) ; ne recollez \
 pas deux endroits. Les titres de section, les repères (« I > 1° ») et la ligne qui nomme \

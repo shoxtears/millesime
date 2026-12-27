@@ -38,6 +38,8 @@ de même date et de même montant, ou du fait le plus proche.
 - "missing" : une condition qui décide quel montant s'applique, ou ce par quoi il est compté, \
 n'est pas dite.
 - "contradicts" : ils désignent un autre cas, ou la condition dit le contraire du texte.
+Une condition ou une base de décompte qui figure dans la citation compte comme dite ; la citation \
+ne répare pas un sujet ou une condition qui disent autre chose.
 Sans fait de référence, comparez au texte de la version.
 2. "supported" : true si le texte de la version dit que ce montant s'applique au sujet et dans \
 les conditions de l'affirmation. Un montant présent dans le texte mais pour un autre cas n'est \

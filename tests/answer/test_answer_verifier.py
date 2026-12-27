@@ -299,3 +299,39 @@ def test_an_article_number_with_letters_and_parts_is_read_whole(num: str, condit
     answer = Answer(action="answer", claims=(claim(condition=condition),))
 
     assert verify(answer, as_of(), corpus, question=QUESTION) == []
+
+
+# Claims of the first dev run of the single pass: the amount as the model restated it.
+@pytest.mark.parametrize(
+    ("quote", "value", "unit"),
+    [
+        (
+            "Le crédit d'impôt est plafonné pour chaque entreprise à 6 millions d'euros par "
+            "exercice.",
+            "6",
+            "€",
+        ),
+        (
+            "Le droit prévu à l'article 719 est réduit pour la fraction de la valeur taxable "
+            "supérieure à 100.000 F à 2 %",
+            "100.000",
+            "€",
+        ),
+        ("sont punies d'une amende fiscale de 100 F à 5 000 F, d'une pénalité", "5 000", "€"),
+    ],
+)
+def test_a_restated_amount_is_not_in_its_quote(quote: str, value: str, unit: str):
+    corpus = Corpus(version(OLD, (quote,), date(2010, 1, 1), None))
+    answer = Answer(action="answer", claims=(claim(value=value, unit=unit, quote=quote),))
+
+    found = verify(answer, as_of(), corpus, question=QUESTION)
+
+    assert [v.code for v in found] == ["amount_not_in_quote"]
+
+
+def test_millions_written_in_the_value_pass():
+    quote = "Le crédit d'impôt est plafonné à 6 millions d'euros par exercice."
+    corpus = Corpus(version(OLD, (quote,), date(2010, 1, 1), None))
+    answer = Answer(action="answer", claims=(claim(value="6 millions", unit="€", quote=quote),))
+
+    assert verify(answer, as_of(), corpus, question=QUESTION) == []
