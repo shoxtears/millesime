@@ -64,6 +64,20 @@ class RecallReport(BaseModel, frozen=True):
     by_category: dict[Category, Recall]
 
 
+class QuestionRecall(BaseModel, frozen=True):
+    """Whether one question's gold was among the first k: the unit recall is counted in.
+
+    A comparison needs both of its dates: the article for `found_article`, each date's version
+    for `found_version`.
+    """
+
+    question_id: str
+    cid: str
+    category: Category
+    found_article: bool
+    found_version: bool
+
+
 Rankings = Mapping[tuple[str, date], Sequence[RankedVersion]]
 """Keyed by question id and gold date, best first; one article may appear several times."""
 
@@ -86,21 +100,37 @@ def aggregate(scores: Sequence[CaseScore], cases: Sequence[BenchCase]) -> Metric
     )
 
 
+def question_recall(cases: Sequence[BenchCase], rankings: Rankings, k: int) -> list[QuestionRecall]:
+    """One record per question that has gold propositions, in the order of the cases."""
+    records: list[QuestionRecall] = []
+    for case in cases:
+        for question in case.questions:
+            if not question.propositions:
+                continue
+            found_article, found_version = _found(question, rankings, k)
+            records.append(
+                QuestionRecall(
+                    question_id=question.question_id,
+                    # Both sides of a comparison are about one article.
+                    cid=question.propositions[0].cid,
+                    category=case.category,
+                    found_article=found_article,
+                    found_version=found_version,
+                )
+            )
+    return records
+
+
 def recall_at_k(cases: Sequence[BenchCase], rankings: Rankings, k: int) -> RecallReport:
-    """Counted per question that has gold propositions; all of them must be found."""
-    found = [
-        (case.category, _found(question, rankings, k))
-        for case in cases
-        for question in case.questions
-        if question.propositions
-    ]
+    """The totals of `question_recall`."""
+    records = question_recall(cases, rankings, k)
     return RecallReport(
         k=k,
-        overall=_recall([hit for _, hit in found]),
+        overall=_recall(records),
         by_category={
             category: _recall(group)
             for category in get_args(Category)
-            if (group := [hit for of, hit in found if of == category])
+            if (group := [r for r in records if r.category == category])
         },
     )
 
@@ -141,9 +171,9 @@ def _found(question: GoldQuestion, rankings: Rankings, k: int) -> tuple[bool, bo
     return articles, versions
 
 
-def _recall(found: Sequence[tuple[bool, bool]]) -> Recall:
-    total = len(found)
+def _recall(records: Sequence[QuestionRecall]) -> Recall:
+    total = len(records)
     return Recall(
-        article=Rate(numerator=sum(article for article, _ in found), denominator=total),
-        version=Rate(numerator=sum(version for _, version in found), denominator=total),
+        article=Rate(numerator=sum(r.found_article for r in records), denominator=total),
+        version=Rate(numerator=sum(r.found_version for r in records), denominator=total),
     )

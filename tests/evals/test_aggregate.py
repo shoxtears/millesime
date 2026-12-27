@@ -2,8 +2,16 @@ from datetime import date
 
 import pytest
 
-from millesime.evals.aggregate import RankedVersion, Rate, aggregate, recall_at_k
+from millesime.evals.aggregate import (
+    QuestionRecall,
+    RankedVersion,
+    Rate,
+    aggregate,
+    question_recall,
+    recall_at_k,
+)
 from millesime.evals.cases import CaseScore
+from millesime.evals.decisions import h3_cutoff, tuning_helps
 from millesime.evals.stats import upper_bound
 from millesime.quantities import Unit
 from millesime.schema import BenchCase, Category, GoldProposition, GoldQuestion
@@ -140,3 +148,39 @@ def test_recall_counts_questions_with_gold_and_needs_their_rankings() -> None:
     assert list(report.by_category) == ["explicit_twin"]
     with pytest.raises(KeyError):
         recall_at_k([twin], {}, 1)
+
+
+def test_the_record_of_each_question_feeds_the_h3_decision() -> None:
+    held = case("c", "comparison", P1, P2)
+    twin = case("t", "explicit_twin", proposition(D1, "B", "B1"))
+    cases = [held, twin, case("r", "refusal")]
+    base = {
+        # The article is found on both dates, the version on one only.
+        ("c", D1): ranked("A1"),
+        ("c", D2): ranked("A1"),
+        ("t", D1): ranked("C1", "B1"),
+        ("t-twin", D1): ranked("C1"),
+    }
+    tuned = base | {("t", D1): ranked("B1"), ("t-twin", D1): ranked("B1")}
+
+    before, after = question_recall(cases, base, 1), question_recall(cases, tuned, 1)
+
+    assert before[0] == QuestionRecall(
+        question_id="c",
+        cid="A",
+        category="comparison",
+        found_article=True,
+        found_version=False,
+    )
+    assert [r.question_id for r in before] == ["c", "t", "t-twin"]
+    articles = [r.cid for r in before]
+    assert h3_cutoff(articles, [r.found_article for r in before]).k == 5
+    result = tuning_helps(
+        articles,
+        [r.found_article for r in after],
+        [r.found_article for r in before],
+        k=1,
+        seed=1,
+    )
+    assert (result.better, result.worse, result.tied) == (1, 0, 1)
+    assert result.base_recall == pytest.approx(0.5)
