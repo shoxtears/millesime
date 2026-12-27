@@ -258,6 +258,40 @@
       "answerable_reached": 60
     }
   },
+  "fiscalqa_masked": {
+    "before": {
+      "named": {
+        "articles": 27,
+        "questions": 175,
+        "wordings": 35
+      },
+      "never_named": {
+        "articles": 6,
+        "questions": 34,
+        "wordings": 21
+      }
+    },
+    "kept": {
+      "named": {
+        "articles": 24,
+        "questions": 160,
+        "wordings": 30
+      },
+      "never_named": {
+        "articles": 6,
+        "questions": 24,
+        "wordings": 13
+      }
+    },
+    "questions_dropped": {
+      "named": 15,
+      "never_named": 10
+    },
+    "questions_rejected_by": {
+      "claude": 16,
+      "gpt": 25
+    }
+  },
   "test": {
     "comparison": {
       "candidates": 73,
