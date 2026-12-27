@@ -11,10 +11,10 @@ import psycopg
 from langsmith.run_helpers import tracing_context  # pyright: ignore[reportUnknownVariableType]
 
 from millesime.agent import agent, single_pass
+from millesime.agent.current_text import CurrentText
 from millesime.agent.outcome import Outcome, Step, System
 from millesime.agent.trace import listening
 from millesime.api.budget import Cancelled, GuardedLLM
-from millesime.api.current_text import CurrentText
 from millesime.api.models import Answered, Run
 from millesime.api.safety import present
 from millesime.api.settings import Mode

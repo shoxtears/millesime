@@ -75,11 +75,12 @@ def draft(
     feedback: Sequence[Violation] = (),
     stage: str = "answer",
     dated: bool = True,
+    note: str = "",
 ) -> Drafted:
     """Without a usable date or a passage there is nothing for a model to decide.
 
     Without `dated`, the model is told nothing about dates and every claim gets the one date
-    of `as_of`.
+    of `as_of`. `note` is a last paragraph of the prompt; empty, the prompt is as without it.
     """
     if not dated and len(as_of.dates) > 1:
         raise ValueError("a draft without dates answers for one date")
@@ -96,6 +97,8 @@ def draft(
 
     lines = [_line(v) for v in feedback]
     prompt = user_prompt(question, as_of.dates, shown, lines, dated=dated)
+    if note:
+        prompt = f"{prompt}\n\n{note}"
     calls: list[LLMResponse] = []
     for attempt_sample in (sample, sample + _RETRY_OFFSET):
         response = llm.call(

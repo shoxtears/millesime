@@ -6,10 +6,12 @@ confirmatory run is over, by joining the question ids of the items with the case
 """
 
 import hashlib
+import operator
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Self
 
-from pydantic import BaseModel, JsonValue
+from pydantic import BaseModel, Field, JsonValue, model_validator
 
 from millesime.agent.outcome import Outcome, Step
 from millesime.evals.confirmatory import (
@@ -24,6 +26,7 @@ from millesime.schema import BenchCase
 
 __all__ = [
     "CONFIRMATORY_PATH",
+    "EXPLORATORY",
     "Configuration",
     "Refused",
     "listed_gate",
@@ -35,6 +38,8 @@ __all__ = [
 
 # The systems with a safety layer: PREREG section 4 has both calibrated before the test.
 _GATED = ("agent", "single_pass")
+# Added after the test set was opened: they decide none of the hypotheses.
+EXPLORATORY = ("current_text", "current_text_told")
 # Where a step keeps words of the question, or a model's rewording of it.
 _WORDING = frozenset({"query", "queries", "evidence"})
 
@@ -61,6 +66,15 @@ class Configuration(BaseModel, frozen=True):
     """The version of the gate listed for the system."""
     first_cases: int | None
     """Only the first cases in rank order, spread over the categories; None for all."""
+    exploratory: bool = Field(default=False, exclude_if=operator.not_)
+    """Tells an arm of `EXPLORATORY` from a registered one. Written only when true: the entries
+    and digests of the registered arms are those they were listed with."""
+
+    @model_validator(mode="after")
+    def _marked(self) -> Self:
+        if self.exploratory != (self.system in EXPLORATORY):
+            raise ValueError(f"exploratory is true for {EXPLORATORY} and no other system")
+        return self
 
     @property
     def digest(self) -> str:

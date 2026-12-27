@@ -13,8 +13,8 @@ from pathlib import Path
 import psycopg
 
 from millesime.agent import agent, single_pass
+from millesime.agent.current_text import CurrentText
 from millesime.agent.evaluate import Projection, projection
-from millesime.api.current_text import CurrentText
 from millesime.api.settings import ApiSettings
 from millesime.api.shipped import Shipped, load_shipped
 from millesime.config import Settings

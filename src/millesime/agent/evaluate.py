@@ -32,6 +32,7 @@ from millesime.agent.closed import closed_book
 from millesime.agent.common import DEPTH, MODEL, PASSAGES, Articles
 from millesime.agent.confirmatory import (
     CONFIRMATORY_PATH,
+    EXPLORATORY,
     Configuration,
     Refused,
     listed_gate,
@@ -40,6 +41,7 @@ from millesime.agent.confirmatory import (
     run_id,
     write_confirmatory,
 )
+from millesime.agent.current_text import TEXTS_OF, CurrentText, CurrentTextTold
 from millesime.agent.graph import COST_LIMIT_USD, MAX_CALLS, agent
 from millesime.agent.outcome import Outcome, Step, System
 from millesime.agent.prompts import closed_book as closed_book_prompt
@@ -91,7 +93,7 @@ from millesime.retrieval.hits import Retriever
 from millesime.schema import BenchCase, GoldQuestion
 from millesime.store.query import ArticleVersion, Store
 
-SYSTEMS = ("single_pass", "agent", "closed_book")
+SYSTEMS = ("single_pass", "agent", "closed_book", *EXPLORATORY)
 _SPLITS = ("dev", "calibration", "test", "fiscalqa", "challenge_dev", "challenge_eval")
 _WITHOUT_EMBEDDER = ("regex-lookup", "bm25")
 _SAMPLED = 5
@@ -312,6 +314,8 @@ def projection(
         for question in case.questions:
             as_of = resolve(question.prompt, today, None)
             dates = as_of.dates or tuple(p.on for p in question.propositions) or (today,)
+            if system in EXPLORATORY:
+                dates = (today,)
             shown = []
             if retriever is not None:
                 ranked = {on: retriever.search(question.prompt, on, DEPTH) for on in dates}
@@ -363,11 +367,14 @@ def _calls(system: str, model: str, question: str, answer: str) -> list[_Call]:
 
     # One date call for the few questions the parser cannot read.
     dates = _Call(call("", question, 2_000), usual=0.2, most=1, reply_tokens=200)
+    if system == CurrentText.name:
+        undated = call(answer_prompt.UNDATED_SYSTEM, answer, MAX_TOKENS)
+        return [_Call(undated, usual=1, most=2, reply_tokens=600)]
     if system == "closed_book":
         closed = call(closed_book_prompt.SYSTEM, question, MAX_TOKENS)
         return [dates, _Call(closed, usual=1, most=2, reply_tokens=500)]
     drafting = call(answer_prompt.SYSTEM, answer, MAX_TOKENS)
-    if system == "single_pass":
+    if system in ("single_pass", CurrentTextTold.name):
         return [dates, _Call(drafting, usual=1, most=2, reply_tokens=600)]
     planning = call(plan_prompt.SYSTEM, question, 3_000)
     judging = call(evidence_prompt.SYSTEM, answer, 3_000)
@@ -468,6 +475,13 @@ def _prompts_hash() -> str:
     return hashlib.sha256((prompts_hash() + JUDGE_PROMPT_VERSION).encode()).hexdigest()
 
 
+def _configured_prompts_hash(system: str) -> str:
+    """`current_text_told` says a sentence of its own, which no prompt file holds."""
+    if system != CurrentTextTold.name:
+        return _prompts_hash()
+    return hashlib.sha256((_prompts_hash() + TEXTS_OF).encode()).hexdigest()
+
+
 def _embedder_key(name: str) -> str:
     """Names the weights: another model saved in the same folder is another configuration."""
     return (SPECS.get(name) or EmbedderSpec(name=name, revision=None)).key
@@ -485,12 +499,13 @@ def configuration(arguments: argparse.Namespace, *, root: Path = Path(".")) -> C
         passages=arguments.passages if searches else None,
         cost_limit_usd=arguments.cost_limit if arguments.system == "agent" else None,
         sample=arguments.sample,
-        prompts_hash=_prompts_hash(),
+        prompts_hash=_configured_prompts_hash(arguments.system),
         date_prompt_hash=DATE_PROMPT_VERSION,
         depth=DEPTH if searches else None,
         max_calls=MAX_CALLS if arguments.system == "agent" else None,
         gate=listed_gate(arguments.system, root=root),
         first_cases=arguments.first_cases,
+        exploratory=arguments.system in EXPLORATORY,
     )
 
 
@@ -548,7 +563,7 @@ def _write(
         },
         arm=arm,
         model_ids=models,
-        prompts_hash=_prompts_hash(),
+        prompts_hash=ran.prompts_hash,
         seed=arguments.sample,
         split=arguments.split,
         cost_nano_usd=sum(costs) + judge_cost,
@@ -754,6 +769,10 @@ def _system(
     if arguments.system == "agent":
         cost_limit: float = arguments.cost_limit
         return agent(retriever, store, llm, model=model, passages=limit, cost_limit_usd=cost_limit)
+    if arguments.system in EXPLORATORY:
+        today = Settings.load().today
+        kind = CurrentText if arguments.system == CurrentText.name else CurrentTextTold
+        return kind(retriever, store, llm, today=today, model=model, limit=limit)
     return single_pass(retriever, store, llm, model=model, passages=limit)
 
 

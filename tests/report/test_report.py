@@ -768,3 +768,18 @@ def test_a_challenge_run_is_rescored_against_the_challenge_cases(root):
 
     commit(root)
     assert not [problem for problem in gate_problems(root) if name in problem]
+
+
+@pytest.mark.parametrize("system", ["current_text", "current_text_told"])
+@pytest.mark.parametrize(
+    ("role", "split"),
+    [(None, "test"), ("agent", "test"), ("single_pass", "test"), ("single_pass", "calibration")],
+)
+def test_an_exploratory_run_takes_no_role_of_the_hypotheses(root, system, role, split):
+    """H2 and H5 read the test roles of the systems, H4 those and the calibration ones."""
+    run = bench_run(root, system, split, right=6)
+    roles(root, systems={split: {role or system: [run]}})
+
+    refusal = "unknown system role" if role is None else f"not sample 0 of {role}"
+    with pytest.raises(RoleError, match=refusal):
+        make(root)
