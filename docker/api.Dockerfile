@@ -12,7 +12,8 @@ RUN uv export --frozen --no-dev --no-emit-project \
 
 FROM python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
 COPY --from=build /opt/venv /opt/venv
-ENV PATH=/opt/venv/bin:$PATH PYTHONPATH=/app/src PYTHONUNBUFFERED=1 HF_HUB_DISABLE_TELEMETRY=1
+ENV PATH=/opt/venv/bin:$PATH PYTHONPATH=/app/src PYTHONUNBUFFERED=1 \
+    HF_HOME=/app/.local/hf HF_HUB_DISABLE_TELEMETRY=1
 WORKDIR /app
 RUN useradd --uid 10001 --no-create-home app \
  && mkdir -p data/raw .local reports \
