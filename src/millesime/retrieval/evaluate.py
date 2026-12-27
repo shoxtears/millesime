@@ -12,8 +12,9 @@ asked for and leaves the other entries of the report as they are.
 import argparse
 import hashlib
 import subprocess
-from collections.abc import Sequence
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from contextlib import suppress
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -21,9 +22,12 @@ import numpy as np
 import psycopg
 from pydantic import JsonValue
 
+from millesime.agent.common import resolve_date
+from millesime.agent.trace import Trace
 from millesime.bench.masking import load_annotations, wording_of
 from millesime.config import Settings
 from millesime.data.corpus import QUESTIONS_PATH, load_questions
+from millesime.dates import DateUnreadable, resolve
 from millesime.evals.aggregate import RankedVersion, Rankings, recall_at_k
 from millesime.evals.confirmatory import (
     CONFIRMATORY_PATH,
@@ -40,13 +44,21 @@ from millesime.evals.runs import (
     write_run,
 )
 from millesime.index.embed import Embedder, load_embedder
-from millesime.index.report import update_report
 from millesime.index.spec import SPECS, EmbedderSpec
+from millesime.llm import (
+    LLM,
+    LLMRequest,
+    LLMResponse,
+    RecordStore,
+    SpendLedger,
+    cost_nanousd,
+    worst_case_input_tokens,
+)
 from millesime.quantities import Unit
 from millesime.retrieval.arms import ARMS
 from millesime.retrieval.cache import CachedRetriever, cached
 from millesime.retrieval.candidates import Connection, MissingVectors, require_vectors
-from millesime.retrieval.hits import Retriever
+from millesime.retrieval.hits import Hit, Retriever
 from millesime.retrieval.rerank import CrossEncoderReranker, Reranker
 from millesime.schema import BenchCase, GoldProposition, GoldQuestion
 
@@ -69,21 +81,58 @@ class Query:
     cid: str
     version_id: str
     stratum: str
+    change_kind: str = ""
+    side: str = ""
+    """"earlier" or "later" for one of the two dates of a twin or a comparison."""
 
 
-def rank(retriever: Retriever, queries: Sequence[Query]) -> Rankings:
-    return {
-        (query.question_id, query.on): [
-            RankedVersion(cid=hit.cid, version_id=hit.version_id)
-            for hit in retriever.search(query.prompt, query.on, max(_CUTS))
+Searched = Mapping[tuple[str, date], date | None]
+"""Per question and gold date, the date searched instead; None when none was read."""
+
+
+def rank(
+    retriever: Retriever, queries: Sequence[Query], searched: Searched | None = None
+) -> Rankings:
+    """On the gold dates, unless `searched` says otherwise."""
+    rankings: dict[tuple[str, date], list[RankedVersion]] = {}
+    for query in queries:
+        on = _searched_on(query, searched)
+        hits: list[Hit] = []
+        # An arm that needs a date has nothing to show for a question whose date was not read.
+        if on is not None or not retriever.requires_date:
+            hits = retriever.search(query.prompt, on, max(_CUTS))
+        rankings[query.question_id, query.on] = [
+            RankedVersion(cid=hit.cid, version_id=hit.version_id) for hit in hits
         ]
-        for query in queries
-    }
+    return rankings
+
+
+def searched_dates(queries: Sequence[Query], read: Mapping[str, Sequence[date]]) -> Searched:
+    """Give the dates read from each question to its gold dates.
+
+    The gold date itself if it was read; else, when as many dates were read as the question has,
+    the one of the same rank in time; else the earliest date read.
+    """
+    searched: dict[tuple[str, date], date | None] = {}
+    for query in queries:
+        found = sorted(set(read[query.question_id]))
+        gold = sorted({q.on for q in queries if q.question_id == query.question_id})
+        on = None
+        if query.on in found:
+            on = query.on
+        elif found:
+            on = found[gold.index(query.on)] if len(found) == len(gold) else found[0]
+        searched[query.question_id, query.on] = on
+    return searched
+
+
+def _searched_on(query: Query, searched: Searched | None) -> date | None:
+    return query.on if searched is None else searched[query.question_id, query.on]
 
 
 def recall_table(queries: Sequence[Query], rankings: Rankings) -> dict[str, dict[str, JsonValue]]:
     """Per stratum and overall: article and version recall at each cut."""
-    cases = _cases(queries)
+    cases = cases_of(queries)
     strata: dict[str, set[str]] = {"all": {case.case_id for case in cases}}
     for query in queries:
         strata.setdefault(query.stratum, set()).add(query.question_id)
@@ -121,22 +170,28 @@ def fiscalqa_queries(data_dir: Path) -> list[Query]:
 
 def dev_queries(cases: Sequence[BenchCase]) -> list[Query]:
     """One query per gold proposition: a comparison asks its question on both dates."""
-    return [
-        Query(
-            question_id=question.question_id,
-            prompt=question.prompt,
-            on=proposition.on,
-            cid=proposition.cid,
-            version_id=proposition.version_id,
-            stratum=case.category,
-        )
-        for case in cases
-        for question in case.questions
-        for proposition in question.propositions
-    ]
+    queries: list[Query] = []
+    for case in cases:
+        dates = [p.on for question in case.questions for p in question.propositions]
+        paired = len(set(dates)) == 2
+        queries += [
+            Query(
+                question_id=question.question_id,
+                prompt=question.prompt,
+                on=proposition.on,
+                cid=proposition.cid,
+                version_id=proposition.version_id,
+                stratum=case.category,
+                change_kind=case.notes.get("change_kind", ""),
+                side=("earlier" if proposition.on == min(dates) else "later") if paired else "",
+            )
+            for question in case.questions
+            for proposition in question.propositions
+        ]
+    return queries
 
 
-def _cases(queries: Sequence[Query]) -> list[BenchCase]:
+def cases_of(queries: Sequence[Query]) -> list[BenchCase]:
     """One case per question, in the shape `recall_at_k` reads: only dates and ids matter."""
     by_question: dict[str, list[Query]] = {}
     for query in queries:
@@ -302,6 +357,8 @@ def _record(
     configuration: RetrievalConfiguration | None = None,
     state: RepositoryState | None = None,
     root: Path = Path("."),
+    searched: Searched | None = None,
+    cost_nanousd: int = 0,
 ) -> str:
     """`configuration` names the run of a closed set."""
     state = state or repository_state(root)
@@ -324,7 +381,7 @@ def _record(
         prompts_hash=hashlib.sha256(templates.encode()).hexdigest(),
         seed=0,
         split=dataset.name,
-        cost_nano_usd=0,
+        cost_nano_usd=cost_nanousd,
         latency_p50_s=timing["p50"],
         latency_p95_s=timing["p95"],
     )
@@ -335,11 +392,70 @@ def _record(
             "on": query.on.isoformat(),
             "gold": [query.cid, query.version_id],
             "ranked": [[r.cid, r.version_id] for r in rankings[query.question_id, query.on]],
+            "change_kind": query.change_kind,
+            "side": query.side,
+            "searched": on.isoformat() if (on := _searched_on(query, searched)) else None,
         }
         for query in dataset.queries
     ]
     write_run(manifest, items, root=root)
     return manifest.run_id
+
+
+class _NotSent(Exception):
+    pass
+
+
+class _Projector(LLM):
+    """Collects the requests the resolver would send, and sends none."""
+
+    def __init__(self) -> None:
+        self.requests: list[LLMRequest] = []
+
+    def call(self, request: LLMRequest) -> LLMResponse:
+        self.requests.append(request)
+        raise _NotSent
+
+
+def read_dates(
+    queries: Sequence[Query], llm: LLM, today: date
+) -> tuple[dict[str, tuple[date, ...]], int]:
+    """The dates a user would get for each question, and what reading them cost.
+
+    The resolver and the confidence threshold of the systems. A reader that fails gives no
+    date: the user is shown nothing.
+    """
+    read: dict[str, tuple[date, ...]] = {}
+    cost = 0
+    for query in queries:
+        if query.question_id in read:
+            continue
+        trace = Trace(llm)
+        try:
+            read[query.question_id] = resolve_date(query.prompt, today, trace).dates
+        except DateUnreadable:
+            read[query.question_id] = ()
+        cost += sum(response.cost_nanousd for response in trace.llm.responses)
+    return read, cost
+
+
+def projected_cost(queries: Sequence[Query], today: date) -> str:
+    """Of the questions the parser hands to the model. Recorded replies cost nothing."""
+    projector = _Projector()
+    for prompt in dict.fromkeys(query.prompt for query in queries):
+        with suppress(_NotSent):
+            resolve(prompt, today, projector)
+    expected = bound = 0
+    for request in projector.requests:
+        size = worst_case_input_tokens(request)
+        # Twice the bound: the resolver asks again after an unreadable reply.
+        bound += 2 * cost_nanousd(request.model, size, request.max_tokens)
+        # French runs at about 3.5 bytes a token; the reply is a short JSON object.
+        expected += cost_nanousd(request.model, round(size / 3.5), 500)
+    return (
+        f"date resolution: {len(projector.requests)} questions go to the model, about "
+        f"{expected / 1e9:.4f} USD, at most {bound / 1e9:.4f} USD"
+    )
 
 
 def _sample(queries: Sequence[Query], count: int) -> list[Query]:
@@ -361,6 +477,14 @@ def main() -> None:
         action="store_true",
         help=f"add these arms to {CONFIRMATORY_PATH} and stop",
     )
+    parser.add_argument(
+        "--dates",
+        default="gold",
+        choices=("gold", "resolved"),
+        help="resolved: search the cases of the split on the dates read from the question",
+    )
+    parser.add_argument("--live", action="store_true", help="allow the paid calls of --dates")
+    parser.add_argument("--dry-run", action="store_true", help="project that cost and stop")
     arguments = parser.parse_args()
     try:
         runs = configurations(arguments.arms, arguments.embedders)
@@ -377,6 +501,9 @@ def main() -> None:
     # Taken before the work: a commit made while it runs is not what it ran.
     state = repository_state()
     count: int = arguments.latency_queries
+    resolved: bool = arguments.dates == "resolved"
+    if resolved and closed:
+        parser.error("--dates resolved is a dev and calibration measurement")
     reranker: Reranker | None = None
     embedders: dict[str, Embedder] = {}
 
@@ -386,6 +513,22 @@ def main() -> None:
         except (Refused, MissingVectors) as refusal:
             raise SystemExit(f"refused: {refusal}") from None
         vector_digests: dict[str, str] = {}
+        searched: Searched | None = None
+        date_cost = 0
+        if resolved:
+            cases = next(d for d in datasets if d.name == split)
+            print(projected_cost(cases.queries, settings.today), flush=True)
+            if arguments.dry_run:
+                return
+            llm = LLM(
+                mode="live" if arguments.live else "replay",
+                ledger=SpendLedger(settings.local_dir / "spend.sqlite"),
+                records=RecordStore(settings.local_dir / "records.sqlite", settings.recordings_dir),
+            )
+            read, date_cost = read_dates(cases.queries, llm, settings.today)
+            searched = searched_dates(cases.queries, read)
+            datasets = [replace(cases, name=f"{split}_resolved")]
+            print(f"date resolution cost {date_cost / 1e9:.4f} USD", flush=True)
         for configuration, name in runs:
             if name is not None and name not in embedders:
                 embedders[name] = load_embedder(name)
@@ -407,13 +550,13 @@ def main() -> None:
             embedder = configuration.embedder
             label = f"{configuration.arm} [{embedder}]" if embedder else configuration.arm
             for dataset in datasets:
-                rankings = rank(retriever, dataset.queries)
-                timing = percentiles(
-                    [
-                        retriever.timed(q.prompt, q.on, max(_CUTS))[1]
-                        for q in _sample(dataset.queries, count)
-                    ]
-                )
+                rankings = rank(retriever, dataset.queries, searched)
+                times: list[float] = []
+                for q in _sample(dataset.queries, count):
+                    on = _searched_on(q, searched)
+                    if on is not None or not retriever.requires_date:
+                        times.append(retriever.timed(q.prompt, on, max(_CUTS))[1])
+                timing = percentiles(times)
                 spec = SPECS.get(name or "")
                 run_id = _record(
                     dataset,
@@ -424,18 +567,17 @@ def main() -> None:
                     timing,
                     configuration=configuration,
                     state=state,
+                    searched=searched,
+                    cost_nanousd=date_cost,
                 )
                 if closed:
                     # Nothing to tune on leaves a confirmatory run.
                     print(run_id, f"{len(dataset.queries)} questions", flush=True)
                     continue
                 table = recall_table(dataset.queries, rankings)
-                update_report(
-                    f"{dataset.name}: {label}",
-                    {"run_id": run_id, "latency_s": {**timing}, "recall": {**table}},
-                    REPORT_PATH,
-                )
-                print(dataset.name, label, timing, _line(table), flush=True)
+                # `summary` writes the report from the records, so that a run leaves no
+                # tracked file changed.
+                print(run_id, dataset.name, label, timing, _line(table), flush=True)
 
 
 def _line(table: dict[str, dict[str, JsonValue]]) -> str:
