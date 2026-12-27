@@ -45,14 +45,22 @@ def gate_problems(root):
     return eval_gate(root, corpus=Articles(), data_dir=root / "data/raw")[0]
 
 
-def full(root):
+def full(root, *, calibrated=()):
     """Every confirmatory role: the agent right everywhere, the single pass on one case."""
     sides = (("single_pass", 1), ("agent", 6))
 
     def runs(split):
         return {
             system: [
-                bench_run(root, system, split, right=right, sample=sample) for sample in (0, 1)
+                bench_run(
+                    root,
+                    system,
+                    split,
+                    right=right,
+                    sample=sample,
+                    extra=calibrated if split != "test" and system == "agent" else (),
+                )
+                for sample in (0, 1)
             ]
             for system, right in sides
         }
@@ -415,11 +423,7 @@ def test_a_gate_fitted_again_after_the_listing_is_refused(root):
 
 
 def test_a_gate_calibrated_on_another_retriever_is_refused(root):
-    full(root)
-    listed = json.loads((root / "reports/confirmatory.json").read_text())
-    for run in listed["systems"]["calibration"]["agent"]:
-        config = root / "runs" / run / "config.json"
-        config.write_text(config.read_text().replace('"hybrid+rerank"', '"bm25"'))
+    full(root, calibrated=("--retriever", "bm25"))
 
     with pytest.raises(RoleError, match="calibrated"):
         make(root)

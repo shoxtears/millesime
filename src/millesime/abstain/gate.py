@@ -16,6 +16,7 @@ from pydantic import BaseModel
 
 from millesime.abstain.features import Features
 from millesime.abstain.logistic import fit_l2
+from millesime.agent.confirmatory import Configuration
 from millesime.schema import Answer
 
 ABSTAIN_REASON = (
@@ -40,6 +41,8 @@ class Gate(BaseModel, frozen=True):
     weights: tuple[float, ...]
     intercept: float
     threshold: float
+    configuration: Configuration | None = None
+    """What its calibration runs were set up as; None before calibration."""
     version: str
 
     def score(self, features: Features) -> float:
@@ -51,6 +54,15 @@ class Gate(BaseModel, frozen=True):
             )
         )
         return 0.5 * (1 - math.tanh(z / 2))
+
+
+def calibrated_for(configuration: Configuration) -> Configuration:
+    """What a run and the calibration of its gate must share.
+
+    The two samples, the version of the gate and a named share of the cases are about which
+    run it is, not about what it answers.
+    """
+    return configuration.model_copy(update={"sample": 0, "gate": None, "first_cases": None})
 
 
 class Losses(BaseModel, frozen=True):

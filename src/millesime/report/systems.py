@@ -6,16 +6,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
-from pydantic import BaseModel, JsonValue
+from pydantic import JsonValue
 
-from millesime.abstain.gate import Gate, load_gate, stamp
+from millesime.abstain.gate import Gate, calibrated_for, load_gate, stamp
 from millesime.abstain.stored import apply_gate
 from millesime.evals.aggregate import Rate, aggregate
 from millesime.evals.cases import CaseScore
 from millesime.evals.decisions import agent_worth_its_cost, safe_to_show
 from millesime.evals.fiscalqa import FiscalResponse, load_nuggets, score_fiscalqa
 from millesime.evals.subset import first_cases
-from millesime.index.spec import SPECS
 from millesime.report.corpus import Corpus
 from millesime.report.figure import UPPER, Figure, rounded, seed, share
 from millesime.report.gold import Gold, load_gold
@@ -30,7 +29,6 @@ from millesime.report.roles import (
     permitted,
     read_items,
     read_manifest,
-    run_directory,
     system_directories,
 )
 from millesime.schema import BenchCase
@@ -271,26 +269,6 @@ def _safety(
             }
 
 
-class _Calibration(BaseModel):
-    """What `reports/risk_coverage_<system>.json` says the threshold was chosen on."""
-
-    gate_version: str
-    runs: tuple[str, ...]
-
-
-class _Settings(BaseModel):
-    """What `config.json` of a system run records of its configuration."""
-
-    system: str
-    model: str
-    retriever: str
-    embedder: str
-    passages: int
-    cost_limit: float
-    depth: int
-    max_calls: int
-
-
 def _check_gate(root: Path, path: str, gate: Gate, system: str, test: _Run) -> None:
     """The gate is the listed one and was calibrated on what the test runs ran."""
     if gate.system != system:
@@ -300,38 +278,11 @@ def _check_gate(root: Path, path: str, gate: Gate, system: str, test: _Run) -> N
         GateEntry(system=system, version=gate.version)
     ]:
         raise RoleError(f"{path} is not the one gate listed for {system} in data/confirmatory.json")
-    record = root / Path(path).with_name(f"risk_coverage_{system}.json")
-    calibration = _Calibration.model_validate_json(record.read_bytes())
-    if calibration.gate_version != gate.version or not calibration.runs:
-        raise RoleError(
-            f"{record.name} does not say what the gate {gate.version} was calibrated on"
-        )
-    c = permitted(root, test.ids[0])
-    if {permitted(root, run_id).gate for run_id in test.ids} != {gate.version}:
+    ran = [permitted(root, run_id) for run_id in test.ids]
+    if {c.gate for c in ran} != {gate.version}:
         raise RoleError(f"the test runs of {system} were not listed with the gate {gate.version}")
-    for run_id in calibration.runs:
-        directory = run_directory(root, run_id)
-        manifest = read_manifest(directory)
-        ran = _Settings.model_validate_json((directory / "config.json").read_bytes())
-        same = (
-            (manifest.split, manifest.prompts_hash) == ("calibration", c.prompts_hash)
-            and (ran.system, ran.model) == (c.system, c.model)
-            and c.retriever in (None, ran.retriever)
-            and (c.embedder is None or _same_embedder(ran.embedder, c.embedder))
-            and c.depth in (None, ran.depth)
-            and c.max_calls in (None, ran.max_calls)
-            and c.passages in (None, ran.passages)
-            and c.cost_limit_usd in (None, ran.cost_limit)
-        )
-        if not same:
-            raise RoleError(f"the gate of {system} was calibrated on {run_id}, set up otherwise")
-
-
-def _same_embedder(name: str, key: str) -> bool:
-    """`config.json` records the name or folder only; a folder is compared by its name."""
-    if spec := SPECS.get(name):
-        return spec.key == key
-    return Path(name).name == key.rsplit("@", 1)[0]
+    if any(calibrated_for(c) != gate.configuration for c in ran):
+        raise RoleError(f"the gate of {system} was calibrated on runs set up otherwise")
 
 
 def _fiscal(report: Systems, system: str, directories: Sequence[Path], data_dir: Path) -> None:

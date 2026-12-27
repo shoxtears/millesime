@@ -3,14 +3,18 @@
 Nothing here calls a model.
 """
 
+import argparse
+import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, JsonValue, TypeAdapter
 
 from millesime.abstain.features import Features, checked, features
-from millesime.abstain.gate import Gate, Row, decide
+from millesime.abstain.gate import Gate, Row, calibrated_for, decide
+from millesime.agent.confirmatory import Configuration
+from millesime.agent.evaluate import configuration
 from millesime.agent.outcome import Outcome
 from millesime.answer.verifier import Versions
 from millesime.data.corpus import FiscalQuestion
@@ -18,6 +22,9 @@ from millesime.evals.cases import CaseScore, QuestionScore
 from millesime.evals.fiscalqa import FiscalResponse, Nugget, score_fiscalqa
 from millesime.evals.runs import RunManifest
 from millesime.schema import Answer
+
+# Fitting and calibration runs: only dev ones may mix commits, when nothing they ran differs.
+_MAY_MIX_COMMITS = ("dev", "fiscalqa")
 
 
 class _Item(BaseModel):
@@ -30,9 +37,24 @@ class _Item(BaseModel):
     response_text: str = ""
 
 
+class _Recorded(BaseModel):
+    """What `config.json` of a run holds beyond the arguments of `millesime.agent.evaluate`."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    limit: int | None
+    first_cases: int | None
+    depth: int
+    max_calls: int
+    configuration: Configuration | None = None
+
+
 @dataclass(frozen=True)
 class Run:
     manifest: RunManifest
+    configuration: Configuration
+    partial: bool
+    """Made with `--limit` or `--first-cases`."""
     items: tuple[_Item, ...]
 
     @property
@@ -73,16 +95,42 @@ def load_run(directory: Path) -> Run:
     content = (directory / manifest.results_path).read_bytes()
     # split, not splitlines: a text may contain U+2028.
     items = tuple(_Item.model_validate_json(line) for line in content.split(b"\n") if line)
-    return Run(manifest, items)
+    record = (directory / "config.json").read_bytes()
+    recorded = _Recorded.model_validate_json(record)
+    partial = recorded.limit is not None or recorded.first_cases is not None
+    return Run(manifest, _configuration(manifest, record, recorded), partial, items)
+
+
+def _configuration(manifest: RunManifest, record: bytes, recorded: _Recorded) -> Configuration:
+    """The configuration the run recorded, or the one its recorded arguments make.
+
+    A record without one does not say which date prompt it used or what weights a folder held:
+    those two are then taken from the code and files as they are now.
+    """
+    if recorded.configuration is not None:
+        return recorded.configuration
+    arguments = TypeAdapter(dict[str, JsonValue]).validate_python(json.loads(record))
+    made = configuration(argparse.Namespace(**arguments))
+    return made.model_copy(
+        update={
+            "prompts_hash": manifest.prompts_hash,
+            "depth": None if made.depth is None else recorded.depth,
+            "max_calls": None if made.max_calls is None else recorded.max_calls,
+        }
+    )
 
 
 def pairs(directories: Sequence[Path], system: str) -> dict[str, Pair]:
-    """Per split. The two samples must come from the same arm, models and questions."""
+    """Per split. Both samples are whole, committed and ran the same thing on the same data."""
     found: dict[str, dict[int, Run]] = {}
     for directory in directories:
         run = load_run(directory)
         if run.system != system:
             raise ValueError(f"{directory} is a run of {run.system}, not of {system}")
+        if run.manifest.git_dirty:
+            raise ValueError(f"{directory} was run with uncommitted changes")
+        if run.partial:
+            raise ValueError(f"{directory} was run with a limit on its cases")
         samples = found.setdefault(run.manifest.split, {})
         if run.manifest.seed in samples:
             raise ValueError(f"two runs of sample {run.manifest.seed} on {run.manifest.split}")
@@ -145,6 +193,8 @@ def apply_gate(gate: Gate, sample0: Path, sample1: Path, *, store: Versions) -> 
     grounded only where gold asks for a refusal. Other scores stay as the run recorded them.
     """
     (pair,) = pairs((sample0, sample1), gate.system).values()
+    if gate.configuration != calibrated_for(pair.first.configuration):
+        raise ValueError(f"the gate {gate.version} was not calibrated on runs set up like these")
     second = pair.second.outcomes()
     answers: dict[str, Answer | None] = {}
     for question_id, outcome in pair.first.outcomes().items():
@@ -190,8 +240,12 @@ def _pair(split: str, samples: Mapping[int, Run]) -> Pair:
         raise ValueError(f"{split} needs the runs of samples 0 and 1, got {sorted(samples)}")
     first, second = samples[0], samples[1]
     a, b = first.manifest, second.manifest
-    if (a.arm, a.model_ids, a.prompts_hash) != (b.arm, b.model_ids, b.prompts_hash):
-        raise ValueError(f"the two samples of {split} come from different configurations")
+    if calibrated_for(first.configuration) != calibrated_for(second.configuration):
+        raise ValueError(f"the two samples of {split} ran with different settings")
+    if a.dataset_sha256 != b.dataset_sha256:
+        raise ValueError(f"the two samples of {split} ran on different data")
+    if split not in _MAY_MIX_COMMITS and a.git_commit != b.git_commit:
+        raise ValueError(f"the two samples of {split} ran at different commits")
     if set(first.outcomes()) != set(second.outcomes()):
         raise ValueError(f"the two samples of {split} hold different questions")
     return Pair(first, second)

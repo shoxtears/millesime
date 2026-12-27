@@ -15,7 +15,7 @@ from pathlib import Path
 import psycopg
 from pydantic import JsonValue
 
-from millesime.abstain.gate import Row, fit, losses, save_gate
+from millesime.abstain.gate import Row, calibrated_for, fit, losses, save_gate, stamp
 from millesime.abstain.stored import Pair, bench_rows, fiscal_rows, pairs
 from millesime.abstain.threshold import choose_threshold, curve
 from millesime.answer.verifier import Versions
@@ -52,6 +52,16 @@ def run_fit(
     if set(calibration) != {"calibration"}:
         raise ValueError(f"--calibration takes calibration runs, got {sorted(calibration)}")
 
+    configurations = {
+        calibrated_for(pair.first.configuration)
+        for pair in [*fitting.values(), *calibration.values()]
+    }
+    if len(configurations) != 1:
+        raise ValueError(
+            "the fitting and calibration runs ran with different settings: "
+            + " and ".join(sorted(c.model_dump_json() for c in configurations))
+        )
+
     article = {case.case_id: case.cid or case.case_id for case in dev_cases}
     dev = bench_rows(fitting["dev"], store, article)
     rows: dict[str, list[Row]] = {"dev": dev}
@@ -69,7 +79,9 @@ def run_fit(
     cases, ids = _calibration_cases(calibration["calibration"])
     held = bench_rows(calibration["calibration"], store, ids)
     answerable = {case for case, category in cases.items() if category in _ANSWERABLE}
-    gate = choose_threshold(gates[name], held, answerable=answerable)
+    chosen_gate = choose_threshold(gates[name], held, answerable=answerable)
+    (configuration,) = configurations
+    gate = stamp(chosen_gate.model_copy(update={"configuration": configuration}))
 
     reports = root / "reports"
     save_gate(gate, reports / f"gate_{system}.json")
