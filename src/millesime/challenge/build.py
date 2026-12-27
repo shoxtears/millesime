@@ -74,8 +74,8 @@ _PROBLEMS = {
     "premise_not_stated": "The question did not state the wrong amount of the premise.",
     "amount_in_question": "The question stated an amount.",
     "copies_text": "The question copied more than six words in a row from the text.",
-    "date_not_read": "A program could not read exactly one deciding date in the question.",
-    "date_differs_from_gold": "The date a program read is not the date of the answer.",
+    "date_not_in_question": "The question did not hold the complete date of the answer "
+    "(day, month, year).",
 }
 assert set(_PROBLEMS) == WORDING
 

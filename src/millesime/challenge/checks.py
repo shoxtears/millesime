@@ -1,7 +1,6 @@
 """What a program can refuse in a draft, and in what two readers answered about it."""
 
 import re
-from collections.abc import Collection
 from datetime import date
 from typing import Annotated, Literal
 
@@ -9,9 +8,11 @@ from pydantic import BaseModel, BeforeValidator
 from training.nearcopy import shingles
 
 from millesime.bench.eligibility import FREEZE
-from millesime.bench.masking import article_references
+from millesime.bench.masking import (
+    _date_forms,  # pyright: ignore[reportPrivateUsage]
+    article_references,
+)
 from millesime.challenge.select import FIRST_DAY, Candidate, Corpus, Passage
-from millesime.dates import parse
 from millesime.quantities import (
     Quantity,
     Unit,
@@ -90,8 +91,7 @@ WORDING = frozenset(
         "premise_not_stated",
         "amount_in_question",
         "copies_text",
-        "date_not_read",
-        "date_differs_from_gold",
+        "date_not_in_question",
     }
 )
 
@@ -124,7 +124,7 @@ def gold_of(draft: Draft, candidate: Candidate, corpus: Corpus) -> tuple[GoldPro
         if _day(draft.on) != candidate.date:
             raise Fault("date_moved")
         _check_question(draft.question, candidate, (), corpus)
-        _check_date(draft.question, {candidate.date})
+        _check_date(draft.question, candidate.date)
         return ()
     if candidate.repealed:
         raise Fault("answer_about_ended_article")
@@ -141,7 +141,10 @@ def gold_of(draft: Draft, candidate: Candidate, corpus: Corpus) -> tuple[GoldPro
     if candidate.kind != "two_articles" and cids != {candidate.cid}:
         raise Fault("other_article")
     _check_question(draft.question, candidate, gold, corpus)
-    _check_date(draft.question, {p.on for p in gold})
+    days = {p.on for p in gold}
+    if len(days) != 1:
+        raise Fault("several_gold_dates")
+    _check_date(draft.question, days.pop())
     return gold
 
 
@@ -209,16 +212,16 @@ def _check_question(
         raise Fault("copies_text")
 
 
-def _check_date(question: str, gold: Collection[date]) -> None:
-    """The question must give one date that the date reader settles without a model, and that
-    date must be the one of the gold: a system reads the same.
+def _check_date(question: str, day: date) -> None:
+    """The question holds the whole date of the gold, written as French writes one. Whether our
+    own date reader can settle the question plays no part: that would favour our system.
     """
-    parsed = parse(question, FREEZE)
-    law = {c.date for c in parsed.candidates if c.role == "law"}
-    if parsed.unresolved or len(law) != 1:
-        raise Fault("date_not_read")
-    if law != set(gold):
-        raise Fault("date_differs_from_gold")
+    text = normalise(question)
+    for form in _date_forms(day):
+        words = r"\s+".join(map(re.escape, form.split()))
+        if re.search(rf"(?<![\w/.-]){words}(?![\w/]|[.-]\d)", text, re.IGNORECASE):
+            return
+    raise Fault("date_not_in_question")
 
 
 def agrees(

@@ -187,13 +187,13 @@ def test_a_fault_of_wording_gets_one_second_wording(tmp_path):
     result = built(tmp_path, rewording(QUESTION))
 
     assert result.cases["eval"][0].questions[0].prompt == QUESTION
-    assert result.counts["first_wording_faults"] == {"date_not_read": 1}
+    assert result.counts["first_wording_faults"] == {"date_not_in_question": 1}
 
 
 def test_a_second_wording_that_fails_is_the_last(tmp_path):
     result = built(tmp_path, rewording("Quelle taxe pour un tel navire ?"))
 
-    assert result.counts["dropped"] == {"date_not_read": 1}
+    assert result.counts["dropped"] == {"date_not_in_question": 1}
     assert result.counts["second_wordings"] == 1
 
 
@@ -229,10 +229,10 @@ def test_nothing_is_sent_above_the_limit(tmp_path):
             {"question": "Peut-on dire que la taxe sur les navires est de ce montant ?"},
             "copies_text",
         ),
-        ({"question": "Quelle taxe pour un navire ancien ?"}, "date_not_read"),
+        ({"question": "Quelle taxe pour un navire ancien ?"}, "date_not_in_question"),
         (
             {"question": "Quelle taxe était applicable au 3 mai 2012 à un navire ancien ?"},
-            "date_differs_from_gold",
+            "date_not_in_question",
         ),
         ({"action": "refuse", "propositions": []}, "refusal_not_due"),
     ],
@@ -251,6 +251,48 @@ def test_a_date_that_says_who_is_covered_passes_beside_the_deciding_one():
     )
 
     assert gold_of(Draft.model_validate(draft(question=question)), candidate(), corpus())
+
+
+def dated(question: str, on: str = "2012-05-02") -> Draft:
+    (proposition,) = draft()["propositions"]
+    return Draft.model_validate(draft(question=question, propositions=[proposition | {"on": on}]))
+
+
+@pytest.mark.parametrize(
+    ("question", "on"),
+    [
+        ("Quelle taxe au 1er mai 2012 pour un navire ancien ?", "2012-05-01"),
+        ("Quelle taxe au 02/05/2012 pour un navire ancien ?", "2012-05-02"),
+        ("AU 2\u00a0MAI\u202f2012, quelle taxe pour un navire ancien ?", "2012-05-02"),
+        # Our own date reader cannot settle this one.
+        ("Pour un navire immatriculé le 3 mars 2004, quelle taxe au 2 mai 2012 ?", "2012-05-02"),
+    ],
+)
+def test_a_question_that_holds_the_gold_date_passes(question, on):
+    assert gold_of(dated(question, on), candidate(), corpus())
+
+
+@pytest.mark.parametrize(
+    ("question", "on"),
+    [
+        ("Quelle taxe au 15 mai 2012 pour un navire ancien ?", "2012-05-05"),
+        ("Quelle taxe au 15/05/2012 pour un navire ancien ?", "2012-05-05"),
+        ("Quelle taxe en mai 2012 pour un navire ancien ?", "2012-05-01"),
+    ],
+)
+def test_only_the_whole_gold_date_counts(question, on):
+    with pytest.raises(Fault, match="date_not_in_question"):
+        gold_of(dated(question, on), candidate(), corpus())
+
+
+def test_propositions_of_two_dates_are_refused():
+    (proposition,) = draft()["propositions"]
+    checked = Draft.model_validate(
+        draft(propositions=[proposition, proposition | {"on": "2012-05-03"}])
+    )
+
+    with pytest.raises(Fault, match="several_gold_dates"):
+        gold_of(checked, candidate(), corpus())
 
 
 @pytest.mark.parametrize(
