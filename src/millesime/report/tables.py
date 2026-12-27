@@ -363,9 +363,10 @@ def _judge(results: Results) -> str:
     if agreement is None:
         return block(f"Agreement of the judge with labelled dev answers: {NOT_RUN}.")
     kappa = results.figures["judge.kappa"]
+    value = "undefined" if kappa.value is None else f"{kappa.value:.2f}"
     return block(
         f"Agreement of the judge with labelled dev answers: {rate(agreement)}, "
-        f"{kappa.method}: {kappa.value:.2f}."
+        f"{kappa.method}: {value}."
     )
 
 

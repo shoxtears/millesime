@@ -70,7 +70,8 @@ class _Judge(BaseModel):
 
     labelled: int
     agreed: int
-    cohen_kappa: float
+    cohen_kappa: float | None
+    """None when both sides used one single class."""
     labelled_by: str
 
 
@@ -139,12 +140,11 @@ def _committed_reports(figures: dict[str, Figure], root: Path) -> None:
         figures["judge.agreement"] = share(judge.agreed, judge.labelled, ()).model_copy(
             update={"source": "reports/judge.json"}
         )
-        count(
-            "judge.kappa",
-            judge.cohen_kappa,
-            judge.labelled,
-            "reports/judge.json",
-            f"Cohen's kappa, labels by {judge.labelled_by}",
+        figures["judge.kappa"] = Figure(
+            value=judge.cohen_kappa,
+            n=judge.labelled,
+            method=f"Cohen's kappa, labels by {judge.labelled_by}",
+            source="reports/judge.json",
         )
 
 
