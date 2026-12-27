@@ -141,3 +141,7 @@ Entries are dated. Nothing above this section is edited after commit `0a6a91d`.
 
 3. *Prompts and checks frozen (section 6).* The code and prompts that write and check questions are frozen as they stand in `src/millesime/bench`, git tree `082b107c0eba02606901712279d123afc485ea9a` (`git rev-parse <commit>:src/millesime/bench`). They produced the 100 dev cases. One run of the single pass on dev was read by the assistant that builds this project, 30 cases over all categories and every failure: no gold record was wrong. No lawyer took part.
 4. *What the judge counts as said (section 3).* A condition or a basis of counting that stands in the quote of a claim counts as said, because the quote is shown with the answer. On dev the judge had given opposite verdicts on the two halves of one twin for this reason alone. A quote does not repair a subject or a condition that says something else.
+
+**2026-12-27, clarification of the scorer, before any calibration answer and any test question existed.**
+
+5. *Short supporting spans (section 3, grounded answer).* A gold span shorter than 20 characters must be quoted whole, apart from punctuation and spaces at its two ends. Found on dev: the span was "1.100 F." and a quote of the whole table line without its final full stop did not count. The amount must still be in the quote, longer spans still need an overlap of 20 characters, and the rule applies to every system.

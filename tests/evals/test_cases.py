@@ -270,6 +270,32 @@ def test_a_span_shorter_than_the_minimum_needs_to_be_covered_whole() -> None:
     assert score_question(answer(GOOD1), gold(short), FACTS, [ok(0)]).grounded
 
 
+LINE = "véhicules de plus de vingt ans d'âge : 1.100 F."
+
+
+@pytest.mark.parametrize(
+    ("span", "quote", "grounded"),
+    [
+        ("1.100 F.", LINE.removesuffix("."), True),  # all but the final full stop
+        ("1.100 F.", LINE, True),
+        (": 1.100 F.", "1.100 F", True),  # punctuation and space at both ends
+        ("1.100 F.", "100 F.", False),  # a digit of the span is missing
+        ("1.100 F.", "1.100", False),  # the unit is part of the span
+        (LINE, "d'âge : 1.100 F.", False),  # a long span still needs 20 characters
+    ],
+)
+def test_punctuation_at_the_ends_of_a_short_span_need_not_be_quoted(
+    span: str, quote: str, grounded: bool
+) -> None:
+    facts = {"V1": VersionFacts(text=LINE, periods=(PERIODS["V1"],))}
+    start, end = span_of(LINE, span)
+    short = proposition(D1, "V1", "100.000", Unit.FRF, "100.000 F").model_copy(
+        update={"value": "1.100", "span": span, "span_start": start, "span_end": end}
+    )
+    score = score_question(answer(claim(value="1100", quote=quote)), gold(short), facts, [ok(0)])
+    assert score.grounded is grounded
+
+
 @pytest.mark.parametrize("on", [date(1999, 12, 31), date(2010, 1, 1)])
 def test_a_version_not_in_force_on_a_date_outside_gold_is_wrong_without_a_judge(on: date) -> None:
     stray = claim(on)

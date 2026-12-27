@@ -27,6 +27,8 @@ from millesime.schema import Answer, BenchCase, Category, Claim, GoldProposition
 
 Condition = Literal["consistent", "missing", "contradicts"]
 _MIN_OVERLAP = 20
+# Left off the ends of a short gold span. Not "%", which is part of the amount.
+_END_MARKS = " .,;:!?…()[]«»\"'-\u2013\u2014"
 
 
 class ReasonCode(StrEnum):
@@ -295,9 +297,15 @@ def _gold_quantity(proposition: GoldProposition) -> Quantity:
 def _overlaps_span(quote: str, proposition: GoldProposition, text: str) -> bool:
     quote = normalise(quote)
     start = text.find(quote) if quote else -1
-    enough = min(_MIN_OVERLAP, proposition.span_end - proposition.span_start)
+    first, last = proposition.span_start, proposition.span_end
+    if last - first < _MIN_OVERLAP:
+        # A short span is required whole, but not its final full stop and the like.
+        span = text[first:last]
+        first += len(span) - len(span.lstrip(_END_MARKS))
+        last -= len(span) - len(span.rstrip(_END_MARKS))
+    enough = min(_MIN_OVERLAP, last - first)
     while start >= 0:
-        overlap = min(start + len(quote), proposition.span_end) - max(start, proposition.span_start)
+        overlap = min(start + len(quote), last) - max(start, first)
         if overlap >= enough:
             return True
         start = text.find(quote, start + 1)
