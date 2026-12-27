@@ -6,8 +6,8 @@ from datetime import date
 
 import pytest
 import report_fakes
-from agent_fakes import LINES, Articles
-from report_fakes import CASES, bench_run, case, case_id, commit, project, roles
+from agent_fakes import LINES
+from report_fakes import CASES, bench_run, case, case_id, project, roles
 from test_report import both_sides, differences, full, make
 
 from millesime.abstain.stored import Applied
@@ -299,22 +299,22 @@ def test_the_figure_has_a_bar_for_each_arm_that_ran(root):
     assert "not run" in drawn
 
 
-def recorded(root, *, law_version="OLD900"):
+def recorded(root, *, value="12"):
+    """One recorded date: ordinary search declines, Millésime answers `value` percent."""
     bench_run(root, "single_pass", "dev", right=1, count=1)
     path = next((root / "runs").glob("*dev*/items.jsonl"))
-    outcome = BenchItem.model_validate_json(path.read_text()).outcomes
-    base = next(iter(outcome.values()))
+    base = next(iter(BenchItem.model_validate_json(path.read_text()).outcomes.values()))
     claim = Claim(
-        version_id=law_version,
+        version_id="OLD900",
         on=date(2012, 3, 1),
         subject="taux",
         condition="",
-        value="12",
+        value=value,
         unit="%",
-        quote=LINES[law_version],
+        quote=LINES["OLD900"],
     )
-    shown = base.model_copy(update={"answer": Answer(action="answer", claims=(claim,), reason="")})
-    declined = base.model_copy(update={"answer": Answer(action="refuse", claims=(), reason="x")})
+    shown = base.model_copy(update={"answer": Answer(action="answer", claims=(claim,))})
+    declined = base.model_copy(update={"answer": Answer(action="refuse", reason="x")})
     entry = Recorded(
         id="farm-deficits@2012-03-01",
         question="q",
@@ -326,26 +326,55 @@ def recorded(root, *, law_version="OLD900"):
     save_recordings(Recordings(system="single_pass", entries=(entry,)), root / "demo/recorded.json")
 
 
-def test_the_example_shows_each_recorded_date(root):
+def stated(root, **changes: str) -> None:
+    entry = {
+        "date": "2012-03-01",
+        "version_id": "OLD900",
+        "value": "12",
+        "unit": "%",
+        "quote": LINES["OLD900"],
+    }
+    path = root / "demo/example_law.json"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps({"farm-deficits": [entry | changes]}))
+
+
+@pytest.mark.parametrize(
+    ("value", "shown"), [("12", "12 %"), ("40", "wrong: 40 %")], ids=["right", "wrong"]
+)
+def test_the_example_compares_each_answer_with_the_law(root, value, shown):
+    recorded(root, value=value)
+    stated(root)
+
+    make(root)
+
+    row = f"| 2012-03-01 | 12 % | no answer (declined) | {shown} |"
+    assert row in blocks(root)["example"]
+    assert differences(root) == []
+
+
+@pytest.mark.parametrize(
+    ("changes", "reason"),
+    [
+        ({"quote": "le taux est fixé à 12 % partout"}, "quote is not in the text"),
+        ({"version_id": "NEW900"}, "not the version in force"),
+        ({"value": "13"}, "does not hold 13"),
+    ],
+    ids=["quote", "date", "amount"],
+)
+def test_a_wrong_entry_of_the_law_file_stops_the_build(root, changes, reason):
     recorded(root)
-    commit(root)
+    stated(root, **changes)
 
-    make(root)
-
-    assert Articles().version("OLD900") is not None
-    assert "| 2012-03-01 | 12 % | no amount (declined) | 12 % |" in blocks(root)["example"]
+    with pytest.raises(RoleError, match=reason):
+        make(root)
 
 
-def test_the_example_does_not_take_an_amount_from_a_text_of_another_day(root):
-    recorded(root, law_version="OTHER")
-    commit(root)
-    content = json.loads((root / "demo/recorded.json").read_text())
-    content["entries"][0]["shipped"]["answer"]["claims"][0]["quote"] = "nowhere in the text"
-    (root / "demo/recorded.json").write_text(json.dumps(content))
+def test_a_recorded_date_without_an_amount_stops_the_build(root):
+    recorded(root)
 
-    make(root)
-
-    assert "| 2012-03-01 | not checked |" in blocks(root)["example"]
+    with pytest.raises(RoleError, match="states no amount"):
+        make(root)
 
 
 def test_the_decisions_say_what_was_chosen(root):

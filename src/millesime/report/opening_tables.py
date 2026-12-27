@@ -222,11 +222,11 @@ def _challenge(results: Results) -> str:
 def _example(results: Results) -> str:
     if not results.example:
         return block("Example: not recorded.")
-    rows = [[r.on, r.law or "not checked", r.ordinary, r.millesime] for r in results.example]
+    rows = [[r.on, r.law, r.ordinary, r.millesime] for r in results.example]
     return block(
         table(["Date asked", "Amount in the law", "Ordinary search", "Millésime"], rows),
-        "Recorded answers. The amount in the law is taken from a quoted passage, once a program "
-        "has checked that the passage was in force on that date.",
+        "Recorded answers. The amount in the law is quoted from the text in force on that date; "
+        "a program checks the quote and compares each answer with it.",
     )
 
 

@@ -1,0 +1,25 @@
+{
+ "farm-deficits": [
+  {
+   "date": "2000-12-31",
+   "version_id": "LEGIARTI000006307913",
+   "value": "350 000",
+   "unit": "F",
+   "quote": "exploitations agricoles lorsque le total des revenus nets d'autres sources excède 350 000 F"
+  },
+  {
+   "date": "2009-01-01",
+   "version_id": "LEGIARTI000020058591",
+   "value": "101 300",
+   "unit": "euros",
+   "quote": "exploitations agricoles lorsque le total des revenus nets d'autres sources excède 101 300 euros"
+  },
+  {
+   "date": "2024-08-08",
+   "version_id": "LEGIARTI000050079659",
+   "value": "125 419",
+   "unit": "€",
+   "quote": "exploitations agricoles lorsque le total des revenus nets d'autres sources excède 125 419 €"
+  }
+ ]
+}
