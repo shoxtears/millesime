@@ -94,16 +94,17 @@ def agent_worth_its_cost(
     agent_cost, single_cost = median(agent_costs), median(single_costs)
     ratio = agent_cost / single_cost if single_cost else None
     affordable = agent_cost <= _MAX_COST_RATIO * single_cost
-    if gain.shown and affordable:
-        verdict: Verdict = "supported"
-        reason = "The agent is grounded on more cases and its median cost is within the bar."
-    elif gain.shown:
+    verdict: Verdict
+    if not affordable:
+        # A measured miss of the bar: more data on the gain would not change it.
+        shown = "a gain is shown" if gain.shown else "no gain is shown"
         verdict = "not_supported"
-        reason = "The gain is shown but the median cost is above 4 times the single pass."
+        reason = f"The median cost is above 4 times the single pass; {shown}."
+    elif gain.shown:
+        verdict = "supported"
+        reason = "The agent is grounded on more cases and its median cost is within the bar."
     else:
         verdict, reason = _without_a_gain(gain)
-        if not affordable:
-            reason += " The median cost is also above 4 times the single pass."
     return H2Result(
         **gain.model_dump(),
         verdict=verdict,

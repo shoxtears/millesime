@@ -67,6 +67,20 @@ def test_a_gain_at_too_high_a_cost_is_not_supported() -> None:
     assert costly.cost_ratio == pytest.approx(4.1)
 
 
+@pytest.mark.parametrize(
+    ("better", "worse", "gain"),
+    [(20, 2, "gain is shown"), (3, 0, "no gain is shown"), (0, 12, "no gain is shown")],
+)
+def test_a_cost_above_the_bar_is_a_miss_whatever_the_gain(
+    better: int, worse: int, gain: str
+) -> None:
+    result = h2(better, worse, 30, agent_cost=4.1)
+
+    assert result.verdict == "not_supported"
+    assert "cost" in result.reason
+    assert gain in result.reason.lower()
+
+
 def test_h3_weighs_articles_equally_and_signs_their_mean_difference() -> None:
     # One article with four questions lost, three articles with one question gained.
     articles = ["big"] * 4 + ["a", "b", "c"]
