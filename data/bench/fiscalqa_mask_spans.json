@@ -1,0 +1,437 @@
+{
+  "wordings": [
+    {
+      "wording": "D'après le texte en vigueur au {date}, le revenu fiscal de référence d'un contribuable (pour la première part de quotient familial, en métropole) ne doit pas dépasser quel montant pour bénéficier des exonérations et dégrèvements de taxe foncière et de taxe d'habitation de l'article 1417 I du CGI ?",
+      "spans": [
+        {
+          "start": 269,
+          "end": 296,
+          "text": " de l'article 1417 I du CGI",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, le montant des revenus d'un contribuable, au sens de l'article 1417 (première part de quotient familial, en métropole), ne doit pas dépasser quel montant pour bénéficier des exonérations et dégrèvements de taxe foncière et de taxe d'habitation de l'article 1417 I du CGI ?",
+      "spans": [
+        {
+          "start": 81,
+          "end": 106,
+          "text": "au sens de l'article 1417",
+          "replacement": "au sens du revenu fiscal de référence"
+        },
+        {
+          "start": 282,
+          "end": 309,
+          "text": " de l'article 1417 I du CGI",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "Pour un salarié, la déduction forfaitaire de 10 % pour frais professionnels est plafonnée. Quel est le montant maximal de cette déduction de 10 % retenu pour l'imposition des revenus de l'année 1993, d'après le texte de l'article 83 du CGI en vigueur au {date} ?",
+      "spans": [
+        {
+          "start": 216,
+          "end": 239,
+          "text": " de l'article 83 du CGI",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "Pour un salarié, la déduction forfaitaire de 10 % pour frais professionnels est plafonnée. Quel est le montant maximal de cette déduction de 10 % retenu pour l'imposition des revenus de l'année 1989, d'après le texte de l'article 83 du CGI en vigueur au {date} ?",
+      "spans": [
+        {
+          "start": 216,
+          "end": 239,
+          "text": " de l'article 83 du CGI",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "Dans la limite de quel montant de base nette imposable les créations d'établissement en zone urbaine sensible (ZUS) peuvent-elles bénéficier de l'exonération de taxe professionnelle prévue au I de l'article 1466 A du CGI, dans sa version en vigueur au {date} ?",
+      "spans": [
+        {
+          "start": 181,
+          "end": 220,
+          "text": " prévue au I de l'article 1466 A du CGI",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "Dans la limite de quel montant de base nette imposable les créations d'établissement en zone urbaine sensible (ZUS) peuvent-elles bénéficier de l'exonération de cotisation foncière des entreprises prévue au I de l'article 1466 A du CGI, dans sa version en vigueur au {date} ?",
+      "spans": [
+        {
+          "start": 196,
+          "end": 235,
+          "text": " prévue au I de l'article 1466 A du CGI",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "Dans la limite de quel montant de base nette imposable les créations d'établissement en quartier prioritaire de la politique de la ville peuvent-elles bénéficier de l'exonération de cotisation foncière des entreprises prévue au I de l'article 1466 A du CGI, dans sa version en vigueur au {date} ?",
+      "spans": [
+        {
+          "start": 217,
+          "end": 256,
+          "text": " prévue au I de l'article 1466 A du CGI",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, quel est le montant de l'abattement de taxe sur les salaires applicable aux associations régies par la loi du 1er juillet 1901 employant moins de trente salariés (art. 1679 A du CGI) ?",
+      "spans": [
+        {
+          "start": 200,
+          "end": 221,
+          "text": " (art. 1679 A du CGI)",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, à partir de quel montant total forfaitaire (déterminé à partir des éléments du train de vie) le régime d'imposition forfaitaire prévu à l'article 168 du CGI s'applique-t-il ?",
+      "spans": [
+        {
+          "start": 166,
+          "end": 195,
+          "text": " prévu à l'article 168 du CGI",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, à partir de quel montant de rémunération individuelle annuelle le taux marginal de la taxe sur les salaires atteint-il sa tranche supérieure (art. 231 du CGI) ?",
+      "spans": [
+        {
+          "start": 179,
+          "end": 197,
+          "text": " (art. 231 du CGI)",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, au-delà de quel montant de cotisation de taxe d'habitation les contribuables non imposables à l'impôt sur le revenu bénéficient-ils du dégrèvement (partiel) prévu à l'article 1414 A du CGI ?",
+      "spans": [
+        {
+          "start": 195,
+          "end": 227,
+          "text": " prévu à l'article 1414 A du CGI",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "Au-delà de quel montant de cotisation de taxe d'habitation (limite fixée au titre de 1991) les contribuables non passibles de l'impôt sur le revenu bénéficient-ils du dégrèvement d'office prévu à l'article 1414 A du CGI, dans sa version en vigueur au {date} ?",
+      "spans": [
+        {
+          "start": 187,
+          "end": 219,
+          "text": " prévu à l'article 1414 A du CGI",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, au-delà de quel montant de cotisation de taxe d'habitation les contribuables dont les revenus n'excèdent pas la limite prévue à l'article 1417 bénéficient-ils du dégrèvement (partiel) prévu à l'article 1414 A du CGI ?",
+      "spans": [
+        {
+          "start": 148,
+          "end": 181,
+          "text": "la limite prévue à l'article 1417",
+          "replacement": "le plafond de revenus fixé pour les exonérations d'impôts locaux"
+        },
+        {
+          "start": 222,
+          "end": 254,
+          "text": " prévu à l'article 1414 A du CGI",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, quel est le montant de chiffre d'affaires annuel hors taxes que ne doit pas excéder une entreprise pour relever du régime des micro-entreprises prévu à l'article 50-0 du CGI (hors tolérance applicable la première année de dépassement) ?",
+      "spans": [
+        {
+          "start": 182,
+          "end": 212,
+          "text": " prévu à l'article 50-0 du CGI",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, quel est le plafond de la base d'imposition applicable à la cotisation minimum de cotisation foncière des entreprises fixée par le conseil municipal, pour les redevables dont le montant du chiffre d'affaires ou des recettes hors taxes de la période de référence est inférieur à 100 000 € (art. 1647 D du CGI) ?",
+      "spans": [
+        {
+          "start": 326,
+          "end": 347,
+          "text": " (art. 1647 D du CGI)",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, à partir de quel montant de rémunération versée à un non-résident fiscal le taux de retenue à la source passe-t-il à 20 % (art. 182 A du CGI) ?",
+      "spans": [
+        {
+          "start": 160,
+          "end": 180,
+          "text": " (art. 182 A du CGI)",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, dans la limite de quel montant annuel de base (avant majoration pour personnes à charge) les intérêts et dépenses relatifs à un emprunt pour l'habitation principale (prêt conclu avant le 1er janvier 1985) sont-ils retenus pour le calcul de la réduction d'impôt de l'article 199 sexies du CGI ?",
+      "spans": [
+        {
+          "start": 299,
+          "end": 330,
+          "text": " de l'article 199 sexies du CGI",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "Dans quelle limite annuelle les dépenses de travaux forestiers mentionnées au d du 2 de l'article 199 decies H du CGI sont-elles retenues pour le calcul de la réduction d'impôt, pour une personne célibataire, d'après le texte de cet article en vigueur au {date} ?",
+      "spans": [
+        {
+          "start": 63,
+          "end": 117,
+          "text": "mentionnées au d du 2 de l'article 199 decies H du CGI",
+          "replacement": "effectués par le contribuable dans sa propriété forestière"
+        },
+        {
+          "start": 225,
+          "end": 240,
+          "text": " de cet article",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, quel est le plafond de cotisation d'impôt sur le revenu (année précédente) en dessous duquel un contribuable bénéficie d'un dégrèvement partiel de sa taxe d'habitation (art. 1414 B du CGI) ?",
+      "spans": [
+        {
+          "start": 206,
+          "end": 227,
+          "text": " (art. 1414 B du CGI)",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "Dans la limite annuelle de quel montant de valeur ajoutée par établissement s'applique l'exonération ou l'abattement de CVAE en cas d'exonération ou d'abattement de CFE au titre du I de l'article 1466 A (zones urbaines sensibles), d'après l'article 1586 nonies du CGI dans sa version en vigueur au {date} ?",
+      "spans": [
+        {
+          "start": 178,
+          "end": 229,
+          "text": "du I de l'article 1466 A (zones urbaines sensibles)",
+          "replacement": "des zones urbaines sensibles"
+        },
+        {
+          "start": 231,
+          "end": 283,
+          "text": "d'après l'article 1586 nonies du CGI dans sa version",
+          "replacement": "d'après le texte"
+        }
+      ]
+    },
+    {
+      "wording": "Dans la limite annuelle de quel montant de valeur ajoutée par établissement s'applique l'exonération ou l'abattement de CVAE en cas d'exonération ou d'abattement de CFE au titre du I de l'article 1466 A (quartiers prioritaires de la politique de la ville), d'après l'article 1586 nonies du CGI dans sa version en vigueur au {date} ?",
+      "spans": [
+        {
+          "start": 178,
+          "end": 255,
+          "text": "du I de l'article 1466 A (quartiers prioritaires de la politique de la ville)",
+          "replacement": "des quartiers prioritaires de la politique de la ville"
+        },
+        {
+          "start": 257,
+          "end": 309,
+          "text": "d'après l'article 1586 nonies du CGI dans sa version",
+          "replacement": "d'après le texte"
+        }
+      ]
+    },
+    {
+      "wording": "Quel est le plafond de ressources annuelles (première part de quotient familial, en France métropolitaine) que ne doivent pas dépasser les enfants majeurs inscrits comme demandeurs d'emploi occupant l'habitation principale avec le redevable, pour ouvrir droit au dégrèvement de la contribution à l'audiovisuel public (art. 1605 bis du CGI, dans sa version en vigueur au {date}) ?",
+      "spans": [
+        {
+          "start": 318,
+          "end": 347,
+          "text": "art. 1605 bis du CGI, dans sa",
+          "replacement": "dans la"
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, quel est le montant unitaire de l'imposition forfaitaire annuelle sur les pylônes supportant des lignes électriques d'une tension supérieure à 350 kilovolts (art. 1519 A du CGI) ?",
+      "spans": [
+        {
+          "start": 195,
+          "end": 216,
+          "text": " (art. 1519 A du CGI)",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, quel est le montant unitaire de l'IFER applicable à un site de stockage souterrain de gaz naturel (art. 1519 HA du CGI) ?",
+      "spans": [
+        {
+          "start": 136,
+          "end": 158,
+          "text": " (art. 1519 HA du CGI)",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, quel est le tarif de la redevance départementale des mines par centaine de tonnes nettes extraites pour les gisements de pétrole brut mis en exploitation avant le 1er janvier 1992 (art. 1587 du CGI) ?",
+      "spans": [
+        {
+          "start": 218,
+          "end": 237,
+          "text": " (art. 1587 du CGI)",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, quel est le tarif de la redevance départementale des mines par centaine de tonnes nettes extraites pour les gisements de pétrole brut (art. 1587 du CGI) ?",
+      "spans": [
+        {
+          "start": 172,
+          "end": 191,
+          "text": " (art. 1587 du CGI)",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, dans la limite de quel montant annuel total les communes bénéficient-elles de l'affectation du produit du prélèvement sur les paris hippiques en ligne (art. 302 bis ZG du CGI) ?",
+      "spans": [
+        {
+          "start": 189,
+          "end": 214,
+          "text": " (art. 302 bis ZG du CGI)",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, dans la limite de quel montant annuel les communes bénéficient-elles de l'affectation du produit du prélèvement sur les jeux de cercle en ligne (art. 302 bis ZI du CGI) ?",
+      "spans": [
+        {
+          "start": 182,
+          "end": 207,
+          "text": " (art. 302 bis ZI du CGI)",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, quel est le tarif annuel par logement de la contribution sur les logements locatifs entrant dans le champ du supplément de loyer prévu à l'article L. 441-3 CCH (art. 302 bis ZC du CGI), applicable à un logement situé à Paris ou dans une commune limitrophe ?",
+      "spans": [
+        {
+          "start": 167,
+          "end": 198,
+          "text": " prévu à l'article L. 441-3 CCH",
+          "replacement": " de solidarité"
+        },
+        {
+          "start": 198,
+          "end": 223,
+          "text": " (art. 302 bis ZC du CGI)",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, quel est le seuil de chiffre d'affaires annuel sur les livraisons de tabacs manufacturés en deçà duquel le droit de licence est restitué, pour les débits situés en Corse (art. 568 du CGI) ?",
+      "spans": [
+        {
+          "start": 208,
+          "end": 226,
+          "text": " (art. 568 du CGI)",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, en deçà de quel montant de revenus (au sens du 1° du IV de l'article 1417), par part de quotient familial, le taux de prélèvement à la source prévu à l'article 204 E est-il nul (art. 204 H, II du CGI) ?",
+      "spans": [
+        {
+          "start": 75,
+          "end": 112,
+          "text": "au sens du 1° du IV de l'article 1417",
+          "replacement": "au sens du revenu fiscal de référence"
+        },
+        {
+          "start": 180,
+          "end": 204,
+          "text": " prévu à l'article 204 E",
+          "replacement": ""
+        },
+        {
+          "start": 215,
+          "end": 239,
+          "text": " (art. 204 H, II du CGI)",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "Pour un exploitant agricole soumis à un régime réel, la déduction pour épargne de précaution est plafonnée à 100 % du bénéfice imposable tant que celui-ci reste inférieur à un certain montant. D'après le texte en vigueur au {date}, quel est ce montant (art. 73 du CGI) ?",
+      "spans": [
+        {
+          "start": 251,
+          "end": 268,
+          "text": " (art. 73 du CGI)",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, dans la limite de quel plafond le montant de la taxe spéciale d'équipement destinée à financer, en Guadeloupe, les missions de l'organisme mentionné à l'article 1609 C du CGI peut-il être arrêté chaque année ?",
+      "spans": [
+        {
+          "start": 166,
+          "end": 213,
+          "text": "l'organisme mentionné à l'article 1609 C du CGI",
+          "replacement": "l'agence pour la mise en valeur des espaces urbains de la zone dite des cinquante pas géométriques"
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, en deçà de quel montant de revenu net de frais professionnels, par foyer fiscal, un contribuable âgé de moins de soixante-cinq ans est-il affranchi de l'impôt sur le revenu (art. 5, 2° bis du CGI) ?",
+      "spans": [
+        {
+          "start": 211,
+          "end": 235,
+          "text": " (art. 5, 2° bis du CGI)",
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "wording": "D'après le texte en vigueur au {date}, jusqu'à quelle valeur totale des biens ruraux donnés à bail à long terme (non qualifiés en totalité de biens professionnels) l'exonération d'impôt de solidarité sur la fortune s'applique-t-elle à concurrence des trois quarts (art. 885 H du CGI) ?",
+      "spans": [
+        {
+          "start": 263,
+          "end": 283,
+          "text": " (art. 885 H du CGI)",
+          "replacement": ""
+        }
+      ]
+    }
+  ]
+}
