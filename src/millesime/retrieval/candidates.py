@@ -14,13 +14,15 @@ from psycopg.rows import TupleRow, class_row
 
 Connection = psycopg.Connection[TupleRow]
 
-# Planner estimates put the date filter after the distance to every chunk; which query form is
-# faster on the real vectors is measured in `millesime.retrieval.approximate`.
+# The chunks in force are collected first. Left to its estimates the planner computes the
+# distance to every chunk and filters afterwards, which is slower on the real vectors
+# (`millesime.retrieval.approximate` measures both).
 _DENSE_CHUNKS: LiteralString = """
-SELECT e.hash, 1 - (e.embedding <=> %(vector)s::halfvec) AS score FROM chunk_embedding e
-WHERE e.model = %(model)s AND EXISTS (
-    SELECT 1 FROM chunk_version cv JOIN version_interval i USING (version_id)
-    WHERE cv.hash = e.hash AND i.valid @> %(on)s::date)
+WITH candidates AS MATERIALIZED (
+    SELECT DISTINCT cv.hash FROM version_interval i JOIN chunk_version cv USING (version_id)
+    WHERE i.valid @> %(on)s::date)
+SELECT e.hash, 1 - (e.embedding <=> %(vector)s::halfvec) AS score
+FROM candidates JOIN chunk_embedding e ON e.model = %(model)s AND e.hash = candidates.hash
 ORDER BY score DESC, e.hash LIMIT %(limit)s
 """
 

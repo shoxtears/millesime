@@ -36,13 +36,12 @@ SELECT e.hash FROM retrieval_hnsw_copy e WHERE EXISTS (
 ORDER BY e.embedding <=> %(vector)s::halfvec LIMIT 50
 """
 
-# The other exact form: the chunks in force first, then their distances.
-_DATE_FIRST: LiteralString = """
-WITH candidates AS MATERIALIZED (
-    SELECT DISTINCT cv.hash FROM version_interval i JOIN chunk_version cv USING (version_id)
-    WHERE i.valid @> %(on)s::date)
-SELECT e.hash, 1 - (e.embedding <=> %(vector)s::halfvec) AS score
-FROM candidates JOIN chunk_embedding e ON e.model = %(model)s AND e.hash = candidates.hash
+# The other exact form, the one the planner orders itself: see `candidates._DENSE_CHUNKS`.
+_FILTER_AS_PLANNED: LiteralString = """
+SELECT e.hash, 1 - (e.embedding <=> %(vector)s::halfvec) AS score FROM chunk_embedding e
+WHERE e.model = %(model)s AND EXISTS (
+    SELECT 1 FROM chunk_version cv JOIN version_interval i USING (version_id)
+    WHERE cv.hash = e.hash AND i.valid @> %(on)s::date)
 ORDER BY score DESC, e.hash LIMIT 50
 """
 
@@ -50,28 +49,30 @@ ORDER BY score DESC, e.hash LIMIT 50
 def compare(conn: Connection, model: str, queries: Sequence[tuple[np.ndarray, date]]) -> JsonValue:
     """Recall@50 against exact search, and latency, over pairs of a query vector and a date."""
     exact: list[list[bytes]] = []
-    timings: dict[str, list[float]] = {"exact": [], "exact_date_first": []}
+    timings: dict[str, list[float]] = {"exact": [], "exact_filter_as_planned": []}
     vectors = [(vector, str(vector.tolist()), on) for vector, on in queries]
     literals = [(literal, on) for _, literal, on in vectors]
     # Once before timing, so that both forms read from a warm cache.
     for vector, literal, on in vectors[:5]:
         dense_chunks(conn, model, vector, on, _LIMIT)
-        conn.execute(_DATE_FIRST, {"vector": literal, "on": on, "model": model})
+        conn.execute(_FILTER_AS_PLANNED, {"vector": literal, "on": on, "model": model})
     for vector, literal, on in vectors:
         started = time.perf_counter()
         rows = dense_chunks(conn, model, vector, on, _LIMIT)
         timings["exact"].append(time.perf_counter() - started)
         exact.append([digest for digest, _ in rows])
         started = time.perf_counter()
-        other = conn.execute(_DATE_FIRST, {"vector": literal, "on": on, "model": model}).fetchall()
-        timings["exact_date_first"].append(time.perf_counter() - started)
+        other = conn.execute(
+            _FILTER_AS_PLANNED, {"vector": literal, "on": on, "model": model}
+        ).fetchall()
+        timings["exact_filter_as_planned"].append(time.perf_counter() - started)
         if [digest for digest, _ in other] != exact[-1]:
             raise RuntimeError("the two exact forms disagree")
     result: dict[str, JsonValue] = {
         "model": model,
         "queries": len(queries),
         "exact_latency_s": {**percentiles(timings["exact"])},
-        "exact_date_first_latency_s": {**percentiles(timings["exact_date_first"])},
+        "exact_filter_as_planned_latency_s": {**percentiles(timings["exact_filter_as_planned"])},
     }
     _build_copy(conn, model, result)
     try:
