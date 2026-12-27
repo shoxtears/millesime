@@ -17,6 +17,7 @@ from millesime.dates.expressions import (
     DURATION_UNIT,
     MONTH,
     NUMBER,
+    TODAY,
     Expression,
     count,
     find_expressions,
@@ -135,12 +136,6 @@ _BOUNDS = (
 )
 _BEFORE = _ending(r"\bavant\s+(?:le\s+|la\s+date\s+du\s+)?")
 
-_TODAY = re.compile(
-    r"(?<!\w)(?:aujourd'hui|en\s+vigueur\s+actuellement|actuellement|à\s+ce\s+jour"
-    r"|à\s+l'heure\s+actuelle|en\s+ce\s+moment|de\s+nos\s+jours|à\s+présent|maintenant"
-    r"|actuel(?:le)?s?)(?!\w)",
-    re.IGNORECASE,
-)
 _UNREADABLE = re.compile(
     r"(?<!\w)(?:l'an(?:née)?\s+(?:derni(?:er|ère)|passée?|prochaine?|suivante|précédente)"
     r"|(?:le\s+)?mois\s+(?:dernier|prochain|suivant|précédent)"
@@ -240,7 +235,7 @@ def parse(question: str, today: date) -> ParseResult:
     dated_asking = [r.start for r in readings if r.role == "observation"]
     readings += [
         _Reading(today, m.start(), m.end(), "law", "today", 0.95)
-        for m in _TODAY.finditer(folded)
+        for m in TODAY.finditer(folded)
         if not any(
             _NAMES_ITS_DAY.fullmatch(folded, m.end(), start)
             for start in dated_asking

@@ -16,6 +16,13 @@ DAY = r"(?<![\w/.,-])(?:1er|premier|[12]\d|3[01]|0?[1-9])"
 # A duration's count, in digits or in words; `count` reads it.
 NUMBER = r"(?<![\w.,])(?:\d+|(?:[a-z]+-)*[a-z]+(?:\s+et\s+un)?)"
 DURATION_UNIT = r"(?:jours?|semaines?|mois|ans?|années?)(?!\w)"
+# Words that stand for the day the question is asked.
+TODAY = re.compile(
+    r"(?<!\w)(?:aujourd'hui|en\s+vigueur\s+actuellement|actuellement|à\s+ce\s+jour"
+    r"|à\s+l'heure\s+actuelle|en\s+ce\s+moment|de\s+nos\s+jours|à\s+présent|maintenant"
+    r"|actuel(?:le)?s?)(?!\w)",
+    re.IGNORECASE,
+)
 
 _MONTH_PREFIXES = ("ja", "f", "mar", "av", "mai", "juin", "juil", "ao", "s", "o", "n", "d")
 _ORDINALS = {

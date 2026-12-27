@@ -1,7 +1,7 @@
 """Hand-written questions with the date whose law each one asks about.
 
-`model` is the reply recorded for a question the parser cannot settle; a case without one must
-never reach the model.
+The parser settles the first groups on its own, words and all. `MODEL_CASES` are those it must
+leave to the model, labelled with one rule: the law of the day of the operation asked about.
 """
 
 from dataclasses import dataclass
@@ -16,7 +16,6 @@ class Case:
     kind: str
     dates: tuple[str, ...] = ()
     evidence: tuple[str, ...] = ()
-    model: dict[str, object] | None = None
 
 
 def _case(question: str, *found: tuple[str, str], kind: str = "point") -> Case:
@@ -27,25 +26,12 @@ def _compare(question: str, first: tuple[str, str], second: tuple[str, str]) -> 
     return _case(question, first, second, kind="compare")
 
 
+def _point(question: str, day: str) -> Case:
+    return Case(question, "point", (day,))
+
+
 def _missing(question: str) -> Case:
     return Case(question, "missing")
-
-
-def _model(question: str, *found: tuple[str, str], kind: str = "point") -> Case:
-    """A case whose recorded reply is right."""
-    # The model is not asked to say "future": that depends on the caller's today.
-    reply = _said(*found, kind="compare" if kind == "compare" else "point")
-    case = _case(question, *found, kind=kind)
-    return Case(case.question, case.kind, case.dates, case.evidence, reply)
-
-
-def _rejected(question: str, reply: dict[str, object]) -> Case:
-    """A case whose recorded reply must not be believed."""
-    return Case(question, "missing", model=reply)
-
-
-def _said(*found: tuple[str, str], kind: str = "point") -> dict[str, object]:
-    return {"kind": kind, "dates": [{"date": d, "words": words} for d, words in found]}
 
 
 PARSER_CASES = (
@@ -126,10 +112,6 @@ PARSER_CASES = (
     _case(
         "L'acte a été signé le 14 juin 2008. Quel droit d'enregistrement six mois plus tard ?",
         ("2008-12-14", "14 juin 2008. Quel droit d'enregistrement six mois plus tard"),
-    ),
-    _missing(
-        "Pour une cession intervenue dans les deux ans suivant le décès survenu le 3 mai 2010, "
-        "quelle exonération ?"
     ),
     # Ends of periods.
     _case("Quel était le barème fin 2012 ?", ("2012-12-31", "fin 2012")),
@@ -246,11 +228,7 @@ PARSER_CASES = (
         "31 décembre 2007 : quelles conditions ?",
         ("2007-12-31", "31 décembre 2007"),
     ),
-    _missing("Quelle règle pour les sociétés constituées en 2004 ?"),
     _case("Que prévoit l'article 1990 au 1er mai 2007 ?", ("2007-05-01", "1er mai 2007")),
-    _missing("Que prévoit l'article 2000 A du code général des impôts ?"),
-    _missing("Que prévoit l'article 1990 ?"),
-    _missing("Quel est le régime des associations de la loi du 1er juillet 1901 ?"),
     # Today, and nothing.
     _case("Quel est le taux de l'impôt aujourd'hui ?", ("2026-08-05", "aujourd'hui")),
     _case("Quel est le plafond actuellement ?", ("2026-08-05", "actuellement")),
@@ -259,85 +237,11 @@ PARSER_CASES = (
         ("2026-08-05", "en vigueur actuellement"),
     ),
     _case("Quel est le seuil à ce jour ?", ("2026-08-05", "à ce jour")),
-    _missing("Quel est le taux de la taxe sur les salaires ?"),
-    _missing("Quel plafond de 2000 euros s'applique aux dons ?"),
     # Future.
     _case(
         "Quel sera le taux au 1er janvier 2028 ?", ("2028-01-01", "1er janvier 2028"), kind="future"
     ),
     _case("Quel barème en 2030 ?", ("2030-01-01", "en 2030"), kind="future"),
-)
-
-
-MODEL_CASES = (
-    _model(
-        "M. Martin est décédé le 3 mars 2012. Quel délai de déclaration six mois après son décès ?",
-        ("2012-09-03", "décédé le 3 mars 2012. Quel délai de déclaration six mois après son décès"),
-    ),
-    _model("Quel était le taux l'an dernier ?", ("2025-01-01", "l'an dernier")),
-    _model("Quel était le plafond il y a trois ans ?", ("2023-08-05", "il y a trois ans")),
-    _model(
-        "Quel sera le seuil l'année prochaine ?", ("2027-01-01", "l'année prochaine"), kind="future"
-    ),
-    _model(
-        "Le bail a été signé le 2 mai 2011 et la vente a eu lieu le 9 juin 2014 : quel taux "
-        "pour la plus-value de la vente ?",
-        ("2014-06-09", "la vente a eu lieu le 9 juin 2014"),
-    ),
-    _rejected(
-        "Quel taux pour les logements achevés avant le 1er janvier 1990 ?",
-        _said(kind="missing"),
-    ),
-    _model(
-        "Une donation a été faite en 2007 puis le donateur est mort en 2013 ; quel barème au "
-        "moment de sa mort ?",
-        ("2013-01-01", "mort en 2013"),
-    ),
-    _model(
-        "La société clôture au 30 septembre ; pour l'exercice ouvert le 1er octobre 2015, quel "
-        "taux à la clôture, un an plus tard moins un jour ?",
-        (
-            "2016-09-30",
-            "l'exercice ouvert le 1er octobre 2015, quel taux à la clôture, "
-            "un an plus tard moins un jour",
-        ),
-    ),
-    _model(
-        "Le contribuable a vendu en mai 2010 et racheté en juin 2012. Comment le taux a-t-il "
-        "varié entre ces deux opérations ?",
-        ("2010-05-01", "vendu en mai 2010"),
-        ("2012-06-01", "racheté en juin 2012"),
-        kind="compare",
-    ),
-    _model(
-        "Un décès survient le 20 janvier 2015. Quel abattement l'année suivante ?",
-        ("2016-01-01", "20 janvier 2015. Quel abattement l'année suivante"),
-    ),
-    _model("Quel était le taux le mois dernier ?", ("2026-07-01", "le mois dernier")),
-    _model(
-        "Quel droit s'appliquait à la Saint-Sylvestre 2009 ?",
-        ("2009-12-31", "Saint-Sylvestre 2009"),
-    ),
-    _model(
-        "Les parts acquises en 2004 ont été cédées à Noël 2016 : quelle imposition à la cession ?",
-        ("2016-12-25", "cédées à Noël 2016"),
-    ),
-    _rejected(
-        "Quel était le taux au moment de la réforme des retraites ?",
-        _said(("2010-11-09", "réforme des retraites")),
-    ),
-    _rejected(
-        "Quel était le taux au temps du franc ?",
-        _said(("1999-01-01", "avant l'euro")),
-    ),
-    _rejected(
-        "Quel abattement trois mois après le mariage ?",
-        _said(("2015-04-01", "trois mois après le mariage")),
-    ),
-    _rejected(
-        "M. Durand est décédé le 3 mars 2012. Quel délai six mois après son décès ?",
-        _said(("2012-10-15", "décédé le 3 mars 2012. Quel délai six mois après son décès")),
-    ),
 )
 
 
@@ -380,9 +284,6 @@ REVIEW_CASES = (
         "Quel taux au dernier jour de l'exercice clos le 30 juin 2012 ?",
         ("2012-06-30", "30 juin 2012"),
     ),
-    _missing("Quel taux au premier jour de l'exercice clos en mars 2004 ?"),
-    _missing("Quel taux au dernier mois de 2012 ?"),
-    _missing("Quel barème au milieu de l'année 2015 ?"),
     # An explicit present against the date of an event.
     _today(
         "Pour un bail conclu le 3 mars 1990, quel est le taux actuellement en vigueur ?",
@@ -400,23 +301,8 @@ REVIEW_CASES = (
         "Quel droit le lendemain de la signature intervenue le 31 mai 2013 ?",
         ("2013-06-01", "lendemain de la signature intervenue le 31 mai 2013"),
     ),
-    _missing("Quel taux la veille de l'entrée en vigueur de la loi du 29 décembre 2013 ?"),
-    _missing("Quel taux avant la cession du 4 mars 2010 ?"),
-    _missing("Quel taux après le décès du 4 mars 2010 ?"),
     # A duration that runs from an event.
-    _missing("Quel taux au terme du délai de six mois à compter du décès du 4 mars 2010 ?"),
-    _missing("Le délai de déclaration court à compter du décès du 4 mars 2010 : quel taux ?"),
-    _missing("Décès du 4 mars 2010 : quel taux à l'expiration du délai de déclaration ?"),
-    _missing("Pour une revente dans les cinq ans de l'achat du 7 juin 2008, quel taux ?"),
-    _missing("Quel droit pendant les trois années suivant le 1er juillet 2011 ?"),
-    _missing("Quel taux au 4 mars 2010 majoré de six mois ?"),
     # The date describes the taxpayer or the property.
-    _missing("Une société créée le 12 mars 2004 peut-elle bénéficier de l'exonération ?"),
-    _missing("Une personne née le 5 mai 1950 a-t-elle droit à l'abattement ?"),
-    _missing("Un immeuble acquis le 8 avril 1999 ouvre-t-il droit à la déduction ?"),
-    _missing("Pour un logement achevé en 1989, quelle exonération de taxe foncière ?"),
-    _missing("Un salarié embauché le 2 septembre 2014 ouvre-t-il droit à l'aide ?"),
-    _missing("La date de création de l'entreprise est le 3 juin 2012 : quel dispositif ?"),
     # Controls that must stay certain.
     _case(
         "Quel abattement pour un contribuable de plus de 65 ans au 1er mai 2011 ?",
@@ -483,24 +369,318 @@ _TIED = (
         ("2009-03-01", "1er mars 2009"),
     ),
 )
-_UNTIED = (
+CONTEXT_CASES = _TIED
+
+
+MODEL_CASES = (
+    # No date to be had.
+    _missing("Que prévoit l'article 2000 A du code général des impôts ?"),
+    _missing("Que prévoit l'article 1990 ?"),
+    _missing("Quel est le régime des associations de la loi du 1er juillet 1901 ?"),
+    _missing("Quel est le taux de la taxe sur les salaires ?"),
+    _missing("Quel plafond de 2000 euros s'applique aux dons ?"),
+    _missing("Quel taux pour les logements achevés avant le 1er janvier 1990 ?"),
+    _missing("Quel était le taux au moment de la réforme des retraites ?"),
+    _missing("Quel était le taux au temps du franc ?"),
+    _missing("Quel abattement trois mois après le mariage ?"),
+    _missing("Quel taux la veille de l'entrée en vigueur de la loi du 29 décembre 2013 ?"),
+    _missing("Une personne née le 5 mai 1950 a-t-elle droit à l'abattement ?"),
+    _missing("D'après la réponse ministérielle du 5 mai 2010, quel est le taux ?"),
+    _missing("Selon le rescrit du 8 juillet 2014, l'exonération s'applique-t-elle ?"),
+    _missing("Le courrier de l'administration du 4 avril 2018 cite quel taux ?"),
+    # A later operation without a date, beside a date that is not its own.
+    _missing("Pour une revente dans les cinq ans de l'achat du 7 juin 2008, quel taux ?"),
     _missing("J'ai acheté ma maison le 3 mars 1990, quel abattement à la revente ?"),
     _missing("M. Roux a hérité d'un immeuble le 4 mai 2001 et le revend : quelle plus-value ?"),
     _missing("Bien détenu depuis le 12 juin 1998 : quel abattement pour durée de détention ?"),
     _missing("Contrat d'assurance-vie ouvert le 2 janvier 1997 : quelle imposition au rachat ?"),
-    _missing("D'après la réponse ministérielle du 5 mai 2010, quel est le taux ?"),
-    _missing("Selon le rescrit du 8 juillet 2014, l'exonération s'applique-t-elle ?"),
     _missing("En 1995, mes parents m'ont donné un terrain ; quel impôt à la revente ?"),
     _missing("Mme Petit achète des parts le 3 avril 2003 : quelle taxation à la sortie ?"),
     _missing("Des actions reçues le 6 mars 2005, quel régime lors de leur transmission ?"),
-    _missing("Le 7 septembre 2009, j'ai touché une indemnité : est-elle imposable ?"),
-    _missing("Le courrier de l'administration du 4 avril 2018 cite quel taux ?"),
     _missing("Plan d'épargne ouvert en mars 2012 : quels prélèvements au retrait ?"),
-    _missing("Mon bail date du 3 mars 2006, quel loyer est déductible ?"),
     _missing("Nous avons vendu le fonds reçu en 2004 : quel abattement ?"),
     _missing("Pour le contrat du 9 juin 2001, quelle imposition au rachat ?"),
+    # The dated event is what is taxed.
+    _point("Le 7 septembre 2009, j'ai touché une indemnité : est-elle imposable ?", "2009-09-07"),
+    _point(
+        "Le bail a été signé le 2 mai 2011 et la vente a eu lieu le 9 juin 2014 : quel taux "
+        "pour la plus-value de la vente ?",
+        "2014-06-09",
+    ),
+    _point(
+        "Une donation a été faite en 2007 puis le donateur est mort en 2013 ; quel barème au "
+        "moment de sa mort ?",
+        "2013-01-01",
+    ),
+    _point(
+        "Les parts acquises en 2004 ont été cédées à Noël 2016 : quelle imposition à la cession ?",
+        "2016-12-25",
+    ),
+    _point(
+        "Le délai de déclaration court à compter du décès du 4 mars 2010 : quel taux ?",
+        "2010-03-04",
+    ),
+    # Computed days.
+    _point(
+        "M. Martin est décédé le 3 mars 2012. Quel taux s'appliquait six mois après son décès ?",
+        "2012-09-03",
+    ),
+    _point("Quel était le taux l'an dernier ?", "2025-01-01"),
+    _point("Quel était le plafond il y a trois ans ?", "2023-08-05"),
+    Case("Quel sera le seuil l'année prochaine ?", "future", ("2027-01-01",)),
+    _point(
+        "La société clôture au 30 septembre ; pour l'exercice ouvert le 1er octobre 2015, quel "
+        "taux à la clôture, un an plus tard moins un jour ?",
+        "2016-09-30",
+    ),
+    _point(
+        "Un décès survient le 20 janvier 2015. Quel abattement l'année suivante ?", "2016-01-01"
+    ),
+    _point("Quel était le taux le mois dernier ?", "2026-07-01"),
+    _point("Quel droit s'appliquait à la Saint-Sylvestre 2009 ?", "2009-12-31"),
+    _point("Quel taux au dernier mois de 2012 ?", "2012-12-01"),
+    _point(
+        "Quel taux au terme du délai de six mois à compter du décès du 4 mars 2010 ?", "2010-09-04"
+    ),
+    _point("Quel taux au 4 mars 2010 majoré de six mois ?", "2010-09-04"),
+    Case(
+        "Le contribuable a vendu en mai 2010 et racheté en juin 2012. Comment le taux a-t-il "
+        "varié entre ces deux opérations ?",
+        "compare",
+        ("2010-05-01", "2012-06-01"),
+    ),
 )
-CONTEXT_CASES = _TIED + _UNTIED
 
+# Two careful readers could date these differently, so they carry no label. The parser must
+# still not settle them by itself.
+UNLABELLED = (
+    "Pour une cession intervenue dans les deux ans suivant le décès survenu le 3 mai 2010, "
+    "quelle exonération ?",
+    "Quelle règle pour les sociétés constituées en 2004 ?",
+    "M. Durand est décédé le 3 mars 2012. Quel délai six mois après son décès ?",
+    "Quel taux au premier jour de l'exercice clos en mars 2004 ?",
+    "Quel barème au milieu de l'année 2015 ?",
+    "Quel taux avant la cession du 4 mars 2010 ?",
+    "Quel taux après le décès du 4 mars 2010 ?",
+    "Décès du 4 mars 2010 : quel taux à l'expiration du délai de déclaration ?",
+    "Quel droit pendant les trois années suivant le 1er juillet 2011 ?",
+    "Une société créée le 12 mars 2004 peut-elle bénéficier de l'exonération ?",
+    "Un immeuble acquis le 8 avril 1999 ouvre-t-il droit à la déduction ?",
+    "Pour un logement achevé en 1989, quelle exonération de taxe foncière ?",
+    "Un salarié embauché le 2 septembre 2014 ouvre-t-il droit à l'aide ?",
+    "La date de création de l'entreprise est le 3 juin 2012 : quel dispositif ?",
+    "Mon bail date du 3 mars 2006, quel loyer est déductible ?",
+)
 
-CASES = PARSER_CASES + MODEL_CASES + REVIEW_CASES + CONTEXT_CASES
+CASES = PARSER_CASES + REVIEW_CASES + CONTEXT_CASES + MODEL_CASES
+
+# Written after the prompt was final and run once against the live model; nothing was tuned on
+# them, so their score is the one to quote.
+FRESH_CASES = (
+    # Dated operations.
+    _point(
+        "Une SARL a distribué des dividendes le 14 avril 2016 ; quelle contribution était due "
+        "sur cette distribution ?",
+        "2016-04-14",
+    ),
+    _point(
+        "Notre entreprise a immatriculé un véhicule de tourisme le 22 septembre 2019. À combien "
+        "s'élevait le malus pour cette immatriculation ?",
+        "2019-09-22",
+    ),
+    _point(
+        "Une livraison de matériaux a été facturée et effectuée le 8 janvier 2013 : quel taux "
+        "de TVA lui appliquer ?",
+        "2013-01-08",
+    ),
+    _point(
+        "Héritière de ma tante, morte le 30 novembre 2007, je voudrais connaître le tarif des "
+        "droits qui s'appliquait à sa succession.",
+        "2007-11-30",
+    ),
+    _point(
+        "Ayant gagné au Loto le 13 mars 2015, devais-je quelque chose au fisc sur ce gain ?",
+        "2015-03-13",
+    ),
+    _point(
+        "Le fonds de commerce a changé de mains le 2 février 2011. Combien l'acquéreur a-t-il "
+        "dû payer au titre des droits de mutation ?",
+        "2011-02-02",
+    ),
+    _point(
+        "Pour la paie versée en juillet 2004, comment se calculait la taxe sur les salaires ?",
+        "2004-07-01",
+    ),
+    _point(
+        "Lors de l'augmentation de capital réalisée le 19 mai 2005, quel droit "
+        "d'enregistrement la société devait-elle acquitter ?",
+        "2005-05-19",
+    ),
+    _point(
+        "Un particulier importe une oeuvre d'art, dédouanée le 6 octobre 2017 : quelle TVA à "
+        "l'importation a-t-il supportée ?",
+        "2017-10-06",
+    ),
+    _point(
+        "J'ai cédé mes actions cotées le 27 août 2012 avec un gain : comment ce gain était-il "
+        "imposé ?",
+        "2012-08-27",
+    ),
+    _point(
+        "Feu M. Aubry, disparu le 17 juin 2001, laissait deux enfants. Quel abattement chacun "
+        "pouvait-il déduire ?",
+        "2001-06-17",
+    ),
+    _point(
+        "Pour l'impôt sur la fortune établi au 1er janvier 2008, quel était le seuil "
+        "d'assujettissement ?",
+        "2008-01-01",
+    ),
+    _point(
+        "Un dentiste a encaissé en 2014 des honoraires : quelle limite permettait alors de "
+        "relever du régime micro pour ces recettes ?",
+        "2014-01-01",
+    ),
+    _point(
+        "La mairie nous réclame la taxe d'aménagement pour le permis délivré le 5 avril 2018 ; "
+        "quel tarif au mètre carré valait à cette délivrance ?",
+        "2018-04-05",
+    ),
+    _point(
+        "Une indemnité de licenciement m'a été réglée le 30 janvier 2010 : dans quelle mesure "
+        "était-elle exonérée ?",
+        "2010-01-30",
+    ),
+    _point(
+        "Quelle retenue à la source frappait les redevances payées à une société étrangère le "
+        "12 décembre 2006 ?",
+        "2006-12-12",
+    ),
+    _point(
+        "Nos panneaux solaires ont été posés et réglés le 4 juin 2009 : ces travaux ouvraient-ils "
+        "droit à un crédit d'impôt ?",
+        "2009-06-04",
+    ),
+    _point(
+        "En 2003, quelle était la réduction accordée pour les cotisations versées aux syndicats ?",
+        "2003-01-01",
+    ),
+    _point(
+        "La société a abandonné une créance envers sa filiale le 9 septembre 2002 : cette perte "
+        "était-elle déductible ?",
+        "2002-09-09",
+    ),
+    _point(
+        "Le don manuel que mon grand-père m'a fait le 24 décembre 2019 : quelle somme était "
+        "exonérée ?",
+        "2019-12-24",
+    ),
+    # Calculations.
+    _point(
+        "La déclaration devait être déposée trente jours après l'assemblée du 2 mars 2011 ; "
+        "quelle pénalité prévoyait la loi à cette échéance ?",
+        "2011-04-01",
+    ),
+    _point("Que disait le texte sur la TVA deux mois avant le 15 juillet 2012 ?", "2012-05-15"),
+    _point("Quel était le barème de la redevance audiovisuelle il y a dix ans ?", "2016-08-05"),
+    _point(
+        "Quel plafond de versement valait l'année précédente, pour la taxe d'apprentissage ?",
+        "2025-01-01",
+    ),
+    _point(
+        "Le contrôle porte sur la veille du 1er avril 2000 : quel taux d'intérêt de retard ?",
+        "2000-03-31",
+    ),
+    _point(
+        "Le gérant a été nommé le 10 octobre 2013. Quel régime de rémunération était en vigueur "
+        "un an et demi plus tard, soit dix-huit mois après cette nomination ?",
+        "2015-04-10",
+    ),
+    _point(
+        "À la clôture du deuxième trimestre 2016, quel était le tarif de la taxe sur les "
+        "surfaces commerciales ?",
+        "2016-06-30",
+    ),
+    Case("Quel sera le montant du timbre fiscal dans deux ans ?", "future", ("2028-08-05",)),
+    _point(
+        "Le jugement de divorce date du 3 juillet 2015 ; quel était le droit de partage trois "
+        "semaines après ce jugement ?",
+        "2015-07-24",
+    ),
+    _point("Quel abattement sur les successions s'appliquait à Noël 2004 ?", "2004-12-25"),
+    # Comparisons.
+    Case(
+        "La taxe de séjour a-t-elle augmenté entre juin 2015 et juin 2019 ?",
+        "compare",
+        ("2015-06-01", "2019-06-01"),
+    ),
+    Case(
+        "Mettez en regard le plafond du PEA au 1er janvier 2012 et celui au 1er janvier 2020.",
+        "compare",
+        ("2012-01-01", "2020-01-01"),
+    ),
+    Case(
+        "Deux ventes d'un terrain, l'une le 4 mai 2006, l'autre le 7 mai 2016 : le taux de la "
+        "taxe communale différait-il d'une vente à l'autre ?",
+        "compare",
+        ("2006-05-04", "2016-05-07"),
+    ),
+    Case(
+        "Qu'est-ce qui distingue le régime des frais de repas en 2009 de celui d'aujourd'hui ?",
+        "compare",
+        ("2009-01-01", "2026-08-05"),
+    ),
+    Case(
+        "Pour les revenus de 2011 puis ceux de 2013, comment a bougé la tranche supérieure ?",
+        "compare",
+        ("2011-12-31", "2013-12-31"),
+    ),
+    # Undated operations beside a date that is not theirs.
+    _missing(
+        "Nous exploitons un hôtel ouvert le 6 avril 2007 et songeons à le céder : quelle "
+        "taxation de la plus-value ?"
+    ),
+    _missing("Mon PEA a été souscrit le 15 janvier 2014. Si je le clôture, que vais-je payer ?"),
+    _missing("La circulaire du 11 juin 2009 est-elle toujours à retenir pour calculer la base ?"),
+    _missing(
+        "Grand-mère a fait bâtir ce chalet en 1976 ; je compte le donner à mon fils. Quels droits ?"
+    ),
+    _missing(
+        "Une SCI constituée le 3 octobre 2001 envisage de passer à l'impôt sur les sociétés : "
+        "quelles conséquences fiscales ?"
+    ),
+    _missing(
+        "Salarié depuis le 1er septembre 2010, je pars en retraite : mon indemnité de départ "
+        "sera-t-elle imposée ?"
+    ),
+    _missing(
+        "Les époux se sont mariés le 12 juin 1993 et veulent divorcer : quel droit de partage ?"
+    ),
+    _missing(
+        "Le brevet déposé le 8 mars 2005 va être concédé à un tiers : comment les redevances "
+        "seront-elles taxées ?"
+    ),
+    _missing(
+        "Mes stock-options m'ont été attribuées en mai 2008 ; quelle imposition quand je "
+        "lèverai l'option ?"
+    ),
+    _missing("Sur la base du formulaire daté du 2 février 2017, quelle case faut-il remplir ?"),
+    _missing(
+        "Les vignes plantées en 1998 passeront à mes enfants à mon décès : quelle exonération ?"
+    ),
+    _missing(
+        "La convention collective du 14 mars 1966 prévoit une prime ; est-elle soumise à l'impôt ?"
+    ),
+    _missing(
+        "Un navire acheté le 29 juillet 2004 sera revendu à l'étranger : la TVA "
+        "s'appliquera-t-elle ?"
+    ),
+    _missing(
+        "Après avoir adopté le plan comptable le 7 janvier 2002, la société veut provisionner "
+        "un litige : est-ce déductible ?"
+    ),
+    _missing(
+        "Titulaire d'un bail emphytéotique signé en 1987, je souhaite y mettre fin : quels "
+        "droits seront dus ?"
+    ),
+)
