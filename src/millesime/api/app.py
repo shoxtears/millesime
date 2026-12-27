@@ -3,8 +3,8 @@
 import asyncio
 import logging
 import threading
-from collections.abc import AsyncIterable, Iterator
-from contextlib import suppress
+from collections.abc import AsyncGenerator, AsyncIterable, Iterator
+from contextlib import asynccontextmanager, suppress
 from datetime import date
 from typing import Annotated, Any
 
@@ -26,11 +26,17 @@ from millesime.api.models import (
     Diff,
     ErrorEvent,
     Health,
+    Prepared,
+    PreparedDate,
+    Questions,
     Run,
     StepEvent,
 )
 from millesime.api.settings import ORIGINS, ApiSettings
+from millesime.demo.questions import expand, load_questions
+from millesime.demo.recordings import load_recordings
 from millesime.llm import BudgetExceeded, TransportError
+from millesime.mcp.server import build_server
 from millesime.store.query import Store
 
 _log = logging.getLogger("millesime.api")
@@ -42,7 +48,24 @@ _NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"model": ArticleError}}
 def create_app(
     backend: Backend, *, database_url: str, corpus_date: date, settings: ApiSettings
 ) -> FastAPI:
-    app = FastAPI(title="Millésime", description="French tax law as in force on a date.")
+    mcp = build_server(database_url)
+    # Stateless: each call stands alone, so there is no session to keep or to expire.
+    mcp_app = mcp.streamable_http_app(
+        streamable_http_path="/mcp", stateless_http=True, json_response=True
+    )
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
+        async with mcp.session_manager.run():
+            yield
+
+    app = FastAPI(
+        title="Millésime",
+        description="French tax law as in force on a date.",
+        lifespan=lifespan,
+    )
+    # Its routes rather than a mount, which would answer on `/mcp/` only.
+    app.router.routes.extend(mcp_app.routes)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(ORIGINS),
@@ -171,6 +194,26 @@ def create_app(
             new_version_id=new.version_id,
             segments=tuple(diff_words(old.text, new.text)),
         )
+
+    @app.get("/questions")
+    def questions(law: Annotated[Store, Depends(store)]) -> Questions:
+        if not settings.questions.is_file():
+            return Questions(questions=())
+        recordings = load_recordings(settings.recordings)
+        replayable = recordings.system == backend.shipped.choice.system
+        prepared: list[Prepared] = []
+        for item in load_questions(settings.questions):
+            dates = tuple(
+                PreparedDate(
+                    date=asked.on,
+                    text=asked.question,
+                    recorded=replayable
+                    and recordings.find(asked.question, corpus_date) is not None,
+                )
+                for asked in expand([item], law, corpus_date)
+            )
+            prepared.append(Prepared(id=item.id, text=item.question, dates=dates))
+        return Questions(questions=tuple(prepared))
 
     @app.get("/health")
     def health() -> Health:

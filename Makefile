@@ -30,7 +30,7 @@ splits:
 api:
 	uv run python -m millesime.api
 
-# Over stdio; see `python -m millesime.mcp --help` for streamable HTTP.
+# Over stdio. `make api` serves the same tools over streamable HTTP at /mcp.
 mcp:
 	uv run python -m millesime.mcp
 

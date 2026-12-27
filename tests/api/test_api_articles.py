@@ -83,4 +83,5 @@ def test_every_route_is_in_the_schema(served):
         "/articles/{cid}/timeline",
         "/articles/{cid}/diff",
         "/health",
+        "/questions",
     }

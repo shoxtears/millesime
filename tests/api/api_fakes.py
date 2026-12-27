@@ -8,6 +8,7 @@ from datetime import date
 from decimal import Decimal
 
 import jsonschema
+from fastapi import FastAPI
 
 from millesime.api.app import create_app
 from millesime.api.backend import LiveBackend
@@ -112,7 +113,7 @@ def answer(*claims):
 
 @dataclass
 class Served:
-    app: object
+    app: FastAPI
     transport: Scripted
     budget: DailyBudget
     backend: LiveBackend

@@ -1,5 +1,6 @@
 """What the routes send; the OpenAPI schema is built from these."""
 
+import datetime
 from datetime import date
 from typing import Literal
 
@@ -115,6 +116,26 @@ class Health(BaseModel, frozen=True):
     shipped_by: str
     gate: str
     threshold: float | None
+
+
+class PreparedDate(BaseModel, frozen=True):
+    """`text` is the question to send to `/ask` for this date."""
+
+    date: datetime.date
+    text: str
+    recorded: bool
+
+
+class Prepared(BaseModel, frozen=True):
+    """`text` holds `{date}`; `recorded` speaks of the shipped system and the corpus date."""
+
+    id: str
+    text: str
+    dates: tuple[PreparedDate, ...]
+
+
+class Questions(BaseModel, frozen=True):
+    questions: tuple[Prepared, ...]
 
 
 class ArticleError(BaseModel, frozen=True):

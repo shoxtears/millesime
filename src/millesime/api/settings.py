@@ -22,6 +22,7 @@ class ApiSettings(BaseModel, frozen=True):
     max_runs: int = Field(default=2, ge=1)
     reports: Path = Path("reports")
     recordings: Path = Path("demo/recorded.json")
+    questions: Path = Path("demo/questions.json")
 
     @classmethod
     def load(cls) -> "ApiSettings":
