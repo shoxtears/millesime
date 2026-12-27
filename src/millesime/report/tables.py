@@ -5,8 +5,11 @@ from collections.abc import Callable, Mapping, Sequence
 
 from pydantic import JsonValue
 
+from millesime.agent.common import MODEL
+from millesime.evals.power import DEV_DISCORDANCE
 from millesime.report.figure import Figure
 from millesime.report.results import ALTERED_BY, KAPPA_BY, Results
+from millesime.report.systems import SONNET, SONNET_CASES
 from millesime.retrieval.arms import ARMS
 
 NOT_RUN = "not run"
@@ -21,6 +24,8 @@ _SIZED = ("explicit_twin", "implicit_date", "comparison", "refusal", "outside_co
 _SPLITS = ("dev", "calibration", "test")
 _SYSTEMS = ("closed_book", "single_pass", "agent")
 _GATED = ("single_pass", "agent")
+# Below this many rejected claims the sample says nothing of the errors the judge misses.
+_ENOUGH_REJECTED = 10
 
 
 def number(value: float) -> str:
@@ -93,7 +98,49 @@ def _h2(results: Results) -> str:
         f"{percent(_text(found, 'difference'))}, one-sided 95% lower bound "
         f"{percent(_text(found, 'lower'))} (paired bootstrap), exact McNemar p = "
         f"{_text(found, 'p_value'):.4f}; median cost {cost} the single pass."
+    ) + (
+        " This does not show that the two systems are equal."
+        if found["verdict"] == "insufficient_evidence"
+        else ""
     )
+
+
+def _h2_section(results: Results) -> str:
+    figures = results.figures
+    planned = results.verdicts.get("h2") is None
+    parts = [_h2(results)]
+    if not planned:
+        counts = [
+            number(figures[f"h2.pairs.{name}"].value or 0)
+            for name in ("both", "only_agent", "only_single", "neither")
+        ]
+        head = [
+            "Both grounded",
+            "Only the agent",
+            "Only the single pass",
+            "Neither",
+            "Cases that differ",
+        ]
+        parts.append(table(head, [[*counts, rate(figures["h2.pairs.differ"], interval=False)]]))
+    if planned:
+        shares = [("planned", percent(DEV_DISCORDANCE), "dev, planned")]
+    else:
+        seen = figures["h2.pairs.differ"].value or 0
+        shares = [("dev", percent(DEV_DISCORDANCE), "dev"), ("test", percent(seen), "test")]
+    cases = figures[f"power.h2.{shares[0][0]}.1pt"].n
+    rows: list[list[str]] = []
+    for key, value, source in shares:
+        powers = [figures[f"power.h2.{key}.{points}pt"].value for points in (1, 2)]
+        rows.append(
+            [f"{value} ({source})", *("not possible" if p is None else percent(p) for p in powers)]
+        )
+    parts.append(
+        f"Power of the one-sided exact McNemar test at 5% for a true gain, at {cases} "
+        f"{'planned ' if planned else ''}cases; the number of differing cases is binomial. The "
+        "paired bootstrap has to pass as well, so the real power is at most this."
+    )
+    parts.append(table(["Share of differing cases", "Gain of 1 point", "Gain of 2 points"], rows))
+    return block(*parts)
 
 
 def _h3(results: Results) -> str:
@@ -181,11 +228,14 @@ def _systems(results: Results) -> str:
 def _cost(results: Results) -> str:
     names = [(s, s) for s in _SYSTEMS]
     names += [(f"{s}.final", f"{s} with safety layer (two samples)") for s in _GATED]
-    for system in _GATED:
-        figure = results.figures.get(f"cost.{system}.sonnet.median_usd")
-        cases = 150 if figure is None else figure.n
-        label = f"{system} with claude-sonnet-5-6 ({cases} cases, without the safety layer)"
-        names.append((f"{system}.sonnet", label))
+    # One row: the protocol allows the winner of H2 only.
+    ran = next((s for s in _GATED if f"cost.{s}.sonnet.median_usd" in results.figures), None)
+    cases = SONNET_CASES if ran is None else results.figures[f"cost.{ran}.sonnet.median_usd"].n
+    substitution = (
+        f"{ran or 'winner of H2'} with {SONNET} in place of {MODEL} "
+        f"({cases} cases, one sample, without the safety layer)"
+    )
+    names.append((f"{ran}.sonnet", substitution))
     rows = [
         [
             label,
@@ -197,12 +247,11 @@ def _cost(results: Results) -> str:
         ]
         for key, label in names
     ]
-    sonnet = [
-        f"{s} with claude-sonnet-5-6, grounded: "
-        f"{rate(results.figures.get(f'system.sonnet.{s}.grounded'))}"
-        for s in _GATED
-        if f"system.sonnet.{s}.grounded" in results.figures
-    ]
+    sonnet = (
+        []
+        if ran is None
+        else [f"{substitution}, grounded: {rate(results.figures[f'system.sonnet.{ran}.grounded'])}"]
+    )
     head = ["Configuration", "Median cost per case", "p95 latency per case", "Cases"]
     return block(table(head, rows), *sonnet)
 
@@ -374,15 +423,21 @@ def _judge(results: Results) -> str:
     def named(key: str) -> str:
         return figures[f"{key}kappa"].method.removeprefix(KAPPA_BY)
 
-    title = "Agreement of the judge with labelled dev answers"
+    title = "Agreement of the judge on natural claims"
     two = "judge.second.agreement" in figures
     if "judge.agreement" not in figures:
         lines = [f"{title}: {NOT_RUN}."]
     else:
         which = "first labels, by" if two else "labels by"
-        lines = [compared(f"{title} ({which} {named('judge.')})", "judge.")]
+        of = figures.get("judge.cases")
+        source = "of dev runs" if of is None else f"from {of.n} dev cases"
+        title = (
+            f"Agreement of the judge on {figures['judge.agreement'].n} natural claims {source} "
+            f"({which} {named('judge.')})"
+        )
+        lines = [compared(title, "judge.")]
     if two:
-        title = f"With the second labels, by {named('judge.second.')}"
+        title = f"The same claims with the second labels, by {named('judge.second.')}"
         lines.append(compared(title, "judge.second."))
         lines.append(compared("Between the first and the second labels", "judge.between."))
     if sample := _judge_sample(figures):
@@ -396,7 +451,21 @@ def _judge(results: Results) -> str:
             f"to be wrong, by {writer} (`data/judge_altered.jsonl`). The judge did not pass "
             f"{rate(altered)} of them."
         )
+    if unshown := _judge_unshown(figures):
+        lines.append(unshown)
     return block("\n\n".join(lines))
+
+
+def _judge_unshown(figures: Mapping[str, Figure]) -> str:
+    """The sentence for a sample whose claims were all or nearly all right."""
+    rejected = figures.get("judge.rejected")
+    if rejected is None or "judge.agreement" not in figures or rejected.n >= _ENOUGH_REJECTED:
+        return ""
+    verb = "is" if rejected.n == 1 else "are"
+    return (
+        f"{rejected.n} of the {figures['judge.agreement'].n} natural claims {verb} rejected by a "
+        "labeller, so how often the judge misses a natural error is not established."
+    )
 
 
 def _judge_sample(figures: Mapping[str, Figure]) -> str:
@@ -495,6 +564,8 @@ def _negative(results: Results) -> str:
         and agreement.count < 0.9 * agreement.n
     ):
         lines.append(f"- Judge agreement is below 90%: {rate(agreement, interval=False)}.")
+    if unshown := _judge_unshown(results.figures):
+        lines.append(f"- {unshown}")
     confident = results.figures.get("dates.wrong_with_confidence")
     if confident is not None and confident.value:
         lines.append(f"- {number(confident.value)} wrong dates were given with confidence.")
@@ -517,7 +588,7 @@ RENDERERS: dict[str, Callable[[Results], str]] = {
     "retrieval": _retrieval,
     "systems": _systems,
     "h1": _h1,
-    "h2": lambda results: block(_h2(results)),
+    "h2": _h2_section,
     "h3": _h3_section,
     "h4": _h4_section,
     "h5": _h5,

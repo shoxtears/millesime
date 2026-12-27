@@ -14,6 +14,7 @@ from millesime.evals.aggregate import Rate, aggregate
 from millesime.evals.cases import CaseScore
 from millesime.evals.decisions import agent_worth_its_cost, safe_to_show
 from millesime.evals.fiscalqa import FiscalResponse, load_nuggets, score_fiscalqa
+from millesime.evals.power import DEV_DISCORDANCE, mcnemar_power
 from millesime.evals.subset import first_cases
 from millesime.report.corpus import Corpus
 from millesime.report.figure import UPPER, Figure, rounded, seed, share
@@ -80,6 +81,7 @@ def system_report(
         for system, run_ids in roles.systems.get("test", {}).items()
     }
     if not test:
+        _sonnet_system(roles, report.h2)
         return report
     gold = _gold(root, test.values())
     for system, run in test.items():
@@ -88,8 +90,8 @@ def system_report(
         _spend(report, system, run.samples[:1], run.ids[:1])
     _h2(report, root, test, protocol_commit)
     _safety(report, root, roles, test, gold, corpus)
-    for system, run_ids in roles.sonnet.items():
-        _known(system)
+    if (system := _sonnet_system(roles, report.h2)) is not None:
+        run_ids = roles.sonnet[system]
         directories = system_directories(
             root, run_ids, system=system, split="test", model=SONNET, first_cases=SONNET_CASES
         )
@@ -105,6 +107,42 @@ def system_report(
         _spend(report, f"{system}.sonnet", [items], tuple(run_ids[:1]))
         _measure(report, f"system.sonnet.{system}", _scores(items), kept, tuple(run_ids[:1]))
     return report
+
+
+def winner(h2: dict[str, JsonValue]) -> str:
+    """The single pass unless H2 is supported."""
+    return "agent" if h2["verdict"] == "supported" else "single_pass"
+
+
+def _sonnet_system(roles: Roles, h2: dict[str, JsonValue] | None) -> str | None:
+    """PREREG section 9, item 7: one run of one sample, by the winner of H2."""
+    if not roles.sonnet:
+        return None
+    if len(roles.sonnet) > 1 or any(len(ids) != 1 for ids in roles.sonnet.values()):
+        raise RoleError(f"the protocol allows one Sonnet run; listed: {roles.sonnet}")
+    system = next(iter(roles.sonnet))
+    if h2 is None:
+        raise RoleError("a Sonnet run is listed before both sides of H2")
+    if system != winner(h2):
+        raise RoleError(f"the Sonnet run is of {system}; the winner of H2 is {winner(h2)}")
+    return system
+
+
+def power_figures(
+    name: str, cases: int, share_differing: float, runs: tuple[str, ...]
+) -> dict[str, Figure]:
+    """For a true gain of one and of two points. No value means the gain is not possible."""
+    figures: dict[str, Figure] = {}
+    for points in (1, 2):
+        power = mcnemar_power(cases, share_differing, points / 100)
+        figures[f"power.h2.{name}.{points}pt"] = Figure(
+            value=None if power is None else rounded(power),
+            n=cases,
+            method=f"one-sided exact McNemar at 5%, true gain {points} point(s), share of "
+            f"differing cases {rounded(share_differing)}, their number binomial",
+            runs=runs,
+        )
+    return figures
 
 
 def _known(system: str) -> None:
@@ -233,6 +271,31 @@ def _h2(report: Systems, root: Path, test: dict[str, _Run], commit: str) -> None
         },
         "runs": [test["agent"].ids[0], test["single_pass"].ids[0]],
     }
+    _paired(report, agent, single, (test["agent"].ids[0], test["single_pass"].ids[0]))
+
+
+def _paired(
+    report: Systems,
+    agent: dict[str, BenchItem],
+    single: dict[str, BenchItem],
+    runs: tuple[str, ...],
+) -> None:
+    """How often each side was grounded on the same case, and the power that follows."""
+    pairs = [(agent[c].score.grounded, single[c].score.grounded) for c in agent]
+    for name, outcome in (
+        ("both", (True, True)),
+        ("only_agent", (True, False)),
+        ("only_single", (False, True)),
+        ("neither", (False, False)),
+    ):
+        count = pairs.count(outcome)
+        report.figures[f"h2.pairs.{name}"] = Figure(
+            value=count, n=len(pairs), method="paired outcomes over the test cases", runs=runs
+        )
+    differing = sum(a != b for a, b in pairs)
+    report.figures["h2.pairs.differ"] = share(differing, len(pairs), runs)
+    report.figures |= power_figures("dev", len(pairs), DEV_DISCORDANCE, runs)
+    report.figures |= power_figures("test", len(pairs), differing / len(pairs), runs)
 
 
 def _safety(
@@ -244,9 +307,9 @@ def _safety(
     corpus: Corpus,
 ) -> None:
     """H4 for both systems; its verdict belongs to the winner of H2."""
-    winner = None
+    best = None
     if report.h2 is not None:
-        winner = "agent" if report.h2["verdict"] == "supported" else "single_pass"
+        best = winner(report.h2)
     for system in _GATED:
         run, path = test.get(system), roles.gates.get(system)
         if run is None or path is None or len(run.directories) != 2:
@@ -256,7 +319,7 @@ def _safety(
         applied = apply_gate(gate, run.directories[0], run.directories[1], store=corpus)
         _measure(report, f"safety.{system}", applied.cases, gold, run.ids)
         _spend(report, f"{system}.final", run.samples, run.ids)
-        if system == winner:
+        if system == best:
             errors = report.figures[f"safety.{system}.error_share"]
             assert errors.count is not None
             verdict = safe_to_show(errors.count, errors.n)

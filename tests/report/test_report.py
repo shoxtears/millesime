@@ -404,8 +404,8 @@ def test_the_sonnet_row_is_one_sample_on_the_first_cases(root, monkeypatch):
     assert figures["cost.agent.sonnet.median_usd"]["n"] == 4
     assert figures["system.sonnet.agent.grounded"]["n"] == 4
     assert (
-        "agent with claude-sonnet-5-6 (4 cases, without the safety layer)"
-        in (root / "README.md").read_text()
+        "| agent with claude-sonnet-5-6 in place of claude-haiku-5-5 "
+        "(4 cases, one sample, without the safety layer) |" in (root / "README.md").read_text()
     )
 
 
@@ -481,3 +481,118 @@ def test_an_unjudged_run_is_refused_where_a_score_is_expected(root):
 
     with pytest.raises(RoleError, match="not judged"):
         make(root)
+
+
+def large_run(root, system, *, count=4):
+    large = ("--model", "claude-sonnet-5-6", "--cost-limit", "0.5", "--first-cases", "4")
+    return bench_run(root, system, "test", right=count, count=count, extra=large)
+
+
+def test_before_the_runs_h2_shows_the_planned_power_and_one_sonnet_row(root):
+    manifest = root / "data/splits/manifest.json"
+    splits = json.loads(manifest.read_text())
+    # The size of the real split, which the published check values are for.
+    splits["quotas"]["test"] = dict.fromkeys(splits["quotas"]["test"], 70)
+    manifest.write_text(json.dumps(splits))
+
+    results = make(root)
+
+    readme = (root / "README.md").read_text()
+    assert "H2 (agent worth its cost): not run." in readme
+    assert "| 4.0% (dev, planned) | 19.9% | 59.1% |" in readme
+    assert results["figures"]["power.h2.planned.1pt"]["n"] == 420
+    assert readme.count("with claude-sonnet-5-6") == 1
+    assert (
+        "| winner of H2 with claude-sonnet-5-6 in place of claude-haiku-5-5 "
+        "(150 cases, one sample, without the safety layer) | not run | not run | not run |"
+    ) in readme
+
+
+def both_sides(root, *, agent, single):
+    systems = {
+        system: [bench_run(root, system, "test", right=right)]
+        for system, right in (("agent", agent), ("single_pass", single))
+    }
+    roles(root, systems={"test": systems})
+    extract_test_gold("report", root=root)
+    return systems
+
+
+def test_h2_shows_the_paired_outcomes_and_the_power_at_the_cases_that_ran(root):
+    both_sides(root, agent=5, single=2)
+
+    make(root)
+
+    readme = (root / "README.md").read_text()
+    assert "| 2 | 3 | 0 | 1 | 50.0% (3/6) |" in readme
+    assert "| 4.0% (dev) |" in readme
+    assert "| 50.0% (test) |" in readme
+    assert "not possible" not in readme
+    assert "bootstrap has to pass as well" in readme
+
+
+def test_a_gain_above_the_share_seen_on_test_is_not_possible(root):
+    both_sides(root, agent=3, single=3)
+
+    results = make(root)
+
+    readme = (root / "README.md").read_text()
+    assert results["verdicts"]["h2"]["verdict"] == "insufficient_evidence"
+    assert "| 0.0% (test) | not possible | not possible |" in readme
+    assert "does not show that the two systems are equal" in readme
+
+
+def test_a_sonnet_run_before_both_sides_of_h2_is_refused(root, monkeypatch):
+    monkeypatch.setattr("millesime.report.systems.SONNET_CASES", 4)
+    roles(root, sonnet={"single_pass": [large_run(root, "single_pass")]})
+
+    with pytest.raises(RoleError, match="both sides of H2"):
+        make(root)
+
+
+def test_a_sonnet_run_of_the_loser_is_refused(root, monkeypatch):
+    monkeypatch.setattr("millesime.report.systems.SONNET_CASES", 4)
+    full(root)
+    listed = json.loads((root / "reports/confirmatory.json").read_text())
+    roles(root, **listed, sonnet={"single_pass": [large_run(root, "single_pass")]})
+
+    with pytest.raises(RoleError, match="winner of H2 is agent"):
+        make(root)
+
+
+def test_a_second_sonnet_system_is_refused(root, monkeypatch):
+    monkeypatch.setattr("millesime.report.systems.SONNET_CASES", 4)
+    full(root)
+    listed = json.loads((root / "reports/confirmatory.json").read_text())
+    sonnet = {system: [large_run(root, system)] for system in ("agent", "single_pass")}
+    roles(root, **listed, sonnet=sonnet)
+
+    with pytest.raises(RoleError, match="one Sonnet run"):
+        make(root)
+
+
+def judge_report(root, rejected):
+    first = {"agreed": 60, "cohen_kappa": None, "labelled_by": "the assistant"}
+    second = {"agreed": 58, "cohen_kappa": 0.0, "labelled_by": "another vendor"}
+    content = {
+        "labelled": 60,
+        "cases": 23,
+        "rejected": rejected,
+        "labellers": [first, second],
+        "between_labellers": {"agreed": 58, "cohen_kappa": 0.0},
+    }
+    (root / "reports/judge.json").write_text(json.dumps(content))
+
+
+@pytest.mark.parametrize(("rejected", "said"), [(2, True), (10, False)])
+def test_the_judge_block_says_when_natural_errors_were_too_few(root, rejected, said):
+    judge_report(root, rejected)
+
+    make(root)
+
+    readme = (root / "README.md").read_text()
+    assert "60 natural claims from 23 dev cases" in readme
+    assert "labelled dev answers" not in readme
+    sentence = "how often the judge misses a natural error is not established"
+    # Once in the block about the judge, once among what did not work.
+    assert readme.count(sentence) == (2 if said else 0)

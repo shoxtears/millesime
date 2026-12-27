@@ -118,5 +118,7 @@
   "judge_prompt_version": "a0f9dafe714a",
   "written_by": "the assistant that built the project"
  },
- "hard_entries": 0
+ "hard_entries": 0,
+ "cases": 32,
+ "rejected": 2
 }

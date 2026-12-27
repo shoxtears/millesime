@@ -42,6 +42,12 @@ Typed text.
 <!-- report:negative -->
 <!-- /report -->
 
+<!-- report:h2 -->
+<!-- /report -->
+
+<!-- report:judge -->
+<!-- /report -->
+
 <!-- report:figure-ladder -->
 <!-- /report -->
 

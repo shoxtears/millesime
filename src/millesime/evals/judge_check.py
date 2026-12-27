@@ -176,6 +176,10 @@ class AgreementReport(BaseModel, frozen=True):
     """The part of `reports/judge.json` that `score` writes."""
 
     labelled: int
+    cases: int
+    """Dev cases the sampled claims come from."""
+    rejected: int
+    """Sampled claims that a labeller does not pass: the errors the judge could have missed."""
     labellers: tuple[Labeller, ...]
     """The 90% rule of the protocol applies to the first; a second one is reported only."""
     between_labellers: Comparison | None
@@ -562,6 +566,8 @@ def _score(arguments: argparse.Namespace, root: Path, transport: Transport | Non
     labels = [[_pair(label) for label in of] for of in given]
     report = AgreementReport(
         labelled=len(ids),
+        cases=len({source.case_id for entry in key.items for source in entry.sources}),
+        rejected=sum(not all(map(_passes, of)) for of in zip(*labels, strict=True)),
         labellers=tuple(
             Labeller(
                 labelled_by=name,

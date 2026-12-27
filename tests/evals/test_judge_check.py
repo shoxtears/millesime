@@ -630,7 +630,7 @@ def test_altered_claims_alone_are_reported_without_an_agreement(root):
     altered(root, run, [change(left["id"], "faux")], Judge(), "--live")
 
     _, block = rendered(root)
-    assert "labelled dev answers: not run." in block
+    assert "on natural claims: not run." in block
     assert "did not pass 0.0% (0/1)" in block
     path = root / "reports/judge.json"
     stale = json.loads(path.read_text())
@@ -680,3 +680,14 @@ def test_the_altered_claims_are_published_and_say_who_wrote_them(root):
             transport=transport,
         )
     assert not transport.requests
+
+
+def test_the_report_says_from_how_many_cases_the_claims_come_and_how_many_are_rejected(root):
+    run = make_run(root, ["plain"] * 5)
+    rows, _ = sheet(root, run)
+    label(root, rows, {rows[0]["claim"]["condition"]: ("missing", True)})
+
+    with pytest.raises(SystemExit, match="below 90%"):
+        score(root, Judge(), "--live")
+
+    assert (report(root)["cases"], report(root)["rejected"]) == (4, 1)

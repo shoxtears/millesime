@@ -24,3 +24,22 @@ def confidence_limits(k: int, n: int, conf: float, side: Alternative) -> tuple[f
     """Clopper-Pearson limits; "less" gives a one-sided upper one, "greater" a lower one."""
     limits = binomtest(k, n, alternative=side).proportion_ci(conf, method="exact")
     return float(limits.low), float(limits.high)
+
+
+def probability(k: int, n: int, rate: float) -> float:
+    """Of exactly k successes out of n."""
+    return float(binom.pmf(k, n, rate))
+
+
+def upper_tail(k: int, n: int, rate: float) -> float:
+    """Probability of k successes or more out of n."""
+    return float(binom.sf(k - 1, n, rate))
+
+
+def critical_count(n: int, alpha: float) -> int:
+    """The fewest successes out of n that a one-sided test against one half puts below `alpha`;
+    n + 1 when none does."""
+    k = int(binom.isf(alpha, n, 0.5))
+    while upper_tail(k, n, 0.5) >= alpha:
+        k += 1
+    return k

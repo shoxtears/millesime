@@ -6,12 +6,13 @@ from pathlib import Path
 
 from pydantic import BaseModel, JsonValue, TypeAdapter
 
+from millesime.evals.power import DEV_DISCORDANCE
 from millesime.report.corpus import Corpus
 from millesime.report.figure import EXACT, Figure, share
 from millesime.report.gold import load_gold
 from millesime.report.retrieval import retrieval_report
 from millesime.report.roles import load_choices, load_roles, retrieval_runs
-from millesime.report.systems import system_report
+from millesime.report.systems import power_figures, system_report
 from millesime.schema import BenchCase
 
 RESULTS_PATH = Path("reports/results.json")
@@ -95,6 +96,8 @@ class _Judge(BaseModel):
     claims made wrong on purpose. Either part may be absent."""
 
     labelled: int = 0
+    cases: int | None = None
+    rejected: int | None = None
     labellers: tuple[_Labeller, ...] = ()
     between_labellers: _Agreement | None = None
     judge_prompt_version: str | None = None
@@ -115,6 +118,8 @@ def build_results(root: Path, *, corpus: Corpus, data_dir: Path) -> Results:
     retrieval = retrieval_report(items, roles, splits.protocol_commit, load_choices(root))
     systems = system_report(root, roles, corpus, splits.protocol_commit, data_dir)
     figures = {**retrieval.figures, **systems.figures}
+    if planned := sum(splits.quotas.get("test", {}).values()):
+        figures |= power_figures("planned", planned, DEV_DISCORDANCE, ())
     _committed_reports(figures, root)
     _sizes(figures, root, splits.quotas)
     _access(figures, root)
@@ -200,6 +205,10 @@ def _judge(figures: dict[str, Figure], judge: _Judge) -> None:
                 "method": f"{EXACT}; {ALTERED_BY}{altered.written_by}",
             }
         )
+    if judge.cases is not None:
+        counted("judge.cases", judge.cases, "dev cases the sampled claims come from")
+    if judge.rejected is not None:
+        counted("judge.rejected", judge.rejected, "sampled claims that a labeller does not pass")
     if judge.hard_entries is not None:
         counted("judge.hard", judge.hard_entries, "sampled claims of the hard stratum")
     if judge.skipped_cases is not None:
