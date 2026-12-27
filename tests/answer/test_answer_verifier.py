@@ -252,3 +252,50 @@ def test_a_cut_intro_glued_to_the_first_item_fails():
     cut = " ".join(INTRO.split(" ")[:13])
 
     assert "quote_not_verbatim" in listed(f"{cut} {ITEMS[0]}")
+
+
+@pytest.mark.parametrize(
+    "condition",
+    [
+        "taux prévu à l'article 900",
+        "art. 900 du CGI",
+        "en 2012",
+        "en mars 2012",
+        "au 1er janvier",
+    ],
+)
+def test_a_claim_may_name_the_cited_article_and_the_asked_date(condition: str):
+    assert codes(claim(condition=condition)) == []
+
+
+@pytest.mark.parametrize(
+    "condition",
+    [
+        "taux prévu à l'article 901",
+        "taux prévu à l'article 900 bis",
+        "taux prévu à l'article 900 A",
+        "en 2013",
+        "en mars 2013",
+        "au 17 janvier",
+        # The cited number backs a reference to the article, not an amount or a count.
+        "pour les serres de plus de 900 étages",
+        "au-delà de 900 €",
+        "pour 2012 €",
+    ],
+)
+def test_another_article_another_date_or_a_borrowed_number_still_fails(condition: str):
+    # A question that states no number, so that only the article and the dates could back one.
+    found = codes(claim(condition=condition), question="Quel est le taux ?")
+
+    assert found == ["condition_not_in_text"]
+
+
+@pytest.mark.parametrize(
+    ("num", "condition"),
+    [("R*247-4", "à l'article R. 247-4"), ("50 quaterdecies-0 A", "article 50 quaterdecies-0 A")],
+)
+def test_an_article_number_with_letters_and_parts_is_read_whole(num: str, condition: str):
+    corpus = Corpus(version(OLD, OLD_LINES, date(2010, 1, 1), None, num=num))
+    answer = Answer(action="answer", claims=(claim(condition=condition),))
+
+    assert verify(answer, as_of(), corpus, question=QUESTION) == []

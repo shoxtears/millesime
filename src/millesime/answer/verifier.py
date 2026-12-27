@@ -133,7 +133,9 @@ def _check(
         unbacked = [
             item
             for field in (claim.subject, claim.condition)
-            for item in _unbacked(normalise(field), sources, as_of.dates)
+            for item in _unbacked(
+                _without_given(normalise(field), version.num, as_of.dates), sources, as_of.dates
+            )
         ]
         if unbacked:
             detail = "absent du texte et de la question : " + ", ".join(unbacked)
@@ -190,9 +192,32 @@ _NUMBER_WORD = (
     r"(?:une|un|deux|trois|quatorze|quatre|cinquante|cinq|six|sept|huit|neuf|dix|onze|douze"
     r"|treize|quinze|seize|vingts|vingt|trente|quarante|soixante|cents|cent)(?!\w)"
 )
+# The prefix of a printed number: "L.", "R*".
+_NUMBER_PREFIX = re.compile(r"^[LRAD]\.?\s*\*?\s*")
+# What makes "158" the start of the number of another article: "158-4", "158 bis", "158 A".
+_NUMBER_GOES_ON = (
+    r"(?![\w-]|[.,]\d|\s+(?i:bis|ter|quater|quinquies|sexies|septies|octies|nonies|decies)\b"
+    r"|\s+(?!(?:CGI|LPF|[IVX]{1,4})\b)[A-Z]{1,3}\b)"
+)
 _SPELLED = re.compile(
     rf"(?<![\w-]){_NUMBER_WORD}(?:(?:\s+|-)(?:et(?:\s+|-))?{_NUMBER_WORD})*", re.IGNORECASE
 )
+
+
+def _without_given(field: str, num: str, asked: Sequence[date]) -> str:
+    """`field` without what the model was given besides the texts: the cited article and dates.
+
+    Each is taken out as a whole expression: its digits alone back no other number.
+    """
+    core = r"\s+".join(map(re.escape, _NUMBER_PREFIX.sub("", num).split()))
+    given = [rf"\b(?i:art(?:icles?|\.))\s*(?:[LRAD]\.?\s*\*?\s*)?{core}{_NUMBER_GOES_ON}"]
+    for day in asked:
+        written = "1er" if day.day == 1 else str(day.day)
+        # A day and a month without the year; with it, `_dates` reads them.
+        given.append(rf"(?i:(?<!\d){written}\s+{_MONTHS[day.month - 1]}(?!\s+\d))")
+    for expression in given:
+        field = re.sub(expression, " ", field)
+    return field
 
 
 def _unbacked(field: str, sources: Sequence[str], asked: Sequence[date]) -> list[str]:
@@ -200,6 +225,8 @@ def _unbacked(field: str, sources: Sequence[str], asked: Sequence[date]) -> list
     dates = set(asked).union(*(_dates(source).values() for source in sources))
     quantities = [q for source in sources for q in find_quantities(source)]
     numbers = set[Fraction]().union(*(_numbers(source) for source in sources))
+    # "en 1999" restates an asked date; a year backs no amount.
+    numbers |= {Fraction(day.year) for day in asked}
     # A table cell states a number whose unit is in the header.
     bare = set[Fraction]().union(*(_numbers(_without_amounts(source)) for source in sources))
 
