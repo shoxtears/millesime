@@ -1,12 +1,19 @@
 """Skip corpus and database tests when their input is absent, or fail when CI requires them."""
 
 import os
+from dataclasses import dataclass
 from functools import cache
 
 import psycopg
 import pytest
+from psycopg import sql
+from psycopg.conninfo import conninfo_to_dict
+from psycopg.rows import TupleRow
 
 from millesime.config import Settings
+from millesime.data.corpus import load_versions
+from millesime.store.ingest import IngestReport, ingest
+from millesime.store.migrate import migrate
 
 
 def _corpus_problem() -> str | None:
@@ -34,3 +41,25 @@ def pytest_runtest_setup(item: pytest.Item) -> None:
         if os.environ.get("MILLESIME_REQUIRE_ALL") == "1":
             pytest.fail(problem, pytrace=False)
         pytest.skip(problem)
+
+
+@dataclass(frozen=True)
+class IngestedStore:
+    connection: psycopg.Connection[TupleRow]
+    report: IngestReport
+
+
+@pytest.fixture(scope="session")
+def ingested():
+    """The whole corpus, ingested once into the test database."""
+    settings = Settings.load()
+    name = conninfo_to_dict(settings.test_database_url)["dbname"]
+    with psycopg.connect(settings.database_url, autocommit=True) as server:
+        if (
+            server.execute("SELECT 1 FROM pg_database WHERE datname = %s", [name]).fetchone()
+            is None
+        ):
+            server.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(str(name))))
+    with psycopg.connect(settings.test_database_url, autocommit=True) as connection:
+        migrate(connection)
+        yield IngestedStore(connection, ingest(connection, load_versions(settings.data_dir)))

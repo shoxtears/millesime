@@ -1,6 +1,6 @@
 -include Makefile.local
 
-.PHONY: setup data up down lint types test test-db ci
+.PHONY: setup data up down ingest lint types test test-db ci
 
 setup:
 	uv sync
@@ -10,6 +10,9 @@ data:
 
 up:
 	docker compose up -d --wait db
+
+ingest:
+	uv run python -m millesime.store.ingest
 
 # Never pass -v here: the database volume survives `down`.
 down:
