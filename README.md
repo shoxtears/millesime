@@ -35,7 +35,9 @@ make api
 
 `make index` downloads two embedding models and embeds every version of every article, which
 takes hours on a laptop. Live questions need an Anthropic key and `MILLESIME_API_MODE=live`; every call is
-checked against a spending limit before it is sent. `make mcp` serves the same tools to an MCP
+checked against a spending limit before it is sent. A live question and its replies stay in
+memory until it is answered and are not written to disk. The server starts only with the gate
+that was evaluated and a complete index. `make mcp` serves the same tools to an MCP
 client.
 
 ## Architecture

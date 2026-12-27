@@ -26,7 +26,8 @@ eligibility:
 splits:
 	uv run python -m millesime.bench.splits --protocol-commit $(COMMIT)
 
-# Port 8100. Recorded mode by default; `MILLESIME_API_MODE=live make api` calls models.
+# Port 8100. Recorded mode by default; `MILLESIME_API_MODE=live make api` calls models, and until
+# reports/shipped.json exists also needs MILLESIME_API_EXPERIMENTAL=1.
 api:
 	uv run python -m millesime.api
 

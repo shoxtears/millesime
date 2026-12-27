@@ -154,7 +154,7 @@ print([m for m in ("torch", "sentence_transformers", "anthropic") if m in sys.mo
 def test_shipped_is_what_the_reports_say(tmp_path):
     assert load_shipped(tmp_path).choice.system == "single_pass"
     assert load_shipped(tmp_path).gate is None
-    (tmp_path / "shipped.json").write_text(json.dumps({"system": "agent"}))
+    (tmp_path / "shipped.json").write_text(json.dumps({"system": "agent", "gate": None}))
     shipped = load_shipped(tmp_path)
 
     assert (shipped.choice.system, shipped.decided) == ("agent", True)

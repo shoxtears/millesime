@@ -16,6 +16,11 @@ def build_app(settings: Settings, api: ApiSettings) -> FastAPI:
     shipped = load_shipped(api.reports)
     backend: Backend
     if api.mode == "live":
+        if not shipped.decided and not api.experimental:
+            raise ValueError(
+                f"{api.reports}/shipped.json does not exist: nothing is decided. Set "
+                "MILLESIME_API_EXPERIMENTAL=1 to serve live all the same."
+            )
         from millesime.api.live import live_backend
 
         backend = live_backend(settings, api, shipped)

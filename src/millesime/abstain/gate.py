@@ -7,7 +7,7 @@ and used only on answers without one, and `violations` is not among its features
 import hashlib
 import math
 from collections import Counter
-from collections.abc import Collection, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from pathlib import Path
 
 import numpy as np
@@ -65,6 +65,21 @@ def calibrated_for(configuration: Configuration) -> Configuration:
     run it is, not about what it answers.
     """
     return configuration.model_copy(update={"sample": 0, "gate": None, "first_cases": None})
+
+
+# What makes a gate the one that was measured; the report and the service ask the same.
+def issued_for(gate: Gate, system: str) -> bool:
+    return gate.system == system
+
+
+def intact(gate: Gate, version: str) -> bool:
+    """The gate is `version`, and its content is still what that version names."""
+    return stamp(gate).version == gate.version == version
+
+
+def calibrated_on(gate: Gate, configurations: Iterable[Configuration]) -> bool:
+    """Every one of `configurations` is the setup whose runs the threshold was set on."""
+    return all(calibrated_for(c) == gate.configuration for c in configurations)
 
 
 class Losses(BaseModel, frozen=True):

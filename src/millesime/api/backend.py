@@ -7,6 +7,9 @@ from typing import Protocol
 
 import psycopg
 
+# Its signature holds a bare `Mapping`; the one argument passed here is a bool.
+from langsmith.run_helpers import tracing_context  # pyright: ignore[reportUnknownVariableType]
+
 from millesime.agent import agent, single_pass
 from millesime.agent.outcome import Outcome, Step, System
 from millesime.agent.trace import listening
@@ -61,14 +64,14 @@ class LiveBackend:
     def __init__(
         self,
         database_url: str,
-        llm: LLM,
+        clients: Callable[[], LLM],
         retriever: Retriever,
         static_retriever: Retriever,
         shipped: Shipped,
     ) -> None:
         self.shipped = shipped
         self._database_url = database_url
-        self._llm = llm
+        self._clients = clients
         self._retriever = retriever
         self._static = static_retriever
         self._lock = threading.Lock()
@@ -78,7 +81,7 @@ class LiveBackend:
     ) -> Answered:
         with psycopg.connect(self._database_url, autocommit=True) as connection:
             store = Store(connection)
-            llm = GuardedLLM(self._llm, cancelled)
+            llm = GuardedLLM(self._clients(), cancelled)
             system = self._system(store, today, llm, cancelled)
             first = _heard(system, question, 0, "answer", on_step)
             second = None
@@ -92,9 +95,10 @@ class LiveBackend:
     def current_text(self, question: str, today: date, *, cancelled: threading.Event) -> Answered:
         with psycopg.connect(self._database_url, autocommit=True) as connection:
             store = Store(connection)
-            llm = GuardedLLM(self._llm, cancelled)
+            llm = GuardedLLM(self._clients(), cancelled)
             retriever = _Shared(self._static, self._lock, cancelled)
-            outcome = CurrentText(retriever, store, llm, today=today).run(question)
+            with tracing_context(enabled=False):
+                outcome = CurrentText(retriever, store, llm, today=today).run(question)
             return present(outcome, store=store, gate=None, replayed=llm.replayed)
 
     def _system(self, store: Store, today: date, llm: LLM, cancelled: threading.Event) -> System:
@@ -104,5 +108,6 @@ class LiveBackend:
 
 
 def _heard(system: System, question: str, sample: int, run: Run, on_step: OnStep) -> Outcome:
-    with listening(lambda step: on_step(step, run)):
+    # A trace would carry the question to whatever service the environment names.
+    with tracing_context(enabled=False), listening(lambda step: on_step(step, run)):
         return system.run(question, sample=sample)

@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from pydantic import JsonValue
 
-from millesime.abstain.gate import Gate, calibrated_for, load_gate, stamp
+from millesime.abstain.gate import Gate, calibrated_on, intact, issued_for, load_gate
 from millesime.abstain.stored import apply_gate
 from millesime.evals.aggregate import Rate, aggregate
 from millesime.evals.cases import CaseScore
@@ -353,17 +353,17 @@ def _safety(
 
 def _check_gate(root: Path, path: str, gate: Gate, system: str, test: _Run) -> None:
     """The gate is the listed one and was calibrated on what the test runs ran."""
-    if gate.system != system:
+    if not issued_for(gate, system):
         raise RoleError(f"{path} is the gate of {gate.system}, not of {system}")
     listed = [GateEntry.model_validate(e) for e in committed(root, "gates")]
-    if stamp(gate).version != gate.version or [e for e in listed if e.system == system] != [
+    if not intact(gate, gate.version) or [e for e in listed if e.system == system] != [
         GateEntry(system=system, version=gate.version)
     ]:
         raise RoleError(f"{path} is not the one gate listed for {system} in data/confirmatory.json")
     ran = [permitted(root, run_id) for run_id in test.ids]
     if {c.gate for c in ran} != {gate.version}:
         raise RoleError(f"the test runs of {system} were not listed with the gate {gate.version}")
-    if any(calibrated_for(c) != gate.configuration for c in ran):
+    if not calibrated_on(gate, ran):
         raise RoleError(f"the gate of {system} was calibrated on runs set up otherwise")
 
 

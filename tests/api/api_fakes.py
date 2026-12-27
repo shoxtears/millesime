@@ -8,6 +8,7 @@ from datetime import date
 from decimal import Decimal
 
 import jsonschema
+import numpy as np
 from fastapi import FastAPI
 
 from millesime.api.app import create_app
@@ -16,6 +17,8 @@ from millesime.api.budget import BudgetedTransport, DailyBudget
 from millesime.api.settings import ApiSettings
 from millesime.api.shipped import Choice, Shipped, SystemName
 from millesime.data.corpus import RawVersion
+from millesime.index.embed import embed_missing
+from millesime.index.spec import BGE_M3
 from millesime.llm import LLM, RawReply, RecordStore, SpendLedger
 from millesime.retrieval.arms import build
 
@@ -114,6 +117,23 @@ def answer(*claims):
     return {"action": "answer", "claims": list(claims) or [claim()], "reason": ""}
 
 
+class Vectors:
+    """An embedder without a model: one vector for every text, stored as the served one."""
+
+    key = BGE_M3.key
+
+    def encode_documents(self, texts):
+        return np.tile(np.eye(1, 1024), (len(texts), 1))
+
+    def encode_query(self, text):
+        return np.eye(1, 1024)[0]
+
+
+def embed(connection):
+    """A vector for every chunk that has none."""
+    embed_missing(connection, Vectors())
+
+
 @dataclass
 class Served:
     app: FastAPI
@@ -140,9 +160,10 @@ def serve(
     retriever = build("bm25", connection)
     if before_search:
         retriever = _Watched(retriever, before_search)
+    llm = scripted_llm(BudgetedTransport(transport, budget), directory)
     backend = LiveBackend(
         database_url,
-        scripted_llm(BudgetedTransport(transport, budget), directory),
+        lambda: llm,
         retriever,
         retriever,
         shipped,

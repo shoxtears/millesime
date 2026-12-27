@@ -40,7 +40,8 @@ from millesime.api.models import (
     Run,
     StepEvent,
 )
-from millesime.api.settings import ORIGINS, ApiSettings
+from millesime.api.settings import ORIGINS, ApiSettings, Mode
+from millesime.api.shipped import Shipped
 from millesime.demo.questions import expand, load_questions
 from millesime.demo.recordings import load_recordings
 from millesime.llm import BudgetExceeded, TransportError
@@ -274,12 +275,20 @@ def create_app(
             corpus_date=corpus_date,
             system=shipped.choice.system,
             retriever=shipped.choice.retriever,
-            shipped_by="reports/shipped.json" if shipped.decided else "default, not yet decided",
+            shipped_by=_decided_by(shipped, backend.mode),
             gate=gate.version if gate else "no gate: the verifier alone decides what is shown",
             threshold=gate.threshold if gate else None,
         )
 
     return app
+
+
+def _decided_by(shipped: Shipped, mode: Mode) -> str:
+    if shipped.decided:
+        return "reports/shipped.json"
+    if mode == "live":
+        return "experimental: nothing is decided yet"
+    return "default, not yet decided"
 
 
 def _event(name: str, data: StepEvent | Answered | ErrorEvent) -> ServerSentEvent:
