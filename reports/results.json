@@ -4,10 +4,10 @@
    "count": null,
    "interval": null,
    "method": "entries of the access log, generation",
-   "n": 0,
+   "n": 1,
    "runs": [],
    "source": "runs/test_access.log",
-   "value": 0.0
+   "value": 1.0
   },
   "access.fiscalqa_masked.readings": {
    "count": null,
@@ -65,6 +65,34 @@
    "runs": [],
    "source": "reports/eligibility.json",
    "value": 497.0
+  },
+  "fiscalqa.agent.strict": {
+   "count": 186,
+   "interval": [
+    0.83946,
+    0.928948
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "agent-20261227T165449-fiscalqa-agent"
+   ],
+   "source": null,
+   "value": 0.889952
+  },
+  "fiscalqa.single_pass.strict": {
+   "count": 193,
+   "interval": [
+    0.878655,
+    0.955611
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 209,
+   "runs": [
+    "agent-20261227T162133-fiscalqa-single_pass"
+   ],
+   "source": null,
+   "value": 0.923445
   },
   "h3.k": {
    "count": null,

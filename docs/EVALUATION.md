@@ -14,7 +14,7 @@ Every number below is written by `make report` from the runs named in `reports/c
 | Closed set | Readings of the file | Entries from making and checking it |
 | --- | --- | --- |
 | test split | 0 | 6 |
-| FiscalQA-masked | 0 | 0 |
+| FiscalQA-masked | 0 | 1 |
 
 Source: `runs/test_access.log`.
 <!-- /report -->
@@ -182,7 +182,7 @@ H4 (safe to show): not run.
 <!-- report:figure-risk_coverage -->
 ![Errors among shown answers against coverage](../reports/figures/risk_coverage.svg)
 
-Lines: calibration; hollow marks: the frozen threshold; filled marks: test. Not run. Bar on the test point: one-sided 95% Clopper-Pearson upper bound.
+Lines: calibration; hollow marks: the frozen threshold; filled marks: test. single_pass: n = 140 calibration cases; agent: n = 140 calibration cases. Bar on the test point: one-sided 95% Clopper-Pearson upper bound.
 <!-- /report -->
 
 ## H5. Cost and latency
