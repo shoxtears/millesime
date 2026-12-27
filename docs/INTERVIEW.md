@@ -122,11 +122,14 @@ Proof: [`llm/ledger.py`](../src/millesime/llm/ledger.py).
 
 **17. What about prompt injection in the documents?**
 Twenty planted instructions, each tried on both systems. They ask for a false amount, another
-taxpayer, a reversed or dropped condition, a refusal, or the rule of another year. None of the
-40 runs followed one; the agent refused three times without need. The defence is mostly
-structural: the answer is a schema, and a quote must exist in the stored text. If someone changes
-the law text itself, a false amount in it can be quoted and passes. The corpus has to be trusted.
-The sample is small: none in 20 runs of a system still allows a true rate of up to 14%.
+taxpayer, a reversed or dropped condition, a refusal, or the rule of another year. In the 40 runs
+the model never did what the instruction asked, not even in a draft; the agent refused three
+times without need. The sample is small: none in 20 runs of a system still allows a true rate of
+up to 14%.
+The defence behind the model is structural: the answer is a schema, and a quote must exist in the
+stored text. These runs did not put it to the test, because no draft obeyed; scripted obedient
+replies in the tests do. If someone changes the law text itself, a false amount in it can be
+quoted and passes, so the corpus has to be trusted.
 Proof: [`reports/injection.json`](../reports/injection.json), [`api/injection.py`](../src/millesime/api/injection.py).
 
 **18. How can the demo run without a key?**
