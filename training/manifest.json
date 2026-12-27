@@ -1,0 +1,38 @@
+{
+  "protocol_commit": "0a6a91d76eb428558e7eef281cb3fdbc4241f97a",
+  "model": "claude-haiku-5-5",
+  "prompt_sha256": "db007aba6dcdd7c7cbf9fe4092800cc9ac3f7a4caf65eeb6bad3058139a6befe",
+  "sha256": {
+    "pairs.jsonl": "90902bcfb1efea995d77a99ee71f5e2df419e266d6bbed7922a9e08646f50481",
+    "corpus.jsonl": "0bdd3887481811e192d8ee0ffe724e19fc8fbada8d978d883d2b7531a1ab8661"
+  },
+  "questions_requested": 3200,
+  "dropped": {
+    "article_number": 16,
+    "copied": 180,
+    "date": 53,
+    "too_long": 1
+  },
+  "pairs": {
+    "training": 2571,
+    "held_out": 388
+  },
+  "articles": {
+    "training": 2036,
+    "held_out": 388
+  },
+  "styles": {
+    "everyday": 785,
+    "keywords": 789,
+    "practitioner": 639,
+    "situation": 746
+  },
+  "negatives": {
+    "bm25": 2571,
+    "chapter": 2466
+  },
+  "without_amount": 2092,
+  "eval_date": "2023-06-06",
+  "eval_corpus_chunks": 6112,
+  "cost_usd": 0.19864265
+}
