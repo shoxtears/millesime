@@ -5,9 +5,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
-import anthropic
-from anthropic.types import Message
-from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
 from dotenv import dotenv_values
 from pydantic import BaseModel, SecretStr
 
@@ -16,6 +13,8 @@ from millesime.llm.messages import LLMRequest
 
 if TYPE_CHECKING:
     import httpx2
+    from anthropic.types import Message
+    from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
 
 _KEY_NAME = "ANTHROPIC_API_KEY"
 # Set explicitly so that an ANTHROPIC_BASE_URL in the environment cannot receive the key.
@@ -56,6 +55,9 @@ class Transport(Protocol):
 
 class AnthropicTransport:
     def __init__(self, env_file: Path, *, http_client: "httpx2.Client | None" = None) -> None:
+        # The SDK is imported on first use: replay and recorded mode must run without it.
+        import anthropic
+
         value = dotenv_values(env_file, interpolate=False).get(_KEY_NAME)
         if not value:
             raise MissingKey(f"{_KEY_NAME} not found in {env_file}")
@@ -108,6 +110,8 @@ class AnthropicTransport:
         The SDK exception holds the request headers, key included. Ours is raised after the
         `except` block has ended, so that neither `__cause__` nor `__context__` leads to it.
         """
+        import anthropic
+
         try:
             return operation()
         except anthropic.APIStatusError as error:
@@ -125,7 +129,7 @@ class AnthropicTransport:
         return text.replace(self._key.get_secret_value(), "[redacted]")
 
 
-def _params(request: LLMRequest) -> MessageCreateParamsNonStreaming:
+def _params(request: LLMRequest) -> "MessageCreateParamsNonStreaming":
     # No temperature (these models reject it) and no thinking block (adaptive by default).
     params: MessageCreateParamsNonStreaming = {
         "model": request.model,
@@ -143,7 +147,7 @@ def _params(request: LLMRequest) -> MessageCreateParamsNonStreaming:
     return params
 
 
-def _reply(message: Message) -> RawReply:
+def _reply(message: "Message") -> RawReply:
     return RawReply(
         text="".join(block.text for block in message.content if block.type == "text"),
         stop_reason=message.stop_reason or "",
