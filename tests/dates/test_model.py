@@ -16,7 +16,12 @@ _ASKED = "day_of_the_operation_asked_about"
 # The model calls the event an earlier one in both, so the question goes unanswered. The second
 # has a duration and a date the program can compute, but overriding the model's role on one
 # sentence would be fitting a rule to it.
-_KNOWN_MISSES = ("Ayant gagné au Loto", "Cinq ans après la signature de l'acte")
+_KNOWN_MISSES = (
+    "Ayant gagné au Loto",
+    "Cinq ans après la signature de l'acte",
+    # Rule changed after the published run: this question now gets a request for a date.
+    "Quel plafond de versement valait l'année précédente",
+)
 
 
 def _recorded(case: Case) -> object:

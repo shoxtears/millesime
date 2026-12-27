@@ -556,7 +556,10 @@ MODEL_CASES = (
     ),
     _point("Que disait le texte sur la TVA deux mois avant le 15 juillet 2012 ?", "2012-05-15"),
     _point("Quel était le barème de la redevance audiovisuelle il y a dix ans ?", "2016-08-05"),
-    _missing("Quel plafond de versement valait l'année précédente, pour la taxe d'apprentissage ?"),
+    _point(
+        "Quel plafond de versement valait l'année précédente, pour la taxe d'apprentissage ?",
+        "2025-01-01",
+    ),
     _point(
         "Le contrôle porte sur la veille du 1er avril 2000 : quel taux d'intérêt de retard ?",
         "2000-03-31",
