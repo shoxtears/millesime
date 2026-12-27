@@ -5,14 +5,19 @@
 
 from typing import Literal
 
-from scipy.stats import binomtest
+from scipy.stats import binom, binomtest
 
 Alternative = Literal["two-sided", "less", "greater"]
 
 
-def p_value(k: int, n: int) -> float:
-    """Two-sided, against a success probability of one half."""
-    return float(binomtest(k, n).pvalue)
+def p_value(k: int, n: int, side: Alternative = "two-sided") -> float:
+    """Against a success probability of one half; "greater" asks for that many or more."""
+    return float(binomtest(k, n, alternative=side).pvalue)
+
+
+def at_most(k: int, n: int, rate: float) -> float:
+    """Probability of k successes or fewer out of n."""
+    return float(binom.cdf(k, n, rate))
 
 
 def confidence_limits(k: int, n: int, conf: float, side: Alternative) -> tuple[float, float]:

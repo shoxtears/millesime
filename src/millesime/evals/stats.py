@@ -19,6 +19,10 @@ class Bootstrap:
         """One-sided lower confidence bound."""
         return float(np.quantile(self.samples, 1 - conf))
 
+    def upper(self, conf: float) -> float:
+        """One-sided upper confidence bound."""
+        return float(np.quantile(self.samples, conf))
+
     def interval(self, conf: float) -> tuple[float, float]:
         """Two-sided percentile interval."""
         tail = (1 - conf) / 2
@@ -58,6 +62,14 @@ def mcnemar_exact(a: Sequence[bool], b: Sequence[bool]) -> float:
     only_a = sum(x and not y for x, y in pairs)
     discordant = sum(x != y for x, y in pairs)
     return p_value(only_a, discordant) if discordant else 1.0
+
+
+def sign_test_greater(better: int, worse: int) -> float:
+    """Exact one-sided p-value that units which differ favour the first side.
+
+    With paired outcomes this is the one-sided McNemar test. 1.0 when nothing differs.
+    """
+    return p_value(better, better + worse, "greater") if better + worse else 1.0
 
 
 def upper_bound(k: int, n: int, conf: float = 0.95) -> float:
