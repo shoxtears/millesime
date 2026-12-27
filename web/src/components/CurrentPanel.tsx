@@ -1,4 +1,4 @@
-import { amount, amountKey, date } from "@/lib/format";
+import { amount, amountKey, date, period } from "@/lib/format";
 import type { Run } from "./Demo";
 
 /** What a system that only knows today's text says to the same question. */
@@ -23,6 +23,9 @@ export function CurrentPanel({
   return (
     <section aria-labelledby="current-heading" className="today">
       <h2 id="current-heading">With the current text only</h2>
+      <p className="hint">
+        An ordinary search over today&apos;s code. Nothing tells the model how old the text is.
+      </p>
       {run.currentError && <p role="alert">{run.currentError}</p>}
       {!current && !run.currentError && <p role="status">Reading the text of {date(corpusDate)}.</p>}
       {current && (
@@ -58,7 +61,10 @@ export function CurrentPanel({
           {comparable && answered && (
             <p className="difference" data-differs={claims.some(differs)}>
               {claims.some(differs)
-                ? `Differs from the answer for ${day}. Nothing in this answer says so.`
+                ? `Wrong for ${day}: ${claims
+                    .filter(differs)
+                    .map((c) => `${amount(c)} comes from the text in force ${period(c)}`)
+                    .join(" and ")}; the answer for that date is ${(dated.claims ?? []).map(amount).join(" and ")}.`
                 : `Same amount as for ${day}.`}
             </p>
           )}

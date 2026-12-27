@@ -36,6 +36,23 @@ test("says whether the current text gives another amount", async ({ page }) => {
   await expect(difference).toContainText(english(first.date));
 });
 
+test("says in one sentence why the amount of the current text is wrong", async ({ page }) => {
+  const entry = recording().find((e) => e.id === "fixture-differs")!;
+  const [was] = entry.shipped.answer!.claims;
+  const [now] = entry.current_text.answer!.claims;
+  await page.goto("/");
+  await page.getByLabel("Your question").fill(entry.question);
+  await page.getByRole("button", { name: "Ask" }).click();
+
+  await expect(today(page)).toContainText("Nothing tells the model how old the text is.");
+  const difference = today(page).locator(".difference");
+  await expect(difference).toHaveAttribute("data-differs", "true");
+  await expect(difference).toContainText("Wrong for");
+  await expect(difference).toContainText(`${now!.value}`);
+  await expect(difference).toContainText(`${was!.value}`);
+  await expect(difference).toContainText("comes from the text in force from");
+});
+
 test("shows a refusal with its reason", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Your question").fill(question("fixture-refuse"));
