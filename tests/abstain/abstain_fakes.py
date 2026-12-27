@@ -30,17 +30,23 @@ def answered(*claims: Claim) -> Answer:
     return Answer(action="answer", claims=claims or (claim(),))
 
 
-def hit(cid: str, score: float, version_id: str | None = None, rank: int = 1) -> HitRef:
-    version_id = version_id or f"V-{cid}"
-    return HitRef(cid=cid, version_id=version_id, chunk_hash="ab", rank=rank, score=score)
+def hit(
+    cid: str, score: float | None, version_id: str | None = None, rank: int = 1, on: date = ON
+) -> HitRef:
+    """A looked-up passage is the one without a score."""
+    return HitRef(
+        cid=cid,
+        version_id=version_id or f"V-{cid}",
+        chunk_hash="ab",
+        rank=rank,
+        score=score,
+        on=on,
+        origin="lookup" if score is None else "search",
+    )
 
 
 def step(node: str, **detail: JsonValue) -> Step:
     return Step(node=node, summary="", detail=detail, cost_nanousd=0, latency_ms=0)
-
-
-def passage(version_id: str, *dates: date, num: str = "1") -> JsonValue:
-    return {"version_id": version_id, "num": num, "in_force": [d.isoformat() for d in dates]}
 
 
 def outcome(

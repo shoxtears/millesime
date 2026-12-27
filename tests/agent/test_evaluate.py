@@ -1,10 +1,19 @@
+import json
 from datetime import date
 from typing import cast
 
+import pytest
 from agent_fakes import Articles, FakeRetriever, Scripted, answer, scripted_llm
 
 from millesime.agent import Outcome, single_pass
-from millesime.agent.evaluate import projection, score_bench, score_questions
+from millesime.agent.confirmatory import Refused
+from millesime.agent.evaluate import (
+    load_cases,
+    parse_arguments,
+    projection,
+    score_bench,
+    score_questions,
+)
 from millesime.data.corpus import FiscalQuestion
 from millesime.evals.fiscalqa import Nugget
 from millesime.quantities import Unit
@@ -106,3 +115,29 @@ def test_projects_the_cost_without_any_call(tmp_path):
 
     assert 0 < projected.expected_nanousd < projected.bound_nanousd
     assert projected.cases == 7
+
+
+def test_a_closed_split_stores_scores_and_answers_but_no_question(tmp_path):
+    right = answer(("P1", "2012-03-01", "OLD900"))
+    verdict = {"condition": "consistent", "supported": True, "reason": "ok"}
+    articles, llm, _, system = run(tmp_path, {"answer": [right], "judge": [verdict]})
+
+    result = score_bench(system, [case()], articles, llm, workers=1, closed=True)
+
+    (item,) = result.items
+    assert PROMPT not in json.dumps(item, ensure_ascii=False)
+    assert result.metrics.overall.grounded_accuracy.value == 1.0
+    outcomes = item["outcomes"]
+    assert isinstance(outcomes, dict)
+    stored = Outcome.model_validate(outcomes["c1-q"])
+    # Checked while the question was at hand: the abstention gate needs it.
+    assert stored.steps[-1].node == "verify"
+    assert stored.violations == ()
+
+
+@pytest.mark.parametrize("extra", [["--limit", "1"], ["--dry-run"]])
+def test_the_test_split_is_not_run_in_part(tmp_path, extra):
+    arguments = parse_arguments(["--system", "agent", "--split", "test", "--reason", "r", *extra])
+
+    with pytest.raises(Refused, match="whole"):
+        load_cases(arguments, root=tmp_path)

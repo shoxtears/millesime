@@ -21,6 +21,7 @@ from millesime.agent.common import (
     hit_refs,
     passage_detail,
     resolve_date,
+    versions_in,
 )
 from millesime.agent.flow import END, Branch, stream
 from millesime.agent.lookup import clean_number, lookup
@@ -365,6 +366,9 @@ class Agent:
         if state["failed"]:
             stopped_by = None
         ranked = merge(state["rankings"], state["looked_up"])
+        searched = versions_in(
+            {on: [h for hits in lists for h in hits] for on, lists in state["rankings"].items()}
+        )
         return trace.outcome(
             question,
             state["as_of"],
@@ -372,7 +376,7 @@ class Agent:
             state["answer"] if stopped_by == "done" else None,
             stopped_by=stopped_by,
             violations=state["violations"],
-            hits=hit_refs(state["passages"], ranked),
+            hits=hit_refs(state["passages"], ranked, searched),
         )
 
 

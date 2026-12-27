@@ -1,8 +1,12 @@
-"""Run one system over dev or FiscalQA original and record it.
+"""Run one system over a split or FiscalQA original and record it.
 
 `python -m millesime.agent.evaluate --system agent --split dev [--limit N] [--dry-run]`
 
 `--dry-run` sends nothing: it builds the answer prompt of 5 questions and projects the cost.
+
+The test split runs once per configuration: list the configuration with
+`--write-confirmatory`, commit `data/confirmatory.json`, then run with `--split test
+--reason "..."`. Its console output and its stored items hold no question text.
 """
 
 import argparse
@@ -24,8 +28,17 @@ from pydantic import BaseModel, JsonValue
 
 from millesime.agent.closed import closed_book
 from millesime.agent.common import DEPTH, MODEL, PASSAGES, Articles
+from millesime.agent.confirmatory import (
+    CONFIRMATORY_PATH,
+    Configuration,
+    Refused,
+    open_confirmatory,
+    redact,
+    run_id,
+    write_confirmatory,
+)
 from millesime.agent.graph import COST_LIMIT_USD, MAX_CALLS, agent
-from millesime.agent.outcome import Outcome, System
+from millesime.agent.outcome import Outcome, Step, System
 from millesime.agent.prompts import closed_book as closed_book_prompt
 from millesime.agent.prompts import evidence as evidence_prompt
 from millesime.agent.prompts import plan as plan_prompt
@@ -35,6 +48,7 @@ from millesime.answer import prompt as answer_prompt
 from millesime.answer.answerer import MAX_TOKENS
 from millesime.answer.context import passages
 from millesime.answer.rendering import render
+from millesime.answer.verifier import verify
 from millesime.config import Settings
 from millesime.data.corpus import QUESTIONS_PATH, FiscalQuestion, load_questions
 from millesime.dates import resolve
@@ -71,6 +85,8 @@ from millesime.schema import BenchCase, GoldQuestion
 from millesime.store.query import ArticleVersion, Store
 
 SYSTEMS = ("single_pass", "agent", "closed_book")
+_SPLITS = ("dev", "calibration", "test", "fiscalqa")
+_WITHOUT_EMBEDDER = ("regex-lookup", "bm25")
 _SAMPLED = 5
 
 
@@ -116,7 +132,9 @@ def score_bench(
     *,
     sample: int = 0,
     workers: int = 8,
+    closed: bool = False,
 ) -> BenchResult:
+    """`closed` keeps the question text out of the items."""
     questions = [question for case in cases for question in case.questions]
     outcomes = dict(
         zip(
@@ -125,6 +143,9 @@ def score_bench(
             strict=True,
         )
     )
+    if closed:
+        texts = {q.question_id: q.prompt for q in questions}
+        outcomes = {i: redact(_checked(o, texts[i], store)) for i, o in outcomes.items()}
     facts = _facts(
         store,
         [p.version_id for q in questions for p in q.propositions]
@@ -177,6 +198,27 @@ def score_bench(
     )
 
 
+def _checked(outcome: Outcome, question: str, store: Timelines) -> Outcome:
+    """The verifier reads the question, which a closed split does not keep: run it now.
+
+    `millesime.abstain.features.checked` leaves an outcome with a verify step as it is.
+    """
+    answer = outcome.answer
+    if answer is None or answer.action != "answer":
+        return outcome
+    if any(step.node == "verify" for step in outcome.steps):
+        return outcome
+    violations = tuple(verify(answer, outcome.as_of, store, question=question))
+    step = Step(
+        node="verify",
+        summary=f"{len(violations)} violation(s), checked for the record",
+        detail={"violations": [v.model_dump(mode="json") for v in violations]},
+        cost_nanousd=0,
+        latency_ms=0,
+    )
+    return outcome.model_copy(update={"violations": violations, "steps": (*outcome.steps, step)})
+
+
 def score_questions(
     system: System,
     questions: Sequence[FiscalQuestion],
@@ -195,7 +237,8 @@ def score_questions(
             condition=system.name,
             response_text=_shown(outcome, store),
             gold_version_id=question.version_id,
-            retrieved_version_ids=tuple(hit.version_id for hit in outcome.hits),
+            # A passage of two dates has two hits.
+            retrieved_version_ids=tuple(dict.fromkeys(hit.version_id for hit in outcome.hits)),
         )
         for question, outcome in zip(questions, outcomes, strict=True)
     ]
@@ -412,9 +455,51 @@ def _table(report: MetricsReport) -> str:
     return "\n".join(lines)
 
 
+def _counts(items: Sequence[Mapping[str, JsonValue]]) -> str:
+    """For a closed split: how many, without a text and without a rate to tune on."""
+    actions: dict[str, int] = {}
+    for item in items:
+        outcomes = item["outcomes"]
+        assert isinstance(outcomes, dict)
+        for stored in outcomes.values():
+            answer = Outcome.model_validate(stored).answer
+            action = answer.action if answer else "none"
+            actions[action] = actions.get(action, 0) + 1
+    return f"cases: {len(items)}, questions by action: {actions}"
+
+
 def _git(*arguments: str) -> str:
     command = ["git", *arguments]
     return subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def _prompts_hash() -> str:
+    return hashlib.sha256((prompts_hash() + JUDGE_PROMPT_VERSION).encode()).hexdigest()
+
+
+def configuration(arguments: argparse.Namespace) -> Configuration:
+    """What makes a confirmatory arm. A setting the system ignores is left empty."""
+    searches = arguments.system != "closed_book"
+    embeds = searches and arguments.retriever not in _WITHOUT_EMBEDDER
+    return Configuration(
+        system=arguments.system,
+        model=arguments.model,
+        retriever=arguments.retriever if searches else None,
+        embedder=arguments.embedder if embeds else None,
+        passages=arguments.passages if searches else None,
+        cost_limit_usd=arguments.cost_limit if arguments.system == "agent" else None,
+        sample=arguments.sample,
+        prompts_hash=_prompts_hash(),
+    )
+
+
+def load_cases(arguments: argparse.Namespace, *, root: Path = Path(".")) -> list[BenchCase]:
+    """The cases of a benchmark split; `test` only for a listed configuration, run whole."""
+    if arguments.split != "test":
+        return load_split(arguments.split, root=root)[: arguments.limit]
+    if arguments.limit is not None or arguments.dry_run:
+        raise Refused("test runs whole and once: no --limit, and project costs on calibration")
+    return open_confirmatory(configuration(arguments), arguments.reason, root=root)
 
 
 def _write(
@@ -432,14 +517,14 @@ def _write(
     if arguments.system != "closed_book":
         arm += f":{arguments.retriever}"
     manifest = RunManifest(
-        run_id=f"agent-{now:%Y%m%dT%H%M%S}-{arguments.split}-{arguments.system}",
+        run_id=run_id(configuration(arguments), arguments.split, f"{now:%Y%m%dT%H%M%S}"),
         created_at=now,
         git_commit=_git("rev-parse", "HEAD"),
         git_dirty=bool(_git("status", "--porcelain", "--", "src", "migrations")),
         dataset_sha256={source.name: hashlib.sha256(source.read_bytes()).hexdigest()},
         arm=arm,
         model_ids=models,
-        prompts_hash=hashlib.sha256((prompts_hash() + JUDGE_PROMPT_VERSION).encode()).hexdigest(),
+        prompts_hash=_prompts_hash(),
         seed=arguments.sample,
         split=arguments.split,
         cost_nano_usd=sum(costs) + judge_cost,
@@ -447,20 +532,20 @@ def _write(
         latency_p95_s=float(p95),
     )
     directory = write_run(manifest, items)
-    configuration = {
+    settings_used = {
         **vars(arguments),
         "depth": DEPTH,
         "max_calls": MAX_CALLS,
         "judge_cost_nanousd": judge_cost,
     }
-    (directory / "config.json").write_text(json.dumps(configuration, indent=2) + "\n")
+    (directory / "config.json").write_text(json.dumps(settings_used, indent=2) + "\n")
     return directory
 
 
-def _arguments() -> argparse.Namespace:
+def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--system", required=True, choices=SYSTEMS)
-    parser.add_argument("--split", default="dev", choices=("dev", "fiscalqa"))
+    parser.add_argument("--split", default="dev", choices=_SPLITS)
     parser.add_argument("--limit", type=int, help="first N cases or questions")
     parser.add_argument("--dry-run", action="store_true", help="project the cost, send nothing")
     parser.add_argument("--retriever", default="hybrid+rerank", help="an arm of `retrieval`")
@@ -475,7 +560,13 @@ def _arguments() -> argparse.Namespace:
     )
     parser.add_argument("--sample", type=int, default=0)
     parser.add_argument("--workers", type=int, default=8)
-    return parser.parse_args()
+    parser.add_argument("--reason", help="why the test split is read; goes to the access log")
+    parser.add_argument(
+        "--write-confirmatory",
+        action="store_true",
+        help=f"add this configuration to {CONFIRMATORY_PATH} and stop",
+    )
+    return parser.parse_args(argv)
 
 
 def _retriever(arguments: argparse.Namespace, settings: Settings) -> _Locked:
@@ -485,7 +576,7 @@ def _retriever(arguments: argparse.Namespace, settings: Settings) -> _Locked:
 
     conn = psycopg.connect(settings.database_url, autocommit=True)
     embedder = None
-    if arguments.retriever not in ("regex-lookup", "bm25"):
+    if arguments.retriever not in _WITHOUT_EMBEDDER:
         embedder = load_embedder(arguments.embedder)
     return _Locked(build(arguments.retriever, conn, embedder=embedder, today=settings.today))
 
@@ -507,11 +598,20 @@ def _dry_cases(questions: Sequence[FiscalQuestion]) -> list[BenchCase]:
 
 
 def main() -> None:
-    arguments = _arguments()
+    arguments = parse_arguments()
+    if arguments.write_confirmatory:
+        added = write_confirmatory(configuration(arguments))
+        state = "added to" if added else "already in"
+        print(f"{configuration(arguments).model_dump_json()} {state} {CONFIRMATORY_PATH}")
+        return
     settings = Settings.load()
-    if arguments.split == "dev":
-        source = Path("data/bench/dev.jsonl")
-        cases = load_split("dev")[: arguments.limit]
+    closed = arguments.split == "test"
+    if arguments.split != "fiscalqa":
+        source = Path(f"data/bench/{arguments.split}.jsonl")
+        try:
+            cases = load_cases(arguments)
+        except Refused as refusal:
+            raise SystemExit(f"refused: {refusal}") from None
         questions: list[FiscalQuestion] = []
     else:
         source = settings.data_dir / QUESTIONS_PATH
@@ -545,9 +645,15 @@ def main() -> None:
     models = (arguments.model,)
     if retriever is not None:
         models += (arguments.embedder,)
-    if arguments.split == "dev":
+    if arguments.split != "fiscalqa":
         result = score_bench(
-            system, cases, store, llm, sample=arguments.sample, workers=arguments.workers
+            system,
+            cases,
+            store,
+            llm,
+            sample=arguments.sample,
+            workers=arguments.workers,
+            closed=closed,
         )
         directory = _write(
             arguments,
@@ -558,7 +664,7 @@ def main() -> None:
             result.judge_cost_nanousd,
             (*models, JUDGE_MODEL),
         )
-        print(_table(result.metrics))
+        print(_counts(result.items) if closed else _table(result.metrics))
         print(_summary(result.costs, result.latencies_ms))
         print(
             f"judge: {result.judge_cost_nanousd / 1e9:.4f} USD, "

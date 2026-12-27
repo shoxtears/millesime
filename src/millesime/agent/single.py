@@ -11,6 +11,7 @@ from millesime.agent.common import (
     hit_refs,
     passage_detail,
     resolve_date,
+    versions_in,
 )
 from millesime.agent.outcome import Outcome, System
 from millesime.agent.trace import Trace
@@ -64,7 +65,7 @@ class SinglePass:
             as_of,
             drafted.answer,
             stopped_by=None if drafted.failure else "done",
-            hits=hit_refs(shown, ranked),
+            hits=hit_refs(shown, ranked, versions_in(ranked)),
         )
 
 

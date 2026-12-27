@@ -1,6 +1,6 @@
 """What the gate reads of a run: the reranker, the verifier, the date and a second sample."""
 
-from datetime import date
+from collections.abc import Sequence
 
 from pydantic import BaseModel
 
@@ -8,9 +8,6 @@ from millesime.agent.outcome import HitRef, Outcome
 from millesime.answer.verifier import Versions, verify
 from millesime.quantities import parse_quantity, same_quantity
 from millesime.schema import Claim
-
-# `millesime.agent.lookup` gives an article fetched by its number this score: it was not ranked.
-_LOOKED_UP_SCORE = 1.0
 
 
 class Features(BaseModel, frozen=True):
@@ -20,23 +17,6 @@ class Features(BaseModel, frozen=True):
     repaired: bool
     date_confidence: float
     agreement: float
-
-
-class _Passage(BaseModel):
-    """What is read of the records `millesime.agent` keeps in its steps."""
-
-    version_id: str
-    num: str
-    in_force: tuple[date, ...]
-
-
-class _Answering(BaseModel):
-    passages: tuple[_Passage, ...] = ()
-
-
-class _Search(BaseModel):
-    articles: tuple[str, ...] = ()
-    found: dict[str, tuple[str, ...]] = {}
 
 
 def features(outcome: Outcome, second: Outcome) -> Features:
@@ -69,59 +49,22 @@ def checked(outcome: Outcome, store: Versions) -> Outcome:
 
 def _ranking(outcome: Outcome) -> tuple[float, float]:
     """Best article score and its lead over the second; the lower of two compared dates."""
-    hits = _ranked_hits(outcome)
-    dates = outcome.as_of.dates
     if outcome.as_of.kind != "compare":
-        return _top_and_margin(hits)
-    # `HitRef` has no date.
-    in_force = {passage.version_id: passage.in_force for passage in _read_passages(outcome)}
+        return _top_and_margin(outcome.hits)
     per_date = [
-        _top_and_margin([h for h in hits if on in in_force.get(h.version_id, dates)])
-        for on in dates
+        _top_and_margin([hit for hit in outcome.hits if hit.on == on]) for on in outcome.as_of.dates
     ]
     return min(top for top, _ in per_date), min(margin for _, margin in per_date)
 
 
-def _top_and_margin(hits: list[HitRef]) -> tuple[float, float]:
+def _top_and_margin(hits: Sequence[HitRef]) -> tuple[float, float]:
+    """A looked-up passage has no score and does not count."""
     best: dict[str, float] = {}
     for hit in hits:
-        best[hit.cid] = max(hit.score, best.get(hit.cid, hit.score))
+        if hit.score is not None:
+            best[hit.cid] = max(hit.score, best.get(hit.cid, hit.score))
     scores = [*sorted(best.values(), reverse=True), 0.0, 0.0]
     return scores[0], scores[0] - scores[1]
-
-
-def _ranked_hits(outcome: Outcome) -> list[HitRef]:
-    """The hits whose score comes from the retriever.
-
-    An article the agent fetched by number and no search returned has a placeholder score. A
-    hit is taken for one when it has that score, no search step lists its version and the run
-    looked up its article number.
-    """
-    searched: set[str] = set()
-    looked_up: set[str] = set()
-    for step in outcome.steps:
-        if step.node == "search":
-            search = _Search.model_validate(step.detail)
-            looked_up.update(search.articles)
-            searched.update(line.split()[-1] for lines in search.found.values() for line in lines)
-    numbers = {passage.version_id: passage.num for passage in _read_passages(outcome)}
-    return [
-        hit
-        for hit in outcome.hits
-        if hit.score != _LOOKED_UP_SCORE
-        or hit.version_id in searched
-        or numbers.get(hit.version_id) not in looked_up
-    ]
-
-
-def _read_passages(outcome: Outcome) -> list[_Passage]:
-    """The passages of the answer step, which say when each version applies."""
-    return [
-        passage
-        for step in outcome.steps
-        if step.node == "answer"
-        for passage in _Answering.model_validate(step.detail).passages
-    ]
 
 
 def _agree(first: Outcome, second: Outcome) -> bool:

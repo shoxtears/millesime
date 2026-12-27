@@ -1,6 +1,6 @@
 from datetime import date
 
-from abstain_fakes import ON, answered, claim, hit, outcome, passage, step
+from abstain_fakes import ON, answered, claim, hit, outcome, step
 
 from millesime.abstain.features import features
 
@@ -32,17 +32,14 @@ def test_a_single_article_has_its_whole_score_as_margin():
 
 
 def test_a_comparison_takes_the_lower_of_the_two_dates():
-    hits = (hit("A", 0.9, "old"), hit("B", 0.7, "both"), hit("C", 0.4, "new"))
-    steps = (
-        step(
-            "answer",
-            passages=[passage("old", ON), passage("both", ON, LATER), passage("new", LATER)],
-        ),
+    hits = (
+        hit("A", 0.9, "old"),
+        hit("B", 0.7, "both"),
+        hit("B", 0.7, "both", on=LATER),
+        hit("C", 0.4, "new", on=LATER),
     )
 
-    found = features(
-        outcome(answered(), hits=hits, steps=steps, dates=(ON, LATER)), outcome(answered())
-    )
+    found = features(outcome(answered(), hits=hits, dates=(ON, LATER)), outcome(answered()))
 
     # ON: A 0.9 over B 0.7. LATER: B 0.7 over C 0.4.
     assert found.top_score == 0.7
@@ -50,13 +47,9 @@ def test_a_comparison_takes_the_lower_of_the_two_dates():
 
 
 def test_an_article_fetched_by_number_carries_no_reranker_score():
-    hits = (hit("A", 1.0, "looked"), hit("B", 0.6, "searched"), hit("C", 0.2, "other"))
-    steps = (
-        step("search", articles=["900"], found={ON.isoformat(): ["901 searched"]}),
-        step("answer", passages=[passage("looked", ON, num="900")]),
-    )
+    hits = (hit("A", None, "looked"), hit("B", 0.6, "searched"), hit("C", 0.2, "other"))
 
-    found = features(outcome(answered(), hits=hits, steps=steps), outcome(answered()))
+    found = features(outcome(answered(), hits=hits), outcome(answered()))
 
     assert (found.top_score, found.margin) == (0.6, 0.6 - 0.2)
 

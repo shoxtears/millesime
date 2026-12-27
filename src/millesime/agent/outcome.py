@@ -1,5 +1,6 @@
 """What every system returns: the answer and the record of how it was reached."""
 
+from datetime import date
 from typing import Literal, Protocol
 
 from pydantic import BaseModel, JsonValue
@@ -22,13 +23,19 @@ class Step(BaseModel, frozen=True):
 
 
 class HitRef(BaseModel, frozen=True):
-    """A passage given to the final answer; `rank` is its label number, `chunk_hash` is hex."""
+    """A passage given to the final answer, once for each date it was searched or looked up for.
+
+    `rank` is its label number, `chunk_hash` is hex. A passage looked up by its article number
+    was not ranked, so it has no score.
+    """
 
     cid: str
     version_id: str
     chunk_hash: str
     rank: int
-    score: float
+    score: float | None
+    on: date
+    origin: Literal["search", "lookup"]
 
 
 class Outcome(BaseModel, frozen=True):

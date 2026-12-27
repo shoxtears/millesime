@@ -231,3 +231,25 @@ def test_lacking_evidence_without_a_new_query_never_reaches_the_answer(tmp_path)
     assert outcome.answer is not None
     assert outcome.answer.action == "refuse"
     assert "answer" not in transport.stages()
+
+
+def test_hits_say_for_which_date_and_how_each_passage_was_found(tmp_path):
+    system, _, _ = build(
+        tmp_path,
+        {
+            "plan": [plan(articles=("719",))],
+            "evidence": [evidence(True, "P1")],
+            "answer": [answer(("P1", "2012-03-01", "OLD719"), ("P2", "2016-03-01", "NEW719"))],
+        },
+    )
+
+    hits = system.run(COMPARE).hits
+
+    looked_up = [h for h in hits if h.origin == "lookup"]
+    assert [(h.version_id, str(h.on), h.score) for h in looked_up] == [
+        ("OLD719", "2012-03-01", None),
+        ("NEW719", "2016-03-01", None),
+    ]
+    searched = [h for h in hits if h.origin == "search"]
+    assert {str(h.on) for h in searched} == {"2012-03-01", "2016-03-01"}
+    assert all(h.score is not None for h in searched)

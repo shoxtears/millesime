@@ -1,6 +1,6 @@
 """What the three systems share, so that comparing them says something about control flow."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from datetime import date
 from typing import Protocol
 
@@ -55,18 +55,30 @@ def passage_detail(shown: Sequence[Passage]) -> list[JsonValue]:
     return [passage.model_dump(mode="json", exclude={"text"}) for passage in shown]
 
 
-def hit_refs(shown: Sequence[Passage], ranked: Ranked) -> tuple[HitRef, ...]:
-    best: dict[str, Hit] = {}
-    for hits in ranked.values():
-        for hit in hits:
-            best.setdefault(hit.version_id, hit)
-    return tuple(
-        HitRef(
-            cid=best[p.version_id].cid,
-            version_id=p.version_id,
-            chunk_hash=best[p.version_id].chunk_hash.hex(),
-            rank=rank,
-            score=best[p.version_id].score,
-        )
-        for rank, p in enumerate(shown, start=1)
-    )
+def hit_refs(
+    shown: Sequence[Passage], ranked: Ranked, searched: Mapping[date, Collection[str]]
+) -> tuple[HitRef, ...]:
+    """`ranked` holds what the passages were chosen from, `searched` the versions a search gave."""
+    refs: list[HitRef] = []
+    for rank, passage in enumerate(shown, start=1):
+        for on, hits in ranked.items():
+            hit = next((h for h in hits if h.version_id == passage.version_id), None)
+            if hit is None:
+                continue
+            from_search = passage.version_id in searched.get(on, ())
+            refs.append(
+                HitRef(
+                    cid=hit.cid,
+                    version_id=hit.version_id,
+                    chunk_hash=hit.chunk_hash.hex(),
+                    rank=rank,
+                    score=hit.score if from_search else None,
+                    on=on,
+                    origin="search" if from_search else "lookup",
+                )
+            )
+    return tuple(refs)
+
+
+def versions_in(ranked: Ranked) -> dict[date, set[str]]:
+    return {on: {hit.version_id for hit in hits} for on, hits in ranked.items()}
