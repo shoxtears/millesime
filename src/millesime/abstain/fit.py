@@ -16,7 +16,7 @@ import psycopg
 from pydantic import JsonValue
 
 from millesime.abstain.gate import Row, calibrated_for, fit, losses, save_gate, stamp
-from millesime.abstain.stored import Pair, bench_rows, fiscal_rows, pairs
+from millesime.abstain.stored import Pair, Run, bench_rows, fiscal_rows, pairs
 from millesime.abstain.threshold import choose_threshold, curve
 from millesime.answer.verifier import Versions
 from millesime.config import Settings
@@ -52,10 +52,9 @@ def run_fit(
     if set(calibration) != {"calibration"}:
         raise ValueError(f"--calibration takes calibration runs, got {sorted(calibration)}")
 
-    configurations = {
-        calibrated_for(pair.first.configuration)
-        for pair in [*fitting.values(), *calibration.values()]
-    }
+    used_pairs = [*fitting.values(), *calibration.values()]
+    commit = _one_commit([run for pair in used_pairs for run in (pair.first, pair.second)])
+    configurations = {calibrated_for(pair.first.configuration) for pair in used_pairs}
     if len(configurations) != 1:
         raise ValueError(
             "the fitting and calibration runs ran with different settings: "
@@ -81,7 +80,8 @@ def run_fit(
     answerable = {case for case, category in cases.items() if category in _ANSWERABLE}
     chosen_gate = choose_threshold(gates[name], held, answerable=answerable)
     (configuration,) = configurations
-    gate = stamp(chosen_gate.model_copy(update={"configuration": configuration}))
+    recorded = {"configuration": configuration, "git_commit": commit}
+    gate = stamp(chosen_gate.model_copy(update=recorded))
 
     reports = root / "reports"
     save_gate(gate, reports / f"gate_{system}.json")
@@ -126,6 +126,19 @@ def run_fit(
     }
     report[system] = entry
     _write_json(path, report)
+
+
+def _one_commit(runs: Sequence[Run]) -> str:
+    """A change of code between two runs would be fitted as if it were signal."""
+    commits: dict[str, list[str]] = {}
+    for run in runs:
+        commits.setdefault(run.manifest.git_commit, []).append(run.manifest.run_id)
+    if len(commits) != 1:
+        raise ValueError(
+            "the fitting and calibration runs ran at different commits: "
+            + "; ".join(f"{commit}: {', '.join(ids)}" for commit, ids in sorted(commits.items()))
+        )
+    return next(iter(commits))
 
 
 def _calibration_cases(pair: Pair) -> tuple[dict[str, Category], dict[str, str]]:

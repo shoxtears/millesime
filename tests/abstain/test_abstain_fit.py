@@ -153,11 +153,12 @@ def spec(prefix: str):
     ]
 
 
-def fitted(tmp_path: Path, *, calibrated: Sequence[str] = ()):
+def fitted(tmp_path: Path, *, calibrated: Sequence[str] = (), commit: str = "c"):
     dev = [bench_run(tmp_path, "dev", sample, spec("d")) for sample in (0, 1)]
     fiscal = [fiscal_run(tmp_path, sample) for sample in (0, 1)]
     calibration = [
-        bench_run(tmp_path, "calibration", s, spec("k"), settings=calibrated) for s in (0, 1)
+        bench_run(tmp_path, "calibration", s, spec("k"), settings=calibrated, git_commit=commit)
+        for s in (0, 1)
     ]
     question = FiscalQuestion(
         qid="q",
@@ -323,3 +324,12 @@ def test_the_second_sample_may_be_unjudged_and_the_shown_one_may_not(tmp_path):
     shown = [unjudged(tmp_path / "b", 0), bench_run(tmp_path / "b", "dev", 1, judged)]
     with pytest.raises(ValueError, match="not judged"):
         pairs(shown, "single_pass")
+
+
+def test_runs_of_different_code_are_not_fitted_together_and_the_gate_names_its_commit(tmp_path):
+    with pytest.raises(ValueError, match=r"calibration-0.*e|e.*calibration-0"):
+        fitted(tmp_path / "mixed", commit="e")
+
+    fitted(tmp_path / "one")
+
+    assert load_gate(tmp_path / "one/reports/gate_single_pass.json").git_commit == "c"

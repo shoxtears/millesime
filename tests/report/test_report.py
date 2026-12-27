@@ -400,6 +400,7 @@ def test_the_sonnet_row_is_one_sample_on_the_first_cases(root, monkeypatch):
 
     results = make(root)
 
+    assert "read by claude-haiku-5-5 in both" in (root / "README.md").read_text()
     figures = results["figures"]
     assert figures["cost.agent.sonnet.median_usd"]["n"] == 4
     assert figures["system.sonnet.agent.grounded"]["n"] == 4
@@ -540,6 +541,21 @@ def test_a_gain_above_the_share_seen_on_test_is_not_possible(root):
     assert results["verdicts"]["h2"]["verdict"] == "insufficient_evidence"
     assert "| 0.0% (test) | not possible | not possible |" in readme
     assert "does not show that the two systems are equal" in readme
+
+
+@pytest.mark.parametrize(
+    ("change", "field"), [(("--passages", "3"), "passages"), (("--retriever", "bm25"), "retriever")]
+)
+def test_a_sonnet_run_set_up_otherwise_than_the_winner_is_refused(root, monkeypatch, change, field):
+    monkeypatch.setattr("millesime.report.systems.SONNET_CASES", 4)
+    full(root)
+    listed = json.loads((root / "reports/confirmatory.json").read_text())
+    large = ("--model", "claude-sonnet-5-6", "--cost-limit", "0.5", "--first-cases", "4", *change)
+    run = bench_run(root, "agent", "test", right=4, count=4, extra=large)
+    roles(root, **listed, sonnet={"agent": [run]})
+
+    with pytest.raises(RoleError, match=f"winner of H2 in {field}"):
+        make(root)
 
 
 def test_a_sonnet_run_before_both_sides_of_h2_is_refused(root, monkeypatch):

@@ -27,9 +27,13 @@ def horizon_notice(dates: Sequence[date], horizon: date) -> str:
         return ""
     asked = " and ".join(on.isoformat() for on in beyond)
     return (
-        f"The corpus ends on {horizon}; this is the text enacted so far for {asked}, "
+        f"The {_corpus_end(horizon)}; this is the text enacted so far for {asked}, "
         "and later laws may change it."
     )
+
+
+def _corpus_end(horizon: date) -> str:
+    return f"corpus ends on {horizon}"
 
 
 class Period(BaseModel, frozen=True):
@@ -80,14 +84,14 @@ def article(version: ArticleVersion, on: date, horizon: date) -> Article:
 def article_at(store: Store, cid: str, on: date, horizon: date) -> Article:
     found = store.in_force(cid, on)
     if found is None:
-        raise absence(store.timeline(cid), on)
+        raise absence(store.timeline(cid), on, horizon)
     return article(found, on, horizon)
 
 
 def timeline(store: Store, cid: str, horizon: date) -> Timeline:
     versions = store.timeline(cid)
     if not versions:
-        raise absence(versions, date.min)
+        raise absence(versions, date.min, horizon)
     last = versions[-1]
     return Timeline(
         cid=cid,
@@ -108,17 +112,24 @@ def _period(version: ArticleVersion, horizon: date) -> Period:
     )
 
 
-def numbered(store: Store, number: str, code_id: str, on: date) -> ArticleVersion:
+def numbered(store: Store, number: str, code_id: str, on: date, horizon: date) -> ArticleVersion:
     """The article that carries `number` in one code on a date."""
     found = store.find(number, on=on, code_id=code_id)
     if found:
         return found[0]
     periods = store.find(number, code_id=code_id)
-    raise absence(sorted(periods, key=lambda v: v.valid_from), on)
+    raise absence(sorted(periods, key=lambda v: v.valid_from), on, horizon)
 
 
-def absence(periods: Sequence[ArticleVersion], on: date) -> NoArticle:
+def absence(periods: Sequence[ArticleVersion], on: date, horizon: date) -> NoArticle:
     """Why no period of `periods` (oldest first) covers `on`."""
+    found = _reason(periods, on)
+    if not past_horizon(on, horizon):
+        return found
+    return NoArticle(found.reason, f"{found.message}; the {_corpus_end(horizon)}")
+
+
+def _reason(periods: Sequence[ArticleVersion], on: date) -> NoArticle:
     if not periods:
         return NoArticle("unknown_article", "the corpus has no such article")
     first = min(period.valid_from for period in periods)

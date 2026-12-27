@@ -253,7 +253,8 @@ def _cost(results: Results) -> str:
         else [f"{substitution}, grounded: {rate(results.figures[f'system.sonnet.{ran}.grounded'])}"]
     )
     head = ["Configuration", "Median cost per case", "p95 latency per case", "Cases"]
-    return block(table(head, rows), *sonnet)
+    dates = f"The dates of the question are read by {MODEL} in both."
+    return block(table(head, rows), dates, *sonnet)
 
 
 def _recall_rows(results: Results, name: str) -> list[list[str]]:

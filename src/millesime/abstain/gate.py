@@ -43,6 +43,8 @@ class Gate(BaseModel, frozen=True):
     threshold: float
     configuration: Configuration | None = None
     """What its calibration runs were set up as; None before calibration."""
+    git_commit: str | None = None
+    """The code that every run behind the gate was made with; the configuration holds none."""
     version: str
 
     def score(self, features: Features) -> float:

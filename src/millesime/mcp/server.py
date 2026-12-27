@@ -110,15 +110,15 @@ def build_server(database_url: str, horizon: date) -> MCPServer:
     def get_article(number: _Number, code: _CodeArg, as_of: _AsOf) -> Version:
         """The whole article in the version in force on a date."""
         with connected() as connection:
-            return _version(_on(Store(connection), number, code, as_of), as_of, horizon)
+            return _version(_on(Store(connection), number, code, as_of, horizon), as_of, horizon)
 
     @server.tool()
     def compare_versions(number: _Number, code: _CodeArg, first: _AsOf, second: _AsOf) -> Compared:
         """The article on two dates, and the words that differ from the first to the second."""
         with connected() as connection:
             store = Store(connection)
-            old = _on(store, number, code, first)
-            new = _on(store, number, code, second)
+            old = _on(store, number, code, first, horizon)
+            new = _on(store, number, code, second, horizon)
         beyond, notice = _labels((first, second), horizon)
         return Compared(
             first=_version(old, first, horizon),
@@ -131,9 +131,9 @@ def build_server(database_url: str, horizon: date) -> MCPServer:
     return server
 
 
-def _on(store: Store, number: str, code: Code, on: date) -> ArticleVersion:
+def _on(store: Store, number: str, code: Code, on: date, horizon: date) -> ArticleVersion:
     try:
-        return numbered(store, clean_number(number), _CODE_IDS[code], on)
+        return numbered(store, clean_number(number), _CODE_IDS[code], on, horizon)
     except NoArticle as missing:
         raise ToolError(f"article {number} of {code} on {on}: {missing.message}") from None
 

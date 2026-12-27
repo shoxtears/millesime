@@ -423,7 +423,8 @@ def read_dates(
     """The dates a user would get for each question, and what reading them cost.
 
     The resolver and the confidence threshold of the systems. A reader that fails gives no
-    date: the user is shown nothing.
+    date, and neither does a question about the future, which the systems refuse: the user is
+    shown nothing.
     """
     read: dict[str, tuple[date, ...]] = {}
     cost = 0
@@ -432,7 +433,8 @@ def read_dates(
             continue
         trace = Trace(llm)
         try:
-            read[query.question_id] = resolve_date(query.prompt, today, trace).dates
+            as_of = resolve_date(query.prompt, today, trace)
+            read[query.question_id] = () if as_of.kind == "future" else as_of.dates
         except DateUnreadable:
             read[query.question_id] = ()
         cost += sum(response.cost_nanousd for response in trace.llm.responses)

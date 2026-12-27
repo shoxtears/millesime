@@ -38,6 +38,8 @@ from millesime.schema import BenchCase
 SONNET = "claude-sonnet-5-6"
 SONNET_CASES = 150
 _GATED = ("single_pass", "agent")
+# What may differ between the winner's configuration and the run with the larger model.
+_SONNET_APART = {"model", "cost_limit_usd", "first_cases", "sample", "gate"}
 _METRICS = (
     ("grounded", "grounded_accuracy"),
     ("coverage", "coverage"),
@@ -96,6 +98,7 @@ def system_report(
             root, run_ids, system=system, split="test", model=SONNET, first_cases=SONNET_CASES
         )
         _gold(root, [_Run(directories, [], [])])
+        _as_winner(root, run_ids[0], test[system].ids[0])
         # One sample, without the safety layer: cost and accuracy are of the same answers.
         items = read_items(directories[0], BenchItem)
         first = set(first_cases(gold.cases, SONNET_CASES))
@@ -126,6 +129,17 @@ def _sonnet_system(roles: Roles, h2: dict[str, JsonValue] | None) -> str | None:
     if system != winner(h2):
         raise RoleError(f"the Sonnet run is of {system}; the winner of H2 is {winner(h2)}")
     return system
+
+
+def _as_winner(root: Path, sonnet: str, winning: str) -> None:
+    """A substitution of the model, so everything else must be as the winner ran it."""
+    large = permitted(root, sonnet).model_dump(exclude=_SONNET_APART)
+    small = permitted(root, winning).model_dump(exclude=_SONNET_APART)
+    if differing := [name for name, value in large.items() if value != small[name]]:
+        raise RoleError(
+            f"{sonnet} differs from the winner of H2 in {', '.join(differing)}: "
+            f"it is set up otherwise than {winning}"
+        )
 
 
 def power_figures(

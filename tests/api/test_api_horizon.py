@@ -88,3 +88,11 @@ def test_a_refusal_to_compare_with_a_future_date_is_shown_with_both_dates(connec
     assert (shown.action, shown.dates) == ("refuse", dates)
     assert shown.message.endswith(reason)
     assert shown.decision.shown is False
+
+
+@pytest.mark.parametrize(("on", "said"), [("2027-01-01", True), ("2012-01-01", False)])
+def test_no_article_past_the_horizon_says_where_the_corpus_ends(served, on, said):
+    response = TestClient(served.app).get("/articles/CID-901", params={"as_of": on})
+
+    assert response.status_code == 404
+    assert ("corpus ends on 2026-08-05" in response.json()["message"]) is said

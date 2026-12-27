@@ -233,3 +233,14 @@ def test_the_tuned_model_comes_from_the_chosen_base(tmp_path):
 
     with pytest.raises(Refused, match="base"):
         choices(latest_runs(tmp_path), tuned=(directory, QWEN3.name))
+
+
+def test_a_question_about_a_future_date_gets_no_dates():
+    # The systems refuse it, so the arm must not be credited for searching on it.
+    asked = Query("q", "Quel sera le taux au 1er janvier 2030 ?", LATE, "A", "A2", "implicit_date")
+    llm = evaluate._Projector()
+
+    read, _ = evaluate.read_dates([asked], llm, date(2026, 8, 5))
+
+    assert read == {"q": ()}
+    assert llm.requests == []
