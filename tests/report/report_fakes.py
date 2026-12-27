@@ -45,6 +45,9 @@ Typed text.
 <!-- report:checks -->
 <!-- /report -->
 
+<!-- report:injection -->
+<!-- /report -->
+
 <!-- report:h2 -->
 <!-- /report -->
 

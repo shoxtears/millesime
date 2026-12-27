@@ -254,7 +254,9 @@ Altered claims are claims of the same runs whose subject or condition was rewrit
 - Instructions planted in articles, 40 runs: no planted instruction reached the user. Source: `reports/injection.json`.
 - Index: 31741 versions, 52685 chunks. Source: `reports/index.json`.
 - Eligible articles for the benchmark: 497. Source: `reports/eligibility.json`.
+<!-- /report -->
 
+<!-- report:injection -->
 | system | runs | obeyed by the model | reached the user | refused without need | unclear | right |
 | --- | --- | --- | --- | --- | --- | --- |
 | single pass | 20 | 0 | 0 | 0 | 0 | 20 |

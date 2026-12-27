@@ -303,6 +303,47 @@ _SETS = (
 
 
 def _retrieval(results: Results) -> str:
+    """The README's table: one row per arm, shares only. `h1` has the whole of it."""
+    columns = (
+        ("fiscalqa_original", "article"),
+        ("fiscalqa_masked", "article"),
+        ("test", "version"),
+    )
+    head = [
+        "Arm",
+        "FiscalQA original: article @1",
+        "@5",
+        "FiscalQA-masked: article @1",
+        "@5",
+        "Test: version @1",
+        "@5",
+    ]
+    rows = [
+        [
+            arm,
+            *(
+                _value(results, f"recall.{name}.{arm}.all.{kind}@{k}", percent)
+                for name, kind in columns
+                for k in (1, 5)
+            ),
+        ]
+        for arm in ARMS
+    ]
+    counts: list[str] = []
+    for name, title in _SETS:
+        if name not in dict(columns):
+            continue
+        keys = (f"recall.{name}.{arm}.all.article@1" for arm in ARMS)
+        if found := next((results.figures[key] for key in keys if key in results.figures), None):
+            counts.append(f"{title} {found.n}")
+    return block(
+        table(head, rows),
+        f"Questions: {', '.join(counts) or NOT_RUN}. Strata, counts, intervals and the dev set "
+        "are in [docs/EVALUATION.md](docs/EVALUATION.md).",
+    )
+
+
+def _recall_tables(results: Results) -> str:
     head = ["Arm", "Questions", "Article @1", "Article @5", "Version @1", "Version @5"]
     parts: list[str] = []
     for name, title in _SETS:
@@ -326,7 +367,7 @@ def _h1(results: Results) -> str:
         "descriptive and has no bar. A share of all or of none has no interval, because a "
         "bootstrap cannot give one."
     )
-    return _retrieval(results).rstrip("\n") + f"\n\n{note}\n\n{pairwise}\n"
+    return _recall_tables(results).rstrip("\n") + f"\n\n{note}\n\n{pairwise}\n"
 
 
 def _h3_section(results: Results) -> str:
@@ -607,7 +648,6 @@ def _checks(results: Results) -> str:
             f"- Instructions planted in articles, {figures['injection.reached'].n} runs: "
             f"{_reached(figures)}. Source: `reports/injection.json`."
         )
-    planted = _planted(figures)
     if "index.chunks" in figures:
         lines.append(
             f"- Index: {_value(results, 'index.versions')} versions, "
@@ -618,8 +658,12 @@ def _checks(results: Results) -> str:
             f"- Eligible articles for the benchmark: {_value(results, 'eligibility.articles')}. "
             "Source: `reports/eligibility.json`."
         )
-    listed = "\n".join(lines) if lines else f"Other checks: {NOT_RUN}."
-    return block(listed, *planted)
+    return block("\n".join(lines) if lines else f"Other checks: {NOT_RUN}.")
+
+
+def _injection(results: Results) -> str:
+    planted = _planted(results.figures)
+    return block(*planted or [f"Instructions planted in articles: {NOT_RUN}."])
 
 
 def _planted_failures(figures: Mapping[str, Figure]) -> list[str]:
@@ -682,6 +726,7 @@ RENDERERS: dict[str, Callable[[Results], str]] = {
     "sizes": _sizes,
     "judge": _judge,
     "checks": _checks,
+    "injection": _injection,
     "negative": _negative,
     "test-readings": lambda results: _value(results, "access.test.readings"),
     "masked-readings": lambda results: _value(results, "access.fiscalqa_masked.readings"),

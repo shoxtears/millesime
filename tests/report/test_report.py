@@ -19,9 +19,12 @@ from millesime.abstain.gate import load_gate, save_gate, stamp
 from millesime.evals.runs import record_access
 from millesime.report.blocks import fill, hand_typed
 from millesime.report.build import build, check, eval_gate
+from millesime.report.figure import Figure
 from millesime.report.gate_list import list_gate
 from millesime.report.gold import extract_test_gold
+from millesime.report.results import Results
 from millesime.report.roles import RoleError
+from millesime.report.tables import RENDERERS
 
 
 @pytest.fixture
@@ -687,3 +690,54 @@ def test_the_judge_block_says_when_natural_errors_were_too_few(root, rejected, s
     sentence = "how often the judge misses a natural error is not established"
     # Once in the block about the judge, once among what did not work.
     assert readme.count(sentence) == (2 if said else 0)
+
+
+def test_the_short_retrieval_table_puts_each_all_figure_in_its_column():
+    def found(value):
+        return Figure(value=value, n=40, method="m")
+
+    wanted = {
+        "fiscalqa_original.bm25.all.article@1": 0.11,
+        "fiscalqa_original.bm25.all.article@5": 0.12,
+        "fiscalqa_masked.bm25.all.article@1": 0.21,
+        "fiscalqa_masked.bm25.all.article@5": 0.22,
+        "test.bm25.all.version@1": 0.31,
+        "test.bm25.all.version@5": 0.32,
+    }
+    # What the table must not take: another stratum, the other measure and the dev set.
+    others = (
+        "fiscalqa_original.bm25.named.article@1",
+        "fiscalqa_original.bm25.all.version@1",
+        "test.bm25.all.article@1",
+        "dev.bm25.all.article@1",
+    )
+    figures = {f"recall.{key}": found(value) for key, value in wanted.items()}
+    figures |= {f"recall.{key}": found(0.99) for key in others}
+
+    text = RENDERERS["retrieval"](Results(protocol_commit="c", figures=figures, verdicts={}))
+
+    assert "| bm25 | 11.0% | 12.0% | 21.0% | 22.0% | 31.0% | 32.0% |" in text
+    assert "| dense | not run | not run | not run | not run | not run | not run |" in text
+    assert "FiscalQA original 40, FiscalQA-masked 40, Millesime-Bench test 40." in text
+    assert "99.0%" not in text
+    assert "](docs/EVALUATION.md)" in text
+
+
+def test_the_checks_block_leaves_the_injection_tables_to_their_own_block(root):
+    records = [injected(system) for system in ("single_pass", "agent")]
+
+    _, readme = planted(root, records)
+
+    checks = readme.split("<!-- report:checks -->")[1].split("<!-- /report -->")[0]
+    tables = readme.split("<!-- report:injection -->")[1].split("<!-- /report -->")[0]
+    assert "|" not in checks
+    assert "upper bounds" not in checks
+    assert "| single pass | 1 |" in tables
+    assert "upper bounds" in tables
+
+
+def test_the_injection_block_reads_not_run_without_a_result(root):
+    make(root)
+
+    readme = (root / "README.md").read_text()
+    assert "Instructions planted in articles: not run." in readme
