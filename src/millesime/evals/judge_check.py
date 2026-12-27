@@ -19,6 +19,7 @@ import argparse
 import hashlib
 import json
 import random
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Literal
@@ -70,6 +71,7 @@ from millesime.store.query import Store
 SHEET_PATH = Path(".local/judge/sheet.jsonl")
 LABELS_PATH = Path("data/judge_labels.jsonl")
 REPORT_PATH = Path("reports/judge.json")
+ALTERED_PATH = Path("data/judge_altered.jsonl")
 POOL_PATH = Path(".local/judge/pool.jsonl")
 SEED = 20260805
 _SIZE = 60
@@ -160,6 +162,9 @@ class Labeller(Comparison, frozen=True):
     """One set of labels against the judge."""
 
     labelled_by: str
+    largest_class: int
+    """Claims in the most frequent (condition, supported) class of these labels. Near all of
+    them, kappa says nothing."""
 
 
 class Skipped(BaseModel, frozen=True):
@@ -179,6 +184,8 @@ class AgreementReport(BaseModel, frozen=True):
     seed: int
     unreadable: int
     skipped_cases: Skipped
+    hard_entries: int
+    """Claims of the sample from the hard stratum."""
 
 
 class Alteration(BaseModel, frozen=True):
@@ -208,6 +215,8 @@ class AlteredReport(BaseModel, frozen=True):
     unreadable: int
     judge_model: str
     judge_prompt_version: str
+    written_by: str
+    """Free text: who or what wrote the altered claims."""
 
 
 def agreement(pairs: Sequence[tuple[object, object]]) -> Agreement:
@@ -398,7 +407,7 @@ def _parse_arguments(argv: Sequence[str] | None) -> argparse.Namespace:
     sheet.add_argument("--out", type=Path, default=SHEET_PATH)
     sheet.add_argument("--exclude", type=Path, help="labelled items whose claims are not drawn")
     sheet.add_argument(
-        "--skip-cases", nargs="+", default=[], help="cases whose claims are not drawn"
+        "--skip-cases", nargs="+", default=[], help="cases whose verdicts were already seen"
     )
     score = commands.add_parser("score", help="compare the judge with the labels")
     score.add_argument("--labels", required=True, type=Path, action="append")
@@ -409,6 +418,7 @@ def _parse_arguments(argv: Sequence[str] | None) -> argparse.Namespace:
     pool.add_argument("--out", type=Path, default=POOL_PATH)
     altered = commands.add_parser("altered", help="ask the judge about claims made wrong")
     altered.add_argument("--claims", required=True, type=Path)
+    altered.add_argument("--written-by", help="who or what wrote the claims; printed as it is")
     for command in (sheet, pool, altered):
         command.add_argument("--runs", nargs="+", required=True, type=Path)
     for command in (score, pool, altered):
@@ -496,7 +506,11 @@ def _altered(
     store: Timelines | None,
     transport: Transport | None,
 ) -> None:
-    rows = _read_alterations(root / arguments.claims)
+    written_by = (arguments.written_by or "").strip()
+    if not written_by and not arguments.dry_run:
+        raise SystemExit("--written-by is missing: say who or what wrote the altered claims")
+    claims: Path = root / arguments.claims
+    rows = _read_alterations(claims)
     sheet = _sheet_key(root / arguments.sheet)
     _, entries = _candidates(arguments, root, store)
     items = alter(rows, entries, sheet)
@@ -517,7 +531,11 @@ def _altered(
         unreadable=sum(not verdict.readable for verdict in verdicts),
         judge_model=JUDGE_MODEL,
         judge_prompt_version=JUDGE_PROMPT_VERSION,
+        written_by=written_by,
     )
+    # The report names this file, so the command that counts the claims publishes them.
+    (root / ALTERED_PATH).parent.mkdir(parents=True, exist_ok=True)
+    (root / ALTERED_PATH).write_bytes(claims.read_bytes())
     _merge(root, {"altered": report.model_dump(mode="json")})
     print(f"caught {report.caught} of {report.n}; {report.unreadable} unreadable verdict(s)")
     for miss in report.missed:
@@ -545,7 +563,11 @@ def _score(arguments: argparse.Namespace, root: Path, transport: Transport | Non
     report = AgreementReport(
         labelled=len(ids),
         labellers=tuple(
-            Labeller(labelled_by=name, **compare(ids, of, judged).model_dump())
+            Labeller(
+                labelled_by=name,
+                largest_class=max(Counter(of).values()),
+                **compare(ids, of, judged).model_dump(),
+            )
             for name, of in zip(names, labels, strict=True)
         ),
         between_labellers=compare(ids, labels[0], labels[1]) if len(labels) == 2 else None,
@@ -554,6 +576,7 @@ def _score(arguments: argparse.Namespace, root: Path, transport: Transport | Non
         seed=key.seed,
         unreadable=sum(not verdict.readable for verdict in verdicts),
         skipped_cases=Skipped(count=len(key.skipped_cases), ids=key.skipped_cases),
+        hard_entries=sum(entry.stratum == "hard" for entry in key.items),
     )
     _write_labels(root, key, names, given, verdicts)
     _merge(root, report.model_dump(mode="json"))

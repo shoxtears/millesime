@@ -1,0 +1,122 @@
+{
+ "labelled": 60,
+ "labellers": [
+  {
+   "agreed": 60,
+   "cohen_kappa": null,
+   "condition": {
+    "agreed": 60,
+    "cohen_kappa": null
+   },
+   "supported": {
+    "agreed": 60,
+    "cohen_kappa": null
+   },
+   "passes": {
+    "agreed": 60,
+    "cohen_kappa": null
+   },
+   "disagreements": [],
+   "labelled_by": "the assistant that built the project (Claude Opus 5.6, the model of the judge), without seeing its verdicts",
+   "largest_class": 60
+  },
+  {
+   "agreed": 58,
+   "cohen_kappa": 0.0,
+   "condition": {
+    "agreed": 58,
+    "cohen_kappa": 0.0
+   },
+   "supported": {
+    "agreed": 58,
+    "cohen_kappa": 0.0
+   },
+   "passes": {
+    "agreed": 58,
+    "cohen_kappa": 0.0
+   },
+   "disagreements": [
+    "12a0ba72d015",
+    "cb74267f21b9"
+   ],
+   "labelled_by": "GPT-6.1 Sol through the Codex CLI, without seeing its verdicts",
+   "largest_class": 58
+  }
+ ],
+ "between_labellers": {
+  "agreed": 58,
+  "cohen_kappa": 0.0,
+  "condition": {
+   "agreed": 58,
+   "cohen_kappa": 0.0
+  },
+  "supported": {
+   "agreed": 58,
+   "cohen_kappa": 0.0
+  },
+  "passes": {
+   "agreed": 58,
+   "cohen_kappa": 0.0
+  },
+  "disagreements": [
+   "12a0ba72d015",
+   "cb74267f21b9"
+  ]
+ },
+ "judge_model": "claude-opus-5-6",
+ "judge_prompt_version": "a0f9dafe714a",
+ "seed": 20260805,
+ "unreadable": 0,
+ "skipped_cases": {
+  "count": 37,
+  "ids": [
+   "dev-comparison-0001",
+   "dev-comparison-0002",
+   "dev-comparison-0003",
+   "dev-comparison-0004",
+   "dev-comparison-0005",
+   "dev-comparison-0006",
+   "dev-dateless-0001",
+   "dev-dateless-0003",
+   "dev-dateless-0004",
+   "dev-dateless-0005",
+   "dev-dateless-0006",
+   "dev-dateless-0007",
+   "dev-explicit_twin-0001",
+   "dev-explicit_twin-0003",
+   "dev-explicit_twin-0004",
+   "dev-explicit_twin-0005",
+   "dev-explicit_twin-0006",
+   "dev-explicit_twin-0007",
+   "dev-explicit_twin-0013",
+   "dev-explicit_twin-0014",
+   "dev-explicit_twin-0019",
+   "dev-explicit_twin-0020",
+   "dev-explicit_twin-0021",
+   "dev-implicit_date-0001",
+   "dev-implicit_date-0003",
+   "dev-implicit_date-0004",
+   "dev-implicit_date-0005",
+   "dev-implicit_date-0006",
+   "dev-implicit_date-0007",
+   "dev-implicit_date-0010",
+   "dev-implicit_date-0019",
+   "dev-refusal-0001",
+   "dev-refusal-0002",
+   "dev-refusal-0003",
+   "dev-refusal-0004",
+   "dev-refusal-0005",
+   "dev-refusal-0006"
+  ]
+ },
+ "altered": {
+  "n": 33,
+  "caught": 33,
+  "missed": [],
+  "unreadable": 0,
+  "judge_model": "claude-opus-5-6",
+  "judge_prompt_version": "a0f9dafe714a",
+  "written_by": "the assistant that built the project"
+ },
+ "hard_entries": 0
+}

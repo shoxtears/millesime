@@ -1,12 +1,12 @@
 """The Markdown of every report block, from `results.json` alone."""
 
 import itertools
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 
 from pydantic import JsonValue
 
 from millesime.report.figure import Figure
-from millesime.report.results import Results
+from millesime.report.results import ALTERED_BY, KAPPA_BY, Results
 from millesime.retrieval.arms import ARMS
 
 NOT_RUN = "not run"
@@ -367,30 +367,81 @@ def _judge(results: Results) -> str:
     figures = results.figures
 
     def compared(title: str, key: str) -> str:
-        kappa = figures[f"{key}kappa"]
-        value = "undefined" if kappa.value is None else f"{kappa.value:.2f}"
-        return f"{title}: {rate(figures[f'{key}agreement'])}, {kappa.method}: {value}."
+        kappa = figures[f"{key}kappa"].value
+        value = "undefined" if kappa is None else f"{kappa:.2f}"
+        return f"{title}: {rate(figures[f'{key}agreement'])}, Cohen's kappa: {value}."
+
+    def named(key: str) -> str:
+        return figures[f"{key}kappa"].method.removeprefix(KAPPA_BY)
 
     title = "Agreement of the judge with labelled dev answers"
-    if "judge.agreement" in figures:
-        lines = [
-            compared(title, "judge.") + " The sample is drawn with more hard cases than a run "
-            "holds, so agreement describes this sample."
-        ]
-    else:
+    two = "judge.second.agreement" in figures
+    if "judge.agreement" not in figures:
         lines = [f"{title}: {NOT_RUN}."]
-    if "judge.second.agreement" in figures:
+    else:
+        which = "first labels, by" if two else "labels by"
+        lines = [compared(f"{title} ({which} {named('judge.')})", "judge.")]
+    if two:
+        title = f"With the second labels, by {named('judge.second.')}"
+        lines.append(compared(title, "judge.second."))
+        lines.append(compared("Between the first and the second labels", "judge.between."))
+    if sample := _judge_sample(figures):
+        lines.append(sample)
+    if kappa := _judge_kappa(figures, two):
+        lines.append(kappa)
+    if altered := figures.get("judge.altered"):
+        writer = altered.method.partition(ALTERED_BY)[2]
         lines.append(
-            compared("Agreement of the judge with a second set of labels", "judge.second.")
-        )
-    if "judge.between.agreement" in figures:
-        lines.append(compared("Agreement between the two sets of labels", "judge.between."))
-    if "judge.altered" in figures:
-        lines.append(
-            "Claims altered to be wrong that the judge did not pass: "
-            f"{rate(figures['judge.altered'])}."
+            "Altered claims are claims of the same runs whose subject or condition was rewritten "
+            f"to be wrong, by {writer} (`data/judge_altered.jsonl`). The judge did not pass "
+            f"{rate(altered)} of them."
         )
     return block("\n\n".join(lines))
+
+
+def _judge_sample(figures: Mapping[str, Figure]) -> str:
+    """What the sample left out and holds, which is what the agreement is about."""
+    if "judge.agreement" not in figures:
+        return ""
+    sentences: list[str] = []
+    if (skipped := figures.get("judge.skipped")) and skipped.n:
+        cases = "case was" if skipped.n == 1 else "cases were"
+        verdicts = "its" if skipped.n == 1 else "their"
+        sentences.append(
+            f"{skipped.n} dev {cases} left out of the draw because {verdicts} verdicts had been "
+            "seen."
+        )
+    if hard := figures.get("judge.hard"):
+        sentences.append(
+            f"{hard.n} of the {figures['judge.agreement'].n} sampled claims were hard ones (an "
+            "amount no gold fact states, or a case that failed on condition or support); the "
+            "draw favours them, so agreement describes this sample."
+            if hard.n
+            else "No sampled claim had failed in a run."
+        )
+    return " ".join(sentences)
+
+
+def _judge_kappa(figures: Mapping[str, Figure], two: bool) -> str:
+    """Why kappa is undefined or near 0, when one label holds at least 95% of a set."""
+    found: list[str] = []
+    for key, name in (("judge.", "first"), ("judge.second.", "second")):
+        if (largest := figures.get(f"{key}largest")) is None:
+            continue
+        total = figures[f"{key}agreement"].n
+        if largest.n * 100 < total * 95:
+            continue
+        labels = f"the {name} labels" if two else "these labels"
+        share = f"all {total}" if largest.n == total else f"all but {total - largest.n}"
+        claims = " claims" if not found else ""
+        found.append(f"in {labels} {share}{claims} got the same one")
+    if not found:
+        return ""
+    why = "; that is why the altered claims are there" if "judge.altered" in figures else ""
+    return (
+        "Kappa carries no information where nearly every claim has one label: "
+        f"{', '.join(found)}, so chance agreement is complete or almost so{why}."
+    )
 
 
 def _checks(results: Results) -> str:

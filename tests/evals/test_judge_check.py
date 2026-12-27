@@ -325,6 +325,8 @@ def test_agreement_and_kappa_match_the_figures_worked_by_hand(root):
     assert whole["between_labellers"] is None
     # Both sides: 7 pass, 2 reject, 1 missing. Chance 0.54, so (0.8 - 0.54) / 0.46.
     assert found["cohen_kappa"] == pytest.approx(13 / 23)
+    # Seven of ten labels are one class: kappa is informative and nothing explains it away.
+    assert "carries no information" not in rendered(root)[1]
     assert found["condition"] == {"agreed": 8, "cohen_kappa": pytest.approx(13 / 23)}
     assert found["supported"] == {"agreed": 10, "cohen_kappa": 1.0}
     # Passes: 7 of 10 on each side. Chance 0.58.
@@ -356,9 +358,12 @@ def test_kappa_of_one_single_class_is_null_and_the_report_says_undefined(root):
     assert found["supported"]["cohen_kappa"] is None
     results, block = rendered(root)
     assert results.figures["judge.kappa"].value is None
-    assert "a test script: undefined." in block
-    assert "100.0% (4/4)" in block
-    assert "agreement describes this sample" in block
+    assert "(labels by a test script): 100.0% (4/4)" in block
+    assert "Cohen's kappa: undefined." in block
+    assert "No sampled claim had failed in a run." in block
+    assert "in these labels all 4 claims got the same one" in block
+    assert "altered claims" not in block
+    assert "left out" not in block
 
 
 def rendered(root):
@@ -455,9 +460,12 @@ def test_two_labellers_are_reported_apart_and_compared_with_each_other(root):
     row = json.loads((root / "data/judge_labels.jsonl").read_text().split("\n")[0])
     assert [given["labelled_by"] for given in row["labels"]] == ["first script", "second script"]
     _, block = rendered(root)
-    assert "labels by first script" in block
-    assert "labels by second script: " in block
-    assert "between the labels by first script and by second script" in block
+    assert "(first labels, by first script)" in block
+    assert "second labels, by second script:" in block
+    assert "Between the first and the second labels:" in block
+    assert block.count("first script") == block.count("second script") == 1
+    assert "in the first labels all 10 claims got the same one" in block
+    assert "in the second" not in block
     assert "human" not in block
 
 
@@ -496,6 +504,8 @@ def altered(root, run, rows, transport, *extra):
         ".local/judge/altered.jsonl",
         "--runs",
         run,
+        "--written-by",
+        "a third script",
         *extra,
         transport=transport,
     )
@@ -606,8 +616,10 @@ def test_either_part_of_the_report_may_be_written_first(root, altered_first):
     assert found["altered"]["caught"] == 1
     assert found["labellers"][0]["agreed"] == 4
     _, block = rendered(root)
-    assert "did not pass: 100.0% (1/1)" in block
+    assert "rewritten to be wrong, by a third script (`data/judge_altered.jsonl`)" in block
+    assert "did not pass 100.0% (1/1)" in block
     assert "100.0% (4/4)" in block
+    assert "that is why the altered claims are there" in block
 
 
 def test_altered_claims_alone_are_reported_without_an_agreement(root):
@@ -619,7 +631,7 @@ def test_altered_claims_alone_are_reported_without_an_agreement(root):
 
     _, block = rendered(root)
     assert "labelled dev answers: not run." in block
-    assert "did not pass: 0.0% (0/1)" in block
+    assert "did not pass 0.0% (0/1)" in block
     path = root / "reports/judge.json"
     stale = json.loads(path.read_text())
     stale["altered"]["judge_prompt_version"] = "old"
@@ -627,3 +639,44 @@ def test_altered_claims_alone_are_reported_without_an_agreement(root):
         json.dumps({**stale, "labelled": 0, "labellers": [], "judge_prompt_version": "new"})
     )
     assert "did not pass" not in rendered(root)[1]
+
+
+def test_the_report_counts_the_hard_claims_and_the_cases_left_out(root):
+    run = make_run(root, ["plain"] * 4 + ["failed"] * 2)
+    rows, _ = sheet(root, run, "--skip-cases", "dev0")
+    label(root, rows)
+
+    score(root, Judge(), "--live")
+
+    found = report(root)
+    assert found["hard_entries"] == 2
+    assert found["labellers"][0]["largest_class"] == 4
+    _, block = rendered(root)
+    assert "1 dev case was left out of the draw because its verdicts had been seen." in block
+    assert "2 of the 4 sampled claims were hard ones" in block
+
+
+def test_the_altered_claims_are_published_and_say_who_wrote_them(root):
+    run = make_run(root, ["plain"] * 5)
+    sheet(root, run)
+    (left,) = pool(root, run)
+    rows = [change(left["id"], "faux")]
+
+    altered(root, run, rows, Judge({"faux": ("missing", True)}), "--live")
+
+    assert report(root)["altered"]["written_by"] == "a third script"
+    published = (root / "data/judge_altered.jsonl").read_bytes()
+    assert published == (root / ".local/judge/altered.jsonl").read_bytes()
+    transport = Judge()
+    with pytest.raises(SystemExit, match="--written-by"):
+        main(
+            root,
+            "altered",
+            "--claims",
+            ".local/judge/altered.jsonl",
+            "--runs",
+            run,
+            "--live",
+            transport=transport,
+        )
+    assert not transport.requests

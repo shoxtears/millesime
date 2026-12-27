@@ -7,7 +7,7 @@ from pathlib import Path
 from pydantic import BaseModel, JsonValue, TypeAdapter
 
 from millesime.report.corpus import Corpus
-from millesime.report.figure import Figure, share
+from millesime.report.figure import EXACT, Figure, share
 from millesime.report.gold import load_gold
 from millesime.report.retrieval import retrieval_report
 from millesime.report.roles import load_choices, load_roles, retrieval_runs
@@ -15,6 +15,9 @@ from millesime.report.systems import system_report
 from millesime.schema import BenchCase
 
 RESULTS_PATH = Path("reports/results.json")
+# The report block reads the names back from the figures' methods.
+KAPPA_BY = "Cohen's kappa, labels by "
+ALTERED_BY = "altered claims written by "
 MANIFEST_PATH = Path("data/splits/manifest.json")
 _SIZED = ("explicit_twin", "implicit_date", "comparison", "refusal", "outside_corpus", "dateless")
 
@@ -73,12 +76,18 @@ class _Agreement(BaseModel):
 
 class _Labeller(_Agreement):
     labelled_by: str
+    largest_class: int | None = None
+
+
+class _Skipped(BaseModel):
+    count: int
 
 
 class _Altered(BaseModel):
     n: int
     caught: int
     judge_prompt_version: str
+    written_by: str
 
 
 class _Judge(BaseModel):
@@ -90,6 +99,8 @@ class _Judge(BaseModel):
     between_labellers: _Agreement | None = None
     judge_prompt_version: str | None = None
     altered: _Altered | None = None
+    hard_entries: int | None = None
+    skipped_cases: _Skipped | None = None
 
 
 class _Access(BaseModel):
@@ -158,6 +169,9 @@ def _committed_reports(figures: dict[str, Figure], root: Path) -> None:
 
 
 def _judge(figures: dict[str, Figure], judge: _Judge) -> None:
+    def counted(key: str, value: int, method: str) -> None:
+        figures[key] = Figure(value=value, n=value, method=method, source="reports/judge.json")
+
     def compared(key: str, found: _Agreement, method: str) -> None:
         figures[f"{key}agreement"] = share(found.agreed, judge.labelled, ()).model_copy(
             update={"source": "reports/judge.json"}
@@ -170,7 +184,9 @@ def _judge(figures: dict[str, Figure], judge: _Judge) -> None:
         )
 
     for key, one in zip(("judge.", "judge.second."), judge.labellers, strict=False):
-        compared(key, one, f"Cohen's kappa, labels by {one.labelled_by}")
+        compared(key, one, KAPPA_BY + one.labelled_by)
+        if one.largest_class is not None:
+            counted(f"{key}largest", one.largest_class, "claims in the most frequent label")
     if judge.between_labellers is not None:
         first, second = (one.labelled_by for one in judge.labellers)
         method = f"Cohen's kappa between the labels by {first} and by {second}"
@@ -179,8 +195,15 @@ def _judge(figures: dict[str, Figure], judge: _Judge) -> None:
     # A figure of an older judge prompt says nothing about the one the agreement is for.
     if altered and judge.judge_prompt_version in (None, altered.judge_prompt_version):
         figures["judge.altered"] = share(altered.caught, altered.n, ()).model_copy(
-            update={"source": "reports/judge.json"}
+            update={
+                "source": "reports/judge.json",
+                "method": f"{EXACT}; {ALTERED_BY}{altered.written_by}",
+            }
         )
+    if judge.hard_entries is not None:
+        counted("judge.hard", judge.hard_entries, "sampled claims of the hard stratum")
+    if judge.skipped_cases is not None:
+        counted("judge.skipped", judge.skipped_cases.count, "cases left out of the draw")
 
 
 def _sizes(figures: dict[str, Figure], root: Path, quotas: dict[str, dict[str, int]]) -> None:
