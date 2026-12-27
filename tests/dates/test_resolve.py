@@ -3,7 +3,15 @@ from datetime import date
 from pathlib import Path
 
 import pytest
-from cases import CASES, MODEL_CASES, PARSER_CASES, REVIEW_CASES, TODAY, Case
+from cases import (
+    CASES,
+    CONTEXT_CASES,
+    MODEL_CASES,
+    PARSER_CASES,
+    REVIEW_CASES,
+    TODAY,
+    Case,
+)
 from scripted import ScriptedTransport, llm_answering
 
 from millesime.dates import AsOf, resolve
@@ -13,7 +21,9 @@ def _outcome(result: AsOf) -> tuple[str, tuple[str, ...]]:
     return result.kind, tuple(d.isoformat() for d in result.dates)
 
 
-@pytest.mark.parametrize("case", PARSER_CASES + REVIEW_CASES, ids=lambda case: case.question[:60])
+@pytest.mark.parametrize(
+    "case", PARSER_CASES + REVIEW_CASES + CONTEXT_CASES, ids=lambda case: case.question[:60]
+)
 def test_parser_settles_case_without_asking_the_model(case: Case, tmp_path: Path) -> None:
     transport = ScriptedTransport({})
     llm = llm_answering(transport, tmp_path) if case.kind != "missing" else None

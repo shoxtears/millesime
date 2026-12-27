@@ -435,4 +435,72 @@ REVIEW_CASES = (
 )
 
 
-CASES = PARSER_CASES + MODEL_CASES + REVIEW_CASES
+# Added after a second review: only a date in a context that fixes the law is trusted.
+_TIED = (
+    _case(
+        "Pour l'imposition des revenus de 1993, d'après le texte en vigueur au 27 octobre 1995, "
+        "quel est le plafond ?",
+        ("1995-10-27", "27 octobre 1995"),
+    ),
+    _case("Quel était le montant du plafond au 4 mars 2010 ?", ("2010-03-04", "4 mars 2010")),
+    _case(
+        "D'après le texte en vigueur le 2 mai 2011, quel est le seuil ?",
+        ("2011-05-02", "2 mai 2011"),
+    ),
+    _case("Quel est le régime applicable au 7 juin 2008 ?", ("2008-06-07", "7 juin 2008")),
+    _case(
+        "À compter du 1er janvier 2015, quel est le taux de la taxe ?",
+        ("2015-01-01", "1er janvier 2015"),
+    ),
+    _case(
+        "Pour un exercice ouvert le 1er octobre 2012, quel est le taux ?",
+        ("2012-10-01", "1er octobre 2012"),
+    ),
+    _case("Quel barème pour les revenus de 2014 ?", ("2014-12-31", "revenus de 2014")),
+    _case(
+        "Succession ouverte le 9 avril 2007 : quel est le tarif ?", ("2007-04-09", "9 avril 2007")
+    ),
+    _case(
+        "Une personne décédée le 5 juin 2013 : quels droits sont dus ?",
+        ("2013-06-05", "5 juin 2013"),
+    ),
+    _case(
+        "Pour une donation du 8 février 2016, quel est l'abattement ?",
+        ("2016-02-08", "8 février 2016"),
+    ),
+    _case("Quel droit pour une vente du 3 mai 2004 ?", ("2004-05-03", "3 mai 2004")),
+    _case("En 2013, quel était le plafond de la réduction ?", ("2013-01-01", "En 2013")),
+    _case("Quel était le seuil de la franchise fin 2009 ?", ("2009-12-31", "fin 2009")),
+    _case("Au 15 mars 2002, que prévoit l'article 150 U ?", ("2002-03-15", "15 mars 2002")),
+    _compare(
+        "Quel était le taux au 4 mars 2010, puis deux ans plus tard ?",
+        ("2010-03-04", "4 mars 2010"),
+        ("2012-03-04", "deux ans plus tard"),
+    ),
+    _compare(
+        "Quel était le plafond au 1er mars 2006 et au 1er mars 2009 ?",
+        ("2006-03-01", "1er mars 2006"),
+        ("2009-03-01", "1er mars 2009"),
+    ),
+)
+_UNTIED = (
+    _missing("J'ai acheté ma maison le 3 mars 1990, quel abattement à la revente ?"),
+    _missing("M. Roux a hérité d'un immeuble le 4 mai 2001 et le revend : quelle plus-value ?"),
+    _missing("Bien détenu depuis le 12 juin 1998 : quel abattement pour durée de détention ?"),
+    _missing("Contrat d'assurance-vie ouvert le 2 janvier 1997 : quelle imposition au rachat ?"),
+    _missing("D'après la réponse ministérielle du 5 mai 2010, quel est le taux ?"),
+    _missing("Selon le rescrit du 8 juillet 2014, l'exonération s'applique-t-elle ?"),
+    _missing("En 1995, mes parents m'ont donné un terrain ; quel impôt à la revente ?"),
+    _missing("Mme Petit achète des parts le 3 avril 2003 : quelle taxation à la sortie ?"),
+    _missing("Des actions reçues le 6 mars 2005, quel régime lors de leur transmission ?"),
+    _missing("Le 7 septembre 2009, j'ai touché une indemnité : est-elle imposable ?"),
+    _missing("Le courrier de l'administration du 4 avril 2018 cite quel taux ?"),
+    _missing("Plan d'épargne ouvert en mars 2012 : quels prélèvements au retrait ?"),
+    _missing("Mon bail date du 3 mars 2006, quel loyer est déductible ?"),
+    _missing("Nous avons vendu le fonds reçu en 2004 : quel abattement ?"),
+    _missing("Pour le contrat du 9 juin 2001, quelle imposition au rachat ?"),
+)
+CONTEXT_CASES = _TIED + _UNTIED
+
+
+CASES = PARSER_CASES + MODEL_CASES + REVIEW_CASES + CONTEXT_CASES

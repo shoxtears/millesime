@@ -2,7 +2,8 @@
 
 A wrong date selects a wrong law without anyone noticing, so whatever cannot be read for certain
 is reported as unresolved instead of being guessed around. That includes a date with words next to
-it that may move it and that no rule here has read.
+it that may move it and that no rule here has read, and any date outside the contexts known to fix
+the applicable law.
 """
 
 import re
@@ -10,6 +11,7 @@ from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
 from millesime.dates.calendar import add_months, period_end
+from millesime.dates.context import fixes_the_law
 from millesime.dates.expressions import (
     DAY,
     DURATION_UNIT,
@@ -83,7 +85,10 @@ _ORIGIN = _ending(
     r"|\bdate\s+(?:de\s+(?:la\s+)?|d')(?:naissance|création|constitution|achèvement"
     r"|construction)\b[^.;:?!\d]{0,40}?)"
     r"\s+(?:(?:est|était)\s+)?(?:(?:en|le|du|au)\s+)?"
+    # "(limite fixée au titre de 1991)" dates a figure the rule quotes.
+    r"|\(\s*(?:limite|seuil|montant|plafond)s?\s+(?:fixée?s?|établie?s?)\s+"
 )
+_IN_FORCE = _ending(r"\ben\s+vigueur\s+(?:au|le|à\s+la\s+date\s+du)\s+")
 # Income tax is triggered on 31 December, so the law of an income year is the one of that day.
 _INCOME = re.compile(r"(?:au\s+titre\s+des\s+)?revenus\b", re.IGNORECASE)
 
@@ -97,6 +102,7 @@ _OFFSET_AFTER = re.compile(
     rf"{_OFFSET}(?P<direction>plus\s+tard|plus\s+tôt|(?:après|avant)(?:\s+cette\s+date)?(?!\w))",
     re.IGNORECASE,
 )
+_AND_THEN = _ending(r"\b(?:puis|et(?:\s+aussi)?)\s+")
 _CORRECTION = re.compile(r"\s*,?\s*(?:moins|plus|et)\s+(?:un|une|\d+)\s", re.IGNORECASE)
 
 # What may stand between "veille" and the date it counts from: an event, never another text, a
@@ -197,6 +203,8 @@ class _Reading:
     event: bool = False
     income: bool = False
     origin: bool = False
+    asking: bool = False
+    in_force: bool = False
 
 
 def parse(question: str, today: date) -> ParseResult:
@@ -213,7 +221,8 @@ def parse(question: str, today: date) -> ParseResult:
             value, income = _income_day(folded, expression, expression.value, previous)
             reading = _read(folded, expression, value)
             origin = _ORIGIN.search(folded, 0, expression.start) is not None
-            readings.append(replace(reading, income=income, origin=origin))
+            in_force = _IN_FORCE.search(folded, 0, expression.start) is not None
+            readings.append(replace(reading, income=income, origin=origin, in_force=in_force))
 
     consumed: list[tuple[int, int]] = [(r.start, r.end) for r in readings]
     consumed += [(e.start, e.end) for e in expressions]
@@ -246,6 +255,8 @@ def parse(question: str, today: date) -> ParseResult:
             unresolved.append(question[match.start() : match.end()])
             consumed.append((match.start(), match.end()))
 
+    if not _COMPARING.search(folded):
+        readings = _set_aside_income_years(readings)
     readings = _set_aside_origins(readings)
     comparison = _compares(folded, readings)
     if not comparison:
@@ -255,9 +266,17 @@ def parse(question: str, today: date) -> ParseResult:
         readings = [_with_role(r, "law") if r.role == "observation" else r for r in readings]
 
     for index, reading in enumerate(readings):
-        if reading.role != "law" or reading.rule == "today":
+        # A date counted from another one in the question stands or falls with it.
+        if reading.role != "law" or reading.rule in ("today", "later"):
             continue
-        if reading.origin or _has_unread_words(folded, reading, readings):
+        previous_end = max([0, *(r.end for r in readings if r.end <= reading.start)])
+        known = (
+            # The day the question says it is asked needs no other context.
+            reading.asking
+            or reading.income
+            or fixes_the_law(folded, reading.start, reading.end, previous_end)
+        )
+        if reading.origin or not known or _has_unread_words(folded, reading, readings):
             unresolved.append(question[reading.start : reading.end])
             readings[index] = replace(reading, confidence=min(reading.confidence, _DOUBTFUL))
 
@@ -308,7 +327,7 @@ def _read(folded: str, expression: Expression, value: date) -> _Reading:
     if match := _BEFORE.search(before):
         return _Reading(value - timedelta(days=1), match.start(), end, "law", "before", 0.5)
     if _OBSERVATION.search(before):
-        return _with_role(reading, "observation")
+        return replace(reading, role="observation", asking=True)
     return reading
 
 
@@ -355,16 +374,20 @@ def _shift_previous(
     if _CORRECTION.match(folded, offset.end()):
         return None
     base = earlier[0]
+    both = _AND_THEN.search(folded, 0, offset.start()) is not None
     sign = -1 if direction.endswith("tôt") or direction.startswith("avant") else 1
     shifted = _Reading(
         _add(base.value, sign * number, offset["unit"]),
-        base.start,
+        offset.start() if both else base.start,
         offset.end(),
         "law",
         "offset",
         base.confidence - 0.05,
     )
-    readings[readings.index(base)] = shifted
+    if both:
+        readings.append(replace(shifted, rule="later"))
+    else:
+        readings[readings.index(base)] = shifted
     return shifted
 
 
@@ -374,6 +397,13 @@ def _compares(folded: str, readings: list[_Reading]) -> bool:
         return False
     between = folded[law[0].end : law[1].start]
     return _COMPARING.search(folded) is not None or _LINK.fullmatch(between) is not None
+
+
+def _set_aside_income_years(readings: list[_Reading]) -> list[_Reading]:
+    """A question that names the text in force says which law; its income year is a fact."""
+    if not any(r.role == "law" and r.in_force for r in readings):
+        return readings
+    return [_with_role(r, "condition") if r.role == "law" and r.income else r for r in readings]
 
 
 def _set_aside_origins(readings: list[_Reading]) -> list[_Reading]:
