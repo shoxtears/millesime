@@ -130,4 +130,9 @@ Each run stores commit, dataset hashes, model ids, prompt hash, seed, cost, late
 
 ## 9. Deviations
 
-None so far.
+Entries are dated. Nothing above this section is edited after commit `0a6a91d`.
+
+**2026-12-27, clarifications, before any calibration or test question was written and before any system had run on dev.**
+
+1. *Date expressions of implicit cases (section 2, categories).* The date of a case is fixed by the draw. For one fixed date the script now offers the writer several events ("à la date du décès", "à la date de la cession", ...) and, when the writer finds that none fits the subject, further kinds of expression for the same date. In the first try on dev with a single expression per case, 2 of 3 implicit cases were unusable. The kind that was used is stored with the case. Date, article and gold do not change.
+2. *Metric of the pairwise arm comparisons (section 5).* The family with Holm's correction compares article recall at the k of H3 on the test split, with a two-sided exact sign test over articles. The section named the family and the correction but no metric.
