@@ -1,0 +1,96 @@
+Sécurité sociale : le taux de la cotisation patronale d'assurance vieillesse plafonnée
+Sécurité sociale : le montant du plafond mensuel retenu pour le calcul des cotisations
+Sécurité sociale : le taux de la contribution sociale généralisée sur les allocations de chômage
+Sécurité sociale : la durée d'assurance requise pour une retraite à taux plein
+Sécurité sociale : le taux de la réduction générale des cotisations patronales au niveau du SMIC
+Sécurité sociale : le délai de carence des indemnités journalières en cas d'arrêt maladie
+Sécurité sociale : le montant de l'allocation de rentrée scolaire pour un enfant au collège
+Sécurité sociale : la durée de prescription d'une demande de remboursement de cotisations indûment versées
+Sécurité sociale : le seuil de gratification à partir duquel la rémunération d'un stagiaire est soumise à cotisations
+Sécurité sociale : le taux du forfait social sur les sommes versées au titre de l'intéressement
+Code du travail : la durée maximale de la période d'essai d'un cadre en contrat à durée indéterminée
+Code du travail : la durée du préavis de démission d'un salarié ayant deux ans d'ancienneté
+Code du travail : le montant de l'indemnité légale de licenciement par année d'ancienneté
+Code du travail : la majoration de salaire des huit premières heures supplémentaires
+Code du travail : la durée du congé de paternité et d'accueil de l'enfant
+Code du travail : le délai de prescription d'une action en paiement du salaire
+Code du travail : le nombre de salariés à partir duquel un comité social et économique est obligatoire
+Code du travail : la durée maximale d'un contrat à durée déterminée pour accroissement d'activité
+Code du travail : le nombre de jours de congés payés acquis par mois de travail effectif
+Code du travail : la durée minimale du repos quotidien entre deux journées de travail
+Code de commerce : le montant minimal du capital social d'une société anonyme
+Code de commerce : le délai de paiement maximal convenu entre professionnels après émission de la facture
+Code de commerce : les seuils au-delà desquels une société à responsabilité limitée désigne un commissaire aux comptes
+Code de commerce : le délai de déclaration de la cessation des paiements
+Code de commerce : la durée maximale du mandat des administrateurs d'une société anonyme
+Code de commerce : l'indemnité forfaitaire pour frais de recouvrement en cas de retard de paiement
+Code de commerce : la durée de la période d'observation d'un redressement judiciaire
+Code de commerce : la durée de la prescription commerciale entre commerçants
+Code de commerce : le nombre minimal d'actionnaires d'une société en commandite par actions
+Code de commerce : le délai de tenue de l'assemblée annuelle d'approbation des comptes
+Code des douanes : la valeur des marchandises qu'un voyageur venant d'un pays tiers peut importer en franchise
+Code des douanes : le montant à partir duquel un transfert d'argent liquide à la frontière doit être déclaré
+Code des douanes : le taux du droit annuel de francisation et de navigation d'un voilier de plaisance
+Code des douanes : la quantité de cigarettes qu'un particulier peut rapporter d'un pays hors de l'Union européenne
+Code des douanes : l'amende encourue pour une première contravention douanière de première classe
+Code des douanes : le délai de reprise de l'administration des douanes pour recouvrer des droits
+Code des douanes : le seuil de déclaration des échanges de biens avec les autres États membres à l'expédition
+Code des douanes : la durée de la retenue douanière d'une personne en cas de flagrant délit
+Droit fiscal allemand : le taux de l'impôt fédéral sur les sociétés
+Droit fiscal allemand : le montant de l'abattement de base de l'impôt sur le revenu
+Droit fiscal belge : le taux du précompte mobilier sur les dividendes
+Droit fiscal belge : le taux normal de la taxe sur la valeur ajoutée
+Droit fiscal suisse : le taux de l'impôt anticipé sur les revenus de capitaux mobiliers
+Droit fiscal luxembourgeois : le taux maximal de l'impôt sur le revenu des personnes physiques
+Droit fiscal britannique : le seuil d'immatriculation à la taxe sur la valeur ajoutée
+Droit fiscal britannique : le taux des droits de succession au-delà de la tranche exonérée
+Droit fiscal italien : le taux de l'impôt forfaitaire sur les revenus locatifs
+Droit fiscal espagnol : le taux général de l'impôt sur les sociétés
+Droit fiscal des États-Unis : le taux fédéral de l'impôt sur les sociétés
+Droit fiscal des États-Unis : le montant de la déduction forfaitaire pour un contribuable célibataire
+Droit fiscal canadien : le plafond des cotisations déductibles à un régime enregistré d'épargne-retraite
+Droit fiscal marocain : le taux de retenue à la source sur les honoraires versés à des non-résidents
+Droit fiscal portugais : le taux d'imposition des pensions des nouveaux résidents
+Droit fiscal irlandais : le taux de l'impôt sur les bénéfices commerciaux des sociétés
+Doctrine BOFiP : la tolérance administrative sur la valeur des cadeaux et bons d'achat remis aux salariés
+Doctrine BOFiP : le barème kilométrique publié pour une automobile de 5 chevaux fiscaux
+Doctrine BOFiP : le montant par repas admis pour les frais supplémentaires de nourriture d'un travailleur indépendant
+Doctrine BOFiP : la valeur forfaitaire de l'avantage en nature nourriture
+Doctrine BOFiP : le taux d'amortissement linéaire admis selon les usages pour le mobilier de bureau
+Doctrine BOFiP : le seuil de tolérance pour comptabiliser en charges des petits matériels
+Doctrine BOFiP : la décote admise sur la valeur d'une résidence principale pour l'évaluation du patrimoine
+Doctrine BOFiP : le pourcentage de déduction des frais professionnels admis pour les journalistes à titre de tolérance
+Doctrine BOFiP : la proportion de recettes accessoires qu'une association non lucrative peut réaliser selon la tolérance administrative
+Doctrine BOFiP : le taux d'intérêt de référence publié chaque trimestre pour les comptes courants d'associés
+Jurisprudence du Conseil d'État : le délai raisonnable pour contester une décision qui ne mentionne pas les voies de recours
+Jurisprudence du Conseil d'État : le seuil de participation retenu pour caractériser un acte anormal de gestion dans une cession de titres
+Jurisprudence du Conseil d'État : le pourcentage d'écart de prix à partir duquel une libéralité est présumée
+Jurisprudence du Conseil d'État : le montant de l'indemnité accordée pour la durée excessive d'une procédure fiscale
+Jurisprudence du Conseil d'État : le nombre d'opérations à partir duquel un particulier est regardé comme marchand de biens
+Jurisprudence de la Cour de cassation : l'abattement retenu pour la valeur d'un bien détenu en indivision
+Jurisprudence de la Cour de cassation : la durée de conservation exigée pour qu'une holding soit reconnue animatrice
+Jurisprudence de la Cour de cassation : la décote admise pour des titres non cotés d'un actionnaire minoritaire
+Jurisprudence de la Cour de cassation : le délai pour agir en responsabilité contre un expert-comptable après un redressement
+Jurisprudence de la Cour de cassation : le montant des dommages-intérêts accordés pour un défaut de conseil fiscal
+Convention fiscale entre la France et la Suisse : le taux maximal de retenue à la source sur les dividendes
+Convention fiscale entre la France et les États-Unis : le taux de retenue à la source sur les redevances
+Convention fiscale entre la France et la Belgique : le régime et le taux applicables aux travailleurs frontaliers
+Convention fiscale entre la France et le Luxembourg : le nombre de jours de télétravail admis sans changement d'imposition
+Convention fiscale entre la France et l'Allemagne : la largeur de la zone frontalière retenue pour les salariés
+Convention fiscale entre la France et le Royaume-Uni : la durée d'un chantier qui constitue un établissement stable
+Convention fiscale entre la France et le Maroc : le taux maximal de retenue à la source sur les intérêts
+Convention fiscale entre la France et le Japon : le taux de retenue sur les dividendes versés à une société mère
+Conseil municipal de Lyon : le taux communal de la taxe foncière sur les propriétés bâties
+Conseil municipal de Marseille : le taux de la majoration de taxe d'habitation sur les résidences secondaires
+Conseil municipal de Toulouse : le montant de la base minimum de cotisation foncière des entreprises
+Conseil municipal de Nantes : le tarif de la taxe de séjour d'un hôtel trois étoiles
+Conseil municipal de Bordeaux : le taux de la taxe d'enlèvement des ordures ménagères
+Conseil municipal de Lille : le tarif de la taxe locale sur la publicité extérieure par mètre carré
+Conseil départemental du Nord : le taux voté pour les droits d'enregistrement sur les ventes d'immeubles
+Conseil régional d'Île-de-France : le tarif du cheval fiscal pour un certificat d'immatriculation
+Normes comptables : le seuil de signification retenu par le plan comptable général pour immobiliser un composant
+Normes comptables : la durée d'amortissement du fonds commercial d'une petite entreprise dans les comptes sociaux
+Normes comptables : les seuils qui définissent une micro-entreprise autorisée à ne pas établir d'annexe
+Normes comptables : le taux d'actualisation à retenir pour provisionner les indemnités de départ à la retraite
+Normes comptables : la durée de conservation des livres et pièces justificatives comptables
+Normes comptables internationales : la durée en deçà de laquelle un contrat de location est dispensé de comptabilisation à l'actif

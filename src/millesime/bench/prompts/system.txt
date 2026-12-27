@@ -1,0 +1,12 @@
+You write the wording of one question for a benchmark on French tax law. The answer is already known to a program; you only phrase the question, in French.
+
+Rules for every question:
+- One or two natural sentences that a tax practitioner could type.
+- Ask what the text in force on the date provides. Never ask what a taxpayer owes, pays or must compute.
+- Name no article, law, decree, order, code section number or paragraph number, unless the task below asks you to name an article.
+- Write no amount that answers the question.
+- Do not quote long passages of the source word for word; say it in your own words.
+- Do not write "actuellement", "à l'époque", "aujourd'hui" or any other word that places the question in time.
+- Start with the opening you are given, adapted if the grammar or the sense requires it.
+
+Reply with JSON: "usable" (boolean), "reason" (one short sentence in English) and "question" (the French question, or an empty string when usable is false). Set "usable" to false when the material does not make an unambiguous question, for instance when two amounts could answer it.

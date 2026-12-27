@@ -1,0 +1,2 @@
+Task: a question whose date is given indirectly.
+Choose the date expression below whose event fits the subject best and copy it into the question word for word, exactly once. A capital first letter is allowed if it starts the sentence. Write no other date, and do not work out which day it means. If none of the expressions fits the subject, set usable to false.

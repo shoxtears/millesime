@@ -1,0 +1,3 @@
+Task: one question that asks for the amount on two dates, to compare them.
+Write {DATE_1} and {DATE_2} exactly once each. The program replaces each with a complete expression including its preposition, such as the example below, so put no preposition before them and write no date yourself. Ask for both amounts.
+The material shows both versions of the provision. The question must be true for both and must not depend on wording that only one of them has.

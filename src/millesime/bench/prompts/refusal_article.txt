@@ -1,0 +1,2 @@
+Task: a question about one named article, for a date on which the article is not available.
+Name the article by its number and code, as given. Ask for an amount, a rate or a condition that belongs to the topic of that article, shown by its section titles and an excerpt. Take no figure from the excerpt. Write {DATE} exactly once where the date expression goes. The program replaces it with a complete expression including its preposition, such as the example below, so put no preposition before it and write no date yourself.

@@ -1,0 +1,3 @@
+Task: a question that leaves out the date although the answer depends on it.
+Write no date, no year and no word that hints at a period ("en vigueur" included). Write no placeholder.
+The material shows both versions of the provision. The question must be true for both and must not depend on wording that only one of them has.

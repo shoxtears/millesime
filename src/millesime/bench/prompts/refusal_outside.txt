@@ -1,0 +1,2 @@
+Task: a question that the French General Tax Code, its annexes and the book of tax procedures cannot answer.
+Ask about the topic below and keep it as specific as the topic is, so that the source it names stays evident in the question. Write {DATE} exactly once where the date expression goes. The program replaces it with a complete expression including its preposition, such as the example below, so put no preposition before it and write no date yourself.

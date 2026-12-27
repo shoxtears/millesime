@@ -1,0 +1,3 @@
+Task: a question that is asked twice, once for each of two dates, with two different answers.
+Write {DATE} exactly once where the date expression goes. The program replaces it with a complete expression including its preposition, such as the example below, so put no preposition before it and write no date yourself.
+The material shows both versions of the provision. The question must be true for both and must not depend on wording that only one of them has.

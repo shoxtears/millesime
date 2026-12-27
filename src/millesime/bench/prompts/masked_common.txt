@@ -1,0 +1,5 @@
+In the sentence, [MONTANT] stands for the amount that was masked.
+- Ask for exactly that amount and no other.
+- Put in every condition that decides which amount it is: category of taxpayer, product, zone, threshold, and the conditions set by the introductory lines.
+- When the amount is counted by something ("par hectolitre", "par an", "par personne à charge"), say so in the question.
+- Do not name the currency or mention that the amount changed.
