@@ -139,8 +139,8 @@ A daily feed from Légifrance instead of a frozen corpus, administrative doctrin
 the code, a review by tax lawyers of a sample of answers, monitoring of the refusal rate and of
 the gate's calibration as questions drift, and access control: the API and the MCP server are
 built for one machine and check no identity. The gate must be calibrated again
-whenever the model, a prompt or the index changes; the code refuses a gate that was fitted for
-another configuration.
+whenever the model, a prompt or the index changes. The code refuses a gate fitted for another
+model, prompt or retriever; it does not notice a changed index, so that step rests on a person.
 Proof: [`abstain/gate.py`](../src/millesime/abstain/gate.py).
 
 **20. What would you do differently?**
