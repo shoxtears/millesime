@@ -197,13 +197,19 @@ H4 (safe to show): not run.
 
 - It reports the text in force on a date. Whether that text applies to a given taxpayer is a
   legal question it does not answer.
-- The benchmark asks for amounts, rates and periods that changed between two versions. It says
-  nothing about interpretation, or about answers that need several articles.
+- The benchmark leaves out hard legal reasoning. It asks for amounts, rates and periods that
+  changed cleanly between two versions, and only a small share of the articles has such a change
+  (counts under Results). Interpretation, transitional rules, dates close to a change of the law
+  and answers that need several articles are not measured.
 - The questions were written and checked by models from gold records computed by a program. No
   lawyer has audited them, and real questions are messier.
 - The corpus ends on 2026-08-05 and leaves out administrative doctrine and case law.
 - The verifier trusts the corpus and does not see meaning: a right quote with the wrong
   taxpayer passes it.
+- The gate compares two samples of an answer, but both use the same reading of the date. Their
+  agreement says nothing about a date that was read wrongly.
+- The MCP server and the API are for local use: they listen on this machine, check no identity
+  and have no limit per client.
 
 The full list is in [section 8 of the protocol](docs/PREREGISTRATION.md#8-what-this-evaluation-cannot-show).
 

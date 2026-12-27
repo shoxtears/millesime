@@ -58,7 +58,8 @@ Proof: [`agent/graph.py`](../src/millesime/agent/graph.py), [H2 in the report](E
 A small logistic regression reads the reranker's score and lead, the confidence of the date,
 the verifier, and whether a second sample gives the same answer. The threshold is chosen on a
 separate calibration split and then frozen. The second sample is paid for, and the cost figures
-include it.
+include it. One weakness: both samples share one reading of the date, so their agreement cannot
+reveal a wrong date.
 Proof: [`abstain/`](../src/millesime/abstain), section 5 of the [protocol](PREREGISTRATION.md).
 
 ## Evaluation
@@ -123,7 +124,8 @@ Proof: [`llm/ledger.py`](../src/millesime/llm/ledger.py).
 Ten kinds of planted instruction, each tried on both systems: none of the 20 was followed, one
 ended in a needless refusal. The defence is mostly structural: the answer is a schema, and a
 quote must exist in the stored text. If someone changes the law text itself, a false amount in
-it can be quoted and passes. The corpus has to be trusted.
+it can be quoted and passes. The corpus has to be trusted. The test is narrow: it looks for a
+planted amount, and none in 20 runs still allows a true rate of up to 14%.
 Proof: [`reports/injection.json`](../reports/injection.json), [`api/injection.py`](../src/millesime/api/injection.py).
 
 **18. How can the demo run without a key?**
@@ -134,7 +136,8 @@ Proof: [`demo/`](../demo), [`api/recorded.py`](../src/millesime/api/recorded.py)
 **19. What would production need that this lacks?**
 A daily feed from Légifrance instead of a frozen corpus, administrative doctrine (BOFiP) beside
 the code, a review by tax lawyers of a sample of answers, monitoring of the refusal rate and of
-the gate's calibration as questions drift, and access control. The gate must be calibrated again
+the gate's calibration as questions drift, and access control: the API and the MCP server are
+built for one machine and check no identity. The gate must be calibrated again
 whenever the model, a prompt or the index changes; the code refuses a gate that was fitted for
 another configuration.
 Proof: [`abstain/gate.py`](../src/millesime/abstain/gate.py).
