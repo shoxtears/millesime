@@ -7,6 +7,8 @@ import pytest
 from pydantic import JsonValue
 
 from millesime.evals.aggregate import RankedVersion
+from millesime.evals.confirmatory import Refused
+from millesime.index.spec import BGE_M3, QWEN3, EmbedderSpec
 from millesime.quantities import Unit
 from millesime.retrieval import evaluate
 from millesime.retrieval.evaluate import Query, dev_queries, rank, searched_dates
@@ -129,7 +131,7 @@ def fifty() -> list[Query]:
     ]
 
 
-BGE, QWEN = "BAAI/bge-m3@1", "Qwen/Qwen3-Embedding-0.6B@2"
+BGE, QWEN = BGE_M3.key, QWEN3.key
 
 
 @pytest.mark.parametrize(
@@ -187,3 +189,47 @@ def test_the_report_has_every_breakdown_and_the_cost_of_date_errors(tmp_path):
     cost = "cost of date errors (gold minus resolved, questions found)"
     lost = {"article@1": 1, "article@5": 1, "version@1": 1, "version@5": 1}
     assert counted(report, cost, "bm25") == lost
+
+
+def shipped_dev(root: Path, *, bm25_found: int = 44) -> Path:
+    for arm, found in [("dense", 40), ("hybrid+rerank", 45), ("bm25", bm25_found)]:
+        record(root, "dev", arm, () if arm == "bm25" else (BGE,), fifty(), found)
+    tuned = root / "tuned-model"
+    tuned.mkdir(exist_ok=True)
+    (tuned / "model.safetensors").write_bytes(b"weights")
+    return tuned
+
+
+def test_the_tuned_model_is_added_to_the_choices_already_made(tmp_path):
+    directory = shipped_dev(tmp_path)
+    first = choices(latest_runs(tmp_path))
+    assert (first["tuned_embedder"], first["tuned_from"]) == (None, None)
+    # Its own dense run must not make it a candidate for the base.
+    key = EmbedderSpec(name=str(directory), revision=None).key
+    record(tmp_path, "dev", "dense", (key,), fifty(), 50)
+
+    later = choices(latest_runs(tmp_path), tuned=(directory, BGE_M3.name), previous=first)
+    again = choices(latest_runs(tmp_path), previous=later)
+
+    for name in ("base_embedder", "h3_k", "shipped_arm"):
+        assert later[name] == first[name]
+    assert (later["tuned_embedder"], later["tuned_from"]) == (key, BGE)
+    assert (again["tuned_embedder"], again["tuned_from"]) == (key, BGE)
+
+
+def test_a_choice_already_made_is_not_changed(tmp_path):
+    shipped_dev(tmp_path)
+    first = choices(latest_runs(tmp_path))
+    later = tmp_path / "later"
+    later.mkdir()
+    shipped_dev(later, bm25_found=49)
+
+    with pytest.raises(Refused, match="shipped_arm"):
+        choices(latest_runs(later), previous=first)
+
+
+def test_the_tuned_model_comes_from_the_chosen_base(tmp_path):
+    directory = shipped_dev(tmp_path)
+
+    with pytest.raises(Refused, match="base"):
+        choices(latest_runs(tmp_path), tuned=(directory, QWEN3.name))

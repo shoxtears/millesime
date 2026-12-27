@@ -1,9 +1,11 @@
 """The dev report and the three choices, from run records: `python -m millesime.retrieval.summary`.
 
 Writes `reports/retrieval_dev.json` and `reports/choices.json` from the latest clean run of
-each arm under `runs/`. No figure is typed in by hand.
+each arm under `runs/`. No figure is typed in by hand. Once a model is tuned,
+`--tuned DIRECTORY --tuned-from NAME` adds it; the choices already made must stay as they are.
 """
 
+import argparse
 import json
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -13,9 +15,10 @@ from pathlib import Path
 from pydantic import BaseModel, JsonValue, TypeAdapter
 
 from millesime.evals.aggregate import RankedVersion, Rankings, question_recall
+from millesime.evals.confirmatory import Refused
 from millesime.evals.decisions import h3_cutoff
 from millesime.evals.runs import RunManifest
-from millesime.index.spec import BGE_M3
+from millesime.index.spec import BGE_M3, SPECS, EmbedderSpec
 from millesime.retrieval.arms import ARMS
 from millesime.retrieval.evaluate import REPORT_PATH, Query, cases_of, recall_table
 
@@ -26,6 +29,7 @@ _MARGIN = 0.02
 _COST_KEYS = ("article@1", "article@5", "version@1", "version@5")
 _DATE_COST = "cost of date errors (gold minus resolved, questions found)"
 
+_CHOICES = TypeAdapter(dict[str, JsonValue])
 _REPORT = TypeAdapter(dict[str, dict[str, JsonValue]])
 
 
@@ -161,10 +165,24 @@ def _counted(found: tuple[int, int]) -> dict[str, JsonValue]:
     return {"found": found[0], "of": found[1]}
 
 
-def choices(runs: Runs) -> dict[str, JsonValue]:
-    """The rules of the second round of Task 9, applied in order to the dev runs."""
+def choices(
+    runs: Runs,
+    *,
+    tuned: tuple[Path, str] | None = None,
+    previous: Mapping[str, JsonValue] | None = None,
+) -> dict[str, JsonValue]:
+    """The rules of the second round of Task 9, applied in order to the dev runs.
+
+    `tuned` is the directory of a tuned model and the name of the model it was trained from;
+    `previous` the choices on file, which no later run may change.
+    """
     dev = [run for (split, _), run in sorted(runs.items()) if split == "dev"]
-    dense = {run.embedder: run for run in dev if run.manifest.arm == "dense" and run.embedder}
+    # A tuned model is never a candidate for the base.
+    dense = {
+        run.embedder: run
+        for run in dev
+        if run.manifest.arm == "dense" and run.embedder and run.embedder.split("@")[0] in SPECS
+    }
     recall = {key: _overall(run, "article@5") for key, run in dense.items()}
     bge = next(key for key in dense if key.startswith(f"{BGE_M3.name}@"))
     best = max(recall, key=lambda key: recall[key][0])
@@ -183,10 +201,31 @@ def choices(runs: Runs) -> dict[str, JsonValue]:
         if arm in scores and scores[arm][0] > scores[shipped][0]:
             shipped = arm
 
-    return {
+    made: dict[str, JsonValue] = {
         "base_embedder": base,
         "h3_k": cutoff.k,
         "shipped_arm": shipped,
+    }
+    previous = previous or {}
+    for name, value in made.items():
+        if previous and previous.get(name) != value:
+            raise Refused(f"{name} was chosen as {previous.get(name)!r}, these runs give {value!r}")
+    tuned_embedder = previous.get("tuned_embedder")
+    tuned_from = previous.get("tuned_from")
+    if tuned is not None:
+        directory, source = tuned
+        spec = SPECS.get(source)
+        if spec is None or spec.key != base:
+            raise Refused(f"the tuned model must come from the base embedder {base}, not {source}")
+        if not directory.is_dir():
+            raise Refused(f"{directory} is not the directory of a tuned model")
+        tuned_embedder = EmbedderSpec(name=str(directory), revision=None).key
+        tuned_from = base
+
+    return {
+        **made,
+        "tuned_embedder": tuned_embedder,
+        "tuned_from": tuned_from,
         "figures": {
             "base_embedder": {
                 "rule": "article recall@5 of dense on dev; under 2 points apart, bge-m3",
@@ -212,13 +251,29 @@ def choices(runs: Runs) -> dict[str, JsonValue]:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Write the dev report and the choices.")
+    parser.add_argument("--tuned", type=Path, help="directory of the tuned model")
+    parser.add_argument("--tuned-from", choices=sorted(SPECS), help="the model it was tuned from")
+    arguments = parser.parse_args()
+    directory: Path | None = arguments.tuned
+    source: str | None = arguments.tuned_from
+    if (directory is None) != (source is None):
+        parser.error("--tuned and --tuned-from go together")
     runs = latest_runs()
     report = summarise(runs)
     # The comparison against HNSW comes from its own command and is kept.
     old = _REPORT.validate_json(REPORT_PATH.read_bytes()) if REPORT_PATH.exists() else {}
     report |= {k: v for k, v in old.items() if k.startswith("exact against")}
     REPORT_PATH.write_text(json.dumps(report, indent=2) + "\n")
-    chosen = choices(runs)
+    previous = _CHOICES.validate_json(CHOICES_PATH.read_bytes()) if CHOICES_PATH.exists() else None
+    try:
+        chosen = choices(
+            runs,
+            tuned=(directory, source) if directory and source else None,
+            previous=previous,
+        )
+    except Refused as refusal:
+        raise SystemExit(f"refused: {refusal}") from None
     CHOICES_PATH.write_text(json.dumps(chosen, indent=2) + "\n")
     print(json.dumps({k: v for k, v in chosen.items() if k != "figures"}))
 
