@@ -1,0 +1,18 @@
+{
+  "run_id": "retrieval-20261227T120156-dev_resolved-regex-lookup-no-model",
+  "created_at": "2026-12-27T12:01:56.531000Z",
+  "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+  "git_dirty": false,
+  "dataset_sha256": {
+    "dev.jsonl": "b062b0e1555175f5ed49438f13e158d131b4d9a887429725dda0d0da6d4a6cd9"
+  },
+  "arm": "regex-lookup",
+  "model_ids": [],
+  "prompts_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "seed": 0,
+  "split": "dev_resolved",
+  "cost_nano_usd": 18649200,
+  "latency_p50_s": 0.0,
+  "latency_p95_s": 0.0001,
+  "results_path": "items.jsonl"
+}

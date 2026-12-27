@@ -1,0 +1,20 @@
+{
+  "run_id": "retrieval-20261227T120354-dev_resolved-static-dense-Qwen3-Embedding-0.6B",
+  "created_at": "2026-12-27T12:03:54.055719Z",
+  "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+  "git_dirty": false,
+  "dataset_sha256": {
+    "dev.jsonl": "b062b0e1555175f5ed49438f13e158d131b4d9a887429725dda0d0da6d4a6cd9"
+  },
+  "arm": "static-dense",
+  "model_ids": [
+    "Qwen/Qwen3-Embedding-0.6B@97b0c614"
+  ],
+  "prompts_hash": "8a978686183345908a8a374bcb9e4b65fcc04286e332536d56786085eb4215e5",
+  "seed": 0,
+  "split": "dev_resolved",
+  "cost_nano_usd": 18649200,
+  "latency_p50_s": 0.1469,
+  "latency_p95_s": 0.1857,
+  "results_path": "items.jsonl"
+}

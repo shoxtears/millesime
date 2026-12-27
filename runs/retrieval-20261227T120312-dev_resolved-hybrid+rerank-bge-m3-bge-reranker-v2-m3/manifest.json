@@ -1,0 +1,21 @@
+{
+  "run_id": "retrieval-20261227T120312-dev_resolved-hybrid+rerank-bge-m3-bge-reranker-v2-m3",
+  "created_at": "2026-12-27T12:03:12.776664Z",
+  "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+  "git_dirty": false,
+  "dataset_sha256": {
+    "dev.jsonl": "b062b0e1555175f5ed49438f13e158d131b4d9a887429725dda0d0da6d4a6cd9"
+  },
+  "arm": "hybrid+rerank",
+  "model_ids": [
+    "BAAI/bge-m3@5617a9f6",
+    "BAAI/bge-reranker-v2-m3@953dc6f6"
+  ],
+  "prompts_hash": "cb44985366c2b32af1fa73635de72f701683cb210be2c47abb2425a702d7b9e0",
+  "seed": 0,
+  "split": "dev_resolved",
+  "cost_nano_usd": 18649200,
+  "latency_p50_s": 4.0934,
+  "latency_p95_s": 4.8813,
+  "results_path": "items.jsonl"
+}

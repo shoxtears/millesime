@@ -1,183 +1,5410 @@
 {
-  "fiscalqa_original: regex-lookup": {
-    "run_id": "retrieval-20261227T065705-fiscalqa_original-regex-lookup-no-model",
+  "dev: bm25": {
+    "run_id": "retrieval-20261227T110600-dev-bm25-no-model",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
     "latency_s": {
-      "p50": 0.0036,
-      "p95": 0.0153
+      "p50": 0.1483,
+      "p95": 0.2145
     },
     "recall": {
       "all": {
         "article@1": {
-          "found": 153,
-          "of": 209
+          "found": 79,
+          "of": 84
         },
         "version@1": {
-          "found": 153,
-          "of": 209
+          "found": 79,
+          "of": 84
         },
         "article@5": {
-          "found": 153,
-          "of": 209
+          "found": 84,
+          "of": 84
         },
         "version@5": {
-          "found": 153,
-          "of": 209
+          "found": 84,
+          "of": 84
         },
         "article@10": {
-          "found": 153,
-          "of": 209
+          "found": 84,
+          "of": 84
         },
         "version@10": {
-          "found": 153,
-          "of": 209
+          "found": 84,
+          "of": 84
         }
       },
-      "does not": {
+      "explicit_twin": {
         "article@1": {
-          "found": 0,
-          "of": 34
+          "found": 46,
+          "of": 48
         },
         "version@1": {
-          "found": 0,
-          "of": 34
+          "found": 46,
+          "of": 48
         },
         "article@5": {
-          "found": 0,
-          "of": 34
+          "found": 48,
+          "of": 48
         },
         "version@5": {
-          "found": 0,
-          "of": 34
+          "found": 48,
+          "of": 48
         },
         "article@10": {
-          "found": 0,
-          "of": 34
+          "found": 48,
+          "of": 48
         },
         "version@10": {
-          "found": 0,
-          "of": 34
+          "found": 48,
+          "of": 48
         }
       },
-      "names the article": {
+      "implicit_date": {
         "article@1": {
-          "found": 153,
-          "of": 175
+          "found": 22,
+          "of": 22
         },
         "version@1": {
-          "found": 153,
-          "of": 175
+          "found": 22,
+          "of": 22
         },
         "article@5": {
-          "found": 153,
-          "of": 175
+          "found": 22,
+          "of": 22
         },
         "version@5": {
-          "found": 153,
-          "of": 175
+          "found": 22,
+          "of": 22
         },
         "article@10": {
-          "found": 153,
-          "of": 175
+          "found": 22,
+          "of": 22
         },
         "version@10": {
-          "found": 153,
-          "of": 175
+          "found": 22,
+          "of": 22
+        }
+      },
+      "comparison": {
+        "article@1": {
+          "found": 11,
+          "of": 14
+        },
+        "version@1": {
+          "found": 11,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      }
+    },
+    "by_change_kind": {
+      "amount": {
+        "article@1": {
+          "found": 57,
+          "of": 60
+        },
+        "version@1": {
+          "found": 57,
+          "of": 60
+        },
+        "article@5": {
+          "found": 60,
+          "of": 60
+        },
+        "version@5": {
+          "found": 60,
+          "of": 60
+        },
+        "article@10": {
+          "found": 60,
+          "of": 60
+        },
+        "version@10": {
+          "found": 60,
+          "of": 60
+        }
+      },
+      "duration": {
+        "article@1": {
+          "found": 6,
+          "of": 6
+        },
+        "version@1": {
+          "found": 6,
+          "of": 6
+        },
+        "article@5": {
+          "found": 6,
+          "of": 6
+        },
+        "version@5": {
+          "found": 6,
+          "of": 6
+        },
+        "article@10": {
+          "found": 6,
+          "of": 6
+        },
+        "version@10": {
+          "found": 6,
+          "of": 6
+        }
+      },
+      "restated_in_euros": {
+        "article@1": {
+          "found": 16,
+          "of": 18
+        },
+        "version@1": {
+          "found": 16,
+          "of": 18
+        },
+        "article@5": {
+          "found": 18,
+          "of": 18
+        },
+        "version@5": {
+          "found": 18,
+          "of": 18
+        },
+        "article@10": {
+          "found": 18,
+          "of": 18
+        },
+        "version@10": {
+          "found": 18,
+          "of": 18
+        }
+      }
+    },
+    "by_side": {
+      "comparison earlier": {
+        "article@1": {
+          "found": 11,
+          "of": 14
+        },
+        "version@1": {
+          "found": 11,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "comparison later": {
+        "article@1": {
+          "found": 13,
+          "of": 14
+        },
+        "version@1": {
+          "found": 13,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "explicit_twin earlier": {
+        "article@1": {
+          "found": 23,
+          "of": 24
+        },
+        "version@1": {
+          "found": 23,
+          "of": 24
+        },
+        "article@5": {
+          "found": 24,
+          "of": 24
+        },
+        "version@5": {
+          "found": 24,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      },
+      "explicit_twin later": {
+        "article@1": {
+          "found": 23,
+          "of": 24
+        },
+        "version@1": {
+          "found": 23,
+          "of": 24
+        },
+        "article@5": {
+          "found": 24,
+          "of": 24
+        },
+        "version@5": {
+          "found": 24,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
         }
       }
     }
   },
-  "fiscalqa_original: static-dense [BAAI/bge-m3@5617a9f6]": {
-    "run_id": "retrieval-20261227T065835-fiscalqa_original-static-dense-bge-m3",
+  "dev: dense [BAAI/bge-m3@5617a9f6]": {
+    "run_id": "retrieval-20261227T110643-dev-dense-bge-m3",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
     "latency_s": {
-      "p50": 0.1536,
-      "p95": 0.217
+      "p50": 0.1674,
+      "p95": 0.329
     },
     "recall": {
       "all": {
         "article@1": {
-          "found": 162,
-          "of": 209
+          "found": 69,
+          "of": 84
         },
         "version@1": {
-          "found": 0,
-          "of": 209
+          "found": 69,
+          "of": 84
         },
         "article@5": {
-          "found": 193,
-          "of": 209
+          "found": 82,
+          "of": 84
         },
         "version@5": {
-          "found": 0,
-          "of": 209
+          "found": 82,
+          "of": 84
         },
         "article@10": {
-          "found": 196,
-          "of": 209
+          "found": 83,
+          "of": 84
         },
         "version@10": {
-          "found": 0,
-          "of": 209
+          "found": 83,
+          "of": 84
         }
       },
-      "does not": {
+      "explicit_twin": {
+        "article@1": {
+          "found": 42,
+          "of": 48
+        },
+        "version@1": {
+          "found": 42,
+          "of": 48
+        },
+        "article@5": {
+          "found": 48,
+          "of": 48
+        },
+        "version@5": {
+          "found": 48,
+          "of": 48
+        },
+        "article@10": {
+          "found": 48,
+          "of": 48
+        },
+        "version@10": {
+          "found": 48,
+          "of": 48
+        }
+      },
+      "implicit_date": {
+        "article@1": {
+          "found": 15,
+          "of": 22
+        },
+        "version@1": {
+          "found": 15,
+          "of": 22
+        },
+        "article@5": {
+          "found": 21,
+          "of": 22
+        },
+        "version@5": {
+          "found": 21,
+          "of": 22
+        },
+        "article@10": {
+          "found": 21,
+          "of": 22
+        },
+        "version@10": {
+          "found": 21,
+          "of": 22
+        }
+      },
+      "comparison": {
+        "article@1": {
+          "found": 12,
+          "of": 14
+        },
+        "version@1": {
+          "found": 12,
+          "of": 14
+        },
+        "article@5": {
+          "found": 13,
+          "of": 14
+        },
+        "version@5": {
+          "found": 13,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      }
+    },
+    "by_change_kind": {
+      "amount": {
+        "article@1": {
+          "found": 53,
+          "of": 60
+        },
+        "version@1": {
+          "found": 53,
+          "of": 60
+        },
+        "article@5": {
+          "found": 60,
+          "of": 60
+        },
+        "version@5": {
+          "found": 60,
+          "of": 60
+        },
+        "article@10": {
+          "found": 60,
+          "of": 60
+        },
+        "version@10": {
+          "found": 60,
+          "of": 60
+        }
+      },
+      "duration": {
+        "article@1": {
+          "found": 6,
+          "of": 6
+        },
+        "version@1": {
+          "found": 6,
+          "of": 6
+        },
+        "article@5": {
+          "found": 6,
+          "of": 6
+        },
+        "version@5": {
+          "found": 6,
+          "of": 6
+        },
+        "article@10": {
+          "found": 6,
+          "of": 6
+        },
+        "version@10": {
+          "found": 6,
+          "of": 6
+        }
+      },
+      "restated_in_euros": {
+        "article@1": {
+          "found": 10,
+          "of": 18
+        },
+        "version@1": {
+          "found": 10,
+          "of": 18
+        },
+        "article@5": {
+          "found": 16,
+          "of": 18
+        },
+        "version@5": {
+          "found": 16,
+          "of": 18
+        },
+        "article@10": {
+          "found": 17,
+          "of": 18
+        },
+        "version@10": {
+          "found": 17,
+          "of": 18
+        }
+      }
+    },
+    "by_side": {
+      "comparison earlier": {
+        "article@1": {
+          "found": 12,
+          "of": 14
+        },
+        "version@1": {
+          "found": 12,
+          "of": 14
+        },
+        "article@5": {
+          "found": 13,
+          "of": 14
+        },
+        "version@5": {
+          "found": 13,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "comparison later": {
+        "article@1": {
+          "found": 13,
+          "of": 14
+        },
+        "version@1": {
+          "found": 13,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "explicit_twin earlier": {
+        "article@1": {
+          "found": 21,
+          "of": 24
+        },
+        "version@1": {
+          "found": 21,
+          "of": 24
+        },
+        "article@5": {
+          "found": 24,
+          "of": 24
+        },
+        "version@5": {
+          "found": 24,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      },
+      "explicit_twin later": {
+        "article@1": {
+          "found": 21,
+          "of": 24
+        },
+        "version@1": {
+          "found": 21,
+          "of": 24
+        },
+        "article@5": {
+          "found": 24,
+          "of": 24
+        },
+        "version@5": {
+          "found": 24,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      }
+    }
+  },
+  "dev: dense [Qwen/Qwen3-Embedding-0.6B@97b0c614]": {
+    "run_id": "retrieval-20261227T113228-dev-dense-Qwen3-Embedding-0.6B",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+    "latency_s": {
+      "p50": 0.17,
+      "p95": 1.4169
+    },
+    "recall": {
+      "all": {
+        "article@1": {
+          "found": 73,
+          "of": 84
+        },
+        "version@1": {
+          "found": 73,
+          "of": 84
+        },
+        "article@5": {
+          "found": 81,
+          "of": 84
+        },
+        "version@5": {
+          "found": 81,
+          "of": 84
+        },
+        "article@10": {
+          "found": 83,
+          "of": 84
+        },
+        "version@10": {
+          "found": 83,
+          "of": 84
+        }
+      },
+      "explicit_twin": {
+        "article@1": {
+          "found": 42,
+          "of": 48
+        },
+        "version@1": {
+          "found": 42,
+          "of": 48
+        },
+        "article@5": {
+          "found": 46,
+          "of": 48
+        },
+        "version@5": {
+          "found": 46,
+          "of": 48
+        },
+        "article@10": {
+          "found": 48,
+          "of": 48
+        },
+        "version@10": {
+          "found": 48,
+          "of": 48
+        }
+      },
+      "implicit_date": {
+        "article@1": {
+          "found": 18,
+          "of": 22
+        },
+        "version@1": {
+          "found": 18,
+          "of": 22
+        },
+        "article@5": {
+          "found": 21,
+          "of": 22
+        },
+        "version@5": {
+          "found": 21,
+          "of": 22
+        },
+        "article@10": {
+          "found": 21,
+          "of": 22
+        },
+        "version@10": {
+          "found": 21,
+          "of": 22
+        }
+      },
+      "comparison": {
+        "article@1": {
+          "found": 13,
+          "of": 14
+        },
+        "version@1": {
+          "found": 13,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      }
+    },
+    "by_change_kind": {
+      "amount": {
+        "article@1": {
+          "found": 54,
+          "of": 60
+        },
+        "version@1": {
+          "found": 54,
+          "of": 60
+        },
+        "article@5": {
+          "found": 59,
+          "of": 60
+        },
+        "version@5": {
+          "found": 59,
+          "of": 60
+        },
+        "article@10": {
+          "found": 60,
+          "of": 60
+        },
+        "version@10": {
+          "found": 60,
+          "of": 60
+        }
+      },
+      "duration": {
+        "article@1": {
+          "found": 6,
+          "of": 6
+        },
+        "version@1": {
+          "found": 6,
+          "of": 6
+        },
+        "article@5": {
+          "found": 6,
+          "of": 6
+        },
+        "version@5": {
+          "found": 6,
+          "of": 6
+        },
+        "article@10": {
+          "found": 6,
+          "of": 6
+        },
+        "version@10": {
+          "found": 6,
+          "of": 6
+        }
+      },
+      "restated_in_euros": {
+        "article@1": {
+          "found": 13,
+          "of": 18
+        },
+        "version@1": {
+          "found": 13,
+          "of": 18
+        },
+        "article@5": {
+          "found": 16,
+          "of": 18
+        },
+        "version@5": {
+          "found": 16,
+          "of": 18
+        },
+        "article@10": {
+          "found": 17,
+          "of": 18
+        },
+        "version@10": {
+          "found": 17,
+          "of": 18
+        }
+      }
+    },
+    "by_side": {
+      "comparison earlier": {
+        "article@1": {
+          "found": 13,
+          "of": 14
+        },
+        "version@1": {
+          "found": 13,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "comparison later": {
+        "article@1": {
+          "found": 14,
+          "of": 14
+        },
+        "version@1": {
+          "found": 14,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "explicit_twin earlier": {
+        "article@1": {
+          "found": 21,
+          "of": 24
+        },
+        "version@1": {
+          "found": 21,
+          "of": 24
+        },
+        "article@5": {
+          "found": 23,
+          "of": 24
+        },
+        "version@5": {
+          "found": 23,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      },
+      "explicit_twin later": {
+        "article@1": {
+          "found": 21,
+          "of": 24
+        },
+        "version@1": {
+          "found": 21,
+          "of": 24
+        },
+        "article@5": {
+          "found": 23,
+          "of": 24
+        },
+        "version@5": {
+          "found": 23,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      }
+    }
+  },
+  "dev: hybrid [BAAI/bge-m3@5617a9f6]": {
+    "run_id": "retrieval-20261227T110729-dev-hybrid-bge-m3",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+    "latency_s": {
+      "p50": 0.124,
+      "p95": 0.1532
+    },
+    "recall": {
+      "all": {
+        "article@1": {
+          "found": 77,
+          "of": 84
+        },
+        "version@1": {
+          "found": 77,
+          "of": 84
+        },
+        "article@5": {
+          "found": 84,
+          "of": 84
+        },
+        "version@5": {
+          "found": 84,
+          "of": 84
+        },
+        "article@10": {
+          "found": 84,
+          "of": 84
+        },
+        "version@10": {
+          "found": 84,
+          "of": 84
+        }
+      },
+      "explicit_twin": {
+        "article@1": {
+          "found": 46,
+          "of": 48
+        },
+        "version@1": {
+          "found": 46,
+          "of": 48
+        },
+        "article@5": {
+          "found": 48,
+          "of": 48
+        },
+        "version@5": {
+          "found": 48,
+          "of": 48
+        },
+        "article@10": {
+          "found": 48,
+          "of": 48
+        },
+        "version@10": {
+          "found": 48,
+          "of": 48
+        }
+      },
+      "implicit_date": {
+        "article@1": {
+          "found": 18,
+          "of": 22
+        },
+        "version@1": {
+          "found": 18,
+          "of": 22
+        },
+        "article@5": {
+          "found": 22,
+          "of": 22
+        },
+        "version@5": {
+          "found": 22,
+          "of": 22
+        },
+        "article@10": {
+          "found": 22,
+          "of": 22
+        },
+        "version@10": {
+          "found": 22,
+          "of": 22
+        }
+      },
+      "comparison": {
+        "article@1": {
+          "found": 13,
+          "of": 14
+        },
+        "version@1": {
+          "found": 13,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      }
+    },
+    "by_change_kind": {
+      "amount": {
+        "article@1": {
+          "found": 57,
+          "of": 60
+        },
+        "version@1": {
+          "found": 57,
+          "of": 60
+        },
+        "article@5": {
+          "found": 60,
+          "of": 60
+        },
+        "version@5": {
+          "found": 60,
+          "of": 60
+        },
+        "article@10": {
+          "found": 60,
+          "of": 60
+        },
+        "version@10": {
+          "found": 60,
+          "of": 60
+        }
+      },
+      "duration": {
+        "article@1": {
+          "found": 6,
+          "of": 6
+        },
+        "version@1": {
+          "found": 6,
+          "of": 6
+        },
+        "article@5": {
+          "found": 6,
+          "of": 6
+        },
+        "version@5": {
+          "found": 6,
+          "of": 6
+        },
+        "article@10": {
+          "found": 6,
+          "of": 6
+        },
+        "version@10": {
+          "found": 6,
+          "of": 6
+        }
+      },
+      "restated_in_euros": {
+        "article@1": {
+          "found": 14,
+          "of": 18
+        },
+        "version@1": {
+          "found": 14,
+          "of": 18
+        },
+        "article@5": {
+          "found": 18,
+          "of": 18
+        },
+        "version@5": {
+          "found": 18,
+          "of": 18
+        },
+        "article@10": {
+          "found": 18,
+          "of": 18
+        },
+        "version@10": {
+          "found": 18,
+          "of": 18
+        }
+      }
+    },
+    "by_side": {
+      "comparison earlier": {
+        "article@1": {
+          "found": 13,
+          "of": 14
+        },
+        "version@1": {
+          "found": 13,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "comparison later": {
+        "article@1": {
+          "found": 14,
+          "of": 14
+        },
+        "version@1": {
+          "found": 14,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "explicit_twin earlier": {
+        "article@1": {
+          "found": 23,
+          "of": 24
+        },
+        "version@1": {
+          "found": 23,
+          "of": 24
+        },
+        "article@5": {
+          "found": 24,
+          "of": 24
+        },
+        "version@5": {
+          "found": 24,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      },
+      "explicit_twin later": {
+        "article@1": {
+          "found": 23,
+          "of": 24
+        },
+        "version@1": {
+          "found": 23,
+          "of": 24
+        },
+        "article@5": {
+          "found": 24,
+          "of": 24
+        },
+        "version@5": {
+          "found": 24,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      }
+    }
+  },
+  "dev: hybrid [Qwen/Qwen3-Embedding-0.6B@97b0c614]": {
+    "run_id": "retrieval-20261227T113357-dev-hybrid-Qwen3-Embedding-0.6B",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+    "latency_s": {
+      "p50": 0.2134,
+      "p95": 0.409
+    },
+    "recall": {
+      "all": {
+        "article@1": {
+          "found": 78,
+          "of": 84
+        },
+        "version@1": {
+          "found": 78,
+          "of": 84
+        },
+        "article@5": {
+          "found": 83,
+          "of": 84
+        },
+        "version@5": {
+          "found": 83,
+          "of": 84
+        },
+        "article@10": {
+          "found": 83,
+          "of": 84
+        },
+        "version@10": {
+          "found": 83,
+          "of": 84
+        }
+      },
+      "explicit_twin": {
+        "article@1": {
+          "found": 45,
+          "of": 48
+        },
+        "version@1": {
+          "found": 45,
+          "of": 48
+        },
+        "article@5": {
+          "found": 48,
+          "of": 48
+        },
+        "version@5": {
+          "found": 48,
+          "of": 48
+        },
+        "article@10": {
+          "found": 48,
+          "of": 48
+        },
+        "version@10": {
+          "found": 48,
+          "of": 48
+        }
+      },
+      "implicit_date": {
+        "article@1": {
+          "found": 20,
+          "of": 22
+        },
+        "version@1": {
+          "found": 20,
+          "of": 22
+        },
+        "article@5": {
+          "found": 21,
+          "of": 22
+        },
+        "version@5": {
+          "found": 21,
+          "of": 22
+        },
+        "article@10": {
+          "found": 21,
+          "of": 22
+        },
+        "version@10": {
+          "found": 21,
+          "of": 22
+        }
+      },
+      "comparison": {
+        "article@1": {
+          "found": 13,
+          "of": 14
+        },
+        "version@1": {
+          "found": 13,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      }
+    },
+    "by_change_kind": {
+      "amount": {
+        "article@1": {
+          "found": 58,
+          "of": 60
+        },
+        "version@1": {
+          "found": 58,
+          "of": 60
+        },
+        "article@5": {
+          "found": 60,
+          "of": 60
+        },
+        "version@5": {
+          "found": 60,
+          "of": 60
+        },
+        "article@10": {
+          "found": 60,
+          "of": 60
+        },
+        "version@10": {
+          "found": 60,
+          "of": 60
+        }
+      },
+      "duration": {
+        "article@1": {
+          "found": 6,
+          "of": 6
+        },
+        "version@1": {
+          "found": 6,
+          "of": 6
+        },
+        "article@5": {
+          "found": 6,
+          "of": 6
+        },
+        "version@5": {
+          "found": 6,
+          "of": 6
+        },
+        "article@10": {
+          "found": 6,
+          "of": 6
+        },
+        "version@10": {
+          "found": 6,
+          "of": 6
+        }
+      },
+      "restated_in_euros": {
+        "article@1": {
+          "found": 14,
+          "of": 18
+        },
+        "version@1": {
+          "found": 14,
+          "of": 18
+        },
+        "article@5": {
+          "found": 17,
+          "of": 18
+        },
+        "version@5": {
+          "found": 17,
+          "of": 18
+        },
+        "article@10": {
+          "found": 17,
+          "of": 18
+        },
+        "version@10": {
+          "found": 17,
+          "of": 18
+        }
+      }
+    },
+    "by_side": {
+      "comparison earlier": {
+        "article@1": {
+          "found": 13,
+          "of": 14
+        },
+        "version@1": {
+          "found": 13,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "comparison later": {
+        "article@1": {
+          "found": 14,
+          "of": 14
+        },
+        "version@1": {
+          "found": 14,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "explicit_twin earlier": {
         "article@1": {
           "found": 22,
-          "of": 34
+          "of": 24
         },
         "version@1": {
-          "found": 0,
-          "of": 34
+          "found": 22,
+          "of": 24
         },
         "article@5": {
-          "found": 33,
-          "of": 34
+          "found": 24,
+          "of": 24
         },
         "version@5": {
-          "found": 0,
-          "of": 34
+          "found": 24,
+          "of": 24
         },
         "article@10": {
-          "found": 34,
-          "of": 34
+          "found": 24,
+          "of": 24
         },
         "version@10": {
-          "found": 0,
-          "of": 34
+          "found": 24,
+          "of": 24
         }
       },
-      "names the article": {
+      "explicit_twin later": {
         "article@1": {
-          "found": 140,
-          "of": 175
+          "found": 23,
+          "of": 24
+        },
+        "version@1": {
+          "found": 23,
+          "of": 24
+        },
+        "article@5": {
+          "found": 24,
+          "of": 24
+        },
+        "version@5": {
+          "found": 24,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      }
+    }
+  },
+  "dev: hybrid+rerank [BAAI/bge-m3@5617a9f6]": {
+    "run_id": "retrieval-20261227T112950-dev-hybrid+rerank-bge-m3-bge-reranker-v2-m3",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+    "latency_s": {
+      "p50": 4.0937,
+      "p95": 4.9068
+    },
+    "recall": {
+      "all": {
+        "article@1": {
+          "found": 84,
+          "of": 84
+        },
+        "version@1": {
+          "found": 84,
+          "of": 84
+        },
+        "article@5": {
+          "found": 84,
+          "of": 84
+        },
+        "version@5": {
+          "found": 84,
+          "of": 84
+        },
+        "article@10": {
+          "found": 84,
+          "of": 84
+        },
+        "version@10": {
+          "found": 84,
+          "of": 84
+        }
+      },
+      "explicit_twin": {
+        "article@1": {
+          "found": 48,
+          "of": 48
+        },
+        "version@1": {
+          "found": 48,
+          "of": 48
+        },
+        "article@5": {
+          "found": 48,
+          "of": 48
+        },
+        "version@5": {
+          "found": 48,
+          "of": 48
+        },
+        "article@10": {
+          "found": 48,
+          "of": 48
+        },
+        "version@10": {
+          "found": 48,
+          "of": 48
+        }
+      },
+      "implicit_date": {
+        "article@1": {
+          "found": 22,
+          "of": 22
+        },
+        "version@1": {
+          "found": 22,
+          "of": 22
+        },
+        "article@5": {
+          "found": 22,
+          "of": 22
+        },
+        "version@5": {
+          "found": 22,
+          "of": 22
+        },
+        "article@10": {
+          "found": 22,
+          "of": 22
+        },
+        "version@10": {
+          "found": 22,
+          "of": 22
+        }
+      },
+      "comparison": {
+        "article@1": {
+          "found": 14,
+          "of": 14
+        },
+        "version@1": {
+          "found": 14,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      }
+    },
+    "by_change_kind": {
+      "amount": {
+        "article@1": {
+          "found": 60,
+          "of": 60
+        },
+        "version@1": {
+          "found": 60,
+          "of": 60
+        },
+        "article@5": {
+          "found": 60,
+          "of": 60
+        },
+        "version@5": {
+          "found": 60,
+          "of": 60
+        },
+        "article@10": {
+          "found": 60,
+          "of": 60
+        },
+        "version@10": {
+          "found": 60,
+          "of": 60
+        }
+      },
+      "duration": {
+        "article@1": {
+          "found": 6,
+          "of": 6
+        },
+        "version@1": {
+          "found": 6,
+          "of": 6
+        },
+        "article@5": {
+          "found": 6,
+          "of": 6
+        },
+        "version@5": {
+          "found": 6,
+          "of": 6
+        },
+        "article@10": {
+          "found": 6,
+          "of": 6
+        },
+        "version@10": {
+          "found": 6,
+          "of": 6
+        }
+      },
+      "restated_in_euros": {
+        "article@1": {
+          "found": 18,
+          "of": 18
+        },
+        "version@1": {
+          "found": 18,
+          "of": 18
+        },
+        "article@5": {
+          "found": 18,
+          "of": 18
+        },
+        "version@5": {
+          "found": 18,
+          "of": 18
+        },
+        "article@10": {
+          "found": 18,
+          "of": 18
+        },
+        "version@10": {
+          "found": 18,
+          "of": 18
+        }
+      }
+    },
+    "by_side": {
+      "comparison earlier": {
+        "article@1": {
+          "found": 14,
+          "of": 14
+        },
+        "version@1": {
+          "found": 14,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "comparison later": {
+        "article@1": {
+          "found": 14,
+          "of": 14
+        },
+        "version@1": {
+          "found": 14,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "explicit_twin earlier": {
+        "article@1": {
+          "found": 24,
+          "of": 24
+        },
+        "version@1": {
+          "found": 24,
+          "of": 24
+        },
+        "article@5": {
+          "found": 24,
+          "of": 24
+        },
+        "version@5": {
+          "found": 24,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      },
+      "explicit_twin later": {
+        "article@1": {
+          "found": 24,
+          "of": 24
+        },
+        "version@1": {
+          "found": 24,
+          "of": 24
+        },
+        "article@5": {
+          "found": 24,
+          "of": 24
+        },
+        "version@5": {
+          "found": 24,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      }
+    }
+  },
+  "dev: regex-lookup": {
+    "run_id": "retrieval-20261227T110404-dev-regex-lookup-no-model",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+    "latency_s": {
+      "p50": 0.0,
+      "p95": 0.0001
+    },
+    "recall": {
+      "all": {
+        "article@1": {
+          "found": 0,
+          "of": 84
         },
         "version@1": {
           "found": 0,
-          "of": 175
+          "of": 84
         },
         "article@5": {
-          "found": 160,
-          "of": 175
+          "found": 0,
+          "of": 84
         },
         "version@5": {
           "found": 0,
-          "of": 175
+          "of": 84
         },
         "article@10": {
-          "found": 162,
-          "of": 175
+          "found": 0,
+          "of": 84
         },
         "version@10": {
           "found": 0,
-          "of": 175
+          "of": 84
+        }
+      },
+      "explicit_twin": {
+        "article@1": {
+          "found": 0,
+          "of": 48
+        },
+        "version@1": {
+          "found": 0,
+          "of": 48
+        },
+        "article@5": {
+          "found": 0,
+          "of": 48
+        },
+        "version@5": {
+          "found": 0,
+          "of": 48
+        },
+        "article@10": {
+          "found": 0,
+          "of": 48
+        },
+        "version@10": {
+          "found": 0,
+          "of": 48
+        }
+      },
+      "implicit_date": {
+        "article@1": {
+          "found": 0,
+          "of": 22
+        },
+        "version@1": {
+          "found": 0,
+          "of": 22
+        },
+        "article@5": {
+          "found": 0,
+          "of": 22
+        },
+        "version@5": {
+          "found": 0,
+          "of": 22
+        },
+        "article@10": {
+          "found": 0,
+          "of": 22
+        },
+        "version@10": {
+          "found": 0,
+          "of": 22
+        }
+      },
+      "comparison": {
+        "article@1": {
+          "found": 0,
+          "of": 14
+        },
+        "version@1": {
+          "found": 0,
+          "of": 14
+        },
+        "article@5": {
+          "found": 0,
+          "of": 14
+        },
+        "version@5": {
+          "found": 0,
+          "of": 14
+        },
+        "article@10": {
+          "found": 0,
+          "of": 14
+        },
+        "version@10": {
+          "found": 0,
+          "of": 14
+        }
+      }
+    },
+    "by_change_kind": {
+      "amount": {
+        "article@1": {
+          "found": 0,
+          "of": 60
+        },
+        "version@1": {
+          "found": 0,
+          "of": 60
+        },
+        "article@5": {
+          "found": 0,
+          "of": 60
+        },
+        "version@5": {
+          "found": 0,
+          "of": 60
+        },
+        "article@10": {
+          "found": 0,
+          "of": 60
+        },
+        "version@10": {
+          "found": 0,
+          "of": 60
+        }
+      },
+      "duration": {
+        "article@1": {
+          "found": 0,
+          "of": 6
+        },
+        "version@1": {
+          "found": 0,
+          "of": 6
+        },
+        "article@5": {
+          "found": 0,
+          "of": 6
+        },
+        "version@5": {
+          "found": 0,
+          "of": 6
+        },
+        "article@10": {
+          "found": 0,
+          "of": 6
+        },
+        "version@10": {
+          "found": 0,
+          "of": 6
+        }
+      },
+      "restated_in_euros": {
+        "article@1": {
+          "found": 0,
+          "of": 18
+        },
+        "version@1": {
+          "found": 0,
+          "of": 18
+        },
+        "article@5": {
+          "found": 0,
+          "of": 18
+        },
+        "version@5": {
+          "found": 0,
+          "of": 18
+        },
+        "article@10": {
+          "found": 0,
+          "of": 18
+        },
+        "version@10": {
+          "found": 0,
+          "of": 18
+        }
+      }
+    },
+    "by_side": {
+      "comparison earlier": {
+        "article@1": {
+          "found": 0,
+          "of": 14
+        },
+        "version@1": {
+          "found": 0,
+          "of": 14
+        },
+        "article@5": {
+          "found": 0,
+          "of": 14
+        },
+        "version@5": {
+          "found": 0,
+          "of": 14
+        },
+        "article@10": {
+          "found": 0,
+          "of": 14
+        },
+        "version@10": {
+          "found": 0,
+          "of": 14
+        }
+      },
+      "comparison later": {
+        "article@1": {
+          "found": 0,
+          "of": 14
+        },
+        "version@1": {
+          "found": 0,
+          "of": 14
+        },
+        "article@5": {
+          "found": 0,
+          "of": 14
+        },
+        "version@5": {
+          "found": 0,
+          "of": 14
+        },
+        "article@10": {
+          "found": 0,
+          "of": 14
+        },
+        "version@10": {
+          "found": 0,
+          "of": 14
+        }
+      },
+      "explicit_twin earlier": {
+        "article@1": {
+          "found": 0,
+          "of": 24
+        },
+        "version@1": {
+          "found": 0,
+          "of": 24
+        },
+        "article@5": {
+          "found": 0,
+          "of": 24
+        },
+        "version@5": {
+          "found": 0,
+          "of": 24
+        },
+        "article@10": {
+          "found": 0,
+          "of": 24
+        },
+        "version@10": {
+          "found": 0,
+          "of": 24
+        }
+      },
+      "explicit_twin later": {
+        "article@1": {
+          "found": 0,
+          "of": 24
+        },
+        "version@1": {
+          "found": 0,
+          "of": 24
+        },
+        "article@5": {
+          "found": 0,
+          "of": 24
+        },
+        "version@5": {
+          "found": 0,
+          "of": 24
+        },
+        "article@10": {
+          "found": 0,
+          "of": 24
+        },
+        "version@10": {
+          "found": 0,
+          "of": 24
+        }
+      }
+    }
+  },
+  "dev: static-dense [BAAI/bge-m3@5617a9f6]": {
+    "run_id": "retrieval-20261227T110509-dev-static-dense-bge-m3",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+    "latency_s": {
+      "p50": 0.1215,
+      "p95": 0.1548
+    },
+    "recall": {
+      "all": {
+        "article@1": {
+          "found": 35,
+          "of": 84
+        },
+        "version@1": {
+          "found": 5,
+          "of": 84
+        },
+        "article@5": {
+          "found": 44,
+          "of": 84
+        },
+        "version@5": {
+          "found": 5,
+          "of": 84
+        },
+        "article@10": {
+          "found": 46,
+          "of": 84
+        },
+        "version@10": {
+          "found": 5,
+          "of": 84
+        }
+      },
+      "explicit_twin": {
+        "article@1": {
+          "found": 24,
+          "of": 48
+        },
+        "version@1": {
+          "found": 5,
+          "of": 48
+        },
+        "article@5": {
+          "found": 28,
+          "of": 48
+        },
+        "version@5": {
+          "found": 5,
+          "of": 48
+        },
+        "article@10": {
+          "found": 30,
+          "of": 48
+        },
+        "version@10": {
+          "found": 5,
+          "of": 48
+        }
+      },
+      "implicit_date": {
+        "article@1": {
+          "found": 7,
+          "of": 22
+        },
+        "version@1": {
+          "found": 0,
+          "of": 22
+        },
+        "article@5": {
+          "found": 11,
+          "of": 22
+        },
+        "version@5": {
+          "found": 0,
+          "of": 22
+        },
+        "article@10": {
+          "found": 11,
+          "of": 22
+        },
+        "version@10": {
+          "found": 0,
+          "of": 22
+        }
+      },
+      "comparison": {
+        "article@1": {
+          "found": 4,
+          "of": 14
+        },
+        "version@1": {
+          "found": 0,
+          "of": 14
+        },
+        "article@5": {
+          "found": 5,
+          "of": 14
+        },
+        "version@5": {
+          "found": 0,
+          "of": 14
+        },
+        "article@10": {
+          "found": 5,
+          "of": 14
+        },
+        "version@10": {
+          "found": 0,
+          "of": 14
+        }
+      }
+    },
+    "by_change_kind": {
+      "amount": {
+        "article@1": {
+          "found": 28,
+          "of": 60
+        },
+        "version@1": {
+          "found": 3,
+          "of": 60
+        },
+        "article@5": {
+          "found": 35,
+          "of": 60
+        },
+        "version@5": {
+          "found": 3,
+          "of": 60
+        },
+        "article@10": {
+          "found": 35,
+          "of": 60
+        },
+        "version@10": {
+          "found": 3,
+          "of": 60
+        }
+      },
+      "duration": {
+        "article@1": {
+          "found": 4,
+          "of": 6
+        },
+        "version@1": {
+          "found": 2,
+          "of": 6
+        },
+        "article@5": {
+          "found": 4,
+          "of": 6
+        },
+        "version@5": {
+          "found": 2,
+          "of": 6
+        },
+        "article@10": {
+          "found": 4,
+          "of": 6
+        },
+        "version@10": {
+          "found": 2,
+          "of": 6
+        }
+      },
+      "restated_in_euros": {
+        "article@1": {
+          "found": 3,
+          "of": 18
+        },
+        "version@1": {
+          "found": 0,
+          "of": 18
+        },
+        "article@5": {
+          "found": 5,
+          "of": 18
+        },
+        "version@5": {
+          "found": 0,
+          "of": 18
+        },
+        "article@10": {
+          "found": 7,
+          "of": 18
+        },
+        "version@10": {
+          "found": 0,
+          "of": 18
+        }
+      }
+    },
+    "by_side": {
+      "comparison earlier": {
+        "article@1": {
+          "found": 4,
+          "of": 14
+        },
+        "version@1": {
+          "found": 0,
+          "of": 14
+        },
+        "article@5": {
+          "found": 5,
+          "of": 14
+        },
+        "version@5": {
+          "found": 0,
+          "of": 14
+        },
+        "article@10": {
+          "found": 5,
+          "of": 14
+        },
+        "version@10": {
+          "found": 0,
+          "of": 14
+        }
+      },
+      "comparison later": {
+        "article@1": {
+          "found": 4,
+          "of": 14
+        },
+        "version@1": {
+          "found": 0,
+          "of": 14
+        },
+        "article@5": {
+          "found": 5,
+          "of": 14
+        },
+        "version@5": {
+          "found": 0,
+          "of": 14
+        },
+        "article@10": {
+          "found": 5,
+          "of": 14
+        },
+        "version@10": {
+          "found": 0,
+          "of": 14
+        }
+      },
+      "explicit_twin earlier": {
+        "article@1": {
+          "found": 12,
+          "of": 24
+        },
+        "version@1": {
+          "found": 0,
+          "of": 24
+        },
+        "article@5": {
+          "found": 14,
+          "of": 24
+        },
+        "version@5": {
+          "found": 0,
+          "of": 24
+        },
+        "article@10": {
+          "found": 15,
+          "of": 24
+        },
+        "version@10": {
+          "found": 0,
+          "of": 24
+        }
+      },
+      "explicit_twin later": {
+        "article@1": {
+          "found": 12,
+          "of": 24
+        },
+        "version@1": {
+          "found": 5,
+          "of": 24
+        },
+        "article@5": {
+          "found": 14,
+          "of": 24
+        },
+        "version@5": {
+          "found": 5,
+          "of": 24
+        },
+        "article@10": {
+          "found": 15,
+          "of": 24
+        },
+        "version@10": {
+          "found": 5,
+          "of": 24
+        }
+      }
+    }
+  },
+  "dev: static-dense [Qwen/Qwen3-Embedding-0.6B@97b0c614]": {
+    "run_id": "retrieval-20261227T113115-dev-static-dense-Qwen3-Embedding-0.6B",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+    "latency_s": {
+      "p50": 0.1469,
+      "p95": 0.1857
+    },
+    "recall": {
+      "all": {
+        "article@1": {
+          "found": 40,
+          "of": 84
+        },
+        "version@1": {
+          "found": 5,
+          "of": 84
+        },
+        "article@5": {
+          "found": 44,
+          "of": 84
+        },
+        "version@5": {
+          "found": 5,
+          "of": 84
+        },
+        "article@10": {
+          "found": 44,
+          "of": 84
+        },
+        "version@10": {
+          "found": 5,
+          "of": 84
+        }
+      },
+      "explicit_twin": {
+        "article@1": {
+          "found": 26,
+          "of": 48
+        },
+        "version@1": {
+          "found": 5,
+          "of": 48
+        },
+        "article@5": {
+          "found": 28,
+          "of": 48
+        },
+        "version@5": {
+          "found": 5,
+          "of": 48
+        },
+        "article@10": {
+          "found": 28,
+          "of": 48
+        },
+        "version@10": {
+          "found": 5,
+          "of": 48
+        }
+      },
+      "implicit_date": {
+        "article@1": {
+          "found": 9,
+          "of": 22
+        },
+        "version@1": {
+          "found": 0,
+          "of": 22
+        },
+        "article@5": {
+          "found": 11,
+          "of": 22
+        },
+        "version@5": {
+          "found": 0,
+          "of": 22
+        },
+        "article@10": {
+          "found": 11,
+          "of": 22
+        },
+        "version@10": {
+          "found": 0,
+          "of": 22
+        }
+      },
+      "comparison": {
+        "article@1": {
+          "found": 5,
+          "of": 14
+        },
+        "version@1": {
+          "found": 0,
+          "of": 14
+        },
+        "article@5": {
+          "found": 5,
+          "of": 14
+        },
+        "version@5": {
+          "found": 0,
+          "of": 14
+        },
+        "article@10": {
+          "found": 5,
+          "of": 14
+        },
+        "version@10": {
+          "found": 0,
+          "of": 14
+        }
+      }
+    },
+    "by_change_kind": {
+      "amount": {
+        "article@1": {
+          "found": 32,
+          "of": 60
+        },
+        "version@1": {
+          "found": 3,
+          "of": 60
+        },
+        "article@5": {
+          "found": 35,
+          "of": 60
+        },
+        "version@5": {
+          "found": 3,
+          "of": 60
+        },
+        "article@10": {
+          "found": 35,
+          "of": 60
+        },
+        "version@10": {
+          "found": 3,
+          "of": 60
+        }
+      },
+      "duration": {
+        "article@1": {
+          "found": 4,
+          "of": 6
+        },
+        "version@1": {
+          "found": 2,
+          "of": 6
+        },
+        "article@5": {
+          "found": 4,
+          "of": 6
+        },
+        "version@5": {
+          "found": 2,
+          "of": 6
+        },
+        "article@10": {
+          "found": 4,
+          "of": 6
+        },
+        "version@10": {
+          "found": 2,
+          "of": 6
+        }
+      },
+      "restated_in_euros": {
+        "article@1": {
+          "found": 4,
+          "of": 18
+        },
+        "version@1": {
+          "found": 0,
+          "of": 18
+        },
+        "article@5": {
+          "found": 5,
+          "of": 18
+        },
+        "version@5": {
+          "found": 0,
+          "of": 18
+        },
+        "article@10": {
+          "found": 5,
+          "of": 18
+        },
+        "version@10": {
+          "found": 0,
+          "of": 18
+        }
+      }
+    },
+    "by_side": {
+      "comparison earlier": {
+        "article@1": {
+          "found": 5,
+          "of": 14
+        },
+        "version@1": {
+          "found": 0,
+          "of": 14
+        },
+        "article@5": {
+          "found": 5,
+          "of": 14
+        },
+        "version@5": {
+          "found": 0,
+          "of": 14
+        },
+        "article@10": {
+          "found": 5,
+          "of": 14
+        },
+        "version@10": {
+          "found": 0,
+          "of": 14
+        }
+      },
+      "comparison later": {
+        "article@1": {
+          "found": 5,
+          "of": 14
+        },
+        "version@1": {
+          "found": 0,
+          "of": 14
+        },
+        "article@5": {
+          "found": 5,
+          "of": 14
+        },
+        "version@5": {
+          "found": 0,
+          "of": 14
+        },
+        "article@10": {
+          "found": 5,
+          "of": 14
+        },
+        "version@10": {
+          "found": 0,
+          "of": 14
+        }
+      },
+      "explicit_twin earlier": {
+        "article@1": {
+          "found": 13,
+          "of": 24
+        },
+        "version@1": {
+          "found": 0,
+          "of": 24
+        },
+        "article@5": {
+          "found": 14,
+          "of": 24
+        },
+        "version@5": {
+          "found": 0,
+          "of": 24
+        },
+        "article@10": {
+          "found": 14,
+          "of": 24
+        },
+        "version@10": {
+          "found": 0,
+          "of": 24
+        }
+      },
+      "explicit_twin later": {
+        "article@1": {
+          "found": 13,
+          "of": 24
+        },
+        "version@1": {
+          "found": 5,
+          "of": 24
+        },
+        "article@5": {
+          "found": 14,
+          "of": 24
+        },
+        "version@5": {
+          "found": 5,
+          "of": 24
+        },
+        "article@10": {
+          "found": 14,
+          "of": 24
+        },
+        "version@10": {
+          "found": 5,
+          "of": 24
+        }
+      }
+    }
+  },
+  "dev_resolved: bm25": {
+    "run_id": "retrieval-20261227T120235-dev_resolved-bm25-no-model",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+    "latency_s": {
+      "p50": 0.1482,
+      "p95": 0.211
+    },
+    "recall": {
+      "all": {
+        "article@1": {
+          "found": 78,
+          "of": 84
+        },
+        "version@1": {
+          "found": 78,
+          "of": 84
+        },
+        "article@5": {
+          "found": 83,
+          "of": 84
+        },
+        "version@5": {
+          "found": 83,
+          "of": 84
+        },
+        "article@10": {
+          "found": 83,
+          "of": 84
+        },
+        "version@10": {
+          "found": 83,
+          "of": 84
+        }
+      },
+      "explicit_twin": {
+        "article@1": {
+          "found": 46,
+          "of": 48
+        },
+        "version@1": {
+          "found": 46,
+          "of": 48
+        },
+        "article@5": {
+          "found": 48,
+          "of": 48
+        },
+        "version@5": {
+          "found": 48,
+          "of": 48
+        },
+        "article@10": {
+          "found": 48,
+          "of": 48
+        },
+        "version@10": {
+          "found": 48,
+          "of": 48
+        }
+      },
+      "implicit_date": {
+        "article@1": {
+          "found": 21,
+          "of": 22
+        },
+        "version@1": {
+          "found": 21,
+          "of": 22
+        },
+        "article@5": {
+          "found": 21,
+          "of": 22
+        },
+        "version@5": {
+          "found": 21,
+          "of": 22
+        },
+        "article@10": {
+          "found": 21,
+          "of": 22
+        },
+        "version@10": {
+          "found": 21,
+          "of": 22
+        }
+      },
+      "comparison": {
+        "article@1": {
+          "found": 11,
+          "of": 14
+        },
+        "version@1": {
+          "found": 11,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      }
+    },
+    "by_change_kind": {
+      "amount": {
+        "article@1": {
+          "found": 56,
+          "of": 60
+        },
+        "version@1": {
+          "found": 56,
+          "of": 60
+        },
+        "article@5": {
+          "found": 59,
+          "of": 60
+        },
+        "version@5": {
+          "found": 59,
+          "of": 60
+        },
+        "article@10": {
+          "found": 59,
+          "of": 60
+        },
+        "version@10": {
+          "found": 59,
+          "of": 60
+        }
+      },
+      "duration": {
+        "article@1": {
+          "found": 6,
+          "of": 6
+        },
+        "version@1": {
+          "found": 6,
+          "of": 6
+        },
+        "article@5": {
+          "found": 6,
+          "of": 6
+        },
+        "version@5": {
+          "found": 6,
+          "of": 6
+        },
+        "article@10": {
+          "found": 6,
+          "of": 6
+        },
+        "version@10": {
+          "found": 6,
+          "of": 6
+        }
+      },
+      "restated_in_euros": {
+        "article@1": {
+          "found": 16,
+          "of": 18
+        },
+        "version@1": {
+          "found": 16,
+          "of": 18
+        },
+        "article@5": {
+          "found": 18,
+          "of": 18
+        },
+        "version@5": {
+          "found": 18,
+          "of": 18
+        },
+        "article@10": {
+          "found": 18,
+          "of": 18
+        },
+        "version@10": {
+          "found": 18,
+          "of": 18
+        }
+      }
+    },
+    "by_side": {
+      "comparison earlier": {
+        "article@1": {
+          "found": 11,
+          "of": 14
+        },
+        "version@1": {
+          "found": 11,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "comparison later": {
+        "article@1": {
+          "found": 13,
+          "of": 14
+        },
+        "version@1": {
+          "found": 13,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "explicit_twin earlier": {
+        "article@1": {
+          "found": 23,
+          "of": 24
+        },
+        "version@1": {
+          "found": 23,
+          "of": 24
+        },
+        "article@5": {
+          "found": 24,
+          "of": 24
+        },
+        "version@5": {
+          "found": 24,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      },
+      "explicit_twin later": {
+        "article@1": {
+          "found": 23,
+          "of": 24
+        },
+        "version@1": {
+          "found": 23,
+          "of": 24
+        },
+        "article@5": {
+          "found": 24,
+          "of": 24
+        },
+        "version@5": {
+          "found": 24,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      }
+    }
+  },
+  "dev_resolved: dense [BAAI/bge-m3@5617a9f6]": {
+    "run_id": "retrieval-20261227T120237-dev_resolved-dense-bge-m3",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+    "latency_s": {
+      "p50": 0.167,
+      "p95": 0.3317
+    },
+    "recall": {
+      "all": {
+        "article@1": {
+          "found": 69,
+          "of": 84
+        },
+        "version@1": {
+          "found": 69,
+          "of": 84
+        },
+        "article@5": {
+          "found": 81,
+          "of": 84
+        },
+        "version@5": {
+          "found": 81,
+          "of": 84
+        },
+        "article@10": {
+          "found": 82,
+          "of": 84
+        },
+        "version@10": {
+          "found": 82,
+          "of": 84
+        }
+      },
+      "explicit_twin": {
+        "article@1": {
+          "found": 42,
+          "of": 48
+        },
+        "version@1": {
+          "found": 42,
+          "of": 48
+        },
+        "article@5": {
+          "found": 48,
+          "of": 48
+        },
+        "version@5": {
+          "found": 48,
+          "of": 48
+        },
+        "article@10": {
+          "found": 48,
+          "of": 48
+        },
+        "version@10": {
+          "found": 48,
+          "of": 48
+        }
+      },
+      "implicit_date": {
+        "article@1": {
+          "found": 15,
+          "of": 22
+        },
+        "version@1": {
+          "found": 15,
+          "of": 22
+        },
+        "article@5": {
+          "found": 20,
+          "of": 22
+        },
+        "version@5": {
+          "found": 20,
+          "of": 22
+        },
+        "article@10": {
+          "found": 20,
+          "of": 22
+        },
+        "version@10": {
+          "found": 20,
+          "of": 22
+        }
+      },
+      "comparison": {
+        "article@1": {
+          "found": 12,
+          "of": 14
+        },
+        "version@1": {
+          "found": 12,
+          "of": 14
+        },
+        "article@5": {
+          "found": 13,
+          "of": 14
+        },
+        "version@5": {
+          "found": 13,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      }
+    },
+    "by_change_kind": {
+      "amount": {
+        "article@1": {
+          "found": 53,
+          "of": 60
+        },
+        "version@1": {
+          "found": 53,
+          "of": 60
+        },
+        "article@5": {
+          "found": 59,
+          "of": 60
+        },
+        "version@5": {
+          "found": 59,
+          "of": 60
+        },
+        "article@10": {
+          "found": 59,
+          "of": 60
+        },
+        "version@10": {
+          "found": 59,
+          "of": 60
+        }
+      },
+      "duration": {
+        "article@1": {
+          "found": 6,
+          "of": 6
+        },
+        "version@1": {
+          "found": 6,
+          "of": 6
+        },
+        "article@5": {
+          "found": 6,
+          "of": 6
+        },
+        "version@5": {
+          "found": 6,
+          "of": 6
+        },
+        "article@10": {
+          "found": 6,
+          "of": 6
+        },
+        "version@10": {
+          "found": 6,
+          "of": 6
+        }
+      },
+      "restated_in_euros": {
+        "article@1": {
+          "found": 10,
+          "of": 18
+        },
+        "version@1": {
+          "found": 10,
+          "of": 18
+        },
+        "article@5": {
+          "found": 16,
+          "of": 18
+        },
+        "version@5": {
+          "found": 16,
+          "of": 18
+        },
+        "article@10": {
+          "found": 17,
+          "of": 18
+        },
+        "version@10": {
+          "found": 17,
+          "of": 18
+        }
+      }
+    },
+    "by_side": {
+      "comparison earlier": {
+        "article@1": {
+          "found": 12,
+          "of": 14
+        },
+        "version@1": {
+          "found": 12,
+          "of": 14
+        },
+        "article@5": {
+          "found": 13,
+          "of": 14
+        },
+        "version@5": {
+          "found": 13,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "comparison later": {
+        "article@1": {
+          "found": 13,
+          "of": 14
+        },
+        "version@1": {
+          "found": 13,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "explicit_twin earlier": {
+        "article@1": {
+          "found": 21,
+          "of": 24
+        },
+        "version@1": {
+          "found": 21,
+          "of": 24
+        },
+        "article@5": {
+          "found": 24,
+          "of": 24
+        },
+        "version@5": {
+          "found": 24,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      },
+      "explicit_twin later": {
+        "article@1": {
+          "found": 21,
+          "of": 24
+        },
+        "version@1": {
+          "found": 21,
+          "of": 24
+        },
+        "article@5": {
+          "found": 24,
+          "of": 24
+        },
+        "version@5": {
+          "found": 24,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      }
+    }
+  },
+  "dev_resolved: dense [Qwen/Qwen3-Embedding-0.6B@97b0c614]": {
+    "run_id": "retrieval-20261227T120355-dev_resolved-dense-Qwen3-Embedding-0.6B",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+    "latency_s": {
+      "p50": 0.171,
+      "p95": 1.4202
+    },
+    "recall": {
+      "all": {
+        "article@1": {
+          "found": 72,
+          "of": 84
+        },
+        "version@1": {
+          "found": 72,
+          "of": 84
+        },
+        "article@5": {
+          "found": 80,
+          "of": 84
+        },
+        "version@5": {
+          "found": 80,
+          "of": 84
+        },
+        "article@10": {
+          "found": 82,
+          "of": 84
+        },
+        "version@10": {
+          "found": 82,
+          "of": 84
+        }
+      },
+      "explicit_twin": {
+        "article@1": {
+          "found": 42,
+          "of": 48
+        },
+        "version@1": {
+          "found": 42,
+          "of": 48
+        },
+        "article@5": {
+          "found": 46,
+          "of": 48
+        },
+        "version@5": {
+          "found": 46,
+          "of": 48
+        },
+        "article@10": {
+          "found": 48,
+          "of": 48
+        },
+        "version@10": {
+          "found": 48,
+          "of": 48
+        }
+      },
+      "implicit_date": {
+        "article@1": {
+          "found": 17,
+          "of": 22
+        },
+        "version@1": {
+          "found": 17,
+          "of": 22
+        },
+        "article@5": {
+          "found": 20,
+          "of": 22
+        },
+        "version@5": {
+          "found": 20,
+          "of": 22
+        },
+        "article@10": {
+          "found": 20,
+          "of": 22
+        },
+        "version@10": {
+          "found": 20,
+          "of": 22
+        }
+      },
+      "comparison": {
+        "article@1": {
+          "found": 13,
+          "of": 14
+        },
+        "version@1": {
+          "found": 13,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      }
+    },
+    "by_change_kind": {
+      "amount": {
+        "article@1": {
+          "found": 53,
+          "of": 60
+        },
+        "version@1": {
+          "found": 53,
+          "of": 60
+        },
+        "article@5": {
+          "found": 58,
+          "of": 60
+        },
+        "version@5": {
+          "found": 58,
+          "of": 60
+        },
+        "article@10": {
+          "found": 59,
+          "of": 60
+        },
+        "version@10": {
+          "found": 59,
+          "of": 60
+        }
+      },
+      "duration": {
+        "article@1": {
+          "found": 6,
+          "of": 6
+        },
+        "version@1": {
+          "found": 6,
+          "of": 6
+        },
+        "article@5": {
+          "found": 6,
+          "of": 6
+        },
+        "version@5": {
+          "found": 6,
+          "of": 6
+        },
+        "article@10": {
+          "found": 6,
+          "of": 6
+        },
+        "version@10": {
+          "found": 6,
+          "of": 6
+        }
+      },
+      "restated_in_euros": {
+        "article@1": {
+          "found": 13,
+          "of": 18
+        },
+        "version@1": {
+          "found": 13,
+          "of": 18
+        },
+        "article@5": {
+          "found": 16,
+          "of": 18
+        },
+        "version@5": {
+          "found": 16,
+          "of": 18
+        },
+        "article@10": {
+          "found": 17,
+          "of": 18
+        },
+        "version@10": {
+          "found": 17,
+          "of": 18
+        }
+      }
+    },
+    "by_side": {
+      "comparison earlier": {
+        "article@1": {
+          "found": 13,
+          "of": 14
+        },
+        "version@1": {
+          "found": 13,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "comparison later": {
+        "article@1": {
+          "found": 14,
+          "of": 14
+        },
+        "version@1": {
+          "found": 14,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "explicit_twin earlier": {
+        "article@1": {
+          "found": 21,
+          "of": 24
+        },
+        "version@1": {
+          "found": 21,
+          "of": 24
+        },
+        "article@5": {
+          "found": 23,
+          "of": 24
+        },
+        "version@5": {
+          "found": 23,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      },
+      "explicit_twin later": {
+        "article@1": {
+          "found": 21,
+          "of": 24
+        },
+        "version@1": {
+          "found": 21,
+          "of": 24
+        },
+        "article@5": {
+          "found": 23,
+          "of": 24
+        },
+        "version@5": {
+          "found": 23,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      }
+    }
+  },
+  "dev_resolved: hybrid [BAAI/bge-m3@5617a9f6]": {
+    "run_id": "retrieval-20261227T120239-dev_resolved-hybrid-bge-m3",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+    "latency_s": {
+      "p50": 0.1239,
+      "p95": 0.1532
+    },
+    "recall": {
+      "all": {
+        "article@1": {
+          "found": 76,
+          "of": 84
+        },
+        "version@1": {
+          "found": 76,
+          "of": 84
+        },
+        "article@5": {
+          "found": 83,
+          "of": 84
+        },
+        "version@5": {
+          "found": 83,
+          "of": 84
+        },
+        "article@10": {
+          "found": 83,
+          "of": 84
+        },
+        "version@10": {
+          "found": 83,
+          "of": 84
+        }
+      },
+      "explicit_twin": {
+        "article@1": {
+          "found": 46,
+          "of": 48
+        },
+        "version@1": {
+          "found": 46,
+          "of": 48
+        },
+        "article@5": {
+          "found": 48,
+          "of": 48
+        },
+        "version@5": {
+          "found": 48,
+          "of": 48
+        },
+        "article@10": {
+          "found": 48,
+          "of": 48
+        },
+        "version@10": {
+          "found": 48,
+          "of": 48
+        }
+      },
+      "implicit_date": {
+        "article@1": {
+          "found": 17,
+          "of": 22
+        },
+        "version@1": {
+          "found": 17,
+          "of": 22
+        },
+        "article@5": {
+          "found": 21,
+          "of": 22
+        },
+        "version@5": {
+          "found": 21,
+          "of": 22
+        },
+        "article@10": {
+          "found": 21,
+          "of": 22
+        },
+        "version@10": {
+          "found": 21,
+          "of": 22
+        }
+      },
+      "comparison": {
+        "article@1": {
+          "found": 13,
+          "of": 14
+        },
+        "version@1": {
+          "found": 13,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      }
+    },
+    "by_change_kind": {
+      "amount": {
+        "article@1": {
+          "found": 56,
+          "of": 60
+        },
+        "version@1": {
+          "found": 56,
+          "of": 60
+        },
+        "article@5": {
+          "found": 59,
+          "of": 60
+        },
+        "version@5": {
+          "found": 59,
+          "of": 60
+        },
+        "article@10": {
+          "found": 59,
+          "of": 60
+        },
+        "version@10": {
+          "found": 59,
+          "of": 60
+        }
+      },
+      "duration": {
+        "article@1": {
+          "found": 6,
+          "of": 6
+        },
+        "version@1": {
+          "found": 6,
+          "of": 6
+        },
+        "article@5": {
+          "found": 6,
+          "of": 6
+        },
+        "version@5": {
+          "found": 6,
+          "of": 6
+        },
+        "article@10": {
+          "found": 6,
+          "of": 6
+        },
+        "version@10": {
+          "found": 6,
+          "of": 6
+        }
+      },
+      "restated_in_euros": {
+        "article@1": {
+          "found": 14,
+          "of": 18
+        },
+        "version@1": {
+          "found": 14,
+          "of": 18
+        },
+        "article@5": {
+          "found": 18,
+          "of": 18
+        },
+        "version@5": {
+          "found": 18,
+          "of": 18
+        },
+        "article@10": {
+          "found": 18,
+          "of": 18
+        },
+        "version@10": {
+          "found": 18,
+          "of": 18
+        }
+      }
+    },
+    "by_side": {
+      "comparison earlier": {
+        "article@1": {
+          "found": 13,
+          "of": 14
+        },
+        "version@1": {
+          "found": 13,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "comparison later": {
+        "article@1": {
+          "found": 14,
+          "of": 14
+        },
+        "version@1": {
+          "found": 14,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "explicit_twin earlier": {
+        "article@1": {
+          "found": 23,
+          "of": 24
+        },
+        "version@1": {
+          "found": 23,
+          "of": 24
+        },
+        "article@5": {
+          "found": 24,
+          "of": 24
+        },
+        "version@5": {
+          "found": 24,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      },
+      "explicit_twin later": {
+        "article@1": {
+          "found": 23,
+          "of": 24
+        },
+        "version@1": {
+          "found": 23,
+          "of": 24
+        },
+        "article@5": {
+          "found": 24,
+          "of": 24
+        },
+        "version@5": {
+          "found": 24,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      }
+    }
+  },
+  "dev_resolved: hybrid [Qwen/Qwen3-Embedding-0.6B@97b0c614]": {
+    "run_id": "retrieval-20261227T120356-dev_resolved-hybrid-Qwen3-Embedding-0.6B",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+    "latency_s": {
+      "p50": 0.2147,
+      "p95": 0.4097
+    },
+    "recall": {
+      "all": {
+        "article@1": {
+          "found": 77,
+          "of": 84
+        },
+        "version@1": {
+          "found": 77,
+          "of": 84
+        },
+        "article@5": {
+          "found": 82,
+          "of": 84
+        },
+        "version@5": {
+          "found": 82,
+          "of": 84
+        },
+        "article@10": {
+          "found": 82,
+          "of": 84
+        },
+        "version@10": {
+          "found": 82,
+          "of": 84
+        }
+      },
+      "explicit_twin": {
+        "article@1": {
+          "found": 45,
+          "of": 48
+        },
+        "version@1": {
+          "found": 45,
+          "of": 48
+        },
+        "article@5": {
+          "found": 48,
+          "of": 48
+        },
+        "version@5": {
+          "found": 48,
+          "of": 48
+        },
+        "article@10": {
+          "found": 48,
+          "of": 48
+        },
+        "version@10": {
+          "found": 48,
+          "of": 48
+        }
+      },
+      "implicit_date": {
+        "article@1": {
+          "found": 19,
+          "of": 22
+        },
+        "version@1": {
+          "found": 19,
+          "of": 22
+        },
+        "article@5": {
+          "found": 20,
+          "of": 22
+        },
+        "version@5": {
+          "found": 20,
+          "of": 22
+        },
+        "article@10": {
+          "found": 20,
+          "of": 22
+        },
+        "version@10": {
+          "found": 20,
+          "of": 22
+        }
+      },
+      "comparison": {
+        "article@1": {
+          "found": 13,
+          "of": 14
+        },
+        "version@1": {
+          "found": 13,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      }
+    },
+    "by_change_kind": {
+      "amount": {
+        "article@1": {
+          "found": 57,
+          "of": 60
+        },
+        "version@1": {
+          "found": 57,
+          "of": 60
+        },
+        "article@5": {
+          "found": 59,
+          "of": 60
+        },
+        "version@5": {
+          "found": 59,
+          "of": 60
+        },
+        "article@10": {
+          "found": 59,
+          "of": 60
+        },
+        "version@10": {
+          "found": 59,
+          "of": 60
+        }
+      },
+      "duration": {
+        "article@1": {
+          "found": 6,
+          "of": 6
+        },
+        "version@1": {
+          "found": 6,
+          "of": 6
+        },
+        "article@5": {
+          "found": 6,
+          "of": 6
+        },
+        "version@5": {
+          "found": 6,
+          "of": 6
+        },
+        "article@10": {
+          "found": 6,
+          "of": 6
+        },
+        "version@10": {
+          "found": 6,
+          "of": 6
+        }
+      },
+      "restated_in_euros": {
+        "article@1": {
+          "found": 14,
+          "of": 18
+        },
+        "version@1": {
+          "found": 14,
+          "of": 18
+        },
+        "article@5": {
+          "found": 17,
+          "of": 18
+        },
+        "version@5": {
+          "found": 17,
+          "of": 18
+        },
+        "article@10": {
+          "found": 17,
+          "of": 18
+        },
+        "version@10": {
+          "found": 17,
+          "of": 18
+        }
+      }
+    },
+    "by_side": {
+      "comparison earlier": {
+        "article@1": {
+          "found": 13,
+          "of": 14
+        },
+        "version@1": {
+          "found": 13,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "comparison later": {
+        "article@1": {
+          "found": 14,
+          "of": 14
+        },
+        "version@1": {
+          "found": 14,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "explicit_twin earlier": {
+        "article@1": {
+          "found": 22,
+          "of": 24
+        },
+        "version@1": {
+          "found": 22,
+          "of": 24
+        },
+        "article@5": {
+          "found": 24,
+          "of": 24
+        },
+        "version@5": {
+          "found": 24,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      },
+      "explicit_twin later": {
+        "article@1": {
+          "found": 23,
+          "of": 24
+        },
+        "version@1": {
+          "found": 23,
+          "of": 24
+        },
+        "article@5": {
+          "found": 24,
+          "of": 24
+        },
+        "version@5": {
+          "found": 24,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      }
+    }
+  },
+  "dev_resolved: hybrid+rerank [BAAI/bge-m3@5617a9f6]": {
+    "run_id": "retrieval-20261227T120312-dev_resolved-hybrid+rerank-bge-m3-bge-reranker-v2-m3",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+    "latency_s": {
+      "p50": 4.0934,
+      "p95": 4.8813
+    },
+    "recall": {
+      "all": {
+        "article@1": {
+          "found": 83,
+          "of": 84
+        },
+        "version@1": {
+          "found": 83,
+          "of": 84
+        },
+        "article@5": {
+          "found": 83,
+          "of": 84
+        },
+        "version@5": {
+          "found": 83,
+          "of": 84
+        },
+        "article@10": {
+          "found": 83,
+          "of": 84
+        },
+        "version@10": {
+          "found": 83,
+          "of": 84
+        }
+      },
+      "explicit_twin": {
+        "article@1": {
+          "found": 48,
+          "of": 48
+        },
+        "version@1": {
+          "found": 48,
+          "of": 48
+        },
+        "article@5": {
+          "found": 48,
+          "of": 48
+        },
+        "version@5": {
+          "found": 48,
+          "of": 48
+        },
+        "article@10": {
+          "found": 48,
+          "of": 48
+        },
+        "version@10": {
+          "found": 48,
+          "of": 48
+        }
+      },
+      "implicit_date": {
+        "article@1": {
+          "found": 21,
+          "of": 22
+        },
+        "version@1": {
+          "found": 21,
+          "of": 22
+        },
+        "article@5": {
+          "found": 21,
+          "of": 22
+        },
+        "version@5": {
+          "found": 21,
+          "of": 22
+        },
+        "article@10": {
+          "found": 21,
+          "of": 22
+        },
+        "version@10": {
+          "found": 21,
+          "of": 22
+        }
+      },
+      "comparison": {
+        "article@1": {
+          "found": 14,
+          "of": 14
+        },
+        "version@1": {
+          "found": 14,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      }
+    },
+    "by_change_kind": {
+      "amount": {
+        "article@1": {
+          "found": 59,
+          "of": 60
+        },
+        "version@1": {
+          "found": 59,
+          "of": 60
+        },
+        "article@5": {
+          "found": 59,
+          "of": 60
+        },
+        "version@5": {
+          "found": 59,
+          "of": 60
+        },
+        "article@10": {
+          "found": 59,
+          "of": 60
+        },
+        "version@10": {
+          "found": 59,
+          "of": 60
+        }
+      },
+      "duration": {
+        "article@1": {
+          "found": 6,
+          "of": 6
+        },
+        "version@1": {
+          "found": 6,
+          "of": 6
+        },
+        "article@5": {
+          "found": 6,
+          "of": 6
+        },
+        "version@5": {
+          "found": 6,
+          "of": 6
+        },
+        "article@10": {
+          "found": 6,
+          "of": 6
+        },
+        "version@10": {
+          "found": 6,
+          "of": 6
+        }
+      },
+      "restated_in_euros": {
+        "article@1": {
+          "found": 18,
+          "of": 18
+        },
+        "version@1": {
+          "found": 18,
+          "of": 18
+        },
+        "article@5": {
+          "found": 18,
+          "of": 18
+        },
+        "version@5": {
+          "found": 18,
+          "of": 18
+        },
+        "article@10": {
+          "found": 18,
+          "of": 18
+        },
+        "version@10": {
+          "found": 18,
+          "of": 18
+        }
+      }
+    },
+    "by_side": {
+      "comparison earlier": {
+        "article@1": {
+          "found": 14,
+          "of": 14
+        },
+        "version@1": {
+          "found": 14,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "comparison later": {
+        "article@1": {
+          "found": 14,
+          "of": 14
+        },
+        "version@1": {
+          "found": 14,
+          "of": 14
+        },
+        "article@5": {
+          "found": 14,
+          "of": 14
+        },
+        "version@5": {
+          "found": 14,
+          "of": 14
+        },
+        "article@10": {
+          "found": 14,
+          "of": 14
+        },
+        "version@10": {
+          "found": 14,
+          "of": 14
+        }
+      },
+      "explicit_twin earlier": {
+        "article@1": {
+          "found": 24,
+          "of": 24
+        },
+        "version@1": {
+          "found": 24,
+          "of": 24
+        },
+        "article@5": {
+          "found": 24,
+          "of": 24
+        },
+        "version@5": {
+          "found": 24,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      },
+      "explicit_twin later": {
+        "article@1": {
+          "found": 24,
+          "of": 24
+        },
+        "version@1": {
+          "found": 24,
+          "of": 24
+        },
+        "article@5": {
+          "found": 24,
+          "of": 24
+        },
+        "version@5": {
+          "found": 24,
+          "of": 24
+        },
+        "article@10": {
+          "found": 24,
+          "of": 24
+        },
+        "version@10": {
+          "found": 24,
+          "of": 24
+        }
+      }
+    }
+  },
+  "dev_resolved: regex-lookup": {
+    "run_id": "retrieval-20261227T120156-dev_resolved-regex-lookup-no-model",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+    "latency_s": {
+      "p50": 0.0,
+      "p95": 0.0001
+    },
+    "recall": {
+      "all": {
+        "article@1": {
+          "found": 0,
+          "of": 84
+        },
+        "version@1": {
+          "found": 0,
+          "of": 84
+        },
+        "article@5": {
+          "found": 0,
+          "of": 84
+        },
+        "version@5": {
+          "found": 0,
+          "of": 84
+        },
+        "article@10": {
+          "found": 0,
+          "of": 84
+        },
+        "version@10": {
+          "found": 0,
+          "of": 84
+        }
+      },
+      "explicit_twin": {
+        "article@1": {
+          "found": 0,
+          "of": 48
+        },
+        "version@1": {
+          "found": 0,
+          "of": 48
+        },
+        "article@5": {
+          "found": 0,
+          "of": 48
+        },
+        "version@5": {
+          "found": 0,
+          "of": 48
+        },
+        "article@10": {
+          "found": 0,
+          "of": 48
+        },
+        "version@10": {
+          "found": 0,
+          "of": 48
+        }
+      },
+      "implicit_date": {
+        "article@1": {
+          "found": 0,
+          "of": 22
+        },
+        "version@1": {
+          "found": 0,
+          "of": 22
+        },
+        "article@5": {
+          "found": 0,
+          "of": 22
+        },
+        "version@5": {
+          "found": 0,
+          "of": 22
+        },
+        "article@10": {
+          "found": 0,
+          "of": 22
+        },
+        "version@10": {
+          "found": 0,
+          "of": 22
+        }
+      },
+      "comparison": {
+        "article@1": {
+          "found": 0,
+          "of": 14
+        },
+        "version@1": {
+          "found": 0,
+          "of": 14
+        },
+        "article@5": {
+          "found": 0,
+          "of": 14
+        },
+        "version@5": {
+          "found": 0,
+          "of": 14
+        },
+        "article@10": {
+          "found": 0,
+          "of": 14
+        },
+        "version@10": {
+          "found": 0,
+          "of": 14
+        }
+      }
+    },
+    "by_change_kind": {
+      "amount": {
+        "article@1": {
+          "found": 0,
+          "of": 60
+        },
+        "version@1": {
+          "found": 0,
+          "of": 60
+        },
+        "article@5": {
+          "found": 0,
+          "of": 60
+        },
+        "version@5": {
+          "found": 0,
+          "of": 60
+        },
+        "article@10": {
+          "found": 0,
+          "of": 60
+        },
+        "version@10": {
+          "found": 0,
+          "of": 60
+        }
+      },
+      "duration": {
+        "article@1": {
+          "found": 0,
+          "of": 6
+        },
+        "version@1": {
+          "found": 0,
+          "of": 6
+        },
+        "article@5": {
+          "found": 0,
+          "of": 6
+        },
+        "version@5": {
+          "found": 0,
+          "of": 6
+        },
+        "article@10": {
+          "found": 0,
+          "of": 6
+        },
+        "version@10": {
+          "found": 0,
+          "of": 6
+        }
+      },
+      "restated_in_euros": {
+        "article@1": {
+          "found": 0,
+          "of": 18
+        },
+        "version@1": {
+          "found": 0,
+          "of": 18
+        },
+        "article@5": {
+          "found": 0,
+          "of": 18
+        },
+        "version@5": {
+          "found": 0,
+          "of": 18
+        },
+        "article@10": {
+          "found": 0,
+          "of": 18
+        },
+        "version@10": {
+          "found": 0,
+          "of": 18
+        }
+      }
+    },
+    "by_side": {
+      "comparison earlier": {
+        "article@1": {
+          "found": 0,
+          "of": 14
+        },
+        "version@1": {
+          "found": 0,
+          "of": 14
+        },
+        "article@5": {
+          "found": 0,
+          "of": 14
+        },
+        "version@5": {
+          "found": 0,
+          "of": 14
+        },
+        "article@10": {
+          "found": 0,
+          "of": 14
+        },
+        "version@10": {
+          "found": 0,
+          "of": 14
+        }
+      },
+      "comparison later": {
+        "article@1": {
+          "found": 0,
+          "of": 14
+        },
+        "version@1": {
+          "found": 0,
+          "of": 14
+        },
+        "article@5": {
+          "found": 0,
+          "of": 14
+        },
+        "version@5": {
+          "found": 0,
+          "of": 14
+        },
+        "article@10": {
+          "found": 0,
+          "of": 14
+        },
+        "version@10": {
+          "found": 0,
+          "of": 14
+        }
+      },
+      "explicit_twin earlier": {
+        "article@1": {
+          "found": 0,
+          "of": 24
+        },
+        "version@1": {
+          "found": 0,
+          "of": 24
+        },
+        "article@5": {
+          "found": 0,
+          "of": 24
+        },
+        "version@5": {
+          "found": 0,
+          "of": 24
+        },
+        "article@10": {
+          "found": 0,
+          "of": 24
+        },
+        "version@10": {
+          "found": 0,
+          "of": 24
+        }
+      },
+      "explicit_twin later": {
+        "article@1": {
+          "found": 0,
+          "of": 24
+        },
+        "version@1": {
+          "found": 0,
+          "of": 24
+        },
+        "article@5": {
+          "found": 0,
+          "of": 24
+        },
+        "version@5": {
+          "found": 0,
+          "of": 24
+        },
+        "article@10": {
+          "found": 0,
+          "of": 24
+        },
+        "version@10": {
+          "found": 0,
+          "of": 24
+        }
+      }
+    }
+  },
+  "dev_resolved: static-dense [BAAI/bge-m3@5617a9f6]": {
+    "run_id": "retrieval-20261227T120233-dev_resolved-static-dense-bge-m3",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+    "latency_s": {
+      "p50": 0.1215,
+      "p95": 0.1548
+    },
+    "recall": {
+      "all": {
+        "article@1": {
+          "found": 35,
+          "of": 84
+        },
+        "version@1": {
+          "found": 5,
+          "of": 84
+        },
+        "article@5": {
+          "found": 44,
+          "of": 84
+        },
+        "version@5": {
+          "found": 5,
+          "of": 84
+        },
+        "article@10": {
+          "found": 46,
+          "of": 84
+        },
+        "version@10": {
+          "found": 5,
+          "of": 84
+        }
+      },
+      "explicit_twin": {
+        "article@1": {
+          "found": 24,
+          "of": 48
+        },
+        "version@1": {
+          "found": 5,
+          "of": 48
+        },
+        "article@5": {
+          "found": 28,
+          "of": 48
+        },
+        "version@5": {
+          "found": 5,
+          "of": 48
+        },
+        "article@10": {
+          "found": 30,
+          "of": 48
+        },
+        "version@10": {
+          "found": 5,
+          "of": 48
+        }
+      },
+      "implicit_date": {
+        "article@1": {
+          "found": 7,
+          "of": 22
+        },
+        "version@1": {
+          "found": 0,
+          "of": 22
+        },
+        "article@5": {
+          "found": 11,
+          "of": 22
+        },
+        "version@5": {
+          "found": 0,
+          "of": 22
+        },
+        "article@10": {
+          "found": 11,
+          "of": 22
+        },
+        "version@10": {
+          "found": 0,
+          "of": 22
+        }
+      },
+      "comparison": {
+        "article@1": {
+          "found": 4,
+          "of": 14
+        },
+        "version@1": {
+          "found": 0,
+          "of": 14
+        },
+        "article@5": {
+          "found": 5,
+          "of": 14
+        },
+        "version@5": {
+          "found": 0,
+          "of": 14
+        },
+        "article@10": {
+          "found": 5,
+          "of": 14
+        },
+        "version@10": {
+          "found": 0,
+          "of": 14
+        }
+      }
+    },
+    "by_change_kind": {
+      "amount": {
+        "article@1": {
+          "found": 28,
+          "of": 60
+        },
+        "version@1": {
+          "found": 3,
+          "of": 60
+        },
+        "article@5": {
+          "found": 35,
+          "of": 60
+        },
+        "version@5": {
+          "found": 3,
+          "of": 60
+        },
+        "article@10": {
+          "found": 35,
+          "of": 60
+        },
+        "version@10": {
+          "found": 3,
+          "of": 60
+        }
+      },
+      "duration": {
+        "article@1": {
+          "found": 4,
+          "of": 6
+        },
+        "version@1": {
+          "found": 2,
+          "of": 6
+        },
+        "article@5": {
+          "found": 4,
+          "of": 6
+        },
+        "version@5": {
+          "found": 2,
+          "of": 6
+        },
+        "article@10": {
+          "found": 4,
+          "of": 6
+        },
+        "version@10": {
+          "found": 2,
+          "of": 6
+        }
+      },
+      "restated_in_euros": {
+        "article@1": {
+          "found": 3,
+          "of": 18
+        },
+        "version@1": {
+          "found": 0,
+          "of": 18
+        },
+        "article@5": {
+          "found": 5,
+          "of": 18
+        },
+        "version@5": {
+          "found": 0,
+          "of": 18
+        },
+        "article@10": {
+          "found": 7,
+          "of": 18
+        },
+        "version@10": {
+          "found": 0,
+          "of": 18
+        }
+      }
+    },
+    "by_side": {
+      "comparison earlier": {
+        "article@1": {
+          "found": 4,
+          "of": 14
+        },
+        "version@1": {
+          "found": 0,
+          "of": 14
+        },
+        "article@5": {
+          "found": 5,
+          "of": 14
+        },
+        "version@5": {
+          "found": 0,
+          "of": 14
+        },
+        "article@10": {
+          "found": 5,
+          "of": 14
+        },
+        "version@10": {
+          "found": 0,
+          "of": 14
+        }
+      },
+      "comparison later": {
+        "article@1": {
+          "found": 4,
+          "of": 14
+        },
+        "version@1": {
+          "found": 0,
+          "of": 14
+        },
+        "article@5": {
+          "found": 5,
+          "of": 14
+        },
+        "version@5": {
+          "found": 0,
+          "of": 14
+        },
+        "article@10": {
+          "found": 5,
+          "of": 14
+        },
+        "version@10": {
+          "found": 0,
+          "of": 14
+        }
+      },
+      "explicit_twin earlier": {
+        "article@1": {
+          "found": 12,
+          "of": 24
+        },
+        "version@1": {
+          "found": 0,
+          "of": 24
+        },
+        "article@5": {
+          "found": 14,
+          "of": 24
+        },
+        "version@5": {
+          "found": 0,
+          "of": 24
+        },
+        "article@10": {
+          "found": 15,
+          "of": 24
+        },
+        "version@10": {
+          "found": 0,
+          "of": 24
+        }
+      },
+      "explicit_twin later": {
+        "article@1": {
+          "found": 12,
+          "of": 24
+        },
+        "version@1": {
+          "found": 5,
+          "of": 24
+        },
+        "article@5": {
+          "found": 14,
+          "of": 24
+        },
+        "version@5": {
+          "found": 5,
+          "of": 24
+        },
+        "article@10": {
+          "found": 15,
+          "of": 24
+        },
+        "version@10": {
+          "found": 5,
+          "of": 24
+        }
+      }
+    }
+  },
+  "dev_resolved: static-dense [Qwen/Qwen3-Embedding-0.6B@97b0c614]": {
+    "run_id": "retrieval-20261227T120354-dev_resolved-static-dense-Qwen3-Embedding-0.6B",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+    "latency_s": {
+      "p50": 0.1469,
+      "p95": 0.1857
+    },
+    "recall": {
+      "all": {
+        "article@1": {
+          "found": 40,
+          "of": 84
+        },
+        "version@1": {
+          "found": 5,
+          "of": 84
+        },
+        "article@5": {
+          "found": 44,
+          "of": 84
+        },
+        "version@5": {
+          "found": 5,
+          "of": 84
+        },
+        "article@10": {
+          "found": 44,
+          "of": 84
+        },
+        "version@10": {
+          "found": 5,
+          "of": 84
+        }
+      },
+      "explicit_twin": {
+        "article@1": {
+          "found": 26,
+          "of": 48
+        },
+        "version@1": {
+          "found": 5,
+          "of": 48
+        },
+        "article@5": {
+          "found": 28,
+          "of": 48
+        },
+        "version@5": {
+          "found": 5,
+          "of": 48
+        },
+        "article@10": {
+          "found": 28,
+          "of": 48
+        },
+        "version@10": {
+          "found": 5,
+          "of": 48
+        }
+      },
+      "implicit_date": {
+        "article@1": {
+          "found": 9,
+          "of": 22
+        },
+        "version@1": {
+          "found": 0,
+          "of": 22
+        },
+        "article@5": {
+          "found": 11,
+          "of": 22
+        },
+        "version@5": {
+          "found": 0,
+          "of": 22
+        },
+        "article@10": {
+          "found": 11,
+          "of": 22
+        },
+        "version@10": {
+          "found": 0,
+          "of": 22
+        }
+      },
+      "comparison": {
+        "article@1": {
+          "found": 5,
+          "of": 14
+        },
+        "version@1": {
+          "found": 0,
+          "of": 14
+        },
+        "article@5": {
+          "found": 5,
+          "of": 14
+        },
+        "version@5": {
+          "found": 0,
+          "of": 14
+        },
+        "article@10": {
+          "found": 5,
+          "of": 14
+        },
+        "version@10": {
+          "found": 0,
+          "of": 14
+        }
+      }
+    },
+    "by_change_kind": {
+      "amount": {
+        "article@1": {
+          "found": 32,
+          "of": 60
+        },
+        "version@1": {
+          "found": 3,
+          "of": 60
+        },
+        "article@5": {
+          "found": 35,
+          "of": 60
+        },
+        "version@5": {
+          "found": 3,
+          "of": 60
+        },
+        "article@10": {
+          "found": 35,
+          "of": 60
+        },
+        "version@10": {
+          "found": 3,
+          "of": 60
+        }
+      },
+      "duration": {
+        "article@1": {
+          "found": 4,
+          "of": 6
+        },
+        "version@1": {
+          "found": 2,
+          "of": 6
+        },
+        "article@5": {
+          "found": 4,
+          "of": 6
+        },
+        "version@5": {
+          "found": 2,
+          "of": 6
+        },
+        "article@10": {
+          "found": 4,
+          "of": 6
+        },
+        "version@10": {
+          "found": 2,
+          "of": 6
+        }
+      },
+      "restated_in_euros": {
+        "article@1": {
+          "found": 4,
+          "of": 18
+        },
+        "version@1": {
+          "found": 0,
+          "of": 18
+        },
+        "article@5": {
+          "found": 5,
+          "of": 18
+        },
+        "version@5": {
+          "found": 0,
+          "of": 18
+        },
+        "article@10": {
+          "found": 5,
+          "of": 18
+        },
+        "version@10": {
+          "found": 0,
+          "of": 18
+        }
+      }
+    },
+    "by_side": {
+      "comparison earlier": {
+        "article@1": {
+          "found": 5,
+          "of": 14
+        },
+        "version@1": {
+          "found": 0,
+          "of": 14
+        },
+        "article@5": {
+          "found": 5,
+          "of": 14
+        },
+        "version@5": {
+          "found": 0,
+          "of": 14
+        },
+        "article@10": {
+          "found": 5,
+          "of": 14
+        },
+        "version@10": {
+          "found": 0,
+          "of": 14
+        }
+      },
+      "comparison later": {
+        "article@1": {
+          "found": 5,
+          "of": 14
+        },
+        "version@1": {
+          "found": 0,
+          "of": 14
+        },
+        "article@5": {
+          "found": 5,
+          "of": 14
+        },
+        "version@5": {
+          "found": 0,
+          "of": 14
+        },
+        "article@10": {
+          "found": 5,
+          "of": 14
+        },
+        "version@10": {
+          "found": 0,
+          "of": 14
+        }
+      },
+      "explicit_twin earlier": {
+        "article@1": {
+          "found": 13,
+          "of": 24
+        },
+        "version@1": {
+          "found": 0,
+          "of": 24
+        },
+        "article@5": {
+          "found": 14,
+          "of": 24
+        },
+        "version@5": {
+          "found": 0,
+          "of": 24
+        },
+        "article@10": {
+          "found": 14,
+          "of": 24
+        },
+        "version@10": {
+          "found": 0,
+          "of": 24
+        }
+      },
+      "explicit_twin later": {
+        "article@1": {
+          "found": 13,
+          "of": 24
+        },
+        "version@1": {
+          "found": 5,
+          "of": 24
+        },
+        "article@5": {
+          "found": 14,
+          "of": 24
+        },
+        "version@5": {
+          "found": 5,
+          "of": 24
+        },
+        "article@10": {
+          "found": 14,
+          "of": 24
+        },
+        "version@10": {
+          "found": 5,
+          "of": 24
         }
       }
     }
   },
   "fiscalqa_original: bm25": {
-    "run_id": "retrieval-20261227T065958-fiscalqa_original-bm25-no-model",
+    "run_id": "retrieval-20261227T110545-fiscalqa_original-bm25-no-model",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
     "latency_s": {
-      "p50": 0.2562,
-      "p95": 0.6662
+      "p50": 0.1419,
+      "p95": 0.2812
     },
     "recall": {
       "all": {
@@ -261,10 +5488,11 @@
     }
   },
   "fiscalqa_original: dense [BAAI/bge-m3@5617a9f6]": {
-    "run_id": "retrieval-20261227T070104-fiscalqa_original-dense-bge-m3",
+    "run_id": "retrieval-20261227T110624-fiscalqa_original-dense-bge-m3",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
     "latency_s": {
-      "p50": 0.1761,
-      "p95": 0.27
+      "p50": 0.1039,
+      "p95": 0.1463
     },
     "recall": {
       "all": {
@@ -326,6 +5554,94 @@
         },
         "version@1": {
           "found": 153,
+          "of": 175
+        },
+        "article@5": {
+          "found": 175,
+          "of": 175
+        },
+        "version@5": {
+          "found": 175,
+          "of": 175
+        },
+        "article@10": {
+          "found": 175,
+          "of": 175
+        },
+        "version@10": {
+          "found": 175,
+          "of": 175
+        }
+      }
+    }
+  },
+  "fiscalqa_original: dense [Qwen/Qwen3-Embedding-0.6B@97b0c614]": {
+    "run_id": "retrieval-20261227T113146-fiscalqa_original-dense-Qwen3-Embedding-0.6B",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+    "latency_s": {
+      "p50": 0.1326,
+      "p95": 0.2022
+    },
+    "recall": {
+      "all": {
+        "article@1": {
+          "found": 183,
+          "of": 209
+        },
+        "version@1": {
+          "found": 183,
+          "of": 209
+        },
+        "article@5": {
+          "found": 209,
+          "of": 209
+        },
+        "version@5": {
+          "found": 209,
+          "of": 209
+        },
+        "article@10": {
+          "found": 209,
+          "of": 209
+        },
+        "version@10": {
+          "found": 209,
+          "of": 209
+        }
+      },
+      "does not": {
+        "article@1": {
+          "found": 32,
+          "of": 34
+        },
+        "version@1": {
+          "found": 32,
+          "of": 34
+        },
+        "article@5": {
+          "found": 34,
+          "of": 34
+        },
+        "version@5": {
+          "found": 34,
+          "of": 34
+        },
+        "article@10": {
+          "found": 34,
+          "of": 34
+        },
+        "version@10": {
+          "found": 34,
+          "of": 34
+        }
+      },
+      "names the article": {
+        "article@1": {
+          "found": 151,
+          "of": 175
+        },
+        "version@1": {
+          "found": 151,
           "of": 175
         },
         "article@5": {
@@ -348,10 +5664,11 @@
     }
   },
   "fiscalqa_original: hybrid [BAAI/bge-m3@5617a9f6]": {
-    "run_id": "retrieval-20261227T070216-fiscalqa_original-hybrid-bge-m3",
+    "run_id": "retrieval-20261227T110716-fiscalqa_original-hybrid-bge-m3",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
     "latency_s": {
-      "p50": 0.2233,
-      "p95": 0.3777
+      "p50": 0.133,
+      "p95": 0.3194
     },
     "recall": {
       "all": {
@@ -434,11 +5751,100 @@
       }
     }
   },
-  "fiscalqa_original: hybrid+rerank [BAAI/bge-m3@5617a9f6]": {
-    "run_id": "retrieval-20261227T065643-fiscalqa_original-hybrid+rerank-bge-m3-bge-reranker-v2-m3",
+  "fiscalqa_original: hybrid [Qwen/Qwen3-Embedding-0.6B@97b0c614]": {
+    "run_id": "retrieval-20261227T113334-fiscalqa_original-hybrid-Qwen3-Embedding-0.6B",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
     "latency_s": {
-      "p50": 4.2324,
-      "p95": 4.8963
+      "p50": 0.2208,
+      "p95": 0.8852
+    },
+    "recall": {
+      "all": {
+        "article@1": {
+          "found": 184,
+          "of": 209
+        },
+        "version@1": {
+          "found": 184,
+          "of": 209
+        },
+        "article@5": {
+          "found": 209,
+          "of": 209
+        },
+        "version@5": {
+          "found": 209,
+          "of": 209
+        },
+        "article@10": {
+          "found": 209,
+          "of": 209
+        },
+        "version@10": {
+          "found": 209,
+          "of": 209
+        }
+      },
+      "does not": {
+        "article@1": {
+          "found": 34,
+          "of": 34
+        },
+        "version@1": {
+          "found": 34,
+          "of": 34
+        },
+        "article@5": {
+          "found": 34,
+          "of": 34
+        },
+        "version@5": {
+          "found": 34,
+          "of": 34
+        },
+        "article@10": {
+          "found": 34,
+          "of": 34
+        },
+        "version@10": {
+          "found": 34,
+          "of": 34
+        }
+      },
+      "names the article": {
+        "article@1": {
+          "found": 150,
+          "of": 175
+        },
+        "version@1": {
+          "found": 150,
+          "of": 175
+        },
+        "article@5": {
+          "found": 175,
+          "of": 175
+        },
+        "version@5": {
+          "found": 175,
+          "of": 175
+        },
+        "article@10": {
+          "found": 175,
+          "of": 175
+        },
+        "version@10": {
+          "found": 175,
+          "of": 175
+        }
+      }
+    }
+  },
+  "fiscalqa_original: hybrid+rerank [BAAI/bge-m3@5617a9f6]": {
+    "run_id": "retrieval-20261227T112308-fiscalqa_original-hybrid+rerank-bge-m3-bge-reranker-v2-m3",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+    "latency_s": {
+      "p50": 4.3339,
+      "p95": 5.1694
     },
     "recall": {
       "all": {
@@ -520,6 +5926,332 @@
         }
       }
     }
+  },
+  "fiscalqa_original: regex-lookup": {
+    "run_id": "retrieval-20261227T110404-fiscalqa_original-regex-lookup-no-model",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+    "latency_s": {
+      "p50": 0.0082,
+      "p95": 0.0551
+    },
+    "recall": {
+      "all": {
+        "article@1": {
+          "found": 153,
+          "of": 209
+        },
+        "version@1": {
+          "found": 153,
+          "of": 209
+        },
+        "article@5": {
+          "found": 153,
+          "of": 209
+        },
+        "version@5": {
+          "found": 153,
+          "of": 209
+        },
+        "article@10": {
+          "found": 153,
+          "of": 209
+        },
+        "version@10": {
+          "found": 153,
+          "of": 209
+        }
+      },
+      "does not": {
+        "article@1": {
+          "found": 0,
+          "of": 34
+        },
+        "version@1": {
+          "found": 0,
+          "of": 34
+        },
+        "article@5": {
+          "found": 0,
+          "of": 34
+        },
+        "version@5": {
+          "found": 0,
+          "of": 34
+        },
+        "article@10": {
+          "found": 0,
+          "of": 34
+        },
+        "version@10": {
+          "found": 0,
+          "of": 34
+        }
+      },
+      "names the article": {
+        "article@1": {
+          "found": 153,
+          "of": 175
+        },
+        "version@1": {
+          "found": 153,
+          "of": 175
+        },
+        "article@5": {
+          "found": 153,
+          "of": 175
+        },
+        "version@5": {
+          "found": 153,
+          "of": 175
+        },
+        "article@10": {
+          "found": 153,
+          "of": 175
+        },
+        "version@10": {
+          "found": 153,
+          "of": 175
+        }
+      }
+    }
+  },
+  "fiscalqa_original: static-dense [BAAI/bge-m3@5617a9f6]": {
+    "run_id": "retrieval-20261227T110458-fiscalqa_original-static-dense-bge-m3",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+    "latency_s": {
+      "p50": 0.1195,
+      "p95": 0.3344
+    },
+    "recall": {
+      "all": {
+        "article@1": {
+          "found": 162,
+          "of": 209
+        },
+        "version@1": {
+          "found": 0,
+          "of": 209
+        },
+        "article@5": {
+          "found": 193,
+          "of": 209
+        },
+        "version@5": {
+          "found": 0,
+          "of": 209
+        },
+        "article@10": {
+          "found": 196,
+          "of": 209
+        },
+        "version@10": {
+          "found": 0,
+          "of": 209
+        }
+      },
+      "does not": {
+        "article@1": {
+          "found": 22,
+          "of": 34
+        },
+        "version@1": {
+          "found": 0,
+          "of": 34
+        },
+        "article@5": {
+          "found": 33,
+          "of": 34
+        },
+        "version@5": {
+          "found": 0,
+          "of": 34
+        },
+        "article@10": {
+          "found": 34,
+          "of": 34
+        },
+        "version@10": {
+          "found": 0,
+          "of": 34
+        }
+      },
+      "names the article": {
+        "article@1": {
+          "found": 140,
+          "of": 175
+        },
+        "version@1": {
+          "found": 0,
+          "of": 175
+        },
+        "article@5": {
+          "found": 160,
+          "of": 175
+        },
+        "version@5": {
+          "found": 0,
+          "of": 175
+        },
+        "article@10": {
+          "found": 162,
+          "of": 175
+        },
+        "version@10": {
+          "found": 0,
+          "of": 175
+        }
+      }
+    }
+  },
+  "fiscalqa_original: static-dense [Qwen/Qwen3-Embedding-0.6B@97b0c614]": {
+    "run_id": "retrieval-20261227T113102-fiscalqa_original-static-dense-Qwen3-Embedding-0.6B",
+    "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+    "latency_s": {
+      "p50": 0.1387,
+      "p95": 0.2322
+    },
+    "recall": {
+      "all": {
+        "article@1": {
+          "found": 177,
+          "of": 209
+        },
+        "version@1": {
+          "found": 0,
+          "of": 209
+        },
+        "article@5": {
+          "found": 192,
+          "of": 209
+        },
+        "version@5": {
+          "found": 0,
+          "of": 209
+        },
+        "article@10": {
+          "found": 193,
+          "of": 209
+        },
+        "version@10": {
+          "found": 0,
+          "of": 209
+        }
+      },
+      "does not": {
+        "article@1": {
+          "found": 33,
+          "of": 34
+        },
+        "version@1": {
+          "found": 0,
+          "of": 34
+        },
+        "article@5": {
+          "found": 34,
+          "of": 34
+        },
+        "version@5": {
+          "found": 0,
+          "of": 34
+        },
+        "article@10": {
+          "found": 34,
+          "of": 34
+        },
+        "version@10": {
+          "found": 0,
+          "of": 34
+        }
+      },
+      "names the article": {
+        "article@1": {
+          "found": 144,
+          "of": 175
+        },
+        "version@1": {
+          "found": 0,
+          "of": 175
+        },
+        "article@5": {
+          "found": 158,
+          "of": 175
+        },
+        "version@5": {
+          "found": 0,
+          "of": 175
+        },
+        "article@10": {
+          "found": 159,
+          "of": 175
+        },
+        "version@10": {
+          "found": 0,
+          "of": 175
+        }
+      }
+    }
+  },
+  "cost of date errors (gold minus resolved, questions found)": {
+    "bm25": {
+      "article@1": 1,
+      "article@5": 1,
+      "version@1": 1,
+      "version@5": 1
+    },
+    "dense [BAAI/bge-m3@5617a9f6]": {
+      "article@1": 0,
+      "article@5": 1,
+      "version@1": 0,
+      "version@5": 1
+    },
+    "dense [Qwen/Qwen3-Embedding-0.6B@97b0c614]": {
+      "article@1": 1,
+      "article@5": 1,
+      "version@1": 1,
+      "version@5": 1
+    },
+    "hybrid [BAAI/bge-m3@5617a9f6]": {
+      "article@1": 1,
+      "article@5": 1,
+      "version@1": 1,
+      "version@5": 1
+    },
+    "hybrid [Qwen/Qwen3-Embedding-0.6B@97b0c614]": {
+      "article@1": 1,
+      "article@5": 1,
+      "version@1": 1,
+      "version@5": 1
+    },
+    "hybrid+rerank [BAAI/bge-m3@5617a9f6]": {
+      "article@1": 1,
+      "article@5": 1,
+      "version@1": 1,
+      "version@5": 1
+    },
+    "regex-lookup": {
+      "article@1": 0,
+      "article@5": 0,
+      "version@1": 0,
+      "version@5": 0
+    },
+    "static-dense [BAAI/bge-m3@5617a9f6]": {
+      "article@1": 0,
+      "article@5": 0,
+      "version@1": 0,
+      "version@5": 0
+    },
+    "static-dense [Qwen/Qwen3-Embedding-0.6B@97b0c614]": {
+      "article@1": 0,
+      "article@5": 0,
+      "version@1": 0,
+      "version@5": 0
+    }
+  },
+  "date resolution": {
+    "gold dates": 98,
+    "read exactly": 97,
+    "another date searched": 0,
+    "no date read": 1
   },
   "exact against HNSW: BAAI/bge-m3@5617a9f6": {
     "model": "BAAI/bge-m3@5617a9f6",

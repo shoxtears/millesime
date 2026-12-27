@@ -1,0 +1,20 @@
+{
+  "run_id": "retrieval-20261227T113146-fiscalqa_original-dense-Qwen3-Embedding-0.6B",
+  "created_at": "2026-12-27T11:31:46.661282Z",
+  "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+  "git_dirty": false,
+  "dataset_sha256": {
+    "questions.json": "ef7d86a1032f0d181a76071d6c739b93a4132d3f9315e15e933b50559fd6c5bc"
+  },
+  "arm": "dense",
+  "model_ids": [
+    "Qwen/Qwen3-Embedding-0.6B@97b0c614"
+  ],
+  "prompts_hash": "8a978686183345908a8a374bcb9e4b65fcc04286e332536d56786085eb4215e5",
+  "seed": 0,
+  "split": "fiscalqa_original",
+  "cost_nano_usd": 0,
+  "latency_p50_s": 0.1326,
+  "latency_p95_s": 0.2022,
+  "results_path": "items.jsonl"
+}

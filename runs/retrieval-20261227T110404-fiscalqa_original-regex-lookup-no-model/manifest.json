@@ -1,0 +1,18 @@
+{
+  "run_id": "retrieval-20261227T110404-fiscalqa_original-regex-lookup-no-model",
+  "created_at": "2026-12-27T11:04:04.491623Z",
+  "git_commit": "9d94489c1e6335d0bbbd9a4cf6a356f25c58810c",
+  "git_dirty": false,
+  "dataset_sha256": {
+    "questions.json": "ef7d86a1032f0d181a76071d6c739b93a4132d3f9315e15e933b50559fd6c5bc"
+  },
+  "arm": "regex-lookup",
+  "model_ids": [],
+  "prompts_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "seed": 0,
+  "split": "fiscalqa_original",
+  "cost_nano_usd": 0,
+  "latency_p50_s": 0.0082,
+  "latency_p95_s": 0.0551,
+  "results_path": "items.jsonl"
+}

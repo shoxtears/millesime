@@ -1,0 +1,86 @@
+{
+  "base_embedder": "BAAI/bge-m3@5617a9f6",
+  "h3_k": 1,
+  "shipped_arm": "hybrid+rerank",
+  "tuned_embedder": null,
+  "tuned_from": null,
+  "figures": {
+    "base_embedder": {
+      "rule": "article recall@5 of dense on dev; under 2 points apart, bge-m3",
+      "article@5": {
+        "BAAI/bge-m3@5617a9f6": {
+          "found": 82,
+          "of": 84
+        },
+        "Qwen/Qwen3-Embedding-0.6B@97b0c614": {
+          "found": 81,
+          "of": 84
+        }
+      },
+      "runs": {
+        "BAAI/bge-m3@5617a9f6": "retrieval-20261227T110643-dev-dense-bge-m3",
+        "Qwen/Qwen3-Embedding-0.6B@97b0c614": "retrieval-20261227T113228-dev-dense-Qwen3-Embedding-0.6B"
+      }
+    },
+    "h3_k": {
+      "rule": "h3_cutoff of PREREG section 5 on the chosen dense run",
+      "recall_at_5_over_articles": 0.9667,
+      "articles": 60,
+      "questions": 84,
+      "run": "retrieval-20261227T110643-dev-dense-bge-m3"
+    },
+    "shipped_arm": {
+      "rule": "hybrid+rerank unless another arm has strictly higher article recall@5",
+      "article@5": {
+        "bm25": {
+          "found": 84,
+          "of": 84
+        },
+        "dense": {
+          "found": 82,
+          "of": 84
+        },
+        "hybrid": {
+          "found": 84,
+          "of": 84
+        },
+        "hybrid+rerank": {
+          "found": 84,
+          "of": 84
+        },
+        "regex-lookup": {
+          "found": 0,
+          "of": 84
+        },
+        "static-dense": {
+          "found": 44,
+          "of": 84
+        }
+      },
+      "latency_p50_s": {
+        "bm25": 0.1483,
+        "dense": 0.1674,
+        "hybrid": 0.124,
+        "hybrid+rerank": 4.0937,
+        "regex-lookup": 0.0,
+        "static-dense": 0.1215
+      },
+      "latency_p95_s": {
+        "bm25": 0.2145,
+        "dense": 0.329,
+        "hybrid": 0.1532,
+        "hybrid+rerank": 4.9068,
+        "regex-lookup": 0.0001,
+        "static-dense": 0.1548
+      },
+      "runs": {
+        "bm25": "retrieval-20261227T110600-dev-bm25-no-model",
+        "dense": "retrieval-20261227T110643-dev-dense-bge-m3",
+        "hybrid": "retrieval-20261227T110729-dev-hybrid-bge-m3",
+        "hybrid+rerank": "retrieval-20261227T112950-dev-hybrid+rerank-bge-m3-bge-reranker-v2-m3",
+        "regex-lookup": "retrieval-20261227T110404-dev-regex-lookup-no-model",
+        "static-dense": "retrieval-20261227T110509-dev-static-dense-bge-m3"
+      }
+    }
+  }
+}
