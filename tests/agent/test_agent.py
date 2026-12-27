@@ -1,0 +1,233 @@
+from agent_fakes import Articles, FakeRetriever, Scripted, answer, evidence, plan, scripted_llm
+
+from millesime.agent import agent, closed_book, single_pass
+
+QUESTION = "Quel était le taux de la taxe sur les jardins au 1er mars 2012 ?"
+COMPARE = "Comparez le taux de la taxe sur les jardins au 1er mars 2012 et au 1er mars 2016."
+DATELESS = "Quel est le taux de la taxe sur les jardins ?"
+RIGHT = answer(("P1", "2012-03-01", "OLD900"))
+# The quote of the old version under the label of the article 901: not in that passage.
+WRONG = answer(("P2", "2012-03-01", "OLD900"))
+
+
+def build(tmp_path, replies, system=agent, **options):
+    articles = Articles()
+    retriever = FakeRetriever(articles)
+    transport = Scripted(replies)
+    llm = scripted_llm(transport, tmp_path)
+    return system(retriever, articles, llm, **options), retriever, transport
+
+
+def test_answers_when_the_evidence_is_there(tmp_path):
+    system, retriever, transport = build(
+        tmp_path,
+        {"plan": [plan("taxe jardins")], "evidence": [evidence(True, "P1")], "answer": [RIGHT]},
+    )
+    outcome = system.run(QUESTION)
+
+    assert outcome.answer is not None
+    assert outcome.answer.claims[0].version_id == "OLD900"
+    assert outcome.violations == ()
+    assert outcome.stopped_by == "done"
+    assert [step.node for step in outcome.steps] == [
+        "resolve_date",
+        "plan",
+        "search",
+        "judge_evidence",
+        "answer",
+        "verify",
+    ]
+    assert [query for query, _ in retriever.calls] == [QUESTION, "taxe jardins"]
+    assert outcome.hits[0].version_id == "OLD900"
+    assert outcome.cost_nanousd == sum(step.cost_nanousd for step in outcome.steps) > 0
+    assert transport.stages() == ["plan", "evidence", "answer"]
+
+
+def test_stops_after_two_rewrites_and_refuses(tmp_path):
+    lacking = [evidence(False, query=f"essai {i}") for i in (1, 2, 3)]
+    system, retriever, transport = build(tmp_path, {"plan": [plan()], "evidence": lacking})
+    outcome = system.run(QUESTION)
+
+    assert outcome.answer is not None
+    assert outcome.answer.action == "refuse"
+    assert [query for query, _ in retriever.calls] == [QUESTION, "essai 1", "essai 2"]
+    assert transport.stages() == ["plan", "evidence", "evidence", "evidence"]
+
+
+def test_step_limit_shows_nothing(tmp_path):
+    system, _, transport = build(
+        tmp_path, {"plan": [plan()], "evidence": [evidence(True, "P1")]}, max_calls=2
+    )
+    outcome = system.run(QUESTION)
+
+    assert outcome.answer is None
+    assert outcome.stopped_by == "step_limit"
+    assert transport.stages() == ["plan", "evidence"]
+    assert "step_limit" in outcome.steps[-1].summary
+
+
+def test_cost_limit_shows_nothing_and_sends_nothing_above_it(tmp_path):
+    system, _, transport = build(tmp_path, {}, cost_limit_usd=0.000001)
+    outcome = system.run(QUESTION)
+
+    assert outcome.answer is None
+    assert outcome.stopped_by == "cost_limit"
+    assert transport.sent == []
+
+
+def test_repairs_once_then_shows_the_verified_answer(tmp_path):
+    system, _, transport = build(
+        tmp_path,
+        {"plan": [plan()], "evidence": [evidence(True, "P1")], "answer": [WRONG, RIGHT]},
+    )
+    outcome = system.run(QUESTION)
+
+    assert outcome.answer is not None
+    assert outcome.answer.action == "answer"
+    assert "rejetée" in transport.sent[-1].prompt
+    assert [step.node for step in outcome.steps][-3:] == ["verify", "repair", "verify"]
+
+
+def test_an_answer_that_fails_twice_is_not_shown(tmp_path):
+    system, _, _ = build(
+        tmp_path,
+        {"plan": [plan()], "evidence": [evidence(True, "P1")], "answer": [WRONG, WRONG]},
+    )
+    outcome = system.run(QUESTION)
+
+    assert outcome.answer is not None
+    assert outcome.answer.action == "refuse"
+    assert outcome.violations
+
+
+def test_a_missing_date_asks_back_without_calling_for_an_answer(tmp_path):
+    for system_under_test in (agent, single_pass, closed_book):
+        directory = tmp_path / system_under_test.__name__
+        directory.mkdir()
+        articles = Articles()
+        transport = Scripted({"dates": [{"kind": "missing", "dates": []}]})
+        llm = scripted_llm(transport, directory)
+        if system_under_test is closed_book:
+            system = closed_book(articles, llm)
+        else:
+            with_search = agent if system_under_test is agent else single_pass
+            system = with_search(FakeRetriever(articles), articles, llm)
+        outcome = system.run(DATELESS)
+
+        assert outcome.answer is not None
+        assert outcome.answer.action == "ask"
+        assert transport.stages() == ["dates"]
+
+
+def test_a_referenced_article_is_fetched_as_of_the_date(tmp_path):
+    system, retriever, transport = build(
+        tmp_path,
+        {
+            "plan": [plan()],
+            "evidence": [
+                evidence(False, "P1", articles=("art. 719",), query="droit d'enregistrement"),
+                evidence(True, "P1"),
+            ],
+            "answer": [answer(("P1", "2012-03-01", "OLD719"))],
+        },
+    )
+    system.run(QUESTION)
+
+    final = transport.sent[-1].prompt
+    assert "3 % du prix" in final
+    assert "5 % du prix" not in final
+    assert retriever.calls[-1][0] == "droit d'enregistrement"
+
+
+def test_a_comparison_searches_both_dates(tmp_path):
+    system, retriever, _ = build(
+        tmp_path,
+        {
+            "plan": [plan()],
+            "evidence": [evidence(True, "P1", "P2")],
+            "answer": [answer(("P1", "2012-03-01", "OLD900"), ("P2", "2016-03-01", "NEW900"))],
+        },
+    )
+    outcome = system.run(COMPARE)
+
+    assert [str(on) for _, on in retriever.calls] == ["2012-03-01", "2016-03-01"]
+    assert outcome.answer is not None
+    assert len(outcome.answer.claims) == 2
+
+
+def test_single_pass_and_agent_send_the_same_answer_prompt(tmp_path):
+    requests = []
+    for system_under_test, replies in (
+        (single_pass, {"answer": [RIGHT]}),
+        (agent, {"plan": [plan()], "evidence": [evidence(True, "P2")], "answer": [RIGHT]}),
+    ):
+        directory = tmp_path / system_under_test.__name__
+        directory.mkdir()
+        system, _, transport = build(directory, replies, system=system_under_test)
+        system.run(QUESTION)
+        requests.append(transport.sent[-1])
+
+    assert requests[0].key() == requests[1].key()
+
+
+def test_single_pass_shows_the_draft_without_verifying(tmp_path):
+    system, _, _ = build(tmp_path, {"answer": [WRONG]}, system=single_pass)
+    outcome = system.run(QUESTION)
+
+    assert outcome.answer is not None
+    assert outcome.answer.action == "answer"
+    assert outcome.violations == ()
+
+
+def test_a_model_failure_shows_nothing(tmp_path):
+    system, _, _ = build(tmp_path, {"plan": ["not json", "not json"]})
+    outcome = system.run(QUESTION)
+
+    assert outcome.answer is None
+    assert outcome.stopped_by is None
+
+
+def test_the_same_recorded_replies_give_the_same_outcome(tmp_path):
+    system, _, _ = build(
+        tmp_path,
+        {"plan": [plan("x")], "evidence": [evidence(True, "P1")], "answer": [RIGHT]},
+    )
+    timing = {"latency_ms": True, "steps": {"__all__": {"latency_ms"}}}
+
+    first, second = system.run(QUESTION), system.run(QUESTION)
+
+    assert first.model_dump(exclude=timing) == second.model_dump(exclude=timing)
+
+
+def test_closed_book_resolves_the_version_from_the_article_number(tmp_path):
+    claim = {
+        "code": "CGI",
+        "article": "900",
+        "on": "2012-03-01",
+        "subject": "taux",
+        "condition": "",
+        "value": "12",
+        "unit": "%",
+        "quote": "Le taux de la taxe sur les jardins est fixé à 12 %",
+    }
+    unknown = claim | {"article": "12345"}
+    articles = Articles()
+    reply = {"action": "answer", "claims": [claim, unknown], "reason": ""}
+    llm = scripted_llm(Scripted({"closed_book": [reply]}), tmp_path)
+
+    outcome = closed_book(articles, llm).run(QUESTION)
+
+    assert outcome.answer is not None
+    assert outcome.answer.claims[0].version_id == "OLD900"
+    assert articles.version(outcome.answer.claims[1].version_id) is None
+    assert outcome.hits == ()
+
+
+def test_lacking_evidence_without_a_new_query_never_reaches_the_answer(tmp_path):
+    lacking = [evidence(False)] * 3
+    system, _, transport = build(tmp_path, {"plan": [plan()], "evidence": lacking})
+    outcome = system.run(QUESTION)
+
+    assert outcome.answer is not None
+    assert outcome.answer.action == "refuse"
+    assert "answer" not in transport.stages()

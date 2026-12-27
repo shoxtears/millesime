@@ -1,0 +1,108 @@
+from datetime import date
+from typing import cast
+
+from agent_fakes import Articles, FakeRetriever, Scripted, answer, scripted_llm
+
+from millesime.agent import Outcome, single_pass
+from millesime.agent.evaluate import projection, score_bench, score_questions
+from millesime.data.corpus import FiscalQuestion
+from millesime.evals.fiscalqa import Nugget
+from millesime.quantities import Unit
+from millesime.schema import BenchCase, GoldProposition, GoldQuestion
+
+PROMPT = "Quel était le taux de la taxe sur les jardins au 1er mars 2012 ?"
+
+
+def case(case_id: str = "c1") -> BenchCase:
+    text = Articles().version("OLD900")
+    assert text is not None
+    proposition = GoldProposition(
+        on=date(2012, 3, 1),
+        cid="CID-900",
+        version_id="OLD900",
+        subject="taux de la taxe sur les jardins",
+        condition="",
+        value="12",
+        unit=Unit.PERCENT,
+        span=text.text,
+        span_start=0,
+        span_end=len(text.text),
+    )
+    question = GoldQuestion(
+        question_id=f"{case_id}-q", prompt=PROMPT, action="answer", propositions=(proposition,)
+    )
+    return BenchCase(
+        case_id=case_id, category="implicit_date", cid="CID-900", questions=(question,), notes={}
+    )
+
+
+def run(tmp_path, replies):
+    articles = Articles()
+    transport = Scripted(replies)
+    llm = scripted_llm(transport, tmp_path)
+    return articles, llm, transport, single_pass(FakeRetriever(articles), articles, llm)
+
+
+def test_scores_a_split_and_judges_only_what_the_program_cannot_settle(tmp_path):
+    right = answer(("P1", "2012-03-01", "OLD900"))
+    verdict = {"condition": "consistent", "supported": True, "reason": "ok"}
+    articles, llm, transport, system = run(tmp_path, {"answer": [right], "judge": [verdict]})
+
+    result = score_bench(system, [case()], articles, llm, workers=2)
+
+    assert result.metrics.overall.grounded_accuracy.value == 1.0
+    assert result.metrics.overall.coverage.value == 1.0
+    assert transport.stages() == ["answer", "judge"]
+    (item,) = result.items
+    assert item["case_id"] == "c1"
+    outcomes = item["outcomes"]
+    assert isinstance(outcomes, dict)
+    assert Outcome.model_validate(outcomes["c1-q"]).steps[-1].node == "answer"
+    assert result.costs == [item["cost_nanousd"]]
+    assert result.judge_cost_nanousd > 0
+
+
+def test_a_wrong_version_is_an_error_without_a_judge_call(tmp_path):
+    wrong = answer(("P2", "2012-03-01", "OTHER"))
+    claims = cast("list[dict[str, str]]", wrong["claims"])
+    claims[0].update(value="40", unit="€")
+    articles, llm, transport, system = run(tmp_path, {"answer": [wrong]})
+
+    result = score_bench(system, [case()], articles, llm, workers=1)
+
+    assert result.metrics.overall.error_share.value == 1.0
+    assert transport.stages() == ["answer"]
+
+
+def test_scores_fiscalqa_with_its_own_rubric(tmp_path):
+    right = answer(("P1", "2012-03-01", "OLD900"))
+    articles, _, _, system = run(tmp_path, {"answer": [right]})
+    question = FiscalQuestion(
+        qid="q1",
+        prompt=PROMPT,
+        date_anchor=date(2012, 3, 1),
+        code="CGI",
+        article_cid="CID-900",
+        version_id="OLD900",
+        canonical_answer="12 %",
+    )
+    nuggets = {"q1": (Nugget(nugget_id="n", kind="numeric_tol", target=12),)}
+
+    result = score_questions(system, [question], articles, nuggets, workers=1)
+
+    assert result.score.pooled("single_pass").strict == 1.0
+    assert result.recall.hits == 1
+    outcome = Outcome.model_validate(result.items[0]["outcome"])
+    assert outcome.answer is not None
+    assert outcome.answer.action == "answer"
+
+
+def test_projects_the_cost_without_any_call(tmp_path):
+    articles = Articles()
+
+    projected = projection(
+        "agent", [case(str(i)) for i in range(7)], FakeRetriever(articles), articles
+    )
+
+    assert 0 < projected.expected_nanousd < projected.bound_nanousd
+    assert projected.cases == 7

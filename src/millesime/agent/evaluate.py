@@ -1,0 +1,605 @@
+"""Run one system over dev or FiscalQA original and record it.
+
+`python -m millesime.agent.evaluate --system agent --split dev [--limit N] [--dry-run]`
+
+`--dry-run` sends nothing: it builds the answer prompt of 5 questions and projects the cost.
+"""
+
+import argparse
+import hashlib
+import json
+import subprocess
+import threading
+import time
+from collections.abc import Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
+from pathlib import Path
+from typing import Protocol
+
+import numpy as np
+import psycopg
+from pydantic import BaseModel, JsonValue
+
+from millesime.agent.closed import closed_book
+from millesime.agent.common import DEPTH, MODEL, PASSAGES, Articles
+from millesime.agent.graph import COST_LIMIT_USD, MAX_CALLS, agent
+from millesime.agent.outcome import Outcome, System
+from millesime.agent.prompts import closed_book as closed_book_prompt
+from millesime.agent.prompts import evidence as evidence_prompt
+from millesime.agent.prompts import plan as plan_prompt
+from millesime.agent.prompts import prompts_hash
+from millesime.agent.single import single_pass
+from millesime.answer import prompt as answer_prompt
+from millesime.answer.answerer import MAX_TOKENS
+from millesime.answer.context import passages
+from millesime.answer.rendering import render
+from millesime.config import Settings
+from millesime.data.corpus import QUESTIONS_PATH, FiscalQuestion, load_questions
+from millesime.dates import resolve
+from millesime.evals.aggregate import MetricsReport, Rate, aggregate
+from millesime.evals.cases import (
+    CaseScore,
+    ClaimJudgement,
+    Period,
+    VersionFacts,
+    claims_to_judge,
+    score_case,
+)
+from millesime.evals.fiscalqa import (
+    FiscalResponse,
+    Nugget,
+    Recall,
+    ScoreReport,
+    load_nuggets,
+    retrieved_recall,
+    score_fiscalqa,
+)
+from millesime.evals.judge import JUDGE_MODEL, JUDGE_PROMPT_VERSION, SYSTEM, Verdict, judge
+from millesime.evals.runs import RunManifest, load_split, write_run
+from millesime.llm import (
+    LLM,
+    LLMRequest,
+    RecordStore,
+    SpendLedger,
+    cost_nanousd,
+    worst_case_input_tokens,
+)
+from millesime.retrieval.hits import Hit, Retriever
+from millesime.schema import BenchCase, GoldQuestion
+from millesime.store.query import ArticleVersion, Store
+
+SYSTEMS = ("single_pass", "agent", "closed_book")
+_SAMPLED = 5
+
+
+class Timelines(Articles, Protocol):
+    """What scoring needs on top of what the systems read."""
+
+    def timeline(self, cid: str) -> list[ArticleVersion]: ...
+
+
+@dataclass(frozen=True)
+class BenchResult:
+    metrics: MetricsReport
+    items: list[dict[str, JsonValue]]
+    costs: list[int]
+    latencies_ms: list[int]
+    judge_cost_nanousd: int
+    unreadable_verdicts: int
+
+
+@dataclass(frozen=True)
+class FiscalResult:
+    score: ScoreReport
+    recall: Recall
+    actions: dict[str, int]
+    items: list[dict[str, JsonValue]]
+    costs: list[int]
+    latencies_ms: list[int]
+
+
+class Projection(BaseModel, frozen=True):
+    """`expected` rests on assumed call counts and reply sizes, `bound` on the limits."""
+
+    cases: int
+    expected_nanousd: int
+    bound_nanousd: int
+
+
+def score_bench(
+    system: System,
+    cases: Sequence[BenchCase],
+    store: Timelines,
+    llm: LLM,
+    *,
+    sample: int = 0,
+    workers: int = 8,
+) -> BenchResult:
+    questions = [question for case in cases for question in case.questions]
+    outcomes = dict(
+        zip(
+            [q.question_id for q in questions],
+            _run_all(system, [q.prompt for q in questions], sample=sample, workers=workers),
+            strict=True,
+        )
+    )
+    facts = _facts(
+        store,
+        [p.version_id for q in questions for p in q.propositions]
+        + [
+            claim.version_id
+            for outcome in outcomes.values()
+            if outcome.answer
+            for claim in outcome.answer.claims
+        ],
+    )
+    pending = [
+        item
+        for question in questions
+        if (answer := outcomes[question.question_id].answer)
+        for item in claims_to_judge(answer, question, facts)
+    ]
+    verdicts = judge(pending, llm)
+    judgements: dict[str, list[ClaimJudgement]] = {}
+    for verdict in verdicts:
+        judgements.setdefault(verdict.question_id, []).append(verdict.judgement)
+
+    scores: list[CaseScore] = []
+    items: list[dict[str, JsonValue]] = []
+    costs: list[int] = []
+    latencies: list[int] = []
+    for case in cases:
+        ids = [q.question_id for q in case.questions]
+        score = score_case({i: outcomes[i].answer for i in ids}, case, facts, judgements)
+        scores.append(score)
+        costs.append(sum(outcomes[i].cost_nanousd for i in ids))
+        latencies.append(sum(outcomes[i].latency_ms for i in ids))
+        items.append(
+            {
+                "case_id": case.case_id,
+                "category": case.category,
+                "cost_nanousd": costs[-1],
+                "latency_ms": latencies[-1],
+                "outcomes": {i: outcomes[i].model_dump(mode="json") for i in ids},
+                "score": score.model_dump(mode="json"),
+                "verdicts": [_dump(v) for v in verdicts if v.question_id in ids],
+            }
+        )
+    return BenchResult(
+        metrics=aggregate(scores, cases),
+        items=items,
+        costs=costs,
+        latencies_ms=latencies,
+        judge_cost_nanousd=sum(v.cost_nanousd for v in verdicts),
+        unreadable_verdicts=sum(not v.readable for v in verdicts),
+    )
+
+
+def score_questions(
+    system: System,
+    questions: Sequence[FiscalQuestion],
+    store: Timelines,
+    nuggets: Mapping[str, Sequence[Nugget]],
+    *,
+    sample: int = 0,
+    workers: int = 8,
+) -> FiscalResult:
+    """FiscalQA original: its rubric reads the answer as the user would see it."""
+    outcomes = _run_all(system, [q.prompt for q in questions], sample=sample, workers=workers)
+    responses = [
+        FiscalResponse(
+            qid=question.qid,
+            model=system.name,
+            condition=system.name,
+            response_text=_shown(outcome, store),
+            gold_version_id=question.version_id,
+            retrieved_version_ids=tuple(hit.version_id for hit in outcome.hits),
+        )
+        for question, outcome in zip(questions, outcomes, strict=True)
+    ]
+    actions: dict[str, int] = {}
+    for outcome in outcomes:
+        action = outcome.answer.action if outcome.answer else "none"
+        actions[action] = actions.get(action, 0) + 1
+    recall = retrieved_recall(responses, k=PASSAGES)[system.name, system.name]
+    return FiscalResult(
+        score=score_fiscalqa(responses, nuggets=nuggets),
+        recall=recall,
+        actions=actions,
+        items=[
+            {
+                "qid": question.qid,
+                "response_text": response.response_text,
+                "outcome": outcome.model_dump(mode="json"),
+            }
+            for question, response, outcome in zip(questions, responses, outcomes, strict=True)
+        ],
+        costs=[o.cost_nanousd for o in outcomes],
+        latencies_ms=[o.latency_ms for o in outcomes],
+    )
+
+
+def projection(
+    system: str,
+    cases: Sequence[BenchCase],
+    retriever: Retriever | None,
+    store: Timelines,
+    *,
+    model: str = MODEL,
+    today: date | None = None,
+    limit: int = PASSAGES,
+) -> Projection:
+    """From the prompts of the first cases, without a model: dates the parser cannot read are
+    taken from gold."""
+    today = today or Settings.load().today
+    sampled = cases[:_SAMPLED]
+    expected = bound = 0
+    for case in sampled:
+        for question in case.questions:
+            as_of = resolve(question.prompt, today, None)
+            dates = as_of.dates or tuple(p.on for p in question.propositions) or (today,)
+            shown = []
+            if retriever is not None:
+                ranked = {on: retriever.search(question.prompt, on, DEPTH) for on in dates}
+                shown = passages(ranked, limit, store=store)
+            answer = answer_prompt.user_prompt(question.prompt, dates, shown)
+            for call in _calls(system, model, question.prompt, answer):
+                size = worst_case_input_tokens(call.request)
+                bound += call.most * cost_nanousd(model, size, call.request.max_tokens)
+                # French runs at about 3.5 bytes a token.
+                expected += round(
+                    call.usual * cost_nanousd(model, round(size / 3.5), call.reply_tokens)
+                )
+            # One judge call for each gold amount, half price as a batch.
+            for proposition in question.propositions:
+                cited = store.version(proposition.version_id)
+                text = SYSTEM + (cited.text if cited else "") + proposition.span * 2
+                request = LLMRequest(
+                    model=JUDGE_MODEL,
+                    system="",
+                    prompt=text,
+                    max_tokens=4_000,
+                    stage="judge",
+                )
+                size = worst_case_input_tokens(request)
+                bound += cost_nanousd(JUDGE_MODEL, size, 4_000, batch=True)
+                expected += cost_nanousd(JUDGE_MODEL, round(size / 3.5), 400, batch=True)
+    share = len(cases) / len(sampled)
+    return Projection(
+        cases=len(cases),
+        expected_nanousd=round(expected * share),
+        bound_nanousd=round(bound * share),
+    )
+
+
+@dataclass(frozen=True)
+class _Call:
+    request: LLMRequest
+    usual: float
+    """Times the call is expected to be made, and at most made, for one question."""
+    most: int
+    reply_tokens: int
+
+
+def _calls(system: str, model: str, question: str, answer: str) -> list[_Call]:
+    def call(system_prompt: str, prompt: str, max_tokens: int) -> LLMRequest:
+        return LLMRequest(
+            model=model, system=system_prompt, prompt=prompt, max_tokens=max_tokens, stage="dry"
+        )
+
+    # One date call for the few questions the parser cannot read.
+    dates = _Call(call("", question, 2_000), usual=0.2, most=1, reply_tokens=200)
+    if system == "closed_book":
+        closed = call(closed_book_prompt.SYSTEM, question, MAX_TOKENS)
+        return [dates, _Call(closed, usual=1, most=2, reply_tokens=500)]
+    drafting = call(answer_prompt.SYSTEM, answer, MAX_TOKENS)
+    if system == "single_pass":
+        return [dates, _Call(drafting, usual=1, most=2, reply_tokens=600)]
+    planning = call(plan_prompt.SYSTEM, question, 3_000)
+    judging = call(evidence_prompt.SYSTEM, answer, 3_000)
+    return [
+        dates,
+        _Call(planning, usual=1, most=2, reply_tokens=300),
+        _Call(judging, usual=1.5, most=3, reply_tokens=500),
+        # A repair is the second draft.
+        _Call(drafting, usual=1.2, most=2, reply_tokens=600),
+    ]
+
+
+def _run_all(system: System, prompts: Sequence[str], *, sample: int, workers: int) -> list[Outcome]:
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = [pool.submit(system.run, prompt, sample=sample) for prompt in prompts]
+        try:
+            return [future.result() for future in futures]
+        except BaseException:
+            pool.shutdown(cancel_futures=True)
+            raise
+
+
+def _facts(store: Timelines, version_ids: Sequence[str]) -> dict[str, VersionFacts]:
+    """Versions the store does not know are left out: a claim that cites one is already wrong."""
+    facts: dict[str, VersionFacts] = {}
+    for version_id in dict.fromkeys(version_ids):
+        version = store.version(version_id)
+        if version is None:
+            continue
+        periods = tuple(
+            Period(valid_from=v.valid_from, valid_to=v.valid_to)
+            for v in store.timeline(version.cid)
+            if v.version_id == version_id
+        )
+        facts[version_id] = VersionFacts(text=version.text, periods=periods)
+    return facts
+
+
+def _shown(outcome: Outcome, store: Timelines) -> str:
+    answer = outcome.answer
+    if answer is None:
+        return ""
+    # `render` cannot quote a version the model made up.
+    if any(store.version(claim.version_id) is None for claim in answer.claims):
+        return "\n".join(f"{c.subject} : {c.value} {c.unit}. « {c.quote} »" for c in answer.claims)
+    return render(answer, store)
+
+
+def _dump(verdict: Verdict) -> JsonValue:
+    return verdict.model_dump(mode="json")
+
+
+class _Locked:
+    """One embedder and one connection serve every thread, a search at a time.
+
+    The wait for the lock is kept apart so that it does not count as latency of the system.
+    """
+
+    def __init__(self, retriever: Retriever) -> None:
+        self.name = retriever.name
+        self.requires_date = retriever.requires_date
+        self._retriever = retriever
+        self._lock = threading.Lock()
+        self._waited = threading.local()
+
+    def search(self, query: str, as_of: date | None, k: int) -> list[Hit]:
+        started = time.monotonic()
+        with self._lock:
+            self._waited.ms = self.waited_ms() + round((time.monotonic() - started) * 1000)
+            return self._retriever.search(query, as_of, k)
+
+    def waited_ms(self) -> int:
+        return getattr(self._waited, "ms", 0)
+
+
+class _Timed:
+    """Takes the wait for the shared retriever out of the latency of a case."""
+
+    def __init__(self, system: System, retriever: _Locked) -> None:
+        self.name = system.name
+        self._system = system
+        self._retriever = retriever
+
+    def run(self, question: str, *, sample: int = 0) -> Outcome:
+        before = self._retriever.waited_ms()
+        outcome = self._system.run(question, sample=sample)
+        waited = self._retriever.waited_ms() - before
+        return outcome.model_copy(update={"latency_ms": max(0, outcome.latency_ms - waited)})
+
+
+def _summary(costs: Sequence[int], latencies_ms: Sequence[int]) -> str:
+    cost = np.percentile(np.asarray(costs), [50, 95]) / 1e9
+    latency = np.percentile(np.asarray(latencies_ms), [50, 95]) / 1000
+    return (
+        f"cost per case: median {cost[0]:.5f} USD, p95 {cost[1]:.5f}, total "
+        f"{sum(costs) / 1e9:.4f}\nlatency per case: median {latency[0]:.2f} s, p95 {latency[1]:.2f}"
+    )
+
+
+def _rate(rate: Rate) -> str:
+    share = "-" if rate.value is None else f"{rate.value:.1%}"
+    return f"{share} ({rate.numerator}/{rate.denominator})"
+
+
+def _table(report: MetricsReport) -> str:
+    lines: list[str] = []
+    for name, metrics in [("overall", report.overall), *report.by_category.items()]:
+        error = metrics.error_share
+        lines.append(
+            f"{name}: grounded {_rate(metrics.grounded_accuracy)}, "
+            f"coverage {_rate(metrics.coverage)}, error share {_rate(error)}, "
+            f"refusal {_rate(metrics.refusal_rate)}, ask {_rate(metrics.ask_rate)}"
+        )
+    return "\n".join(lines)
+
+
+def _git(*arguments: str) -> str:
+    command = ["git", *arguments]
+    return subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def _write(
+    arguments: argparse.Namespace,
+    source: Path,
+    items: list[dict[str, JsonValue]],
+    costs: Sequence[int],
+    latencies_ms: Sequence[int],
+    judge_cost: int,
+    models: tuple[str, ...],
+) -> Path:
+    now = datetime.now(UTC)
+    p50, p95 = np.percentile(np.asarray(latencies_ms), [50, 95]) / 1000
+    arm = arguments.system
+    if arguments.system != "closed_book":
+        arm += f":{arguments.retriever}"
+    manifest = RunManifest(
+        run_id=f"agent-{now:%Y%m%dT%H%M%S}-{arguments.split}-{arguments.system}",
+        created_at=now,
+        git_commit=_git("rev-parse", "HEAD"),
+        git_dirty=bool(_git("status", "--porcelain", "--", "src", "migrations")),
+        dataset_sha256={source.name: hashlib.sha256(source.read_bytes()).hexdigest()},
+        arm=arm,
+        model_ids=models,
+        prompts_hash=hashlib.sha256((prompts_hash() + JUDGE_PROMPT_VERSION).encode()).hexdigest(),
+        seed=arguments.sample,
+        split=arguments.split,
+        cost_nano_usd=sum(costs) + judge_cost,
+        latency_p50_s=float(p50),
+        latency_p95_s=float(p95),
+    )
+    directory = write_run(manifest, items)
+    configuration = {
+        **vars(arguments),
+        "depth": DEPTH,
+        "max_calls": MAX_CALLS,
+        "judge_cost_nanousd": judge_cost,
+    }
+    (directory / "config.json").write_text(json.dumps(configuration, indent=2) + "\n")
+    return directory
+
+
+def _arguments() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--system", required=True, choices=SYSTEMS)
+    parser.add_argument("--split", default="dev", choices=("dev", "fiscalqa"))
+    parser.add_argument("--limit", type=int, help="first N cases or questions")
+    parser.add_argument("--dry-run", action="store_true", help="project the cost, send nothing")
+    parser.add_argument("--retriever", default="hybrid+rerank", help="an arm of `retrieval`")
+    parser.add_argument("--embedder", default="BAAI/bge-m3", help="model name or directory")
+    parser.add_argument("--model", default=MODEL)
+    parser.add_argument("--passages", type=int, default=PASSAGES)
+    parser.add_argument(
+        "--cost-limit",
+        type=float,
+        default=COST_LIMIT_USD,
+        help="USD per question, agent only; a dearer model needs more",
+    )
+    parser.add_argument("--sample", type=int, default=0)
+    parser.add_argument("--workers", type=int, default=8)
+    return parser.parse_args()
+
+
+def _retriever(arguments: argparse.Namespace, settings: Settings) -> _Locked:
+    # Imported here: the arms load torch.
+    from millesime.index.embed import load_embedder
+    from millesime.retrieval.arms import build
+
+    conn = psycopg.connect(settings.database_url, autocommit=True)
+    embedder = None
+    if arguments.retriever not in ("regex-lookup", "bm25"):
+        embedder = load_embedder(arguments.embedder)
+    return _Locked(build(arguments.retriever, conn, embedder=embedder, today=settings.today))
+
+
+def _dry_cases(questions: Sequence[FiscalQuestion]) -> list[BenchCase]:
+    """FiscalQA questions in the shape `projection` reads; it has a judge only on dev."""
+    return [
+        BenchCase(
+            case_id=q.qid,
+            category="dateless",
+            cid=None,
+            questions=(
+                GoldQuestion(question_id=q.qid, prompt=q.prompt, action="ask", propositions=()),
+            ),
+            notes={},
+        )
+        for q in questions
+    ]
+
+
+def main() -> None:
+    arguments = _arguments()
+    settings = Settings.load()
+    if arguments.split == "dev":
+        source = Path("data/bench/dev.jsonl")
+        cases = load_split("dev")[: arguments.limit]
+        questions: list[FiscalQuestion] = []
+    else:
+        source = settings.data_dir / QUESTIONS_PATH
+        questions = load_questions(settings.data_dir)[: arguments.limit]
+        cases = _dry_cases(questions)
+
+    store = Store(psycopg.connect(settings.database_url, autocommit=True))
+    retriever = None if arguments.system == "closed_book" else _retriever(arguments, settings)
+    if arguments.dry_run:
+        projected = projection(
+            arguments.system,
+            cases,
+            retriever,
+            store,
+            model=arguments.model,
+            limit=arguments.passages,
+        )
+        print(
+            f"{arguments.system} on {projected.cases} cases of {arguments.split}: about "
+            f"{projected.expected_nanousd / 1e9:.3f} USD, at most "
+            f"{projected.bound_nanousd / 1e9:.3f} USD (retries of the client excluded)"
+        )
+        return
+
+    llm = LLM(
+        mode="live",
+        ledger=SpendLedger(settings.local_dir / "spend.sqlite"),
+        records=RecordStore(settings.local_dir / "records.sqlite", settings.recordings_dir),
+    )
+    system = _system(arguments, retriever, store, llm)
+    models = (arguments.model,)
+    if retriever is not None:
+        models += (arguments.embedder,)
+    if arguments.split == "dev":
+        result = score_bench(
+            system, cases, store, llm, sample=arguments.sample, workers=arguments.workers
+        )
+        directory = _write(
+            arguments,
+            source,
+            result.items,
+            result.costs,
+            result.latencies_ms,
+            result.judge_cost_nanousd,
+            (*models, JUDGE_MODEL),
+        )
+        print(_table(result.metrics))
+        print(_summary(result.costs, result.latencies_ms))
+        print(
+            f"judge: {result.judge_cost_nanousd / 1e9:.4f} USD, "
+            f"{result.unreadable_verdicts} unreadable verdict(s)"
+        )
+    else:
+        fiscal = score_questions(
+            system,
+            questions,
+            store,
+            load_nuggets(settings.data_dir),
+            sample=arguments.sample,
+            workers=arguments.workers,
+        )
+        directory = _write(
+            arguments, source, fiscal.items, fiscal.costs, fiscal.latencies_ms, 0, models
+        )
+        pooled = fiscal.score.pooled(system.name)
+        print(f"FiscalQA: strict {pooled.strict:.1%}, coverage {pooled.coverage:.1%}, n={pooled.n}")
+        print(f"gold version among the passages: {fiscal.recall.hits}/{fiscal.recall.n}")
+        print(f"actions: {fiscal.actions}")
+        print(_summary(fiscal.costs, fiscal.latencies_ms))
+    print(f"run record: {directory}")
+
+
+def _system(
+    arguments: argparse.Namespace, retriever: _Locked | None, store: Store, llm: LLM
+) -> System:
+    model: str = arguments.model
+    limit: int = arguments.passages
+    if retriever is None:
+        return closed_book(store, llm, model=model)
+    if arguments.system == "agent":
+        cost_limit: float = arguments.cost_limit
+        system = agent(
+            retriever, store, llm, model=model, passages=limit, cost_limit_usd=cost_limit
+        )
+    else:
+        system = single_pass(retriever, store, llm, model=model, passages=limit)
+    return _Timed(system, retriever)
+
+
+if __name__ == "__main__":
+    main()

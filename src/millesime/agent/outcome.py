@@ -1,0 +1,51 @@
+"""What every system returns: the answer and the record of how it was reached."""
+
+from typing import Literal, Protocol
+
+from pydantic import BaseModel, JsonValue
+
+from millesime.answer.verifier import Violation
+from millesime.dates import AsOf
+from millesime.schema import Answer
+
+StopReason = Literal["done", "step_limit", "cost_limit"]
+
+
+class Step(BaseModel, frozen=True):
+    """One node of a run. `latency_ms` counts model calls at their recorded latency."""
+
+    node: str
+    summary: str
+    detail: dict[str, JsonValue]
+    cost_nanousd: int
+    latency_ms: int
+
+
+class HitRef(BaseModel, frozen=True):
+    """A passage given to the final answer; `rank` is its label number, `chunk_hash` is hex."""
+
+    cid: str
+    version_id: str
+    chunk_hash: str
+    rank: int
+    score: float
+
+
+class Outcome(BaseModel, frozen=True):
+    """`answer` is None when nothing is shown: a model failure (`stopped_by` is None) or a limit."""
+
+    question: str
+    as_of: AsOf
+    answer: Answer | None
+    violations: tuple[Violation, ...]
+    hits: tuple[HitRef, ...]
+    steps: tuple[Step, ...]
+    cost_nanousd: int
+    latency_ms: int
+    stopped_by: StopReason | None
+
+
+class System(Protocol):
+    name: str
+
+    def run(self, question: str, *, sample: int = 0) -> Outcome: ...
