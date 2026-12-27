@@ -1,7 +1,8 @@
 """Read each date of a question: what it comes to, and whether it is the date of the law.
 
 A wrong date selects a wrong law without anyone noticing, so whatever cannot be read for certain
-is reported as unresolved instead of being guessed around.
+is reported as unresolved instead of being guessed around. That includes a date with words next to
+it that may move it and that no rule here has read.
 """
 
 import re
@@ -23,6 +24,8 @@ from millesime.dates.expressions import (
 from millesime.dates.models import Candidate, ParseResult, Role
 
 _CONFIDENCE = {"day": 0.95, "month": 0.7, "quarter": 0.65, "semester": 0.65, "year": 0.6}
+# The most a date may claim when words around it were not read.
+_DOUBTFUL = 0.4
 
 
 def _ending(pattern: str) -> re.Pattern[str]:
@@ -57,7 +60,8 @@ _CONDITION = _ending(
 )
 _EVENT = _ending(
     r"\b(?:décès|décédée?|mort|morte|acte|donation|succession|cession|cédée?s?|vente|vendue?s?"
-    r"|bail|mutation|apport|signée?|conclue?|survenue?|intervenue?|réalisée?)\b"
+    r"|bail|mutation|apport|signée?|conclue?|survenue?|intervenue?|réalisée?|célébrée?"
+    r"|contrat|prêt|convention|mariage|divorce|jugement|achat|acquisition|signature|embauche)\b"
     r"[^.;:?!]{0,30}?\b(?:le|du|au|en)\s+"
 )
 _OBSERVATION = _ending(
@@ -68,11 +72,18 @@ _OBSERVATION = _ending(
     r"|\b(?:contrôle|vérification)(?:\s+(?:fiscale?|de\s+comptabilité))?(?:\s+est)?"
     r"(?:\s+(?:engagée?|ouverte?|réalisée?|notifiée?))?\s+(?:le|en|du)"
     r"|\b(?:je|on|nous)\s+(?:vous\s+)?(?:interroge|consulte|examine|étudie)\w*"
-    r"[^.;:?!]{0,20}?\s(?:le|en))\s+(?:le\s+)?"
+    r"[^.;:?!]{0,20}?\s(?:le|en))\s+(?:aujourd'hui,?\s+)?(?:le\s+)?"
 )
 
 # Says when the taxpayer or the property began, which the rule may test without being of that day.
-_ORIGIN = _ending(r"\b(?:constitué|créé|achevé|construit|immatriculé)e?s?\s+(?:(?:en|le)\s+)?")
+_ORIGIN = _ending(
+    r"(?:\b(?:constitué|créé|achevé|construit|immatriculé|acquis|acheté|détenu|marié|pacsé"
+    r"|embauché|recruté|installé|inscrit|implanté|fondé|livré)(?:e?s|e)?"
+    r"(?:\s+(?:à|par|dans)\s+[\w'.-]+){0,2}"
+    r"|\bdate\s+(?:de\s+(?:la\s+)?|d')(?:naissance|création|constitution|achèvement"
+    r"|construction)\b[^.;:?!\d]{0,40}?)"
+    r"\s+(?:(?:est|était)\s+)?(?:(?:en|le|du|au)\s+)?"
+)
 # Income tax is triggered on 31 December, so the law of an income year is the one of that day.
 _INCOME = re.compile(r"(?:au\s+titre\s+des\s+)?revenus\b", re.IGNORECASE)
 
@@ -88,27 +99,40 @@ _OFFSET_AFTER = re.compile(
 )
 _CORRECTION = re.compile(r"\s*,?\s*(?:moins|plus|et)\s+(?:un|une|\d+)\s", re.IGNORECASE)
 
+# What may stand between "veille" and the date it counts from: an event, never another text, a
+# time limit or a second date that describes something else.
+_THROUGH_EVENT = (
+    r"(?:(?:du|de\s+la\s+date\s+du)\s+"
+    r"|(?:du|de\s+la|de\s+l'|de|d')\s*"
+    r"(?:(?!\b(?:loi|décret|ordonnance|réforme|vigueur|délai|acquis|acheté|créé|né))[^.;:?!,\d])"
+    r"{0,60}?\b(?:le|du|au)\s+)"
+)
 _SHIFTS = {
-    "veille": (_ending(r"\bveille\s+(?:du|de\s+la\s+date\s+du)\s+"), -1),
-    "lendemain": (_ending(r"\blendemain\s+(?:du|de\s+la\s+date\s+du)\s+"), 1),
+    "veille": (_ending(rf"\bveille\s+{_THROUGH_EVENT}"), -1),
+    "lendemain": (_ending(rf"\blendemain\s+{_THROUGH_EVENT}"), 1),
 }
+_OF = r"(?:(?:au\s+cours\s+)?(?:de\s+la\s+|de\s+l'|de\s+|d'|du\s+)|en\s+)"
+_PERIOD = (
+    r"(?:(?:mois|trimestre|semestre|année|exercice)"
+    r"(?:\s+(?:civile?|comptable|social|budgétaire|fiscale?))?(?:\s+clos)?\s*)"
+)
 _BOUNDS = (
+    (_ending(rf"\b(?:dernier\s+jour|fin|terme)\s+(?:{_OF}{_PERIOD}?)*"), "last"),
+    # The first day of a financial year cannot be told from when it closed.
     (
         _ending(
-            r"\bdernier\s+jour\s+(?:de\s+(?:l'exercice\s+clos\s+(?:en\s+)?)?|du\s+mois\s+de\s+|d')"
+            rf"\b(?:premier\s+jour|1er\s+jour|début)\s+(?:{_OF}(?!exercice\s+clos){_PERIOD}?)*"
         ),
-        "last",
+        "first",
     ),
-    (_ending(r"\bpremier\s+jour\s+(?:de\s+|du\s+mois\s+de\s+|d')"), "first"),
-    (_ending(r"\bfin\s+(?:de\s+|du\s+|d')?"), "last"),
-    (_ending(r"\bdébut\s+(?:de\s+|du\s+|d')?"), "first"),
     (_ending(r"\bexercice\s+clos\s+(?:en\s+|au\s+cours\s+de\s+)?"), "last"),
 )
 _BEFORE = _ending(r"\bavant\s+(?:le\s+|la\s+date\s+du\s+)?")
 
 _TODAY = re.compile(
     r"(?<!\w)(?:aujourd'hui|en\s+vigueur\s+actuellement|actuellement|à\s+ce\s+jour"
-    r"|à\s+l'heure\s+actuelle|en\s+ce\s+moment|de\s+nos\s+jours|actuel(?:le)?s?)(?!\w)",
+    r"|à\s+l'heure\s+actuelle|en\s+ce\s+moment|de\s+nos\s+jours|à\s+présent|maintenant"
+    r"|actuel(?:le)?s?)(?!\w)",
     re.IGNORECASE,
 )
 _UNREADABLE = re.compile(
@@ -117,9 +141,41 @@ _UNREADABLE = re.compile(
     rf"|il\s+y\s+a\s+{NUMBER}\s+{DURATION_UNIT}"
     rf"|dans\s+(?:\d+|un|une|deux|trois|cinq|six|dix)\s+{DURATION_UNIT}"
     r"|hier|demain|(?:à\s+)?(?:la\s+même|cette\s+même)\s+date"
-    rf"|{DAY}\s+{MONTH}|en\s+{MONTH})(?!\w)",
+    rf"|{DAY}\s+{MONTH}|en\s+{MONTH}"
+    # A period that runs out somewhere else in the question moves the date it runs from.
+    r"|(?:à\s+l'expiration|à\s+l'issue|au\s+terme|à\s+l'échéance)\s+(?:du|de\s+ce|d'un)\s+délai"
+    rf"|{NUMBER}\s+{DURATION_UNIT}\s+(?:à\s+compter|à\s+partir|suivante?s?)"
+    r"|(?:à\s+compter|à\s+partir)\s+de\s+(?:ce|cette|son|sa))(?!\w)",
     re.IGNORECASE,
 )
+
+_NAMES_ITS_DAY = re.compile(r",?\s*(?:le\s+)?", re.IGNORECASE)
+
+# Words this parser does read, so that they do not cast doubt on the date they lead up to.
+_READ_LEAD = re.compile(
+    r"(?:(?:dernier\s+jour|clôture|terme|fin)\s+de\s+l'exercice\s+(?:clos\s+)?(?:le|au)"
+    r"|exercice\s+clos\s+(?:le|en)"
+    r"|(?<!dernier\s)(?<!premier\s)\bmois\s+(?:de\s+|d')(?=\Z)"
+    # An age or a length of service describes the taxpayer and moves no date.
+    r"|(?:âgée?s?\s+de|(?:plus|moins)\s+de)\s+\d+\s+ans(?!\s+(?:à|suivant|après|avant|du|de|des)\b))",
+    re.IGNORECASE,
+)
+_UNREAD_BEFORE = re.compile(
+    r"\b(?:derni(?:er|ère)s?|premi(?:er|ère)s?|début|fin|milieu|mi|veille|lendemain|surlendemain"
+    r"|expiration|terme|issue|échéance|anniversaire|ouverture|clôture|trimestre|semestre|mois"
+    r"|avant|(?<!d')après|suivant|précédant|précédent|plus\s+t(?:ard|ôt))\b"
+    r"|\bdélai\b.*?\b(?:compter|partir|courant)\b"
+    r"|\b(?:compter|partir)\s+(?:du|de|d')\s*(?:(?:la|l')\s*)?(?!\d)[a-zé]{2,}",
+    re.IGNORECASE,
+)
+_UNREAD_AFTER = re.compile(
+    r"\s*,?\s*(?:inclus|exclus?|\+"
+    rf"|(?:plus|moins|majorée?|augmentée?|diminuée?|prorogée?)\s+(?:de\s+)?{NUMBER}\s+"
+    rf"{DURATION_UNIT})",
+    re.IGNORECASE,
+)
+_DURATION = re.compile(rf"({NUMBER})\s+{DURATION_UNIT}", re.IGNORECASE)
+_SENTENCE_END = re.compile(r"[.;:?!](?!\d)")
 
 _COMPARING = re.compile(
     r"par\s+rapport|\bcompar|\bdifférence|\bévolu|\bchangé|\bversus\b|\bvs\b", re.IGNORECASE
@@ -171,8 +227,16 @@ def parse(question: str, today: date) -> ParseResult:
             unresolved.append(question[offset.start() : offset.end()])
         consumed.append((offset.start(), offset.end()))
 
+    # "Nous sommes aujourd'hui le ..." names its own day.
+    dated_asking = [r.start for r in readings if r.role == "observation"]
     readings += [
-        _Reading(today, m.start(), m.end(), "law", "today", 0.95) for m in _TODAY.finditer(folded)
+        _Reading(today, m.start(), m.end(), "law", "today", 0.95)
+        for m in _TODAY.finditer(folded)
+        if not any(
+            _NAMES_ITS_DAY.fullmatch(folded, m.end(), start)
+            for start in dated_asking
+            if start >= m.end()
+        )
     ]
     readings.sort(key=lambda r: r.start)
 
@@ -185,10 +249,17 @@ def parse(question: str, today: date) -> ParseResult:
     readings = _set_aside_origins(readings)
     comparison = _compares(folded, readings)
     if not comparison:
-        readings = _set_aside_asking_day(readings)
+        readings = _set_aside_past_events(readings)
     if not any(r.role == "law" for r in readings):
         # With no other date, the day the question is asked is the one it is about.
         readings = [_with_role(r, "law") if r.role == "observation" else r for r in readings]
+
+    for index, reading in enumerate(readings):
+        if reading.role != "law" or reading.rule == "today":
+            continue
+        if reading.origin or _has_unread_words(folded, reading, readings):
+            unresolved.append(question[reading.start : reading.end])
+            readings[index] = replace(reading, confidence=min(reading.confidence, _DOUBTFUL))
 
     candidates = tuple(
         Candidate(
@@ -312,8 +383,26 @@ def _set_aside_origins(readings: list[_Reading]) -> list[_Reading]:
     return [_with_role(r, "condition") if r.role == "law" and r.origin else r for r in readings]
 
 
-def _set_aside_asking_day(readings: list[_Reading]) -> list[_Reading]:
-    """Next to a date carried by an event, "aujourd'hui" says when the question is asked."""
-    if not any(r.role == "law" and r.event for r in readings):
+def _set_aside_past_events(readings: list[_Reading]) -> list[_Reading]:
+    """A question that says it asks about the present means it, whatever dates its events."""
+    law = [r for r in readings if r.role == "law"]
+    dated = [r for r in law if r.rule != "today"]
+    if len(dated) == len(law) or not all(r.event for r in dated):
         return readings
-    return [_with_role(r, "observation") if r.rule == "today" else r for r in readings]
+    return [_with_role(r, "condition") if r in dated else r for r in readings]
+
+
+def _has_unread_words(folded: str, reading: _Reading, readings: list[_Reading]) -> bool:
+    """Whether something beside a date may move it: a modifier, a duration or a period."""
+    start = max([0, *(r.end for r in readings if r.end <= reading.start)])
+    for stop in _SENTENCE_END.finditer(folded, start, reading.start):
+        start = stop.end()
+    before = _READ_LEAD.sub(" ", folded[start : reading.start])
+    if _UNREAD_BEFORE.search(before):
+        return True
+    if any(
+        count(m[1]) is not None or m[1].lower() in ("quelques", "plusieurs")
+        for m in _DURATION.finditer(before)
+    ):
+        return True
+    return _UNREAD_AFTER.match(folded, reading.end) is not None

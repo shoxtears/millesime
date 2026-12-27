@@ -127,10 +127,9 @@ PARSER_CASES = (
         "L'acte a été signé le 14 juin 2008. Quel droit d'enregistrement six mois plus tard ?",
         ("2008-12-14", "14 juin 2008. Quel droit d'enregistrement six mois plus tard"),
     ),
-    _case(
+    _missing(
         "Pour une cession intervenue dans les deux ans suivant le décès survenu le 3 mai 2010, "
-        "quelle exonération ?",
-        ("2010-05-03", "3 mai 2010"),
+        "quelle exonération ?"
     ),
     # Ends of periods.
     _case("Quel était le barème fin 2012 ?", ("2012-12-31", "fin 2012")),
@@ -227,7 +226,7 @@ PARSER_CASES = (
     ),
     _case(
         "Pour un décès survenu le 8 août 2006, quel abattement calcule-t-on aujourd'hui ?",
-        ("2006-08-08", "8 août 2006"),
+        ("2026-08-05", "aujourd'hui"),
     ),
     _case(
         "Une personne née le 5 mai 1950 a-t-elle droit à l'abattement aujourd'hui ?",
@@ -247,7 +246,7 @@ PARSER_CASES = (
         "31 décembre 2007 : quelles conditions ?",
         ("2007-12-31", "31 décembre 2007"),
     ),
-    _case("Quelle règle pour les sociétés constituées en 2004 ?", ("2004-01-01", "en 2004")),
+    _missing("Quelle règle pour les sociétés constituées en 2004 ?"),
     _case("Que prévoit l'article 1990 au 1er mai 2007 ?", ("2007-05-01", "1er mai 2007")),
     _missing("Que prévoit l'article 2000 A du code général des impôts ?"),
     _missing("Que prévoit l'article 1990 ?"),
@@ -342,4 +341,98 @@ MODEL_CASES = (
 )
 
 
-CASES = PARSER_CASES + MODEL_CASES
+def _today(question: str, words: str) -> Case:
+    return _case(question, ("2026-08-05", words))
+
+
+# Added after review: readings that used to come out wrong with high confidence.
+REVIEW_CASES = (
+    # First and last days of periods.
+    _case(
+        "Quel taux au dernier jour du premier trimestre 1998 ?",
+        ("1998-03-31", "dernier jour du premier trimestre 1998"),
+    ),
+    _case(
+        "Quel barème au dernier jour du mois d'avril 2010 ?",
+        ("2010-04-30", "dernier jour du mois d'avril 2010"),
+    ),
+    _case(
+        "Quel seuil à la fin du mois de février 2015 ?",
+        ("2015-02-28", "fin du mois de février 2015"),
+    ),
+    _case(
+        "Quel taux au premier jour du deuxième semestre 2007 ?",
+        ("2007-07-01", "premier jour du deuxième semestre 2007"),
+    ),
+    _case(
+        "Quel plafond au début du mois d'octobre 2003 ?",
+        ("2003-10-01", "début du mois d'octobre 2003"),
+    ),
+    _case(
+        "Quel taux au dernier jour de l'année civile 2009 ?",
+        ("2009-12-31", "dernier jour de l'année civile 2009"),
+    ),
+    _case(
+        "Quelle règle au terme de l'exercice clos au cours de 2011 ?",
+        ("2011-12-31", "terme de l'exercice clos au cours de 2011"),
+    ),
+    _case(
+        "Quel taux au dernier jour de l'exercice clos le 30 juin 2012 ?",
+        ("2012-06-30", "30 juin 2012"),
+    ),
+    _missing("Quel taux au premier jour de l'exercice clos en mars 2004 ?"),
+    _missing("Quel taux au dernier mois de 2012 ?"),
+    _missing("Quel barème au milieu de l'année 2015 ?"),
+    # An explicit present against the date of an event.
+    _today(
+        "Pour un bail conclu le 3 mars 1990, quel est le taux actuellement en vigueur ?",
+        "actuellement",
+    ),
+    _today("Un contrat signé le 2 mai 2001 : quelle taxe est due aujourd'hui ?", "aujourd'hui"),
+    _today("Mariage célébré le 9 juin 1998 : quel régime à ce jour ?", "à ce jour"),
+    _today("Cession du 4 mars 2010 : quel taux est en vigueur à présent ?", "à présent"),
+    # A modifier that applies through the event.
+    _case(
+        "Quel abattement à la veille de la cession du 4 mars 2010 ?",
+        ("2010-03-03", "veille de la cession du 4 mars 2010"),
+    ),
+    _case(
+        "Quel droit le lendemain de la signature intervenue le 31 mai 2013 ?",
+        ("2013-06-01", "lendemain de la signature intervenue le 31 mai 2013"),
+    ),
+    _missing("Quel taux la veille de l'entrée en vigueur de la loi du 29 décembre 2013 ?"),
+    _missing("Quel taux avant la cession du 4 mars 2010 ?"),
+    _missing("Quel taux après le décès du 4 mars 2010 ?"),
+    # A duration that runs from an event.
+    _missing("Quel taux au terme du délai de six mois à compter du décès du 4 mars 2010 ?"),
+    _missing("Le délai de déclaration court à compter du décès du 4 mars 2010 : quel taux ?"),
+    _missing("Décès du 4 mars 2010 : quel taux à l'expiration du délai de déclaration ?"),
+    _missing("Pour une revente dans les cinq ans de l'achat du 7 juin 2008, quel taux ?"),
+    _missing("Quel droit pendant les trois années suivant le 1er juillet 2011 ?"),
+    _missing("Quel taux au 4 mars 2010 majoré de six mois ?"),
+    # The date describes the taxpayer or the property.
+    _missing("Une société créée le 12 mars 2004 peut-elle bénéficier de l'exonération ?"),
+    _missing("Une personne née le 5 mai 1950 a-t-elle droit à l'abattement ?"),
+    _missing("Un immeuble acquis le 8 avril 1999 ouvre-t-il droit à la déduction ?"),
+    _missing("Pour un logement achevé en 1989, quelle exonération de taxe foncière ?"),
+    _missing("Un salarié embauché le 2 septembre 2014 ouvre-t-il droit à l'aide ?"),
+    _missing("La date de création de l'entreprise est le 3 juin 2012 : quel dispositif ?"),
+    # Controls that must stay certain.
+    _case(
+        "Quel abattement pour un contribuable de plus de 65 ans au 1er mai 2011 ?",
+        ("2011-05-01", "1er mai 2011"),
+    ),
+    _case("Nous sommes aujourd'hui le 3 mai 2020. Quel taux ?", ("2020-05-03", "3 mai 2020")),
+    _case("Quel taux au mois de mars 2015 ?", ("2015-03-01", "mars 2015")),
+    _case(
+        "Quel abattement pour un donateur âgé de 70 ans au 3 mars 2009 ?",
+        ("2009-03-03", "3 mars 2009"),
+    ),
+    _case(
+        "Quel délai de déclaration pour un décès survenu le 3 mars 2012 ?",
+        ("2012-03-03", "3 mars 2012"),
+    ),
+)
+
+
+CASES = PARSER_CASES + MODEL_CASES + REVIEW_CASES

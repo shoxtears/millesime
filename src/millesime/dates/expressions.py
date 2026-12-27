@@ -39,7 +39,7 @@ _YEAR_CUE = (
     r"|au\s+titre\s+de(?:\s+l'(?:année|exercice))?"
     r"|revenus(?:\s+(?:perçus\s+en|de(?:\s+l'année)?))?"
     r"|au\s+cours\s+de(?:\s+l'année)?"
-    r"|l'année|année|courant|millésime|exercice|en|pour|entre"
+    r"|(?:l')?année(?:\s+civile)?|courant|millésime|exercice|en|pour|entre"
     r"|(?<=rapport\s)à)"
 )
 
