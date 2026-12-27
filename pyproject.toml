@@ -28,11 +28,17 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    { include-group = "training" },
     "hypothesis>=6.179",
     "matplotlib>=3.11.2",
     "pyright[nodejs]>=1.1.414",
     "pytest>=9.2",
     "ruff>=0.17",
+]
+# Needed to train the embedder, not to serve answers: an install without dev leaves it out.
+training = [
+    "accelerate>=1.16",
+    "datasets>=5.2",
 ]
 
 [build-system]
@@ -54,7 +60,7 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "PT", "ANN"]
 known-third-party = ["mcp"]
 
 [tool.pyright]
-include = ["src", "tests"]
+include = ["src", "tests", "training"]
 typeCheckingMode = "basic"
 strict = ["src"]
 pythonVersion = "3.13"

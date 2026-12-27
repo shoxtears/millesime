@@ -1,7 +1,7 @@
 """Fine-tune a candidate embedder on the pairs of `training.build_data`.
 
-    bash .local/locked.sh uv run --no-sync --with accelerate --with datasets \\
-        python -m training.train --base BAAI/bge-m3 --name bge-m3-fiscal
+    bash .local/locked.sh uv run --no-sync python -m training.train \\
+        --base BAAI/bge-m3 --name bge-m3-fiscal
 
 Running it again resumes from the last checkpoint. The model with the best recall on the
 held-out articles is left in `.local/models/<name>/`.
@@ -15,9 +15,10 @@ import re
 import shutil
 import subprocess
 import time
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import torch
 from datasets import Dataset
@@ -27,12 +28,13 @@ from sentence_transformers import (
     SentenceTransformerTrainer,
     SentenceTransformerTrainingArguments,
 )
-from sentence_transformers.base.sampler import BatchSamplers
+from sentence_transformers.base.sampler import DefaultBatchSampler
 from sentence_transformers.sentence_transformer.losses import CachedMultipleNegativesRankingLoss
 from transformers import TrainerCallback, TrainerControl, TrainerState, TrainingArguments
 
 from millesime.config import Settings
 from millesime.index.spec import SPECS, EmbedderSpec, model_cache
+from training.batches import article_batches
 from training.recall import article_recall
 from training.selection import Seeds
 
@@ -94,9 +96,9 @@ class _Chunk(BaseModel):
 
 
 def train(settings: TrainingSettings) -> TrainingState:
-    spec = SPECS.get(settings.base) or EmbedderSpec(name=settings.base, revision=None)
-    pairs = _read(settings.data / "pairs.jsonl", _Pair)
+    spec = _spec(settings)
     corpus = _read(settings.data / "corpus.jsonl", _Chunk)
+    heldout = [p for p in _read(settings.data / "pairs.jsonl", _Pair) if p.heldout]
     settings.out.mkdir(parents=True, exist_ok=True)
     state_path = settings.out / _STATE
     state = (
@@ -107,6 +109,22 @@ def train(settings: TrainingSettings) -> TrainingState:
     if state.finished:
         return state
 
+    trainer = make_trainer(settings)
+    run = _Run(settings, spec, trainer.model, state, heldout, corpus)
+    trainer.add_callback(run)
+    if not state.history:
+        run.evaluate(epoch=0, step=0)
+    checkpoints = sorted(
+        settings.out.glob("checkpoint-*"),
+        key=lambda p: int(re.sub(r"\D", "", p.name)),
+    )
+    trainer.train(resume_from_checkpoint=str(checkpoints[-1]) if checkpoints else None)
+    return run.state
+
+
+def make_trainer(settings: TrainingSettings, *, max_steps: int = -1) -> "ArticleTrainer":
+    """The model loaded and set up, on the training pairs; `max_steps` cuts a trial short."""
+    spec = _spec(settings)
     model = SentenceTransformer(
         spec.name,
         revision=spec.revision,
@@ -122,24 +140,20 @@ def train(settings: TrainingSettings) -> TrainingState:
         if transformer is None:
             raise ValueError(f"{settings.base} has no transformer whose embeddings to freeze")
         transformer.get_input_embeddings().requires_grad_(False)
-    run = _Run(settings, spec, model, state, [p for p in pairs if p.heldout], corpus)
-    if not state.history:
-        run.evaluate(epoch=0, step=0)
 
-    checkpoints = sorted(
-        settings.out.glob("checkpoint-*"),
-        key=lambda p: int(re.sub(r"\D", "", p.name)),
-    )
-    trainer = SentenceTransformerTrainer(
+    pairs = [p for p in _read(settings.data / "pairs.jsonl", _Pair) if not p.heldout]
+    rows = _rows(pairs, spec, settings.seed)
+    return ArticleTrainer(
+        rows,
         model=model,
         args=SentenceTransformerTrainingArguments(
             output_dir=str(settings.out),
             num_train_epochs=settings.epochs,
+            max_steps=max_steps,
             per_device_train_batch_size=settings.batch_size,
             learning_rate=settings.learning_rate,
             warmup_steps=settings.warmup,
             seed=settings.seed,
-            batch_sampler=BatchSamplers.NO_DUPLICATES,
             save_strategy="no",
             save_total_limit=1,
             logging_steps=10,
@@ -148,12 +162,57 @@ def train(settings: TrainingSettings) -> TrainingState:
             dataloader_pin_memory=False,
             disable_tqdm=True,
         ),
-        train_dataset=_dataset([p for p in pairs if not p.heldout], spec, settings.seed),
+        train_dataset=Dataset.from_dict(rows.columns),
         loss=CachedMultipleNegativesRankingLoss(model, mini_batch_size=settings.mini_batch_size),
-        callbacks=[run],
     )
-    trainer.train(resume_from_checkpoint=str(checkpoints[-1]) if checkpoints else None)
-    return run.state
+
+
+def _spec(settings: TrainingSettings) -> EmbedderSpec:
+    return SPECS.get(settings.base) or EmbedderSpec(name=settings.base, revision=None)
+
+
+@dataclass(frozen=True, slots=True)
+class _Rows:
+    columns: dict[str, list[str]]
+    own: list[str]
+    negatives: list[set[str]]
+    """The articles of each row's negatives."""
+
+
+class _ArticleBatches(DefaultBatchSampler):
+    """The same batches in every epoch, so that their number is known, in another order."""
+
+    def __init__(self, rows: _Rows, dataset: Dataset, batch_size: int, seed: int) -> None:
+        super().__init__(dataset, batch_size=batch_size, drop_last=False, seed=seed)
+        self._batches = article_batches(rows.own, rows.negatives, batch_size, random.Random(seed))
+
+    def __iter__(self) -> Iterator[list[int]]:
+        order = list(range(len(self._batches)))
+        random.Random(f"{self.seed}:{self.epoch}").shuffle(order)
+        for number in order:
+            yield self._batches[number]
+
+    def __len__(self) -> int:
+        return len(self._batches)
+
+
+class ArticleTrainer(SentenceTransformerTrainer):
+    """A trainer whose batches keep articles apart; the library only keeps equal texts apart."""
+
+    def __init__(self, rows: _Rows, **arguments: Any) -> None:  # noqa: ANN401
+        self._rows = rows
+        super().__init__(**arguments)
+
+    def get_batch_sampler(
+        self,
+        dataset: Dataset,
+        batch_size: int,
+        drop_last: bool,
+        valid_label_columns: list[str] | None = None,
+        generator: torch.Generator | None = None,
+        seed: int = 0,
+    ) -> DefaultBatchSampler:
+        return _ArticleBatches(self._rows, dataset, batch_size, seed)
 
 
 class _Run(TrainerCallback):
@@ -292,23 +351,25 @@ class _Run(TrainerCallback):
         return vectors.float().cpu()
 
 
-def _dataset(pairs: Sequence[_Pair], spec: EmbedderSpec, seed: int) -> Dataset:
+def _rows(pairs: Sequence[_Pair], spec: EmbedderSpec, seed: int) -> _Rows:
     """Every row needs as many negatives as the others: missing ones are drawn at random."""
     chooser = random.Random(seed)
     columns: dict[str, list[str]] = {
         name: [] for name in ("anchor", "positive", "negative_1", "negative_2")
     }
+    articles: list[set[str]] = []
     for pair in pairs:
-        negatives = [n["text"] for n in pair.negatives][:_NEGATIVES]
+        negatives = [(n["cid"], n["text"]) for n in pair.negatives][:_NEGATIVES]
         while len(negatives) < _NEGATIVES:
             other = chooser.choice(pairs)
             if other.cid != pair.cid:
-                negatives.append(other.positive)
+                negatives.append((other.cid, other.positive))
         columns["anchor"].append(spec.format_query(pair.question))
         columns["positive"].append(spec.format_document(pair.positive))
-        for number, text in enumerate(negatives, 1):
+        for number, (_, text) in enumerate(negatives, 1):
             columns[f"negative_{number}"].append(spec.format_document(text))
-    return Dataset.from_dict(columns)
+        articles.append({cid for cid, _ in negatives})
+    return _Rows(columns, [pair.cid for pair in pairs], articles)
 
 
 def _read[T: BaseModel](path: Path, model: type[T]) -> list[T]:

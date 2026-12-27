@@ -3,14 +3,12 @@
 import json
 
 import pytest
-
-pytest.importorskip("accelerate")
-pytest.importorskip("datasets")
-
+from datasets import Dataset
 from sentence_transformers import SentenceTransformer
+from sentence_transformers.base.sampler import DefaultBatchSampler
 from sentence_transformers.sentence_transformer.modules import Normalize, Pooling, Transformer
 from training.recall import article_recall
-from training.train import TrainingSettings, train
+from training.train import TrainingSettings, make_trainer, train
 from transformers import BertConfig, BertModel, BertTokenizer
 
 WORDS = [f"mot{i}" for i in range(40)]
@@ -98,8 +96,35 @@ def test_a_run_stopped_by_its_time_limit_is_resumed(tiny, data, tmp_path):
     assert list(out.glob("checkpoint-*"))
     resumed = train(settings(tiny, data, out, time_limit_minutes=60))
     assert resumed.finished
-    assert resumed.step == 6  # 18 pairs, batches of 6, two epochs
+    assert resumed.step == 2 * resumed.history[1].step  # the second epoch was not cut short
     assert resumed.seconds >= stopped.seconds
+
+
+def test_the_trainer_keeps_the_pairs_of_one_article_apart(tiny, data, tmp_path):
+    """Two chunks of one article in a batch would count each as a wrong answer to the other."""
+    pairs = [json.loads(line) for line in (data / "pairs.jsonl").read_text().splitlines()]
+    for number, pair in enumerate(pairs[:18]):
+        pair["cid"] = f"a{number // 2}"
+        pair["negatives"] = []
+        pair["positive"] = f"mot{number // 2} mot{20 + number % 2}"
+    (data / "pairs.jsonl").write_text("".join(f"{json.dumps(p)}\n" for p in pairs))
+    trainer = make_trainer(settings(tiny, data, tmp_path / "model", batch_size=6))
+    article = {f"mot{n} mot{20 + half}": n for n in range(9) for half in (0, 1)}
+    sampler = trainer.get_train_dataloader().batch_sampler
+    dataset = trainer.train_dataset
+    assert isinstance(sampler, DefaultBatchSampler)
+    assert isinstance(dataset, Dataset)
+    for epoch in range(2):
+        sampler.set_epoch(epoch)
+        for batch in sampler:
+            rows = dataset.to_list()
+            rows = [rows[i] for i in batch]
+            own = [article[row["positive"]] for row in rows]
+            assert len(set(own)) == len(own)
+            for row, cid in zip(rows, own, strict=True):
+                assert article[row["negative_1"]] != cid
+                assert article[row["negative_2"]] != cid
+                assert not {article[row["negative_1"]], article[row["negative_2"]]} & set(own)
 
 
 def test_recall_counts_articles_not_chunks():
