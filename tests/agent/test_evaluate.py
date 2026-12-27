@@ -1,7 +1,9 @@
+import hashlib
 import json
 import subprocess
 import sys
 from datetime import date
+from pathlib import Path
 from types import SimpleNamespace
 from typing import cast
 
@@ -334,3 +336,20 @@ def test_a_partial_test_run_is_refused_before_anything_is_loaded(tmp_path, monke
         evaluate.main()
 
     assert not loads
+
+
+def test_a_challenge_run_records_the_digest_of_its_own_file(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(evaluate, "_git", lambda *arguments: "c")
+    source = tmp_path / "data" / "challenge" / "dev.jsonl"
+    source.parent.mkdir(parents=True)
+    source.write_text(f"{case().model_dump_json()}\n")
+    arguments = parse_arguments(["--system", "single_pass", "--split", "challenge_dev"])
+
+    assert load_cases(arguments, root=tmp_path) == [case()]
+    assert evaluate.source_of(arguments.split) == Path("data/challenge/dev.jsonl")
+    directory = evaluate._write(arguments, source, [], [1], [1], 0, ("m",))
+
+    manifest = json.loads((directory / "manifest.json").read_text())
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    assert manifest["dataset_sha256"] == {"challenge_dev.jsonl": digest}

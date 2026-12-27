@@ -75,7 +75,7 @@ from millesime.evals.fiscalqa import (
     score_fiscalqa,
 )
 from millesime.evals.judge import JUDGE_MODEL, JUDGE_PROMPT_VERSION, SYSTEM, Verdict, judge
-from millesime.evals.runs import RunManifest, load_split, write_run
+from millesime.evals.runs import RunManifest, load_split, split_path, write_run
 from millesime.evals.subset import first_cases
 from millesime.index.spec import SPECS, EmbedderSpec
 from millesime.llm import (
@@ -92,7 +92,7 @@ from millesime.schema import BenchCase, GoldQuestion
 from millesime.store.query import ArticleVersion, Store
 
 SYSTEMS = ("single_pass", "agent", "closed_book")
-_SPLITS = ("dev", "calibration", "test", "fiscalqa")
+_SPLITS = ("dev", "calibration", "test", "fiscalqa", "challenge_dev", "challenge_eval")
 _WITHOUT_EMBEDDER = ("regex-lookup", "bm25")
 _SAMPLED = 5
 
@@ -494,6 +494,11 @@ def configuration(arguments: argparse.Namespace, *, root: Path = Path(".")) -> C
     )
 
 
+def source_of(split: str) -> Path:
+    """The file of a split, for the data digest of the manifest."""
+    return split_path(Path("."), split)
+
+
 def load_cases(arguments: argparse.Namespace, *, root: Path = Path(".")) -> list[BenchCase]:
     """The cases of a benchmark split; `test` only for a listed configuration, run whole."""
     if arguments.split != "test":
@@ -535,7 +540,12 @@ def _write(
         created_at=now,
         git_commit=_git("rev-parse", "HEAD"),
         git_dirty=bool(_git("status", "--porcelain", "--", "src", "migrations")),
-        dataset_sha256={source.name: hashlib.sha256(source.read_bytes()).hexdigest()},
+        # Named by the split, as its readers look it up: a challenge file is `dev.jsonl` too.
+        dataset_sha256={
+            source.name if arguments.split == "fiscalqa" else f"{arguments.split}.jsonl": (
+                hashlib.sha256(source.read_bytes()).hexdigest()
+            )
+        },
         arm=arm,
         model_ids=models,
         prompts_hash=_prompts_hash(),
@@ -661,7 +671,7 @@ def main() -> None:
         retriever = None if arguments.system == "closed_book" else _retriever(arguments, settings)
         llm = None if arguments.dry_run else _llm(settings)
         if arguments.split != "fiscalqa":
-            source = Path(f"data/bench/{arguments.split}.jsonl")
+            source = source_of(arguments.split)
             cases = load_cases(arguments)
             questions: list[FiscalQuestion] = []
         else:

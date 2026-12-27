@@ -12,7 +12,8 @@ from pydantic import BaseModel, JsonValue
 
 from millesime.schema import BenchCase
 
-_OPEN_SPLITS = ("dev", "calibration")
+_CHALLENGE_PREFIX = "challenge_"
+_OPEN_SPLITS = ("dev", "calibration", "challenge_dev", "challenge_eval")
 _CLOSED_SPLITS = ("test", "fiscalqa_masked")
 # The first record of every dataset file carries our canary string under this id.
 CANARY_ID = "_CANARY_"
@@ -66,12 +67,20 @@ def write_run(
     return directory
 
 
+def split_path(root: Path, name: str) -> Path:
+    """The file of a split: the challenge sets have a folder of their own, apart from the
+    benchmark."""
+    if name.startswith(_CHALLENGE_PREFIX):
+        return root / "data" / "challenge" / f"{name.removeprefix(_CHALLENGE_PREFIX)}.jsonl"
+    return root / "data" / "bench" / f"{name}.jsonl"
+
+
 def load_split(name: str, *, root: Path = Path(".")) -> list[BenchCase]:
     if name in _CLOSED_SPLITS:
         raise TestSetClosed(f"{name!r} is read through open_test_set or open_masked_set only")
     if name not in _OPEN_SPLITS:
         raise ValueError(f"unknown split: {name!r}")
-    return _parse(_split_path(root, name).read_bytes(), BenchCase)
+    return _parse(split_path(root, name).read_bytes(), BenchCase)
 
 
 def open_test_set(reason: str, *, root: Path = Path(".")) -> list[BenchCase]:
@@ -88,7 +97,7 @@ def log_access(reason: str, name: str, *, root: Path = Path(".")) -> bytes:
     """Append an entry to `runs/test_access.log` and return the content it vouches for."""
     if name not in _CLOSED_SPLITS:
         raise ValueError(f"{name!r} is not a closed split")
-    content = _split_path(root, name).read_bytes()
+    content = split_path(root, name).read_bytes()
     record_access(reason, name, content, root=root)
     return content
 
@@ -112,10 +121,6 @@ def record_access(
     log.parent.mkdir(parents=True, exist_ok=True)
     with log.open("a", encoding="utf-8") as file:
         file.write(json.dumps(entry, ensure_ascii=False) + "\n")
-
-
-def _split_path(root: Path, name: str) -> Path:
-    return root / "data" / "bench" / f"{name}.jsonl"
 
 
 def _parse[T: BaseModel](content: bytes, kind: type[T]) -> list[T]:

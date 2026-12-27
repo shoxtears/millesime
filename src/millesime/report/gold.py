@@ -10,7 +10,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from millesime.evals.runs import load_split, open_test_set
+from millesime.evals.runs import load_split, open_test_set, split_path
 from millesime.report.roles import EXTRACT_PATH, load_roles
 from millesime.schema import BenchCase
 
@@ -33,7 +33,7 @@ def load_gold(split: str, root: Path) -> Gold | None:
         header, *lines = [line for line in path.read_bytes().split(b"\n") if line]
         cases = [BenchCase.model_validate_json(line) for line in lines]
         return Gold(cases, json.loads(header)["source_sha256"])
-    path = root / "data" / "bench" / f"{split}.jsonl"
+    path = split_path(root, split)
     if not path.is_file():
         return None
     return Gold(load_split(split, root=root), hashlib.sha256(path.read_bytes()).hexdigest())

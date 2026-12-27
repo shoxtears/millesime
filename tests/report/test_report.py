@@ -741,3 +741,30 @@ def test_the_injection_block_reads_not_run_without_a_result(root):
 
     readme = (root / "README.md").read_text()
     assert "Instructions planted in articles: not run." in readme
+
+
+@pytest.mark.parametrize("split", ["challenge_dev", "challenge_eval"])
+@pytest.mark.parametrize("role", ["dev", "calibration", "test"])
+def test_a_challenge_run_is_refused_in_the_roles_of_the_benchmark(root, split, role):
+    name = bench_run(root, "single_pass", "dev", right=1)
+    manifest = root / "runs" / name / "manifest.json"
+    manifest.write_text(manifest.read_text().replace('"split": "dev"', f'"split": "{split}"'))
+    roles(root, systems={role: {"single_pass": [name]}})
+
+    with pytest.raises(RoleError, match=f"ran on {split}"):
+        make(root)
+
+
+def test_a_challenge_run_is_rescored_against_the_challenge_cases(root):
+    name = bench_run(root, "single_pass", "dev", right=1, count=1)
+    manifest = root / "runs" / name / "manifest.json"
+    content = json.loads(manifest.read_text())
+    source = root / "data" / "challenge" / "dev.jsonl"
+    source.parent.mkdir(parents=True)
+    source.write_bytes((root / "data/bench/dev.jsonl").read_bytes())
+    digest = content["dataset_sha256"]["dev.jsonl"]
+    content |= {"split": "challenge_dev", "dataset_sha256": {"challenge_dev.jsonl": digest}}
+    manifest.write_text(json.dumps(content))
+
+    commit(root)
+    assert not [problem for problem in gate_problems(root) if name in problem]

@@ -13,6 +13,7 @@ from millesime.evals.runs import (
     load_split,
     open_masked_set,
     open_test_set,
+    split_path,
     write_run,
 )
 from millesime.schema import BenchCase, GoldQuestion
@@ -57,6 +58,19 @@ def repo(tmp_path: Path) -> Path:
 @pytest.mark.parametrize("name", ["dev", "calibration"])
 def test_open_splits_load(repo: Path, name: str) -> None:
     assert load_split(name, root=repo) == [CASE]
+
+
+@pytest.mark.parametrize(("name", "file"), [("challenge_dev", "dev"), ("challenge_eval", "eval")])
+def test_challenge_splits_are_open_and_read_from_their_own_folder(
+    repo: Path, name: str, file: str
+) -> None:
+    challenge = repo / "data" / "challenge"
+    challenge.mkdir(parents=True)
+    own = CASE.model_copy(update={"case_id": name})
+    (challenge / f"{file}.jsonl").write_text(f"{CANARY}\n{own.model_dump_json()}\n")
+
+    assert load_split(name, root=repo) == [own]
+    assert split_path(repo, name) == challenge / f"{file}.jsonl"
 
 
 @pytest.mark.parametrize("name", ["test", "fiscalqa_masked"])
