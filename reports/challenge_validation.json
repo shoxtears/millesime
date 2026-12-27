@@ -1,0 +1,89 @@
+{
+  "counts": {
+    "candidates": 80,
+    "drafts": 60,
+    "drafts_a_reader_disagrees_on": 1,
+    "dropped": {
+      "amount_not_in_span": 1,
+      "date_outside_version": 1,
+      "gpt_disagrees": 1,
+      "rejected_in_review": 7,
+      "shortcut_gives_the_same": 5,
+      "writer_unusable": 18
+    },
+    "first_wording_faults": {
+      "amount_in_question": 4,
+      "article_reference": 1,
+      "copies_text": 8,
+      "question_length": 1
+    },
+    "kinds": {
+      "exception": {
+        "candidates": 32,
+        "dev": {
+          "kept": 4,
+          "quota": 4,
+          "short": 0
+        },
+        "drafts": 26,
+        "eval": {
+          "kept": 12,
+          "quota": 12,
+          "short": 0
+        },
+        "not_needed": 7,
+        "passed": 23
+      },
+      "false_premise": {
+        "candidates": 10,
+        "dev": {
+          "kept": 2,
+          "quota": 2,
+          "short": 0
+        },
+        "drafts": 10,
+        "eval": {
+          "kept": 4,
+          "quota": 4,
+          "short": 0
+        },
+        "not_needed": 1,
+        "passed": 7
+      },
+      "transitional": {
+        "candidates": 20,
+        "dev": {
+          "kept": 1,
+          "quota": 2,
+          "short": 1
+        },
+        "drafts": 11,
+        "eval": {
+          "kept": 6,
+          "quota": 6,
+          "short": 0
+        },
+        "not_needed": 0,
+        "passed": 7
+      },
+      "two_articles": {
+        "candidates": 18,
+        "dev": {
+          "kept": 2,
+          "quota": 2,
+          "short": 0
+        },
+        "drafts": 13,
+        "eval": {
+          "kept": 8,
+          "quota": 8,
+          "short": 0
+        },
+        "not_needed": 0,
+        "passed": 10
+      }
+    },
+    "second_wordings": 14
+  },
+  "note": "Some articles of this set gave training pairs to the fine-tuned embedder. The systems compared on it run on the base embedder, which never saw them. It must not be used to judge the fine-tuned embedder. No lawyer reviewed it: the gold is a model's reading. A second review of the kept cases was also made by a model, not a person; what it rejected is listed in data/challenge/rejected.json."
+}
