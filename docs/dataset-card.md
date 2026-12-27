@@ -11,6 +11,7 @@ the [evaluation report](EVALUATION.md); the rules, fixed before the draw, are in
 | `data/bench/dev.jsonl` | design, prompts, choice of retriever |
 | `data/bench/calibration.jsonl` | thresholds of the abstention gates, nothing else |
 | `data/bench/test.jsonl` | the confirmatory runs, once for each listed configuration |
+| `data/challenge/{dev,eval}.jsonl` | hard cases, a separate later result |
 
 ## What a case looks like
 
@@ -44,12 +45,37 @@ Models and programs. No lawyer and no other person has reviewed the questions or
 assistant that built the project read 30 cases of the development split next to their gold and
 found no wrong gold. That checks the method; the test cases themselves were not read.
 
+## The challenge set
+
+The main benchmark is clean by design. `data/challenge/` holds 39 cases (9 for development, 30
+for one evaluation) where the easy reading is wrong. It was made after the protocol, so it tests
+none of its hypotheses and is reported apart.
+
+| Kind | Cases | The trap |
+|---|---|---|
+| Transitional rule | 7 | the article itself says from when or for whom an amount applies, and that differs from the date of the version |
+| Two articles | 10 | the article in question names another one, which holds the amount |
+| Exception | 16 | the general rule is easy to quote, and the case falls under its exception |
+| False premise | 6 | the question states an amount of another version, or relies on an article that had ended |
+
+A program chose the articles and the dates. Claude Opus wrote question and gold from the text, and
+a program checked every quote, amount and date. Claude and GPT then answered without the gold, and
+a case stayed only if both agreed and a reading that takes the shortcut came out elsewhere. Claude
+Opus read the gold of the 54 cases left against the full texts and rejected 7; the reasons are in
+`data/challenge/rejected.json`. No person has reviewed the set.
+
+It is small, so one case moves a kind by many points. Cases on which the two readers disagree are
+missing, and these may be the hardest. In 5 of the 10 cases on two articles a plain search in the
+second article is enough. Some articles also served to train the fine-tuned embedder, so the set
+must not be used to judge that model.
+
 ## Known gaps
 
 - Only amounts, rates and periods. Questions about definitions, scope or procedure are missing.
 - Only changes that a program can isolate. Articles with entangled conditions are filtered out,
   so the questions are likely easier than those of a practitioner.
-- One article answers each question. Law that has to be read across articles is not tested.
+- One article answers each question. Law that has to be read across articles is tested only by the
+  few cases of the challenge set.
 - The wording is a model's: precise, long and close to the vocabulary of the text. People ask
   shorter and vaguer questions.
 - Questions kept are those two models could answer from the right passage. Cases both models
@@ -69,5 +95,6 @@ Not legal advice, and not a measure of whether a system is fit to give it.
 ## Licence
 
 The corpus is published under CC BY 4.0 by its authors, from Légifrance and Judilibre data under
-the Licence Ouverte 2.0 (Etalab). The question sets in `data/bench` quote it and are published
+the Licence Ouverte 2.0 (Etalab). The question sets in `data/bench` and
+`data/challenge` quote it and are published
 under CC BY 4.0 with the same attribution. The code of this repository is under the MIT licence.
