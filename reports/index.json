@@ -19,6 +19,7 @@
     "chunk": 141950976,
     "chunk_bm25": 34136064,
     "chunk_embedding_baai_bge_m3_5617a9f6": 166666240,
+    "chunk_embedding_bge_m3_fiscal_b3f1c06d": 157392896,
     "chunk_embedding_qwen_qwen3_embedding_0_6b_97b0c614": 158990336,
     "chunk_version": 17031168
   },
@@ -49,5 +50,10 @@
     "chunks": 52685,
     "seconds": 7592.6,
     "chunks_per_second": 6.9
+  },
+  "embedding .local/models/bge-m3-fiscal": {
+    "chunks": 52685,
+    "seconds": 4069.7,
+    "chunks_per_second": 12.9
   }
 }
