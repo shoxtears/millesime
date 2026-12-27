@@ -13,8 +13,10 @@ from millesime.llm import LLM, RecordStore
 
 _FIXTURES = Path(__file__).parent / "fixtures"
 _ASKED = "day_of_the_operation_asked_about"
-# The model calls a lottery win an earlier event, so the question goes unanswered.
-_KNOWN_MISSES = ("Ayant gagné au Loto",)
+# The model calls the event an earlier one in both, so the question goes unanswered. The second
+# has a duration and a date the program can compute, but overriding the model's role on one
+# sentence would be fitting a rule to it.
+_KNOWN_MISSES = ("Ayant gagné au Loto", "Cinq ans après la signature de l'acte")
 
 
 def _recorded(case: Case) -> object:
@@ -90,3 +92,44 @@ def test_reply_that_settles_nothing_gives_missing(
     result = resolve(question, TODAY, llm)
 
     assert (result.kind, result.dates, result.source) == ("missing", (), "model")
+
+
+@pytest.mark.parametrize(
+    "words",
+    ["pour l'année suivante", "l'année précédente", "le mois suivant", "la veille"],
+)
+def test_pointing_to_another_moment_needs_one_to_point_to(words: str, tmp_path: Path) -> None:
+    question = f"Dans quelle limite le conseil peut-il arrêter le montant {words} ?"
+    llm = llm_answering(ScriptedTransport({question: _reply((words, _ASKED, -1))}), tmp_path)
+
+    assert resolve(question, TODAY, llm).kind == "missing"
+
+
+@pytest.mark.parametrize(
+    ("words", "day"),
+    [
+        ("l'an prochain", "2027-01-01"),
+        ("l'année prochaine", "2027-01-01"),
+        ("l'année dernière", "2025-01-01"),
+    ],
+)
+def test_years_counted_from_today_need_no_other_date(words: str, day: str, tmp_path: Path) -> None:
+    question = f"Dans quelle limite le conseil peut-il arrêter le montant {words} ?"
+    llm = llm_answering(ScriptedTransport({question: _reply((words, _ASKED, -1))}), tmp_path)
+
+    assert [d.isoformat() for d in resolve(question, TODAY, llm).dates] == [day]
+
+
+_SAFER = (
+    "Cinq ans après la signature de l'acte, intervenue le 25 avril 1994, quel taux de droit "
+    "supplémentaire l'acquéreur d'un bien cédé par une SAFER, ou ses ayants cause, doit-il se "
+    "voir appliquer, en plus du rappel des droits et taxes exonérés, lorsque l'engagement auquel "
+    "était subordonnée l'exonération n'est pas respecté, selon le texte ?"
+)
+
+
+def test_day_is_computed_through_the_event_when_the_reply_picks_it(tmp_path: Path) -> None:
+    words = "Cinq ans après la signature de l'acte, intervenue le 25 avril 1994"
+    llm = llm_answering(ScriptedTransport({_SAFER: _reply((words, _ASKED, -1))}), tmp_path)
+
+    assert outcome(resolve(_SAFER, TODAY, llm)) == ("point", ("1999-04-25",))

@@ -120,14 +120,8 @@ def _derive(
         if _FROM_TODAY.search(words) or TODAY.search(words):
             base = today
         else:
+            # "l'année suivante" follows something: with nothing dated to follow, it names no day.
             earlier = _referred(index, mentions, question, today, seen, words, match.start())
-            # "l'année précédente" in a question with no date at all can only mean today's.
-            if (
-                earlier is None
-                and _PERIOD_AWAY.search(words)
-                and not _written(folded, 0, len(folded))
-            ):
-                earlier = today
             if earlier is None:
                 return None
             base = earlier

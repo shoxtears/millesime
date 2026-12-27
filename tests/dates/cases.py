@@ -556,10 +556,7 @@ MODEL_CASES = (
     ),
     _point("Que disait le texte sur la TVA deux mois avant le 15 juillet 2012 ?", "2012-05-15"),
     _point("Quel était le barème de la redevance audiovisuelle il y a dix ans ?", "2016-08-05"),
-    _point(
-        "Quel plafond de versement valait l'année précédente, pour la taxe d'apprentissage ?",
-        "2025-01-01",
-    ),
+    _missing("Quel plafond de versement valait l'année précédente, pour la taxe d'apprentissage ?"),
     _point(
         "Le contrôle porte sur la veille du 1er avril 2000 : quel taux d'intérêt de retard ?",
         "2000-03-31",
@@ -655,6 +652,20 @@ MODEL_CASES = (
     _missing(
         "Titulaire d'un bail emphytéotique signé en 1987, je souhaite y mettre fin : quels "
         "droits seront dus ?"
+    ),
+    # From the dev questions.
+    _missing(
+        "Pouvez-vous m'indiquer dans quelle limite le conseil d'administration de "
+        "l'établissement public foncier du Nord - Pas-de-Calais peut arrêter, pour l'année "
+        "suivante, le montant de la taxe spéciale d'équipement perçue au profit de cet "
+        "établissement ?"
+    ),
+    _point(
+        "Cinq ans après la signature de l'acte, intervenue le 25 avril 1994, quel taux de droit "
+        "supplémentaire l'acquéreur d'un bien cédé par une SAFER, ou ses ayants cause, doit-il se "
+        "voir appliquer, en plus du rappel des droits et taxes exonérés, lorsque l'engagement "
+        "auquel était subordonnée l'exonération n'est pas respecté, selon le texte ?",
+        "1999-04-25",
     ),
 )
 
