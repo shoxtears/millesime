@@ -1,0 +1,107 @@
+import hashlib
+import json
+import subprocess
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+
+from millesime.evals.runs import (
+    RunManifest,
+    TestSetClosed,
+    load_split,
+    open_test_set,
+    write_run,
+)
+from millesime.schema import BenchCase, GoldQuestion
+
+CASE = BenchCase(
+    case_id="c1",
+    category="refusal",
+    cid=None,
+    questions=(GoldQuestion(question_id="q", prompt="?", action="refuse", propositions=()),),
+    notes={},
+)
+
+
+def git(root: Path, *args: str) -> str:
+    identity = ["-c", "user.name=t", "-c", "user.email=t@example.test"]
+    command = ["git", "-C", str(root), *identity, *args]
+    return subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
+
+
+@pytest.fixture
+def repo(tmp_path: Path) -> Path:
+    bench = tmp_path / "data" / "bench"
+    bench.mkdir(parents=True)
+    for name in ("dev", "calibration", "test", "fiscalqa_masked"):
+        (bench / f"{name}.jsonl").write_text(CASE.model_dump_json() + "\n")
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "commit", "-q", "--allow-empty", "-m", "start")
+    return tmp_path
+
+
+@pytest.mark.parametrize("name", ["dev", "calibration"])
+def test_open_splits_load(repo: Path, name: str) -> None:
+    assert load_split(name, root=repo) == [CASE]
+
+
+@pytest.mark.parametrize("name", ["test", "fiscalqa_masked"])
+def test_closed_splits_do_not_load(repo: Path, name: str) -> None:
+    with pytest.raises(TestSetClosed):
+        load_split(name, root=repo)
+
+
+def test_unknown_split_is_rejected(repo: Path) -> None:
+    with pytest.raises(ValueError, match="unknown"):
+        load_split("../bench/test", root=repo)
+
+
+def test_open_test_set_is_logged(repo: Path) -> None:
+    assert open_test_set("confirmatory run", root=repo) == [CASE]
+    open_test_set("masked run", "fiscalqa_masked", root=repo)
+
+    log = (repo / "runs" / "test_access.log").read_text().splitlines()
+    first, second = (json.loads(line) for line in log)
+    file = repo / "data" / "bench" / "test.jsonl"
+    assert first["reason"] == "confirmatory run"
+    assert first["name"] == "test"
+    assert first["sha256"] == hashlib.sha256(file.read_bytes()).hexdigest()
+    assert first["commit"] == git(repo, "rev-parse", "HEAD")
+    assert datetime.fromisoformat(first["time"]).tzinfo is not None
+    assert second["name"] == "fiscalqa_masked"
+
+
+@pytest.mark.parametrize(("reason", "name"), [("  ", "test"), ("why", "dev")])
+def test_open_test_set_rejects_bad_requests_without_logging(
+    repo: Path, reason: str, name: str
+) -> None:
+    with pytest.raises(ValueError, match=r"reason|closed"):
+        open_test_set(reason, name, root=repo)
+    assert not (repo / "runs").exists()
+
+
+def test_write_run(tmp_path: Path) -> None:
+    manifest = RunManifest(
+        run_id="r1",
+        created_at=datetime(2026, 1, 2, tzinfo=UTC),
+        git_commit="abc",
+        git_dirty=False,
+        dataset_sha256={"dev.jsonl": "0" * 64},
+        arm="single-pass",
+        model_ids=("claude-haiku-5-5",),
+        prompts_hash="p",
+        seed=1,
+        split="dev",
+        cost_nano_usd=12,
+        latency_p50_s=1.0,
+        latency_p95_s=2.0,
+    )
+    directory = write_run(manifest, [{"case_id": "c1", "grounded": True}], root=tmp_path)
+
+    assert directory == tmp_path / "runs" / "r1"
+    assert RunManifest.model_validate_json((directory / "manifest.json").read_text()) == manifest
+    items = (directory / manifest.results_path).read_text().splitlines()
+    assert [json.loads(line) for line in items] == [{"case_id": "c1", "grounded": True}]
+    with pytest.raises(FileExistsError):
+        write_run(manifest, [], root=tmp_path)
