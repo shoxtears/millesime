@@ -1,6 +1,7 @@
 import json
 import subprocess
 from collections.abc import Callable, Iterable, Mapping
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -530,3 +531,189 @@ def test_a_rewrite_of_the_test_split_is_logged_and_prints_counts_only(
     (entry,) = (tmp_path / "runs" / "test_access.log").read_text().splitlines()
     assert json.loads(entry)["reason"] == "wording rewrite"
     assert "secret" not in capsys.readouterr().out
+
+
+def phrase_kinds(sent: list[LLMRequest]) -> list[str]:
+    return [r.prompt.split("Date expressions to choose from:\n- ")[1].split("\n")[0] for r in sent]
+
+
+def refusing(times: int, sent: list[LLMRequest]) -> Answer:
+    """Unusable `times` times, then the first expression offered."""
+
+    def answer(request: LLMRequest) -> str:
+        sent.append(request)
+        offered = phrase_kinds([request])[0]
+        usable = len(sent) > times
+        return reply(f"Quel est le taux du droit, {offered} ?" if usable else "", usable=usable)(
+            request
+        )
+
+    return answer
+
+
+def test_an_unusable_implicit_date_is_asked_with_the_next_kind_of_phrase(
+    tmp_path: Path, table: SplitTable, source: Source
+) -> None:
+    record = build_gold(rows(table, "implicit_date")[0], source)
+    sent: list[LLMRequest] = []
+
+    (candidate,) = generate([record], fake_llm(tmp_path, refusing(2, sent)), source)
+
+    assert candidate.rejected is None
+    assert candidate.attempt == 1
+    assert candidate.gold is not None
+    assert candidate.case is not None
+    assert candidate.request_key == sent[-1].key()
+    kinds = [record.phrases[0].kind, *(phrases[0].kind for phrases in record.fallbacks)]
+    assert len(set(kinds)) == 3
+    assert candidate.gold.phrases[0].kind == kinds[2]
+    assert candidate.case.notes["date_kind"] == kinds[2]
+    assert phrase_kinds(sent) == [p[0].text for p in (record.phrases, *record.fallbacks)]
+
+
+@pytest.mark.parametrize(("category", "asked"), [("implicit_date", 3), ("comparison", 1)])
+def test_only_an_implicit_date_is_asked_again_and_three_times_at_most(
+    tmp_path: Path, table: SplitTable, source: Source, category: str, asked: int
+) -> None:
+    record = build_gold(rows(table, category)[0], source)
+    sent: list[LLMRequest] = []
+
+    def answer(request: LLMRequest) -> str:
+        sent.append(request)
+        return reply("", usable=False)(request)
+
+    (candidate,) = generate([record], fake_llm(tmp_path, answer), source)
+
+    assert candidate.rejected == "unusable"
+    assert len(sent) == asked
+
+
+def surrounded(before: int = 0, *, echo: bool = False) -> list[RawVersion]:
+    """Articles whose amount stands between lines that say what it applies to.
+
+    With `echo` a line repeats the other side's amount, which only the dateless pool allows.
+    """
+    versions: list[RawVersion] = []
+    for old in corpus():
+        other = "4 %" if "3 %" in old.text else "3 %"
+        lines = [f"Ligne {n} du régime des barrages de l'article {old.cid}." for n in range(before)]
+        lines += ["Le présent régime vise les barrages.", old.text]
+        lines.append(f"Un abattement de {other} reste acquis." if echo else "Il reste acquis.")
+        html = "".join(f"<p>{line}</p>" for line in lines)
+        versions.append(replace(old, html=html, text=" ".join(lines)))
+    return versions
+
+
+@pytest.mark.parametrize(
+    ("category", "echo", "line"),
+    [
+        ("explicit_twin", False, "Il reste acquis."),
+        ("implicit_date", False, "Il reste acquis."),
+        ("dateless", True, "Un abattement de [MONTANT] reste acquis."),
+    ],
+)
+def test_the_surrounding_text_is_shown_with_every_gold_amount_masked(
+    category: str, echo: bool, line: str
+) -> None:
+    versions = surrounded(echo=echo)
+    drawn = draw(COMMIT, versions, QUOTAS, fiscal_cids=frozenset())
+    source = Source(versions, COMMIT, fiscal_cids=frozenset())
+
+    record = build_gold(rows(drawn, category)[0], source)
+    prompt = wording_request(record, source).prompt
+
+    assert "Surrounding text:" in prompt
+    assert "vise les barrages" in prompt
+    assert line in prompt
+    assert "3 %" not in prompt
+    assert "4 %" not in prompt
+    assert "for understanding only" in prompt
+
+
+def test_the_surrounding_text_is_cut_to_whole_lines_near_the_sentence() -> None:
+    versions = surrounded(before=60)
+    drawn = draw(COMMIT, versions, QUOTAS, fiscal_cids=frozenset())
+    source = Source(versions, COMMIT, fiscal_cids=frozenset())
+
+    record = build_gold(rows(drawn, "comparison")[0], source)
+
+    for passage in record.passages:
+        lines = passage.surrounding.split("\n")
+        assert 1200 < len(passage.surrounding) <= 1500
+        assert all(line.endswith(".") for line in lines)
+        assert any(line.startswith("Ligne 59 ") for line in lines)
+        assert not any(line.startswith("Ligne 0 ") for line in lines)
+
+
+@pytest.mark.parametrize(
+    ("intro", "question", "reason"),
+    [
+        (
+            "Salaires payés pendant l\N{RIGHT SINGLE QUOTATION MARK}année en cours :",
+            "pendant l'année en cours",
+            None,
+        ),
+        ("Salaires payés cette année :", "pendant cette année", None),
+        ("Salaires payés :", "pendant l'année en cours", "time_hint"),
+        ("Salaires payés cette année :", "pendant l'année en cours", "time_hint"),
+        ("Salaires payés actuellement :", "actuellement", "time_hint"),
+    ],
+)
+def test_words_of_the_source_about_the_year_are_no_time_hint(
+    tmp_path: Path,
+    table: SplitTable,
+    source: Source,
+    intro: str,
+    question: str,
+    reason: str | None,
+) -> None:
+    record = build_gold(rows(table, "explicit_twin")[0], source)
+    passages = tuple(p.model_copy(update={"intro": intro}) for p in record.passages)
+    record = record.model_copy(update={"passages": passages})
+
+    (candidate,) = generate(
+        [record],
+        fake_llm(tmp_path, reply(f"Quel taux frappe les salaires {question} {{DATE}} ?")),
+        source,
+    )
+
+    assert candidate.rejected == reason
+
+
+def test_the_reserve_categories_stop_at_a_little_over_their_quota(
+    table: SplitTable, source: Source
+) -> None:
+    records = candidate_records(table, source, "dev", limit=None, per_category=True, needed=True)
+
+    ranks = {g: [r.rank for r in records if r.group == g] for g in CATEGORIES}
+    assert ranks["explicit_twin"] == [r.rank for r in rows(table, "explicit_twin")]
+    assert len(ranks["refusal"]) == min(3, len(rows(table, "refusal")))
+    assert len(ranks["dateless"]) <= 2
+    assert len(ranks["outside_corpus"]) <= 2
+
+
+def test_the_retries_of_a_batch_go_by_batch_too(
+    tmp_path: Path, table: SplitTable, source: Source, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("millesime.bench.generate._BATCH_FROM", 1)
+    record = build_gold(rows(table, "implicit_date")[0], source)
+    sent: list[LLMRequest] = []
+    transport = FakeTransport(refusing(2, sent))
+    batches: list[int] = []
+    submit = transport.submit_batch
+
+    def submitted(requests: Mapping[str, LLMRequest]) -> str:
+        batches.append(len(requests))
+        return submit(requests)
+
+    monkeypatch.setattr(transport, "submit_batch", submitted)
+    llm = LLM(
+        mode="live",
+        ledger=SpendLedger(tmp_path / "spend.sqlite"),
+        records=RecordStore(tmp_path / "records.sqlite", None),
+        transport=transport,
+    )
+
+    generate([record], llm, source)
+
+    assert batches == [1, 1, 1]

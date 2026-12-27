@@ -804,6 +804,7 @@ def test_a_second_run_asks_only_about_the_new_wording(tmp_path):
     result = run(tmp_path, [first, untouched, second], claude, gpt, answerable=2)
 
     assert len(result.kept) == 2
+    assert second.case is not None
     for vendor in (claude, gpt):
         asked = [data["question"] for data in vendor.seen]
         assert asked

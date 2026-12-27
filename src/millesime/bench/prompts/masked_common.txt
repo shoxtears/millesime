@@ -3,3 +3,4 @@ In the sentence, [MONTANT] stands for the amount that was masked.
 - Put in every condition that decides which amount it is: category of taxpayer, product, zone, threshold, and the conditions set by the introductory lines.
 - When the amount is counted by something ("par hectolitre", "par an", "par personne à charge"), say so in the question.
 - Do not name the currency or mention that the amount changed.
+- "Surrounding text" is the part of the article around the sentence, for understanding only. Ask about the amount in the sentence, take from the surrounding text what it applies to, and make the question unambiguous for a reader of the whole article.

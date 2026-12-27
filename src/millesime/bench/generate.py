@@ -17,12 +17,12 @@ from pathlib import Path
 
 from pydantic import BaseModel, JsonValue, ValidationError
 
-from millesime.article_text import article_text
+from millesime.article_text import article_lines, article_text
 from millesime.bench.date_phrases import (
     DatePhrase,
     explicit_phrase,
     format_day,
-    implicit_phrases,
+    implicit_phrase_sets,
     pick,
 )
 from millesime.bench.eligibility import Change, Screening, Side, screen
@@ -98,6 +98,12 @@ _UNIT_KINDS = {
     Unit.HOUR: "a number of hours",
 }
 _EXCERPT_CHARS = 800
+_SURROUNDING_CHARS = 1500
+# How far a second or third kind of date expression is tried when the first does not fit.
+_PHRASE_KINDS = 3
+# The pools that are five times their quota are only worded this far.
+_RESERVE_GROUPS = ("refusal", "outside_corpus", "dateless")
+_RESERVE_TENTHS = 13
 _EXAMPLE_DAY = date(1998, 3, 12)
 
 
@@ -112,6 +118,8 @@ class Passage(BaseModel, frozen=True):
     sections: str
     intro: str
     sentence: str
+    surrounding: str = ""
+    """Whole lines of the version around the sentence, every gold amount masked."""
 
 
 class Amount(BaseModel, frozen=True):
@@ -135,6 +143,8 @@ class GoldRecord(BaseModel, frozen=True):
     topic: str = ""
     phrases: tuple[DatePhrase, ...] = ()
     """One per slot, or for an implicit date the expressions the wording may choose from."""
+    fallbacks: tuple[tuple[DatePhrase, ...], ...] = ()
+    """For an implicit date, the expressions of further kinds, should none of `phrases` fit."""
     skipped: None = None
 
 
@@ -258,10 +268,13 @@ def _answerable(row: SplitRow, source: Source, case_id: str) -> GoldRecord:
     dated = [(change.old, row.old_date), (change.new, row.new_date)]
     seed = hashlib.sha256(f"{source.seed('phrase')}:{case_id}".encode()).hexdigest()
 
+    fallbacks: list[tuple[DatePhrase, ...]] = []
     if row.category == "implicit_date":
         dated = [dated[pick(source.seed("side"), row.cid, 2)]]
         ((side, on),) = dated
-        phrases = implicit_phrases(on, seed, avoid=_quantities([_amount(side)]))
+        phrases, *fallbacks = implicit_phrase_sets(
+            on, seed, avoid=_quantities([_amount(side)]), kinds=_PHRASE_KINDS
+        )
     else:
         phrases = tuple(explicit_phrase(on, seed) for _, on in dated)
 
@@ -273,7 +286,10 @@ def _answerable(row: SplitRow, source: Source, case_id: str) -> GoldRecord:
         category = "comparison" if row.category == "comparison" else "implicit_date"
         questions = [_question(case_id, 1, "answer", *propositions)]
     case = _case(row, case_id, category, questions)
-    return _record(row, case, source, [side for side, _ in dated], phrases)
+    record = _record(
+        row, case, source, [side for side, _ in dated], phrases, both=(change.old, change.new)
+    )
+    return record.model_copy(update={"fallbacks": tuple(fallbacks)})
 
 
 def _drawn_change(row: SplitRow, source: Source) -> Change:
@@ -306,6 +322,27 @@ def _masked(side: Side) -> str:
     for quantity in reversed(found):
         text = f"{text[: quantity.start]}[MONTANT]{text[quantity.end :]}"
     return text
+
+
+def _surrounding(version: RawVersion, side: Side, gold: Sequence[Quantity]) -> str:
+    """The lines of the sentence and as many around them as fit, nearest first."""
+    text = article_text(version.html, version.text)
+    lines = article_lines(version.html, version.text)
+    held = [n for n, (a, b) in enumerate(lines) if a < side.span_end and b > side.span_start]
+    first, last = held[0], held[-1]
+    if lines[last][1] - lines[first][0] > _SURROUNDING_CHARS:
+        # A table row or a paragraph longer than the limit: cut around the sentence.
+        start = max(lines[first][0], side.span_start - _SURROUNDING_CHARS // 2)
+        return _without_amounts(text[start : start + _SURROUNDING_CHARS], gold)
+    while True:
+        grown = False
+        if first and lines[last][1] - lines[first - 1][0] <= _SURROUNDING_CHARS:
+            first, grown = first - 1, True
+        if last + 1 < len(lines) and lines[last + 1][1] - lines[first][0] <= _SURROUNDING_CHARS:
+            last, grown = last + 1, True
+        if not grown:
+            whole = "\n".join(text[a:b] for a, b in lines[first : last + 1])
+            return _without_amounts(whole, gold)
 
 
 def _proposition(cid: str, side: Side, on: date, source: Source) -> GoldProposition:
@@ -359,13 +396,18 @@ def _record(
     source: Source,
     sides: Sequence[Side],
     phrases: tuple[DatePhrase, ...] = (),
+    *,
+    both: Sequence[Side] = (),
 ) -> GoldRecord:
+    """`both` are the two sides of the change, where `sides` holds only one of them."""
+    gold = _quantities([_amount(side) for side in (both or sides)])
     passages = tuple(
         Passage(
             version_id=side.version_id,
             sections=source.version(side.version_id).section_path,
             intro=side.context,
             sentence=_masked(side),
+            surrounding=_surrounding(source.version(side.version_id), side, gold),
         )
         for side in sides
     )
@@ -442,6 +484,7 @@ def candidate_records(
     *,
     limit: int | None,
     per_category: bool,
+    needed: bool = False,
 ) -> list[GoldRecord | Skipped]:
     """The first ranks of each category, or with a total limit the first ranks across them."""
     pools: dict[str, list[SplitRow]] = {
@@ -464,6 +507,13 @@ def candidate_records(
         )
     else:
         chosen = ranked[:limit]
+    if needed:
+        # 1.3 times the quota, rounded up.
+        caps = {
+            group: (getattr(table.quotas.of(split), group) * _RESERVE_TENTHS + 9) // 10
+            for group in _RESERVE_GROUPS
+        }
+        chosen = [item for item in chosen if item[0] <= caps.get(GROUPS[item[1]], item[0])]
 
     refusal_rows = [
         item for _, _, item in chosen if isinstance(item, SplitRow) and item.category == "refusal"
@@ -530,7 +580,9 @@ def _material(record: GoldRecord) -> str:
     else:
         lines.append(f"Code: {record.code}")
         # Two versions that differ only in the amount read alike and are shown once.
-        passages = list({(p.sections, p.intro, p.sentence): p for p in record.passages}.values())
+        passages = list(
+            {(p.sections, p.intro, p.sentence, p.surrounding): p for p in record.passages}.values()
+        )
         for label, passage in zip("AB", passages, strict=False):
             if len(passages) > 1:
                 lines.append(f"Version {label}")
@@ -539,6 +591,8 @@ def _material(record: GoldRecord) -> str:
                 f"Introductory lines: {passage.intro or '(none)'}",
                 f"Sentence: {passage.sentence}",
             ]
+            if passage.surrounding:
+                lines.append(f"Surrounding text:\n{passage.surrounding}")
         kinds = dict.fromkeys(_UNIT_KINDS[a.unit] for a in record.amounts)
         lines.append(f"Kind of unit: {' or '.join(kinds)}")
 
@@ -606,6 +660,7 @@ SCRIPT_REJECTIONS = frozenset(
         "too_long",
     }
 )
+_YEAR_OF_THE_RULE = ("l'année en cours", "cette année")
 _DATELESS_HINT = re.compile(r"\ben vigueur\b|\{", re.IGNORECASE)
 _SECOND_SENTENCE = re.compile(r"[.?!](?=\s+[A-ZÀÂÉÈÊÎÔÇ])")
 _MAX_QUESTION_CHARS = 600
@@ -658,6 +713,7 @@ def _copies(body: str, record: GoldRecord) -> bool:
         return re.findall(r"\w+", text.lower())
 
     sources = [" ".join(words(f"{p.intro} {p.sentence}")) for p in record.passages]
+    sources += [" ".join(words(p.surrounding)) for p in record.passages]
     sources.append(" ".join(words(record.excerpt)))
     asked = words(body)
     return any(
@@ -667,13 +723,26 @@ def _copies(body: str, record: GoldRecord) -> bool:
     )
 
 
+def _hints_time(body: str, record: GoldRecord) -> bool:
+    """Words about the current year are part of the rule when the source itself says them."""
+
+    def plain(text: str) -> str:
+        return text.replace("\N{RIGHT SINGLE QUOTATION MARK}", "'").lower()
+
+    source = plain(" ".join(f"{p.intro} {p.sentence}" for p in record.passages))
+    return any(
+        found not in _YEAR_OF_THE_RULE or found not in source
+        for found in _TIME_HINT.findall(plain(body))
+    )
+
+
 def _fault(question: str, record: GoldRecord) -> str | None:
     body = _strip_phrases(question, record)
     if body is None or (record.group == "dateless" and "{" in question):
         return "date_expression"
     if _OTHER_DATE.search(body):
         return "other_date"
-    if _TIME_HINT.search(body) or (record.group == "dateless" and _DATELESS_HINT.search(body)):
+    if _hints_time(body, record) or (record.group == "dateless" and _DATELESS_HINT.search(body)):
         return "time_hint"
     if record.article_num:
         unnamed = _names_article(body, record)
@@ -708,6 +777,8 @@ def _rendered(question: str, record: GoldRecord, attempt: int) -> BenchCase:
         for q, text in zip(record.case.questions, texts, strict=True)
     )
     notes = record.case.notes | {"template": question, "wording": str(attempt)}
+    if record.group == "implicit_date":
+        notes["date_kind"] = record.phrases[0].kind
     return record.case.model_copy(update={"questions": questions, "notes": notes})
 
 
@@ -741,8 +812,29 @@ def _checked(
 
 
 def generate(records: Sequence[GoldRecord], llm: LLM, source: Source) -> list[Candidate]:
+    # Retries go the way of the first send: at full price they would cost twice as much.
+    batch = len(records) >= _BATCH_FROM
+    candidates = _worded(records, llm, source, batch)
+    # An expression that does not fit the subject is no fault of the case: try another kind.
+    while again := [
+        (n, c.gold)
+        for n, c in enumerate(candidates)
+        if c.rejected == "unusable" and c.gold is not None and c.gold.fallbacks
+    ]:
+        records = [
+            gold.model_copy(update={"phrases": gold.fallbacks[0], "fallbacks": gold.fallbacks[1:]})
+            for _, gold in again
+        ]
+        for (n, _), candidate in zip(again, _worded(records, llm, source, batch), strict=True):
+            candidates[n] = candidate
+    return candidates
+
+
+def _worded(
+    records: Sequence[GoldRecord], llm: LLM, source: Source, batch: bool
+) -> list[Candidate]:
     requests = [wording_request(record, source) for record in records]
-    responses = _send(llm, requests)
+    responses = llm.batch(requests) if batch else llm.map(requests)
     return [
         _checked(record, request.key(), response)
         for record, request, response in zip(records, requests, responses, strict=True)
@@ -906,11 +998,14 @@ def main_run(
     per_category: bool,
     out_dir: Path,
     root: Path = Path("."),
+    needed: bool = False,
 ) -> Path:
     if split == "test":
         # Logged before the first request, so that an interrupted run is on record too.
         record_access("wording generation", "test", root=root)
-    records = candidate_records(table, source, split, limit=limit, per_category=per_category)
+    records = candidate_records(
+        table, source, split, limit=limit, per_category=per_category, needed=needed
+    )
     worded = iter(generate([r for r in records if isinstance(r, GoldRecord)], llm, source))
     candidates = [
         next(worded)
@@ -938,6 +1033,11 @@ def main() -> None:
     parser.add_argument("--split", required=True, choices=("dev", "calibration", "test"))
     parser.add_argument("--limit", type=int, help="candidates in all, or per category")
     parser.add_argument("--per-category", action="store_true")
+    parser.add_argument(
+        "--needed",
+        action="store_true",
+        help="stop refusal, outside and dateless pools at 1.3 times their quota",
+    )
     parser.add_argument("--dry-run", action="store_true", help="print the prompts, send nothing")
     parser.add_argument(
         "--rewrite", action="store_true", help="a second wording for the cases that failed"
@@ -947,6 +1047,7 @@ def main() -> None:
     limit: int | None = args.limit
     per_category: bool = args.per_category
     dry_run: bool = args.dry_run
+    needed: bool = args.needed
 
     settings = Settings.load()
     if args.rewrite:
@@ -959,7 +1060,7 @@ def main() -> None:
         parser.error("--dry-run prints questions' material and is for dev only")
     if dry_run:
         for record in candidate_records(
-            table, source, split, limit=limit, per_category=per_category
+            table, source, split, limit=limit, per_category=per_category, needed=needed
         ):
             if isinstance(record, GoldRecord):
                 request = wording_request(record, source)
@@ -973,6 +1074,7 @@ def main() -> None:
         limit=limit,
         per_category=per_category,
         out_dir=candidates_dir(split, settings),
+        needed=needed,
     )
 
 

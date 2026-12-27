@@ -67,6 +67,8 @@ _YEAR_COUNTS = (2, 3, 4, 5)
 # Later than this in a month, adding months can fall on a day the target month lacks.
 _SAFE_DAY = 28
 # Leaves room for a second date that is clearly after the first.
+# Draws after which the search for further kinds gives up.
+_ATTEMPTS = 100
 _SECOND_DATE_GAP = 30
 
 
@@ -93,6 +95,13 @@ def implicit_phrases(
     `avoid` holds the gold amounts: "trois mois après" must not give away a period of three
     months.
     """
+    return implicit_phrase_sets(day, seed, avoid=avoid, kinds=1)[0]
+
+
+def implicit_phrase_sets(
+    day: date, seed: str, *, avoid: Sequence[Quantity] = (), kinds: int = 3
+) -> list[tuple[DatePhrase, ...]]:
+    """The phrases of up to `kinds` different kinds, in the order the seed draws them."""
     builders: list[Callable[[date, str], tuple[DatePhrase, ...]]] = [
         _event,
         _offset,
@@ -101,13 +110,21 @@ def implicit_phrases(
     ]
     if day + timedelta(days=_SECOND_DATE_GAP) < FREEZE:
         builders.append(_second_date)
+    sets: list[tuple[DatePhrase, ...]] = []
+    used: set[int] = set()
     attempt = 0
-    while True:
+    # A kind that always states an avoided amount must not keep the search going for ever.
+    while len(sets) < kinds and len(used) < len(builders) and (attempt < _ATTEMPTS or not sets):
         drawn = f"{seed}:{attempt}"
-        phrases = builders[pick(drawn, "kind", len(builders))](day, drawn)
-        if not any(_states(p.text, avoid) for p in phrases):
-            return phrases
         attempt += 1
+        chosen = pick(drawn, "kind", len(builders))
+        if chosen in used:
+            continue
+        phrases = builders[chosen](day, drawn)
+        if not any(_states(p.text, avoid) for p in phrases):
+            sets.append(phrases)
+            used.add(chosen)
+    return sets
 
 
 def _states(text: str, amounts: Sequence[Quantity]) -> bool:
