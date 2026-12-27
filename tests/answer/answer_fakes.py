@@ -90,6 +90,7 @@ class FakeHit:
     code_id: str = "LEGITEXT000006069577"
     cid: str = "CID-900"
     valid: Span = Span()
+    context: str = ""
 
 
 @dataclass

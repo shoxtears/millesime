@@ -101,7 +101,7 @@ class RegexLookup:
 
     def _hit(self, version: ArticleVersion) -> list[Hit]:
         row = self._conn.execute(
-            "SELECT c.hash, c.body FROM chunk_version v JOIN chunk c USING (hash) "
+            "SELECT c.hash, c.body, c.prefix FROM chunk_version v JOIN chunk c USING (hash) "
             "WHERE v.version_id = %s ORDER BY v.position LIMIT 1",
             [version.version_id],
         ).fetchone()
@@ -117,6 +117,7 @@ class RegexLookup:
                 text=row[1],
                 score=1.0,
                 valid=DateRange(version.valid_from, version.valid_to),
+                context=row[2],
             )
         ]
 

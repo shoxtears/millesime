@@ -437,3 +437,20 @@ def test_the_stored_arms_behave_like_the_arms(corpus, tmp_path):
 
     with pytest.raises(ValueError, match="date"):
         stored(corpus, tmp_path, None, "bm25").search("jeux", None, 5)
+
+
+@pytest.mark.parametrize("name", [*DATED_ARMS, "regex-lookup"])
+def test_a_hit_carries_the_prefix_of_its_chunk_apart_from_its_text(corpus, tmp_path, name):
+    query = "Au 3 mai 2005, frais professionnels de l'article 83 du CGI"
+    found = arm(corpus, name).search(query, ON, 5)
+    retriever = stored(corpus, tmp_path, FakeReranker(), name)
+    retriever.search(query, ON, 5)
+
+    for hits in (found, retriever.search(query, ON, 5)):
+        assert hits
+        for hit in hits:
+            row = corpus.connection.execute(
+                "SELECT prefix, body FROM chunk WHERE hash = %s", [hit.chunk_hash]
+            ).fetchone()
+            assert (hit.context, hit.text) == row
+            assert hit.context

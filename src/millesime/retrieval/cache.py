@@ -184,6 +184,7 @@ class _Text:
     chunk_hash: bytes
     num: str
     code_id: str
+    prefix: str
     body: str
     valid_from: date
     valid_to: date | None
@@ -192,7 +193,7 @@ class _Text:
 def _read_back(conn: Connection, stored: Sequence[_Stored]) -> list[Hit]:
     with conn.cursor(row_factory=class_row(_Text)) as cursor:
         rows = cursor.execute(
-            "SELECT v.version_id, c.hash AS chunk_hash, v.num, v.code_id, c.body, "
+            "SELECT v.version_id, c.hash AS chunk_hash, v.num, v.code_id, c.prefix, c.body, "
             "lower(i.valid) AS valid_from, upper(i.valid) AS valid_to "
             "FROM unnest(%s::text[], %s::bytea[], %s::date[]) AS wanted (version_id, hash, start) "
             "JOIN article_version v ON v.version_id = wanted.version_id "
@@ -219,6 +220,7 @@ def _read_back(conn: Connection, stored: Sequence[_Stored]) -> list[Hit]:
                 text=row.body,
                 score=item.score,
                 valid=DateRange(row.valid_from, row.valid_to),
+                context=row.prefix,
             )
         )
     return hits

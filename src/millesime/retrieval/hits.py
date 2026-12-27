@@ -27,6 +27,8 @@ class Hit:
     """The chunk without its prefix, so that a quote from it is found in the version's text."""
     score: float
     valid: DateRange
+    context: str = ""
+    """The chunk's prefix: titles, the introductory line and the table header above `text`."""
 
 
 class Retriever(Protocol):

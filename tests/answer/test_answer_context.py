@@ -49,6 +49,22 @@ def test_a_date_with_few_hits_leaves_room_to_the_other():
     assert [p.version_id for p in found] == ["a0", "b0", "b1", "b2"]
 
 
+def test_each_chunk_of_a_version_keeps_its_own_context():
+    first = [FakeHit("s", text="le pain", context="Au taux de 5 % :")]
+    second = [
+        FakeHit("s", text="le sel", context="Au taux de 9 % :"),
+        FakeHit("s", text="le lait", context="Au taux de 5 % :"),
+    ]
+
+    (passage,) = passages({FIRST: first, SECOND: second}, limit=4)
+
+    assert [(e.context, e.text) for e in passage.excerpts] == [
+        ("Au taux de 5 % :", "le pain\nle lait"),
+        ("Au taux de 9 % :", "le sel"),
+    ]
+    assert passage.context == "Au taux de 5 % :\nAu taux de 9 % :"
+
+
 def test_different_chunks_of_one_version_are_both_kept():
     found = passages(
         {FIRST: [FakeHit("s", text="début")], SECOND: [FakeHit("s", text="fin")]}, limit=4

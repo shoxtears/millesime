@@ -35,7 +35,10 @@ class CurrentText:
             note.summary = "searched the current text only"
         with trace.step("answer") as note:
             shown = passages(ranked, PASSAGES, store=self._store)
-            drafted = draft(question, as_of, shown, trace.llm, model=self._model, sample=sample)
+            # An index over today's code holds no validity dates, and its model is told none.
+            drafted = draft(
+                question, as_of, shown, trace.llm, model=self._model, sample=sample, dated=False
+            )
             note.summary = drafted.failure or (drafted.answer.action if drafted.answer else "")
         return trace.outcome(
             question,

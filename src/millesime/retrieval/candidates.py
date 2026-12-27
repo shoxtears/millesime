@@ -70,6 +70,7 @@ class Passage:
     version_id: str
     num: str
     code_id: str
+    prefix: str
     body: str
     content: str
     valid_from: date
@@ -103,7 +104,8 @@ def bm25_articles(conn: Connection, query: str, on: date, limit: int) -> list[tu
 def passages(conn: Connection, hashes: Sequence[bytes], on: date) -> list[Passage]:
     with conn.cursor(row_factory=class_row(Passage)) as cursor:
         return cursor.execute(
-            "SELECT DISTINCT c.hash, i.cid, i.version_id, v.num, v.code_id, c.body, c.content, "
+            "SELECT DISTINCT c.hash, i.cid, i.version_id, v.num, v.code_id, c.prefix, "
+            "c.body, c.content, "
             "lower(i.valid) AS valid_from, upper(i.valid) AS valid_to "
             "FROM chunk c JOIN chunk_version cv ON cv.hash = c.hash "
             "JOIN version_interval i ON i.version_id = cv.version_id AND i.valid @> %s::date "

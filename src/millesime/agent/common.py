@@ -52,7 +52,7 @@ def found_detail(ranked: Ranked) -> dict[str, JsonValue]:
 
 
 def passage_detail(shown: Sequence[Passage]) -> list[JsonValue]:
-    return [passage.model_dump(mode="json", exclude={"text"}) for passage in shown]
+    return [passage.model_dump(mode="json", exclude={"excerpts"}) for passage in shown]
 
 
 def hit_refs(

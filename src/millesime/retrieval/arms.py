@@ -178,6 +178,7 @@ def _rank(found: Sequence[Passage], scores: dict[bytes, float], k: int) -> list[
                 text=passage.body,
                 score=scores[passage.hash],
                 valid=DateRange(passage.valid_from, passage.valid_to),
+                context=passage.prefix,
             ),
         )
     return list(best.values())[:k]

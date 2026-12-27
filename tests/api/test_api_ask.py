@@ -196,6 +196,10 @@ def test_static_answer_reads_the_current_text_only(make):
     assert body["dates"] == ["2026-08-05"]
     assert body["claims"][0]["version_id"] == "NEW900"
     assert "15 %" in body["message"]
+    (request,) = served.transport.sent
+    assert "Dates demandées" not in request.prompt
+    assert "en_vigueur" not in request.prompt
+    assert "vigueur" not in request.system
 
 
 def test_static_answer_is_bounded_too(make):

@@ -218,3 +218,37 @@ def test_the_verifier_does_not_load_the_llm_client():
     )
 
     subprocess.run([sys.executable, "-c", script], check=True)
+
+
+INTRO = (
+    "La taxe est perçue au taux réduit de 5,5 % en ce qui concerne, dans les conditions "
+    "prévues par le présent livre :"
+)
+ITEMS = ("1° Les semences de jardin ;", "2° Les produits destinés à l'alimentation.")
+
+
+def listed(quote: str) -> list[str]:
+    corpus = Corpus(version(OLD, (INTRO, *ITEMS), date(2010, 1, 1), None))
+    answer = Answer(action="answer", claims=(claim(value="5,5", quote=quote),))
+    return [v.code for v in verify(answer, as_of(), corpus, question=QUESTION)]
+
+
+def test_a_quote_from_the_intro_line_passes():
+    assert listed(INTRO) == []
+
+
+def test_a_quote_from_an_intro_cut_to_fit_the_prefix_passes():
+    # The chunker drops words from the end and leaves no mark.
+    cut = " ".join(INTRO.split(" ")[:13])
+
+    assert listed(cut) == []
+
+
+def test_a_quote_glued_from_the_intro_and_a_later_line_fails():
+    assert "quote_not_verbatim" in listed(f"{INTRO} {ITEMS[1]}")
+
+
+def test_a_cut_intro_glued_to_the_first_item_fails():
+    cut = " ".join(INTRO.split(" ")[:13])
+
+    assert "quote_not_verbatim" in listed(f"{cut} {ITEMS[0]}")

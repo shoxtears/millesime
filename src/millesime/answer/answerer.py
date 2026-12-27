@@ -7,7 +7,13 @@ from typing import Literal
 from pydantic import BaseModel, ValidationError
 
 from millesime.answer.context import Passage
-from millesime.answer.prompt import SCHEMA, SYSTEM, user_prompt
+from millesime.answer.prompt import (
+    SCHEMA,
+    SYSTEM,
+    UNDATED_SCHEMA,
+    UNDATED_SYSTEM,
+    user_prompt,
+)
 from millesime.answer.verifier import Violation
 from millesime.dates.models import AsOf
 from millesime.llm import LLM, LLMRequest, LLMResponse
@@ -26,6 +32,7 @@ FUTURE_REASON = (
     "pas connu."
 )
 NO_PASSAGE_REASON = "Aucun article du corpus ne correspond à la question pour la date demandée."
+UNDATED_NO_PASSAGE_REASON = "Aucun article du corpus ne correspond à la question."
 
 Failure = Literal["refusal", "cut_off", "invalid"]
 
@@ -39,7 +46,7 @@ class Drafted(BaseModel, frozen=True):
 
 class _Claim(BaseModel):
     passage: str
-    on: date
+    on: date | None = None
     subject: str
     condition: str
     value: str
@@ -63,28 +70,37 @@ def draft(
     sample: int = 0,
     feedback: Sequence[Violation] = (),
     stage: str = "answer",
+    dated: bool = True,
 ) -> Drafted:
-    """Without a usable date or a passage there is nothing for a model to decide."""
+    """Without a usable date or a passage there is nothing for a model to decide.
+
+    Without `dated`, the model is told nothing about dates and every claim gets the one date
+    of `as_of`.
+    """
+    if not dated and len(as_of.dates) > 1:
+        raise ValueError("a draft without dates answers for one date")
     shown = tuple(passages)
     if as_of.kind == "missing":
         answer = Answer(action="ask", reason=ASK_REASON)
         return Drafted(answer=answer, passages=shown, failure=None, calls=())
     if as_of.kind == "future" or not shown:
-        reason = FUTURE_REASON if as_of.kind == "future" else NO_PASSAGE_REASON
+        absent = NO_PASSAGE_REASON if dated else UNDATED_NO_PASSAGE_REASON
+        reason = FUTURE_REASON if as_of.kind == "future" else absent
         answer = Answer(action="refuse", reason=reason)
         return Drafted(answer=answer, passages=shown, failure=None, calls=())
 
-    prompt = user_prompt(question, as_of.dates, shown, [_line(v) for v in feedback])
+    lines = [_line(v) for v in feedback]
+    prompt = user_prompt(question, as_of.dates, shown, lines, dated=dated)
     calls: list[LLMResponse] = []
     for attempt_sample in (sample, sample + _RETRY_OFFSET):
         response = llm.call(
             LLMRequest(
                 model=model,
-                system=SYSTEM,
+                system=SYSTEM if dated else UNDATED_SYSTEM,
                 prompt=prompt,
                 max_tokens=MAX_TOKENS,
                 effort="low",
-                json_schema=SCHEMA,
+                json_schema=SCHEMA if dated else UNDATED_SCHEMA,
                 sample=attempt_sample,
                 stage=stage,
             )
@@ -97,25 +113,30 @@ def draft(
         elif response.stop_reason in ("max_tokens", "model_context_window_exceeded"):
             failure = "cut_off"
         else:
-            answer = _read(response, as_of, shown)
+            answer = _read(response, as_of, shown, dated=dated)
             if answer is None:
                 continue
         return Drafted(answer=answer, passages=shown, failure=failure, calls=tuple(calls))
     return Drafted(answer=None, passages=shown, failure="invalid", calls=tuple(calls))
 
 
-def _read(response: LLMResponse, as_of: AsOf, passages: Sequence[Passage]) -> Answer | None:
+def _read(
+    response: LLMResponse, as_of: AsOf, passages: Sequence[Passage], *, dated: bool
+) -> Answer | None:
     """None when the reply is not an answer over these passages and dates."""
     if response.stop_reason != "end_turn":
         return None
     versions = {passage.label: passage.version_id for passage in passages}
     try:
         reply = _Reply.model_validate_json(response.text)
-        if any(c.passage not in versions or c.on not in as_of.dates for c in reply.claims):
+        days = [c.on if dated else as_of.dates[0] for c in reply.claims]
+        if any(c.passage not in versions for c in reply.claims):
+            return None
+        if any(on not in as_of.dates for on in days):
             return None
         claims = tuple(
             Claim(
-                on=c.on,
+                on=on,
                 version_id=versions[c.passage],
                 subject=c.subject,
                 condition=c.condition,
@@ -123,7 +144,8 @@ def _read(response: LLMResponse, as_of: AsOf, passages: Sequence[Passage]) -> An
                 unit=c.unit,
                 quote=c.quote,
             )
-            for c in reply.claims
+            for c, on in zip(reply.claims, days, strict=True)
+            if on is not None
         )
         return Answer(action=reply.action, claims=claims, reason=reply.reason)
     except ValidationError:

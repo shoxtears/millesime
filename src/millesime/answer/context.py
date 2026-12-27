@@ -31,6 +31,15 @@ class Hit(Protocol):
     def text(self) -> str: ...
     @property
     def valid(self) -> Period: ...
+    @property
+    def context(self) -> str: ...
+
+
+class Excerpt(BaseModel, frozen=True):
+    """Chunks of a version that stand under one context."""
+
+    context: str
+    text: str
 
 
 class Passage(BaseModel, frozen=True):
@@ -41,7 +50,15 @@ class Passage(BaseModel, frozen=True):
     num: str
     code: str
     in_force: tuple[date, ...]
-    text: str
+    excerpts: tuple[Excerpt, ...]
+
+    @property
+    def context(self) -> str:
+        return "\n".join(e.context for e in self.excerpts if e.context)
+
+    @property
+    def text(self) -> str:
+        return "\n".join(e.text for e in self.excerpts)
 
 
 def passages(
@@ -74,8 +91,11 @@ def _passage(
     label: str, hit: Hit, hits_by_date: Mapping[date, Sequence[Hit]], store: Versions | None
 ) -> Passage:
     same = [h for hits in hits_by_date.values() for h in hits if h.version_id == hit.version_id]
-    # Two searches may have returned different chunks of the same version.
-    texts = dict.fromkeys(h.text for h in same)
+    # Two searches may have returned different chunks of the same version. Each context stays
+    # with its own lines: two lists of one article can stand under two rates.
+    grouped: dict[str, dict[str, None]] = {}
+    for found in same:
+        grouped.setdefault(found.context, {})[found.text] = None
     return Passage(
         label=label,
         version_id=hit.version_id,
@@ -86,7 +106,9 @@ def _passage(
             for on in hits_by_date
             if any(on in h.valid for h in same) or (store is not None and _applies(store, hit, on))
         ),
-        text="\n".join(texts),
+        excerpts=tuple(
+            Excerpt(context=context, text="\n".join(texts)) for context, texts in grouped.items()
+        ),
     )
 
 
