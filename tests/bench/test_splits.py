@@ -2,7 +2,6 @@ import json
 import subprocess
 from datetime import date, timedelta
 from decimal import Decimal
-from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -13,10 +12,12 @@ from millesime.bench.splits import (
     SplitQuota,
     apportion,
     draw,
+    near_copies,
     read_protocol,
     write,
 )
-from millesime.data.corpus import RawVersion
+from millesime.config import Settings
+from millesime.data.corpus import RawVersion, load_versions
 
 FREEZE = date(2026, 8, 5)
 FISCAL = frozenset({"fiscal"})
@@ -67,16 +68,21 @@ def changing(cid: str, nota: str = "") -> list[RawVersion]:
     ]
 
 
+def long(cid: str) -> str:
+    return f"Les redevables {cid} tiennent le registre {cid} des opérations {cid} en cours. " * 4
+
+
 def corpus() -> list[RawVersion]:
-    long_text = "Les redevables tiennent un registre des opérations de leur entreprise. " * 4
     versions = [v for n in range(40) for v in changing(f"eligible{n:02}")]
     versions += changing("fiscal")
     for n in range(8):
         versions += changing(f"noted{n}", nota="Applicable aux exercices clos.")
-    for n in range(8):
-        versions.append(version(f"repealed{n}", 1, long_text, date(1985, 1, 1), date(2001, 1, 1)))
+    for n in range(20):
+        versions.append(
+            version(f"repealed{n}", 1, long(f"repealed{n}"), date(1985, 1, 1), date(2001, 1, 1))
+        )
     for n in range(30):
-        versions.append(version(f"plain{n}", 1, long_text, date(1979, 7, 1)))
+        versions.append(version(f"plain{n}", 1, long(f"plain{n}"), date(1979, 7, 1)))
     versions.append(version("short", 1, "Abrogé.", date(1979, 7, 1)))
     return versions
 
@@ -96,7 +102,7 @@ def test_pools_claim_in_order() -> None:
 
     assert by_cid["fiscal"] == ("fiscalqa", "")
     assert {by_cid[f"noted{n}"][1] for n in range(8)} == {"dateless"}
-    assert {by_cid[f"repealed{n}"][1] for n in range(8)} == {"refusal"}
+    assert "refusal" in {by_cid[f"repealed{n}"][1] for n in range(20)}
     assert {by_cid[f"plain{n}"] for n in range(30)} >= {("train", "")}
     assert by_cid.get("short", ("", "refusal"))[1] == "refusal"
 
@@ -112,16 +118,115 @@ def test_refusal_and_dateless_pools_stop_at_five_times_their_quota() -> None:
     assert sum(r.category == "dateless" for r in rows) == 8  # fewer than the cap of 10
 
 
-def test_refusal_pool_alternates_the_two_kinds() -> None:
+def test_refusal_rows_go_a_a_c_in_rank_order() -> None:
     rows = [r for r in table().rows if r.category == "refusal"]
 
     assert len(rows) == 20
-    for split in ("dev", "calibration"):
+    for split, size in (("dev", 5), ("calibration", 5), ("test", 10)):
         kinds = [r.refusal_kind for r in rows if r.split == split]
-        assert len(kinds) == 5
-        assert all(a != b for a, b in pairwise(kinds))
+        assert kinds == list("aacaacaaca")[:size]
     for row in rows:
         assert row.refusal_kind == ("a" if row.cid.startswith("repealed") else "c")
+
+
+def test_a_hole_between_two_versions_is_no_repeal() -> None:
+    versions = []
+    for n in range(30):
+        versions += [
+            version(f"holed{n}", 1, long(f"holed{n}"), date(1979, 7, 1), date(1980, 1, 11)),
+            version(f"holed{n}", 2, long(f"holed{n}"), date(1981, 3, 21)),
+        ]
+    versions.append(version("created", 1, long("created"), date(1990, 1, 1)))
+    versions.append(version("ended", 1, long("ended"), date(1979, 7, 1), date(2000, 1, 1)))
+
+    rows = draw(COMMIT, versions, QUOTAS, fiscal_cids=FISCAL).rows
+
+    assert {r.cid for r in rows if r.refusal_kind == "a"} == {"created", "ended"}
+
+
+PREAMBLE = (
+    "Les personnes morales établies dans la métropole tiennent à la disposition du service "
+    "compétent un état détaillé des sommes versées à leurs associés, accompagné des pièces "
+    "justificatives qui permettent d'en vérifier la nature, le montant et la date du versement, "
+    "ainsi que l'identité complète de chacun des bénéficiaires."
+)
+
+
+def with_preamble(cid: str) -> list[RawVersion]:
+    """A changing article whose first paragraph copies that of others."""
+    body = f"{PREAMBLE}</p><p>Le droit {cid} du greffe {cid} est de {{}} par acte {cid} net."
+    return [
+        version(cid, 1, body.format("3 %"), date(1990, 1, 1), date(2005, 3, 1)),
+        version(cid, 2, body.format("4 %"), date(2005, 3, 1)),
+    ]
+
+
+def test_one_eligible_article_is_kept_per_group_of_near_copies() -> None:
+    versions = [*with_preamble("first"), *with_preamble("second"), *with_preamble("third")]
+    versions += changing("other")
+
+    result = draw(COMMIT, versions, QUOTAS, fiscal_cids=FISCAL)
+
+    assert len({r.cid for r in result.rows} & {"first", "second", "third"}) == 1
+    assert "other" in {r.cid for r in result.rows}
+    assert result.rules["near_copy_eligible_dropped"] == 2
+
+
+def test_near_copy_of_a_fiscalqa_article_is_dropped() -> None:
+    versions = [*with_preamble("fiscal"), *with_preamble("shadow"), *changing("other")]
+
+    result = draw(COMMIT, versions, QUOTAS, fiscal_cids=FISCAL)
+
+    assert {r.cid for r in result.rows} == {"fiscal", "other"}
+    assert result.rules["near_copy_of_fiscalqa_dropped"] == 1
+
+
+def test_training_holds_no_near_copy_of_a_benchmark_article() -> None:
+    quotas = QUOTAS.model_copy(
+        update={
+            split: QUOTAS.of(split).model_copy(update={"refusal": 0})
+            for split in ("dev", "calibration", "test")
+        }
+    )
+    versions = [*with_preamble("source")]
+    versions.append(version("copycat", 1, PREAMBLE, date(1979, 7, 1)))
+    versions.append(version("unrelated", 1, long("unrelated"), date(1979, 7, 1)))
+
+    result = draw(COMMIT, versions, quotas, fiscal_cids=FISCAL)
+
+    assert {r.cid for r in result.rows if r.split == "train"} == {"unrelated"}
+    assert result.rules["near_copy_removed_from_train"] == 1
+
+
+@pytest.mark.corpus
+def test_known_near_copies() -> None:
+    versions = load_versions(Settings.load().data_dir)
+    cids = {v.num: v.cid for v in versions if v.code_id == "LEGITEXT000006069577"}
+    copies = near_copies(versions)
+
+    for one, other in (("927", "928"), ("653", "662"), ("1840 H", "1840 I"), ("1609 D", "1609 C")):
+        assert cids[other] in copies.of(cids[one]), (one, other)
+
+
+def test_drawn_change_prefers_a_new_amount_to_a_restatement_in_euros() -> None:
+    versions = []
+    for n in range(30):
+        body = f"Le droit euro{n} du greffe euro{n} est de {{}} par acte euro{n} net."
+        versions += [
+            version(f"euro{n}", 1, body.format("100 F"), date(1990, 1, 1), date(2002, 1, 1)),
+            version(f"euro{n}", 2, body.format("15 €"), date(2002, 1, 1), date(2010, 1, 1)),
+            version(f"euro{n}", 3, body.format("40 €"), date(2010, 1, 1)),
+        ]
+        plain = f"Le droit flat{n} du greffe flat{n} est de {{}} par acte flat{n} net."
+        versions += [
+            version(f"flat{n}", 1, plain.format("100 F"), date(1990, 1, 1), date(2002, 1, 1)),
+            version(f"flat{n}", 2, plain.format("15 €"), date(2002, 1, 1)),
+        ]
+
+    rows = [r for r in draw(COMMIT, versions, QUOTAS, fiscal_cids=FISCAL).rows if r.old_date]
+
+    kinds = {(r.cid[:4], r.change_kind) for r in rows}
+    assert kinds == {("euro", "amount"), ("flat", "restated_in_euros")}
 
 
 def test_only_clean_changes_are_drawn_when_there_is_one() -> None:
@@ -223,8 +328,9 @@ def test_same_commit_same_bytes(tmp_path: Path) -> None:
     assert manifest["dataset_sha256"] == {"corpus": "abc"}
     assert manifest["quotas"]["test"]["comparison"] == 2
     header, *lines = (tmp_path / "a" / "articles.csv").read_text().splitlines()
-    assert header.endswith("change_index,clean,refusal_kind")
-    assert any(line.endswith(",0,true,") for line in lines)
+    assert header.endswith("change_index,clean,refusal_kind,change_kind")
+    assert any(line.endswith(",0,true,,amount") for line in lines)
+    assert manifest["rules"]["refusal_taken_a"] == 15
 
 
 def test_another_commit_another_draw() -> None:

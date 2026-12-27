@@ -51,10 +51,13 @@ _MASK = "§"
 _FRANCS_PER_EURO = Fraction("6.55957")
 # How far a threshold converted to euros may be rounded and still be the same threshold.
 _ROUNDING = Fraction(2, 100)
+# How far from the official rate a threshold may move and still be the same sum in euros.
+_RESTATEMENT = Fraction(3, 100)
 # Below this many articles, starting processes costs more than it saves.
 _PARALLEL_FROM = 500
 
 Kind = Literal["same_unit", "currency_conversion", "other_unit"]
+ChangeKind = Literal["amount", "restated_in_euros", "duration"]
 
 
 class Side(BaseModel, frozen=True):
@@ -267,9 +270,24 @@ def is_clean(change: Change) -> bool:
     return len(old) == len(new) and all(map(_says_the_same, old, new))
 
 
+def change_kind(change: Change) -> ChangeKind:
+    """Whether the change is a new amount, francs written in euros, or a new duration."""
+    if change.old.unit in _DURATIONS:
+        return "duration"
+    if change.kind == "currency_conversion":
+        rate = _amount(change.old).value / _amount(change.new).value
+        if abs(rate - _FRANCS_PER_EURO) <= _RESTATEMENT * _FRANCS_PER_EURO:
+            return "restated_in_euros"
+    return "amount"
+
+
+def _amount(side: Side) -> Quantity:
+    return parse_quantity(side.value, side.unit.value) or find_quantities(side.value)[0]
+
+
 def _other_amounts(side: Side) -> list[Quantity]:
     found = find_quantities(f"{side.context} {side.span}")
-    drawn = parse_quantity(side.value, side.unit.value) or find_quantities(side.value)[0]
+    drawn = _amount(side)
     start = len(side.context) + 1
     position = next(
         i for i, q in enumerate(found) if q.start >= start - 1 and same_quantity(q, drawn)

@@ -7,6 +7,7 @@ import pytest
 from millesime.article_text import article_text
 from millesime.bench.eligibility import (
     Change,
+    change_kind,
     eligible_changes,
     exclusion_table,
     is_clean,
@@ -337,6 +338,23 @@ def test_clean_change_leaves_the_other_amounts_alone(
     ]
 
     assert is_clean(change) is clean
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "kind"),
+    [
+        ("100 F", "15 €", "restated_in_euros"),
+        ("35 000 F", "5 300 €", "restated_in_euros"),
+        ("100 F", "16 €", "amount"),
+        ("3 %", "4 %", "amount"),
+        ("2 ans", "3 ans", "duration"),
+        ("12 jours", "2 mois", "duration"),
+    ],
+)
+def test_change_kind(old: str, new: str, kind: str) -> None:
+    (change,) = eligible_changes(article("A", rate(old), rate(new)), fiscal_cids=NONE)
+
+    assert change_kind(change) == kind
 
 
 def test_amount_repeated_in_the_version_is_not_unique() -> None:
