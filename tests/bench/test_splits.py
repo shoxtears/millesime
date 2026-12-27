@@ -1,11 +1,13 @@
 import json
 import subprocess
+from collections import defaultdict
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
 import pytest
 
+from millesime.bench.eligibility import WINDOW_START
 from millesime.bench.splits import (
     ProtocolError,
     Quotas,
@@ -18,6 +20,7 @@ from millesime.bench.splits import (
 )
 from millesime.config import Settings
 from millesime.data.corpus import RawVersion, load_versions
+from millesime.store.intervals import resolve_intervals
 
 FREEZE = date(2026, 8, 5)
 FISCAL = frozenset({"fiscal"})
@@ -287,7 +290,7 @@ def test_dates_lie_inside_their_intervals() -> None:
         assert row.new_date is not None
         assert (row.old_version, row.new_version) == (f"{row.cid}-1", f"{row.cid}-2")
         assert row.change_index == 0
-        assert date(1990, 1, 16) <= row.old_date <= date(2005, 3, 1) - timedelta(days=1)
+        assert date(1990, 1, 16) <= row.old_date <= date(2005, 3, 1) - timedelta(days=15)
         assert date(2005, 3, 16) <= row.new_date <= FREEZE
 
 
@@ -314,7 +317,61 @@ def test_dates_stay_inside_the_window() -> None:
     assert len(drawn) == 30
     for row in drawn:
         assert row.old_date is not None
-        assert date(1979, 7, 16) <= row.old_date <= window_side_end - timedelta(days=1)
+        assert date(1979, 7, 16) <= row.old_date <= window_side_end - timedelta(days=15)
+
+
+def test_a_version_of_31_days_leaves_two_days_to_draw_from() -> None:
+    versions = []
+    for n in range(40):
+        body = f"Le droit brief{n} frappant les actes brief{n} du greffe brief{n} est de {{}} net."
+        start, end = date(2000, 1, 1), date(2000, 2, 1)
+        versions += [
+            version(f"brief{n}", 1, body.format("3 %"), start, end),
+            version(f"brief{n}", 2, body.format("4 %"), end),
+        ]
+
+    rows = draw(COMMIT, versions, QUOTAS, fiscal_cids=FISCAL).rows
+
+    drawn = {r.old_date for r in rows if r.old_date}
+    assert drawn == {date(2000, 1, 16), date(2000, 1, 17)}
+
+
+@pytest.mark.corpus
+def test_every_drawn_date_is_15_days_from_both_ends_of_its_version() -> None:
+    """Article 72 D is among them: it was asked for 2002-03-19, twelve days before its end."""
+    versions = load_versions(Settings.load().data_dir)
+    intervals = defaultdict(list)
+    for interval in resolve_intervals(versions):
+        intervals[interval.version_id].append(interval)
+    margin = timedelta(days=15)
+    targets = {  # those of the protocol, section 2
+        "dev": (24, 22, 14, 17, 8, 15),
+        "calibration": (36, 33, 21, 20, 10, 20),
+        "test": (120, 110, 70, 54, 26, 40),
+    }
+    quotas = Quotas.model_validate(
+        {k: dict(zip(SplitQuota.model_fields, v, strict=True)) for k, v in targets.items()}
+    )
+    checked, of_72_d = 0, 0
+
+    # The second commit is the one whose draw puts 72 D before that end.
+    for commit in (COMMIT, "1" * 40):
+        for row in draw(commit, versions, quotas).rows:
+            for version_id, day in (
+                (row.old_version, row.old_date),
+                (row.new_version, row.new_date),
+            ):
+                if day is None:
+                    continue
+                assert any(
+                    max(i.valid_from, WINDOW_START) + margin <= day <= FREEZE
+                    and (i.valid_to is None or day <= i.valid_to - margin)
+                    for i in intervals[version_id]
+                ), (row.num, day)
+                checked += 1
+                of_72_d += row.num == "72 D"
+    assert checked > 1000
+    assert of_72_d
 
 
 def test_same_commit_same_bytes(tmp_path: Path) -> None:

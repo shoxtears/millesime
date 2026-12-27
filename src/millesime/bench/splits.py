@@ -39,6 +39,8 @@ from millesime.store.intervals import resolve_intervals
 PROTOCOL_PATH = "docs/PREREGISTRATION.md"
 QUOTAS_PATH = "data/splits/quotas.json"
 
+# Question dates keep this far from the start and the end of their version.
+_DATE_MARGIN = timedelta(days=15)
 _MIN_TRAINING_CHARS = 200
 # Refusal and dateless reserves stop here, so that the rest of the corpus is left for training.
 _POOL_PER_CASE = 5
@@ -255,9 +257,12 @@ def _refusal_pool(
 
 
 def _drawn_day(seed: str, cid: str, side: Side) -> date:
-    """Uniform over the interval inside the window, leaving out its first 15 days."""
-    first = max(side.valid_from, WINDOW_START) + timedelta(days=15)
-    last = min(side.valid_to - timedelta(days=1) if side.valid_to else FREEZE, FREEZE)
+    """Uniform over the days of the window at least 15 days from both ends of the version.
+
+    `valid_to` is the first day the version no longer covers.
+    """
+    first = max(side.valid_from, WINDOW_START) + _DATE_MARGIN
+    last = min(side.valid_to - _DATE_MARGIN, FREEZE) if side.valid_to else FREEZE
     offset = int(_hash(seed, cid, side.version_id), 16) % ((last - first).days + 1)
     return first + timedelta(days=offset)
 

@@ -614,6 +614,29 @@ def test_each_date_is_checked_against_passages_in_force_that_day(tmp_path):
     assert [case.case_id for case in result.kept] == ["dev-explicit_twin-0001"]
 
 
+def test_two_places_go_to_the_closest_passages_whatever_their_amount(tmp_path):
+    claude = Vendor()
+    same = [
+        version(f"s{n}", f"s{n}", f"6{n}", f"La taxe {n} est de 350 F.", date(1990, 1, 1))
+        for n in range(6)
+    ]
+    close = version(
+        "other",
+        "c3",
+        "41 M",
+        "Le droit de visa consulaire est fixé à 500 F par visa.",
+        date(1990, 1, 1),
+    )
+
+    run(tmp_path, [twin()], claude, corpus=[*CORPUS, *same, close], answerable=5)
+
+    first = next(data for data in claude.seen if "passages" in data)
+    shown = [p["text"] for p in first["passages"]]
+    assert close.text in shown
+    assert len(set(shown)) == len(shown) == 6
+    assert sum("La taxe" in text for text in shown) == 4
+
+
 def test_the_halves_of_a_twin_and_texts_of_one_article_never_share_a_prompt(tmp_path):
     gpt = Vendor()
 

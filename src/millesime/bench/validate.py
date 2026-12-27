@@ -60,6 +60,8 @@ RIVAL_STAGE = "bench-rivals"
 _ANSWERABLE = ("explicit_twin", "implicit_date", "comparison")
 _CUT_WITH_THEM = ("refusal", "outside_corpus", "dateless")
 _RIVALS = 5
+# Places kept for the closest passages, so that a common amount cannot fill them all.
+_BY_OVERLAP = 2
 # How many of the named rivals a second wording is shown.
 _LISTED_RIVALS = 3
 _PASSAGE_CHARS = 1_200
@@ -612,7 +614,11 @@ def _best(
 def _rivals(
     corpus: _Corpus, cid: str, on: date, wanted: Quantity, query: frozenset[str]
 ) -> list[tuple[str, str, bool]]:
-    """Article, passage and whether it states the gold amount: those that do come first."""
+    """Article, passage and whether it states the gold amount.
+
+    Those that state it come first; `_BY_OVERLAP` places go to the closest passages whatever
+    their amount, and places one kind leaves unused go to the other.
+    """
     live = [i for i in corpus.live(on) if i.cid != cid]
     stating: list[tuple[float, str, str]] = []
     for interval in live:
@@ -621,21 +627,27 @@ def _rivals(
             score, passage = _best(corpus, interval.version_id, query, holding)
             stating.append((score, interval.cid, passage))
     stating.sort(key=lambda found: (-found[0], found[1]))
-    chosen = [(other, passage, True) for _, other, passage in stating[:_RIVALS]]
+    chosen = [(other, passage, True) for _, other, passage in stating[: _RIVALS - _BY_OVERLAP]]
 
-    if len(chosen) < _RIVALS:
-        taken = {other for other, _, _ in chosen}
+    taken = {other for other, _, _ in chosen}
 
-        def overlap(interval: Interval) -> float:
-            shared = query & corpus.words(interval.version_id)
-            return math.fsum(corpus.idf[word] for word in shared)
+    def overlap(interval: Interval) -> float:
+        shared = query & corpus.words(interval.version_id)
+        return math.fsum(corpus.idf[word] for word in shared)
 
-        rough = sorted((i for i in live if i.cid not in taken), key=lambda i: (-overlap(i), i.cid))[
-            :_SHORTLIST
-        ]
-        others = [(*_best(corpus, i.version_id, query, ()), i.cid) for i in rough]
-        others.sort(key=lambda found: (-found[0], found[2]))
-        chosen += [(other, passage, False) for _, passage, other in others[: _RIVALS - len(chosen)]]
+    rough = sorted((i for i in live if i.cid not in taken), key=lambda i: (-overlap(i), i.cid))[
+        :_SHORTLIST
+    ]
+    others = [(*_best(corpus, i.version_id, query, ()), i.cid) for i in rough]
+    others.sort(key=lambda found: (-found[0], found[2]))
+    states = {other for _, other, _ in stating}
+    chosen += [
+        (other, passage, other in states) for _, passage, other in others[: _RIVALS - len(chosen)]
+    ]
+    # Only a corpus with fewer articles than places gets here short.
+    taken = {other for other, _, _ in chosen}
+    spare = [(other, passage, True) for _, other, passage in stating if other not in taken]
+    chosen += spare[: _RIVALS - len(chosen)]
     return chosen
 
 
