@@ -3,18 +3,15 @@
 Nothing here calls a model.
 """
 
-import argparse
-import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from pydantic import BaseModel, ConfigDict, JsonValue, TypeAdapter
+from pydantic import BaseModel, ConfigDict
 
 from millesime.abstain.features import Features, checked, features
 from millesime.abstain.gate import Gate, Row, calibrated_for, decide
 from millesime.agent.confirmatory import Configuration
-from millesime.agent.evaluate import configuration
 from millesime.agent.outcome import Outcome
 from millesime.answer.verifier import Versions
 from millesime.data.corpus import FiscalQuestion
@@ -44,9 +41,8 @@ class _Recorded(BaseModel):
 
     limit: int | None
     first_cases: int | None
-    depth: int
-    max_calls: int
-    configuration: Configuration | None = None
+    configuration: Configuration
+    """Which date prompt, what weights: not to be rebuilt from the code and files of today."""
 
 
 @dataclass(frozen=True)
@@ -95,29 +91,9 @@ def load_run(directory: Path) -> Run:
     content = (directory / manifest.results_path).read_bytes()
     # split, not splitlines: a text may contain U+2028.
     items = tuple(_Item.model_validate_json(line) for line in content.split(b"\n") if line)
-    record = (directory / "config.json").read_bytes()
-    recorded = _Recorded.model_validate_json(record)
+    recorded = _Recorded.model_validate_json((directory / "config.json").read_bytes())
     partial = recorded.limit is not None or recorded.first_cases is not None
-    return Run(manifest, _configuration(manifest, record, recorded), partial, items)
-
-
-def _configuration(manifest: RunManifest, record: bytes, recorded: _Recorded) -> Configuration:
-    """The configuration the run recorded, or the one its recorded arguments make.
-
-    A record without one does not say which date prompt it used or what weights a folder held:
-    those two are then taken from the code and files as they are now.
-    """
-    if recorded.configuration is not None:
-        return recorded.configuration
-    arguments = TypeAdapter(dict[str, JsonValue]).validate_python(json.loads(record))
-    made = configuration(argparse.Namespace(**arguments))
-    return made.model_copy(
-        update={
-            "prompts_hash": manifest.prompts_hash,
-            "depth": None if made.depth is None else recorded.depth,
-            "max_calls": None if made.max_calls is None else recorded.max_calls,
-        }
-    )
+    return Run(manifest, recorded.configuration, partial, items)
 
 
 def pairs(directories: Sequence[Path], system: str) -> dict[str, Pair]:

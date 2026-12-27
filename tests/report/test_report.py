@@ -355,26 +355,39 @@ def test_the_whole_family_gets_adjusted_p_values(root):
     assert all("Holm-adjusted p =" in method for method in methods)
 
 
-def test_shipping_counts_articles_on_the_recorded_arm(root):
-    # Two questions an article: the tuned side finds more questions and fewer whole articles.
+@pytest.mark.parametrize(
+    ("base", "tuned", "ships"),
+    [
+        # Per article, then over the six articles: 1/3 against 1/4, though the tuned side
+        # finds more articles at least once.
+        ({0, 1, 2, 3}, {0, 2, 4}, False),
+        # A tie of 1/6, though the tuned side finds fewer articles at least once.
+        ({0, 2}, {0, 1}, True),
+    ],
+)
+def test_shipping_weighs_every_article_by_its_recall_on_the_recorded_arm(root, base, tuned, ships):
     sets = {
         "dev": {"dense": retrieval_run(root, "dev", "dense", 3)},
         "test": {
             "dense": retrieval_run(root, "test", "dense", 2, per_article=2),
             "dense+tuned": retrieval_run(root, "test", "dense", 12, model=TUNED, per_article=2),
-            # Base: 6 questions of 6 articles. Tuned: 8 questions of 4 articles.
-            "hybrid": retrieval_run(root, "test", "hybrid", {0, 2, 4, 6, 8, 10}, per_article=2),
+            "hybrid": retrieval_run(root, "test", "hybrid", base, per_article=2),
             "hybrid+tuned": retrieval_run(
-                root, "test", "hybrid", set(range(8)), model=TUNED, per_article=2
+                root, "test", "hybrid", tuned, model=TUNED, per_article=2
             ),
         },
     }
     choices(root, shipped_arm="hybrid")
     roles(root, retrieval=sets)
+    document = root / "docs/EVALUATION.md"
+    document.parent.mkdir(exist_ok=True)
+    document.write_text("<!-- report:h3 -->\n<!-- /report -->\n")
 
-    h3 = make(root)["verdicts"]["h3"]
+    results = make(root)
 
-    assert (h3["verdict"], h3["shipped_arm"], h3["ships"]) == ("supported", "hybrid", False)
+    h3 = results["verdicts"]["h3"]
+    assert (h3["verdict"], h3["shipped_arm"], h3["ships"]) == ("supported", "hybrid", ships)
+    assert "a tie ships" in (root / "docs/EVALUATION.md").read_text()
 
 
 def test_the_sonnet_row_is_one_sample_on_the_first_cases(root, monkeypatch):

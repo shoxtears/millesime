@@ -2,6 +2,7 @@
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from fractions import Fraction
 from itertools import pairwise
 
 from pydantic import JsonValue
@@ -214,10 +215,18 @@ def _ships(items: Items, k: int, arm: str | None, result: H3Result) -> bool | No
     of = items.get("test", {})
     if arm is None or arm not in of or arm + TUNED not in of:
         return None
-    # Articles, each counted once when any of its questions finds it.
-    base = {r.cid for r in found_at(of[arm], k) if r.found_article}
-    tuned = {r.cid for r in found_at(of[arm + TUNED], k) if r.found_article}
-    return len(tuned) >= len(base)
+    return _article_recall(of[arm + TUNED], k) >= _article_recall(of[arm], k)
+
+
+def _article_recall(items: list[RetrievalItem], k: int) -> Fraction:
+    """As in H3: each article's questions averaged first, every article with equal weight.
+
+    Exact, so that a tie is a tie.
+    """
+    found: dict[str, list[bool]] = {}
+    for record in found_at(items, k):
+        found.setdefault(record.cid, []).append(record.found_article)
+    return sum((Fraction(sum(of), len(of)) for of in found.values()), Fraction()) / len(found)
 
 
 def _pairwise(report: Retrieval, items: Items, roles: Roles, k: int) -> None:

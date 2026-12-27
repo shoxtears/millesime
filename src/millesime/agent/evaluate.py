@@ -496,12 +496,13 @@ def _write(
     models: tuple[str, ...],
 ) -> Path:
     now = datetime.now(UTC)
+    ran = configuration(arguments)
     p50, p95 = np.percentile(np.asarray(latencies_ms), [50, 95]) / 1000
     arm = arguments.system
     if arguments.system != "closed_book":
         arm += f":{arguments.retriever}"
     manifest = RunManifest(
-        run_id=run_id(configuration(arguments), arguments.split, f"{now:%Y%m%dT%H%M%S}"),
+        run_id=run_id(ran, arguments.split, f"{now:%Y%m%dT%H%M%S}"),
         created_at=now,
         git_commit=_git("rev-parse", "HEAD"),
         git_dirty=bool(_git("status", "--porcelain", "--", "src", "migrations")),
@@ -518,6 +519,8 @@ def _write(
     directory = write_run(manifest, items)
     settings_used = {
         **vars(arguments),
+        # Read back by the gate and the report: files and code may have changed by then.
+        "configuration": ran.model_dump(mode="json"),
         "depth": DEPTH,
         "max_calls": MAX_CALLS,
         "judge_cost_nanousd": judge_cost,

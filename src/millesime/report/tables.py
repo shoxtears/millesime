@@ -110,7 +110,9 @@ def _h3(results: Results) -> str:
         f"{percent(_text(found, 'base_recall'))}; difference "
         f"{percent(_text(found, 'difference'))}, one-sided 95% lower bound "
         f"{percent(_text(found, 'lower'))} (bootstrap over articles), exact sign test p = "
-        f"{_text(found, 'p_value'):.4f}. The tuned embedder {ships[decision]}."
+        f"{_text(found, 'p_value'):.4f}. The tuned embedder {ships[decision]}. It ships if H3 is "
+        "supported and, on the shipped arm, its article recall@k does not fall: each article's "
+        "questions averaged first, every article with equal weight, and a tie ships."
     )
 
 

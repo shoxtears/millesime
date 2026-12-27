@@ -6,7 +6,7 @@ import pytest
 from agent_fakes import Articles, FakeRetriever, Scripted, answer, scripted_llm
 from pydantic import BaseModel
 
-from millesime.agent import Outcome, single_pass
+from millesime.agent import Outcome, evaluate, single_pass
 from millesime.agent.common import DEPTH
 from millesime.agent.confirmatory import Refused
 from millesime.agent.evaluate import (
@@ -193,3 +193,16 @@ def test_the_larger_model_takes_a_named_share_of_the_first_cases(tmp_path):
 
     assert [c.case_id[-1] for c in chosen] == ["1", "2"]
     assert configuration(arguments, root=tmp_path).first_cases == 2
+
+
+def test_a_run_record_holds_its_whole_configuration(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(evaluate, "_git", lambda *arguments: "c")
+    source = tmp_path / "dev.jsonl"
+    source.write_text("")
+    arguments = parse_arguments(["--system", "single_pass"])
+
+    directory = evaluate._write(arguments, source, [], [1], [1], 0, ("m",))
+
+    recorded = json.loads((directory / "config.json").read_text())["configuration"]
+    assert recorded == configuration(arguments).model_dump(mode="json")

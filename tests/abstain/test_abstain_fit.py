@@ -110,7 +110,19 @@ def write(
         "latency_p95_s": 0,
     }
     directory = write_run(RunManifest.model_validate(fields | manifest), items, root=root)
-    used = {**vars(arguments), "depth": 20, "max_calls": 8, **(record or {})}
+    recorded = evaluate.configuration(arguments).model_copy(
+        update={
+            "prompts_hash": (fields | manifest)["prompts_hash"],
+            "depth": (record or {}).get("depth", 20),
+        }
+    )
+    used = {
+        **vars(arguments),
+        "depth": 20,
+        "max_calls": 8,
+        "configuration": recorded.model_dump(mode="json"),
+        **(record or {}),
+    }
     (directory / "config.json").write_text(json.dumps(used))
     return directory
 
@@ -237,6 +249,17 @@ def test_dev_samples_may_come_from_two_commits_and_calibration_ones_may_not(tmp_
 
     with pytest.raises(ValueError, match="commit"):
         pairs(two(tmp_path / "b", "calibration", git_commit="e"), "single_pass")
+
+
+def test_a_run_without_its_recorded_configuration_is_refused(tmp_path):
+    runs = two(tmp_path, "dev")
+    path = runs[0] / "config.json"
+    content = json.loads(path.read_text())
+    del content["configuration"]
+    path.write_text(json.dumps(content))
+
+    with pytest.raises(ValueError, match="configuration"):
+        pairs(runs, "single_pass")
 
 
 def test_a_configuration_that_the_run_recorded_is_the_one_read(tmp_path):
