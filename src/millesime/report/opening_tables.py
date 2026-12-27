@@ -1,0 +1,322 @@
+"""The blocks a first reader meets: the comparison, the hard questions, the example and the
+decisions. From `results.json` alone, in plain words."""
+
+from collections.abc import Callable, Sequence
+
+from millesime.report.comparison import ARM_NAMES, ARMS_SHOWN, WITH_AMOUNT
+from millesime.report.results import Results
+from millesime.report.systems import winner
+from millesime.report.tables import NOT_RUN, block, percent, rate, table
+
+_HEAD = ("Right amount", "Wrong amount shown", "No answer")
+_WORDS = {"right": "right", "wrong": "wrong", "none": "no answer"}
+_SENTENCES = (
+    "Exploratory: added after the test set was opened.",
+    "The questions were chosen from articles whose amount changed, so this is not an error rate "
+    "on everyday tax questions.",
+    "Checked by a program against the text; no lawyer reviewed the questions.",
+)
+_KINDS = {
+    "boundary": "Date at the edge of a change",
+    "transitional": "Transitional rule",
+    "two_articles": "Amount set in another article",
+    "exception": "Exception to the general rule",
+    "false_premise": "Question with a false premise",
+}
+_CATEGORIES = ("explicit_twin", "implicit_date", "comparison")
+_UNANSWERABLE = ("refusal", "dateless")
+
+
+def _n(results: Results, prefix: str, measure: str = "right") -> int:
+    figure = results.figures.get(f"{prefix}.{measure}")
+    return 0 if figure is None else figure.n
+
+
+def _shares(results: Results, prefix: str, *, interval: bool = False) -> list[str]:
+    return [rate(results.figures.get(f"{prefix}.{m}"), interval=interval) for m in WITH_AMOUNT]
+
+
+def _arm_table(results: Results, split: str, *, interval: bool = False) -> str:
+    rows = [
+        [ARM_NAMES[arm], *_shares(results, f"comparison.{split}.{arm}", interval=interval)]
+        for arm in ARMS_SHOWN
+    ]
+    return table(["", *_HEAD], rows)
+
+
+def _asked(results: Results, split: str) -> int:
+    return max(_n(results, f"comparison.{split}.{arm}") for arm in ARMS_SHOWN)
+
+
+def _points(value: float) -> str:
+    return f"{100 * value:+.1f}"
+
+
+def _difference(results: Results, measure: str, word: str) -> str:
+    lead = f"{word}, Millésime against ordinary RAG"
+    found = results.figures.get(f"comparison.test.difference.{measure}")
+    if found is None or found.value is None:
+        return f"{lead}: {NOT_RUN}."
+    # Stored as ordinary RAG less Millésime; read here as what Millésime changes.
+    text = f"{lead}: {_points(-found.value)} points"
+    if found.interval is not None:
+        low, high = found.interval
+        assert low is not None
+        assert high is not None
+        text += f", 95% interval {_points(-high)} to {_points(-low)}"
+    return f"{text}."
+
+
+def _comparison(results: Results) -> str:
+    n = _asked(results, "test")
+    return block(
+        _arm_table(results, "test"),
+        f"{n} questions that have an amount to give." if n else f"Number of questions: {NOT_RUN}.",
+        _difference(results, "wrong", "Wrong amounts shown"),
+        "\n".join(f"- {sentence}" for sentence in _SENTENCES),
+    )
+
+
+def _cell(results: Results, prefix: str, measures: Sequence[str] = WITH_AMOUNT) -> str:
+    words = {**_WORDS, "shown": "shown", "not_shown": "not shown"}
+    parts: list[str] = []
+    n = 0
+    for measure in measures:
+        found = results.figures.get(f"{prefix}.{measure}")
+        if found is None:
+            return NOT_RUN
+        parts.append(f"{words[measure]} {found.count}")
+        n = found.n
+    return f"{', '.join(parts)} of {n}"
+
+
+def _by_arm(
+    results: Results,
+    title: str,
+    keys: Sequence[tuple[str, str]],
+    measures: Sequence[str] = WITH_AMOUNT,
+) -> str:
+    rows = [
+        [label, *(_cell(results, f"comparison.test.{arm}.{key}", measures) for arm in ARMS_SHOWN)]
+        for label, key in keys
+    ]
+    return table([title, *(ARM_NAMES[arm] for arm in ARMS_SHOWN)], rows)
+
+
+def _paired_table(results: Results) -> str:
+    rows: list[list[str]] = []
+    for first in WITH_AMOUNT:
+        cells = [results.figures.get(f"comparison.test.pairs.{first}.{m}") for m in WITH_AMOUNT]
+        rows.append(
+            [
+                f"Ordinary RAG: {_WORDS[first]}",
+                *(NOT_RUN if c is None or c.value is None else f"{c.value:g}" for c in cells),
+            ]
+        )
+    return table(["Same question", *(f"Millésime: {_WORDS[m]}" for m in WITH_AMOUNT)], rows)
+
+
+def _other_names(results: Results) -> tuple[str, str]:
+    h2 = results.verdicts.get("h2")
+    if h2 is None:
+        return "The system H2 does not pick", "Millésime with the safety layer"
+    best = winner(h2).replace("_", " ")
+    loser = "agent" if best == "single pass" else "single pass"
+    return f"The {loser} (not picked by H2)", f"The {best} with the safety layer"
+
+
+def _strict(results: Results) -> str:
+    """The protocol's score; a system behind the safety layer is scored in the H4 figures."""
+    h2 = results.verdicts.get("h2")
+    best = None if h2 is None else winner(h2)
+    loser, safe = _other_names(results)
+    arms = [(ARM_NAMES[arm], f"comparison.test.{arm}.strict") for arm in ARMS_SHOWN]
+    arms.append((loser, "comparison.test.other.strict"))
+    arms.append((safe, f"safety.{best}"))
+    rows = [
+        [name, *(rate(results.figures.get(f"{p}.{c}")) for c in ("grounded", "error_share"))]
+        for name, p in arms
+    ]
+    return table(["Score of the protocol", "Grounded (cases)", "Shown with an error"], rows)
+
+
+def _detail(results: Results) -> str:
+    loser, safe = _other_names(results)
+    others = [
+        [loser, *_shares(results, "comparison.test.other")],
+        [safe, *_shares(results, "comparison.test.safe")],
+    ]
+    return block(
+        "A comparison question counts as wrong when only one of its two amounts is right.",
+        _by_arm(
+            results,
+            "By category",
+            [(c.replace("_", " "), f"category.{c}") for c in _CATEGORIES],
+        ),
+        _by_arm(
+            results,
+            "Gold text on 2026-08-05",
+            [("still in force", "validity.in_force"), ("replaced since", "validity.replaced")],
+        ),
+        _paired_table(results),
+        _difference(results, "right", "Right amounts"),
+        _difference(results, "wrong", "Wrong amounts shown"),
+        "Questions that have no amount to give: was an answer shown?",
+        _by_arm(
+            results,
+            "Category",
+            [(c, f"category.{c}") for c in _UNANSWERABLE],
+            ("shown", "not_shown"),
+        ),
+        table(["Other configurations of Millésime", *_HEAD], others),
+        _strict(results),
+    )
+
+
+def _challenge(results: Results) -> str:
+    split = "challenge_eval"
+    prefix = f"comparison.{split}.millesime"
+    n = _asked(results, split)
+    kinds = sorted(
+        {k.split(".")[4] for k in results.figures if k.startswith(f"{prefix}.kind.")},
+        key=lambda k: list(_KINDS).index(k) if k in _KINDS else len(_KINDS),
+    )
+    if kinds:
+        rows: list[list[str]] = []
+        for kind in kinds:
+            at = f"{prefix}.kind.{kind}"
+            shown = results.figures.get(f"{at}.shown")
+            rows.append(
+                [
+                    _KINDS.get(kind, kind.replace("_", " ")),
+                    *_shares(results, at, interval=True),
+                    "none" if shown is None else f"{shown.count} of {shown.n} shown",
+                ]
+            )
+        by_kind = table(["Millésime, by kind of trap", *_HEAD, "Nothing to give"], rows)
+    else:
+        by_kind = f"Millésime by kind of trap: {NOT_RUN}."
+    unanswerable = [
+        f"{ARM_NAMES[arm]} {found.count} of {found.n}"
+        for arm in ARMS_SHOWN
+        if (found := results.figures.get(f"comparison.{split}.{arm}.shown")) is not None
+    ]
+    size = (
+        f"{n} cases, so one case moves the share by about {100 / n:.0f} points."
+        if n
+        else f"Number of cases: {NOT_RUN}."
+    )
+    return block(
+        _arm_table(results, split, interval=True),
+        by_kind,
+        *(
+            [f"Questions with no amount to give, answer shown: {'; '.join(unanswerable)}."]
+            if unanswerable
+            else []
+        ),
+        f"{size} The expected answers were read by a model, not by a lawyer. Intervals: 95%, "
+        "Clopper-Pearson.",
+    )
+
+
+def _example(results: Results) -> str:
+    if not results.example:
+        return block("Example: not recorded.")
+    rows = [[r.on, r.law or "not checked", r.ordinary, r.millesime] for r in results.example]
+    return block(
+        table(["Date asked", "Amount in the law", "Ordinary search", "Millésime"], rows),
+        "Recorded answers. The amount in the law is taken from a quoted passage, once a program "
+        "has checked that the passage was in force on that date.",
+    )
+
+
+def _figure(results: Results, key: str, shown: Callable[[float], str]) -> str:
+    found = results.figures.get(key)
+    return NOT_RUN if found is None or found.value is None else shown(found.value)
+
+
+def _cost(results: Results, key: str) -> str:
+    money = _figure(results, f"cost.{key}.median_usd", lambda v: f"{v:.5f} USD")
+    seconds = _figure(results, f"latency.{key}.p95_s", lambda v: f"{v:.2f} s")
+    return f"median cost {money}, p95 latency {seconds}"
+
+
+def _agent_row(results: Results) -> list[str]:
+    title = "Agent against single pass"
+    h2 = results.verdicts.get("h2")
+    if h2 is None:
+        return [title, NOT_RUN, NOT_RUN]
+    best = winner(h2).replace("_", " ")
+    figures = "; ".join(
+        f"{system.replace('_', ' ')}: grounded {rate(results.figures.get(key), interval=False)}, "
+        f"{_cost(results, system)}"
+        for system in ("agent", "single_pass")
+        for key in (f"system.test.{system}.grounded",)
+    )
+    return [title, best, f"H2 {str(h2['verdict']).replace('_', ' ')}. {figures}"]
+
+
+def _embedder_row(results: Results) -> list[str]:
+    title = "Tuned against base embedder"
+    h3 = results.verdicts.get("h3")
+    if h3 is None:
+        return [title, NOT_RUN, NOT_RUN]
+    chosen = {True: "tuned", False: "base", None: "not decided"}
+    decision = h3["ships"]
+    assert decision is None or isinstance(decision, bool)
+    tuned, base = h3["tuned_recall"], h3["base_recall"]
+    assert isinstance(tuned, int | float)
+    assert isinstance(base, int | float)
+    return [
+        title,
+        chosen[decision],
+        f"H3 {str(h3['verdict']).replace('_', ' ')}. Right article among the first {h3['k']}: "
+        f"tuned {percent(tuned)}, base {percent(base)}",
+    ]
+
+
+def _reranker_row(results: Results) -> list[str]:
+    title = "Reranker"
+    keys = [f"recall.test.{arm}.all.version@5" for arm in ("hybrid", "hybrid+rerank")]
+    arm = results.shipped_arm
+    if arm is None or any(key not in results.figures for key in keys):
+        return [title, NOT_RUN, NOT_RUN]
+    without, with_it = (rate(results.figures[key], interval=False) for key in keys)
+    return [
+        title,
+        "with reranker" if "rerank" in arm else "without reranker",
+        f"Right version among the first 5 on test: without {without}, with {with_it}",
+    ]
+
+
+def _safety_row(results: Results) -> list[str]:
+    title = "Safety layer"
+    h4 = results.verdicts.get("h4")
+    if h4 is None:
+        return [title, NOT_RUN, NOT_RUN]
+    system = str(h4["system"])
+    sides = "; ".join(
+        f"{word}: shown with an error "
+        f"{rate(results.figures.get(f'{prefix}.error_share'), interval=False)}, coverage "
+        f"{rate(results.figures.get(f'{prefix}.coverage'), interval=False)}, {_cost(results, cost)}"
+        for word, prefix, cost in (
+            ("without", f"system.test.{system}", system),
+            ("with", f"safety.{system}", f"{system}.final"),
+        )
+    )
+    verdict = str(h4["verdict"]).replace("_", " ")
+    return [title, f"H4 {verdict}", sides]
+
+
+def _decisions(results: Results) -> str:
+    rows = [build(results) for build in (_agent_row, _embedder_row, _reranker_row, _safety_row)]
+    return block(table(["What was compared", "What was chosen", "Figures"], rows))
+
+
+OPENING_RENDERERS: dict[str, Callable[[Results], str]] = {
+    "comparison": _comparison,
+    "comparison-detail": _detail,
+    "challenge": _challenge,
+    "example": _example,
+    "decisions": _decisions,
+}

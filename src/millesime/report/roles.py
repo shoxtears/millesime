@@ -16,7 +16,7 @@ from typing import Literal, get_args
 from pydantic import BaseModel, ConfigDict, JsonValue, TypeAdapter
 
 from millesime.agent.common import MODEL
-from millesime.agent.confirmatory import CONFIRMATORY_PATH, Configuration
+from millesime.agent.confirmatory import CONFIRMATORY_PATH, EXPLORATORY, Configuration
 from millesime.agent.outcome import Outcome
 from millesime.evals.cases import CaseScore
 from millesime.evals.confirmatory import RetrievalConfiguration
@@ -32,11 +32,17 @@ _WITHOUT_EMBEDDER = ("regex-lookup", "bm25")
 _QUESTIONS = "data/benchmark/questions.json"
 RetrievalSet = Literal["fiscalqa_original", "fiscalqa_masked", "dev", "test"]
 SystemSplit = Literal["fiscalqa", "dev", "calibration", "test"]
+ExploratorySplit = Literal["test", "challenge_eval"]
 RETRIEVAL_SETS: tuple[RetrievalSet, ...] = get_args(RetrievalSet)
 # The tuned embedder is not an arm of its own except behind the reranker.
 TUNED = "+tuned"
 RETRIEVAL_ROLES = (*ARMS, "dense+tuned", "hybrid+tuned")
 SYSTEM_ROLES = ("closed_book", "single_pass", "agent")
+# On test the three systems of the hypotheses are read from their registered roles only.
+EXPLORATORY_ROLES: dict[ExploratorySplit, tuple[str, ...]] = {
+    "test": EXPLORATORY,
+    "challenge_eval": ("closed_book", *EXPLORATORY, "single_pass", "agent"),
+}
 
 
 class Roles(BaseModel, frozen=True):
@@ -50,6 +56,9 @@ class Roles(BaseModel, frozen=True):
     """The final system with the larger model, on the first cases of the test split."""
     gates: dict[str, str] = {}
     """Per system, the path of its committed `reports/gate_<system>.json`."""
+    exploratory: dict[ExploratorySplit, dict[str, str]] = {}
+    """Per system one run of sample 0, for the comparison with ordinary RAG and the hard
+    questions. It decides no hypothesis."""
 
 
 class Choices(BaseModel, frozen=True):

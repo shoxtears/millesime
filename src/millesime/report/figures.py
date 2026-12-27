@@ -6,6 +6,7 @@ from pydantic import BaseModel
 
 from millesime.abstain.gate import load_gate
 from millesime.abstain.threshold import Point
+from millesime.report.comparison import ARM_NAMES, ARMS_SHOWN, WITH_AMOUNT
 from millesime.report.figure import Figure
 from millesime.report.palette import STYLES
 from millesime.report.results import Results
@@ -28,8 +29,15 @@ class Line(BaseModel, frozen=True):
     points: tuple[tuple[float, float], ...]
 
 
+class Bar(BaseModel, frozen=True):
+    """One horizontal stacked bar; its parts are keys of `OUTCOMES` with their shares."""
+
+    row: int
+    parts: tuple[tuple[str, float], ...]
+
+
 class Spec(BaseModel, frozen=True):
-    """A figure without marks or lines is drawn as "not run"."""
+    """A figure without marks, lines or bars is drawn as "not run"."""
 
     name: str
     title: str
@@ -40,12 +48,13 @@ class Spec(BaseModel, frozen=True):
     """Names of the positions 0, 1, ... of the y axis, top to bottom."""
     marks: tuple[Mark, ...] = ()
     lines: tuple[Line, ...] = ()
+    bars: tuple[Bar, ...] = ()
     percent_x: bool = True
     percent_y: bool = False
 
     @property
     def empty(self) -> bool:
-        return not self.marks and not self.lines
+        return not self.marks and not self.lines and not self.bars
 
 
 class _Curve(BaseModel):
@@ -63,6 +72,7 @@ def figure_specs(root: Path, results: Results, roles: Roles) -> list[Spec]:
         _ladder(results),
         _risk(root, results, roles),
         _cost(results),
+        _comparison(results),
     ]
 
 
@@ -245,4 +255,27 @@ def _cost(results: Results) -> Spec:
         marks=tuple(marks),
         percent_x=False,
         percent_y=True,
+    )
+
+
+def _comparison(results: Results) -> Spec:
+    bars: list[Bar] = []
+    size = 0
+    for position, arm in enumerate(ARMS_SHOWN):
+        parts: list[tuple[str, float]] = []
+        for measure in WITH_AMOUNT:
+            figure = results.figures.get(f"comparison.test.{arm}.{measure}")
+            if figure is not None and figure.value is not None:
+                parts.append((measure, figure.value))
+                size = figure.n
+        if parts:
+            bars.append(Bar(row=position, parts=tuple(parts)))
+    return Spec(
+        name="comparison",
+        title="Asked for an amount on a past date, what did each one show?",
+        caption=(f"Share of {size} questions. " if size else "Not run. ")
+        + "Exploratory: added after the test set was opened.",
+        x_label="",
+        rows=tuple(ARM_NAMES[arm] for arm in ARMS_SHOWN) if bars else (),
+        bars=tuple(bars),
     )

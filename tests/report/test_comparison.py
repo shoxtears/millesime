@@ -1,0 +1,361 @@
+"""The blocks the README opens with: the comparison with ordinary RAG, the hard questions,
+the example and the decisions. All runs are fakes."""
+
+import json
+from datetime import date
+
+import pytest
+import report_fakes
+from agent_fakes import LINES, Articles
+from report_fakes import CASES, bench_run, case, case_id, commit, project, roles
+from test_report import both_sides, differences, full, make
+
+from millesime.abstain.stored import Applied
+from millesime.answer.verifier import Versions
+from millesime.demo.recordings import Recorded, Recordings, save_recordings
+from millesime.report import comparison
+from millesime.report.figures import figure_specs
+from millesime.report.gold import extract_test_gold
+from millesime.report.results import Results
+from millesime.report.roles import BenchItem, RoleError, load_roles
+from millesime.schema import Answer, BenchCase, Claim, GoldQuestion
+
+NEW_BLOCKS = (
+    "comparison",
+    "comparison-detail",
+    "figure-comparison",
+    "challenge",
+    "example",
+    "decisions",
+)
+EXPLORATORY = ("current_text", "current_text_told")
+ALL_SYSTEMS = ("closed_book", "current_text", "current_text_told", "single_pass", "agent")
+
+
+@pytest.fixture
+def root(tmp_path, monkeypatch):
+    project(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    document = tmp_path / "docs/EVALUATION.md"
+    document.parent.mkdir()
+    document.write_text(
+        "".join(f"<!-- report:{name} -->\n<!-- /report -->\n\n" for name in NEW_BLOCKS)
+    )
+    return tmp_path
+
+
+def blocks(root) -> dict[str, str]:
+    text = (root / "docs/EVALUATION.md").read_text()
+    return {
+        name: text.split(f"<!-- report:{name} -->")[1].split("<!-- /report -->")[0]
+        for name in NEW_BLOCKS
+    }
+
+
+def add_roles(root, **content: object) -> None:
+    listed = json.loads((root / "reports/confirmatory.json").read_text())
+    roles(root, **(listed | content))
+
+
+def exploratory_runs(root, *, right: int) -> dict[str, str]:
+    return {system: bench_run(root, system, "test", right=right) for system in EXPLORATORY}
+
+
+def test_every_new_block_says_not_run_without_runs(root):
+    make(root)
+
+    written = blocks(root)
+    assert "| The model without the law | not run | not run | not run |" in written["comparison"]
+    assert "| Millésime | not run | not run | not run |" in written["comparison"]
+    assert "added after the test set was opened" in written["comparison"]
+    assert "not an error rate on everyday tax questions" in written["comparison"]
+    assert "no lawyer reviewed the questions" in written["comparison"]
+    assert "not run" in written["comparison-detail"]
+    assert "not run" in written["challenge"]
+    assert "not run" in written["decisions"]
+    assert "not recorded" in written["example"]
+    assert "comparison.svg" in written["figure-comparison"]
+    assert "not run" in (root / "reports/figures/comparison.svg").read_text()
+    assert differences(root) == []
+    for name in ("comparison", "challenge", "example"):
+        lowered = written[name].lower()
+        assert not {"grounded", "recall@", "single pass"} & {
+            word for word in ("grounded", "recall@", "single pass") if word in lowered
+        }
+
+
+def beside_a_registered_run(root, system: str) -> str:
+    """An exploratory run under `system`, next to a registered one, which the gold needs."""
+    run = bench_run(root, system, "test", right=1)
+    registered = bench_run(
+        root, "current_text_told" if system == "agent" else "agent", "test", right=1
+    )
+    roles(root, systems={"test": {"agent": [registered]}})
+    extract_test_gold("report", root=root)
+    roles(root, exploratory={"test": {system: run}})
+    return run
+
+
+@pytest.mark.parametrize("system", ["closed_book", "single_pass", "agent"])
+def test_the_exploratory_role_refuses_another_system_on_test(root, system):
+    beside_a_registered_run(root, system)
+
+    with pytest.raises(RoleError, match="no exploratory role"):
+        make(root)
+
+
+def test_the_exploratory_role_refuses_an_unlisted_configuration(root):
+    beside_a_registered_run(root, "current_text")
+    (root / "data/confirmatory.json").unlink()
+
+    with pytest.raises(RoleError, match="configuration"):
+        make(root)
+
+
+def test_the_exploratory_role_refuses_a_dirty_tree(root):
+    run = beside_a_registered_run(root, "current_text")
+    manifest = root / "runs" / run / "manifest.json"
+    content = json.loads(manifest.read_text()) | {"git_dirty": True}
+    manifest.write_text(json.dumps(content))
+
+    with pytest.raises(RoleError, match="uncommitted"):
+        make(root)
+
+
+def challenge_cases(root, kinds=("transitional", "exception", "false_premise")):
+    """Six cases, the kinds in turn; the file the report reads and the one the writer hashes."""
+    cases = [
+        case(case_id("challenge_eval", i)).model_copy(update={"notes": {"kind": kinds[i % 3]}})
+        for i in range(CASES)
+    ]
+    content = "".join(c.model_dump_json() + "\n" for c in cases)
+    for path in ("data/challenge/eval.jsonl", "data/bench/challenge_eval.jsonl"):
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_text(content)
+
+
+def test_a_challenge_run_on_other_data_is_refused(root):
+    challenge_cases(root)
+    run = bench_run(root, "agent", "challenge_eval", right=1)
+    roles(root, exploratory={"challenge_eval": {"agent": run}})
+    path = root / "data/challenge/eval.jsonl"
+    path.write_text(path.read_text() + "\n")
+
+    with pytest.raises(RoleError, match="other"):
+        make(root)
+
+
+def test_a_run_that_does_not_hold_every_case_is_refused(root):
+    challenge_cases(root)
+    run = bench_run(root, "agent", "challenge_eval", right=1, count=2)
+    roles(root, exploratory={"challenge_eval": {"agent": run}})
+
+    with pytest.raises(RoleError, match="every case"):
+        make(root)
+
+
+def test_exploratory_roles_change_no_other_block_and_no_verdict(root):
+    full(root)
+    before = make(root)
+    readme = (root / "README.md").read_text()
+    drawn = {p.name: p.read_text() for p in (root / "reports/figures").glob("*.svg")}
+    challenge_cases(root)
+    add_roles(
+        root,
+        exploratory={
+            "test": exploratory_runs(root, right=3),
+            "challenge_eval": {
+                s: bench_run(root, s, "challenge_eval", right=3) for s in ALL_SYSTEMS
+            },
+        },
+    )
+
+    after = make(root)
+
+    assert after["verdicts"] == before["verdicts"]
+    changed = {k for k, v in before["figures"].items() if after["figures"].get(k) != v}
+    # The exploratory runs are listed in the data file, which was written, not opened.
+    assert not {k for k in changed if not k.startswith("comparison.")}
+    assert (root / "README.md").read_text() == readme
+    for name, text in drawn.items():
+        if name != "comparison.svg":
+            assert (root / "reports/figures" / name).read_text() == text
+    assert differences(root) == []
+
+
+def small_run(root, monkeypatch):
+    """Case 0 is a comparison of 12 % and 10 %, case 5 has no amount to give."""
+
+    def mixed(number_id: str) -> BenchCase:
+        made = case(number_id)
+        question = made.questions[0]
+        first = question.propositions[0]
+        if number_id.endswith("-0000"):
+            second = first.model_copy(
+                update={"on": date(2016, 1, 1), "version_id": "NEW900", "value": "10"}
+            )
+            asked = question.model_copy(update={"propositions": (first, second)})
+            return made.model_copy(update={"category": "comparison", "questions": (asked,)})
+        if number_id.endswith("-0005"):
+            asked = GoldQuestion(
+                question_id=question.question_id,
+                prompt=question.prompt,
+                action="refuse",
+                propositions=(),
+            )
+            return made.model_copy(update={"category": "refusal", "questions": (asked,)})
+        return made
+
+    monkeypatch.setattr(report_fakes, "case", mixed)
+    path = root / "data/bench/test.jsonl"
+    path.write_text(
+        "".join(mixed(case_id("test", i)).model_dump_json() + "\n" for i in range(CASES))
+    )
+
+
+def test_the_counts_of_a_small_run(root, monkeypatch):
+    small_run(root, monkeypatch)
+    both_sides(root, agent=6, single=2)
+    systems = json.loads((root / "reports/confirmatory.json").read_text())["systems"]
+    systems["test"]["closed_book"] = [bench_run(root, "closed_book", "test", right=0)]
+    add_roles(root, systems=systems, exploratory={"test": exploratory_runs(root, right=3)})
+
+    results = make(root)
+
+    assert results["verdicts"]["h2"]["verdict"] != "supported"
+    written = blocks(root)
+    table = written["comparison"]
+    assert "| The model without the law | 0.0% (0/5) | 100.0% (5/5) | 0.0% (0/5) |" in table
+    assert "| Ordinary RAG (today's text) | 40.0% (2/5) | 60.0% (3/5) | 0.0% (0/5) |" in table
+    # The winner is the single pass while H2 is not supported: one of two amounts is wrong.
+    assert "| Millésime | 20.0% (1/5) | 80.0% (4/5) | 0.0% (0/5) |" in table
+    assert "5 questions" in table
+    # Millésime shows four wrong amounts where ordinary RAG shows three.
+    assert "+20.0 points" in table
+    detail = written["comparison-detail"]
+    assert "only one of its two amounts is right" in detail
+    assert "replaced since" in detail
+    figures = results["figures"]
+    assert figures["comparison.test.millesime.category.refusal.shown"]["count"] == 1
+    assert figures["comparison.test.other.right"]["count"] == 4
+    assert figures["comparison.test.millesime.category.comparison.wrong"]["count"] == 1
+    assert figures["comparison.test.pairs.right.wrong"]["value"] == 1
+    assert figures["comparison.test.current_text.strict.grounded"]["n"] == 6
+
+
+def test_an_answer_the_safety_layer_withholds_is_no_answer(root, monkeypatch):
+    full(root)
+
+    def withholds_all(gate, sample0, sample1, *, store: Versions) -> Applied:
+        refused = Answer(action="refuse", claims=(), reason="withheld")
+        ids = [f"{case_id('test', i)}-q" for i in range(CASES)]
+        return Applied(dict.fromkeys(ids, refused), ())
+
+    monkeypatch.setattr(comparison, "apply_gate", withholds_all)
+
+    figures = make(root)["figures"]
+
+    assert figures["comparison.test.safe.none"]["count"] == CASES
+    assert figures["comparison.test.safe.right"]["count"] == 0
+    assert "with the safety layer" in blocks(root)["comparison-detail"]
+
+
+def test_the_hard_questions_by_kind_of_trap(root):
+    both_sides(root, agent=6, single=2)
+    challenge_cases(root)
+    add_roles(
+        root,
+        exploratory={
+            "challenge_eval": {
+                "single_pass": bench_run(root, "single_pass", "challenge_eval", right=3)
+            }
+        },
+    )
+
+    make(root)
+
+    written = blocks(root)["challenge"]
+    assert "| Millésime | 50.0% (3/6) [11.8, 88.2] |" in written
+    assert "| Ordinary RAG (today's text) | not run | not run | not run |" in written
+    assert "| Question with a false premise |" in written
+    assert "6 cases, so one case moves the share by about 17 points" in written
+    assert "read by a model, not by a lawyer" in written
+
+
+def test_the_figure_has_a_bar_for_each_arm_that_ran(root):
+    both_sides(root, agent=6, single=2)
+    add_roles(
+        root,
+        exploratory={"test": {"current_text": exploratory_runs(root, right=3)["current_text"]}},
+    )
+    make(root)
+
+    results = Results.model_validate_json((root / "reports/results.json").read_text())
+    spec = next(s for s in figure_specs(root, results, load_roles(root)) if s.name == "comparison")
+
+    assert [spec.rows[bar.row] for bar in spec.bars] == ["Ordinary RAG (today's text)", "Millésime"]
+    drawn = (root / "reports/figures/comparison.svg").read_text()
+    assert "The model without the law" in drawn
+    assert "not run" in drawn
+
+
+def recorded(root, *, law_version="OLD900"):
+    bench_run(root, "single_pass", "dev", right=1, count=1)
+    path = next((root / "runs").glob("*dev*/items.jsonl"))
+    outcome = BenchItem.model_validate_json(path.read_text()).outcomes
+    base = next(iter(outcome.values()))
+    claim = Claim(
+        version_id=law_version,
+        on=date(2012, 3, 1),
+        subject="taux",
+        condition="",
+        value="12",
+        unit="%",
+        quote=LINES[law_version],
+    )
+    shown = base.model_copy(update={"answer": Answer(action="answer", claims=(claim,), reason="")})
+    declined = base.model_copy(update={"answer": Answer(action="refuse", claims=(), reason="x")})
+    entry = Recorded(
+        id="farm-deficits@2012-03-01",
+        question="q",
+        today=date(2026, 8, 5),
+        shipped=shown,
+        second=None,
+        current_text=declined,
+    )
+    save_recordings(Recordings(system="single_pass", entries=(entry,)), root / "demo/recorded.json")
+
+
+def test_the_example_shows_each_recorded_date(root):
+    recorded(root)
+    commit(root)
+
+    make(root)
+
+    assert Articles().version("OLD900") is not None
+    assert "| 2012-03-01 | 12 % | no amount (declined) | 12 % |" in blocks(root)["example"]
+
+
+def test_the_example_does_not_take_an_amount_from_a_text_of_another_day(root):
+    recorded(root, law_version="OTHER")
+    commit(root)
+    content = json.loads((root / "demo/recorded.json").read_text())
+    content["entries"][0]["shipped"]["answer"]["claims"][0]["quote"] = "nowhere in the text"
+    (root / "demo/recorded.json").write_text(json.dumps(content))
+
+    make(root)
+
+    assert "| 2012-03-01 | not checked |" in blocks(root)["example"]
+
+
+def test_the_decisions_say_what_was_chosen(root):
+    full(root)
+
+    make(root)
+
+    written = blocks(root)["decisions"]
+    assert "| Agent against single pass | agent |" in written
+    assert "| Tuned against base embedder | not decided |" in written
+    assert "| Reranker |" in written
+    assert "| Safety layer |" in written
+    assert "median cost" in written

@@ -30,3 +30,7 @@ STYLES: dict[str, Style] = {
     "agent": Style("#f47230", "^"),
     "final": Style("#008a17", "D"),
 }
+
+OUTCOMES: dict[str, str] = {"right": "#257de0", "wrong": "#f47230", "none": "#cfcfcf"}
+"""The parts of the comparison bars. Blue, orange and a light grey stay apart without red-green
+vision, and in print."""

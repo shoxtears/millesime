@@ -7,7 +7,7 @@ import io
 import textwrap
 
 from millesime.report.figures import Mark, Spec
-from millesime.report.palette import GRID, INK, MUTED, STYLES, SURFACE
+from millesime.report.palette import GRID, INK, MUTED, OUTCOMES, STYLES, SURFACE
 
 _WIDTH = 8.0
 
@@ -34,6 +34,7 @@ def svg(spec: Spec) -> str:
         "ytick.color": INK,
     }
     height = 1.8 if spec.empty else max(4.0, 1.6 + 0.6 * len(spec.rows))
+    height = 3.2 if spec.bars else height
     with matplotlib.rc_context(settings):
         figure = Figure(figsize=(_WIDTH, height), facecolor=SURFACE, layout="constrained")
         axes = figure.add_subplot()
@@ -48,6 +49,12 @@ def svg(spec: Spec) -> str:
             axes.text(0.5, 0.5, "not run", ha="center", va="center", transform=axes.transAxes)
             axes.set_axis_off()
             axes.set_title(spec.title, loc="left", color=INK)
+        elif spec.bars:
+            # Room for the legend under the title, which names every row's colours.
+            figure.suptitle(spec.title, x=0.01, ha="left", fontsize=11)
+            axes.set_title("")
+            axes.set_title("", loc="left")
+            _bars(axes, spec)
         else:
             axes.grid(color=GRID, linewidth=0.8)
             axes.set_axisbelow(True)
@@ -74,6 +81,58 @@ def svg(spec: Spec) -> str:
 
 def _usd(value: float, position: int | None) -> str:
     return f"{value:.6f}"
+
+
+# A share this wide holds its own percentage.
+_INSIDE = 0.09
+_WORDS = {"right": "right amount", "wrong": "wrong amount shown", "none": "no answer"}
+
+
+def _bars(axes: object, spec: Spec) -> None:
+    """Stacked bars with their shares written on them; a narrow part is written beside the bar."""
+    from matplotlib.axes import Axes
+    from matplotlib.patches import Patch
+
+    assert isinstance(axes, Axes)
+    for bar in spec.bars:
+        left, narrow = 0.0, list[str]()
+        for name, share in bar.parts:
+            colour = OUTCOMES[name]
+            axes.barh(
+                bar.row, share, left=left, height=0.62, color=colour, edgecolor=SURFACE, linewidth=2
+            )
+            if share >= _INSIDE:
+                axes.text(
+                    left + share / 2,
+                    bar.row,
+                    f"{100 * share:.0f}%",
+                    ha="center",
+                    va="center",
+                    color=INK if name != "right" else SURFACE,
+                    fontweight="bold",
+                )
+            else:
+                narrow.append(f"{_WORDS[name].split()[0]} {100 * share:.0f}%")
+            left += share
+        if narrow:
+            axes.text(1.01, bar.row, ", ".join(narrow), va="center", fontsize=8, color=INK)
+    for row in set(range(len(spec.rows))) - {bar.row for bar in spec.bars}:
+        axes.text(0.01, row, "not run", va="center", color=MUTED)
+    axes.set_yticks(range(len(spec.rows)), list(spec.rows))
+    axes.set_ylim(len(spec.rows) - 0.4, -0.6)
+    axes.set_xlim(0, 1.17)
+    axes.set_xticks([])
+    for side in ("bottom", "left"):
+        axes.spines[side].set_visible(False)
+    axes.tick_params(axis="y", length=0)
+    axes.legend(
+        handles=[Patch(color=OUTCOMES[name], label=word) for name, word in _WORDS.items()],
+        loc="lower left",
+        bbox_to_anchor=(0, 1.0),
+        ncols=3,
+        frameon=False,
+        borderaxespad=0.2,
+    )
 
 
 def _draw(axes: object, mark: Mark) -> None:

@@ -9,7 +9,8 @@ from pathlib import Path
 from millesime.report.blocks import fill, hand_typed
 from millesime.report.corpus import Corpus
 from millesime.report.figures import Spec, figure_specs
-from millesime.report.palette import STYLES
+from millesime.report.opening_tables import OPENING_RENDERERS
+from millesime.report.palette import OUTCOMES, STYLES
 from millesime.report.plot import svg
 from millesime.report.rescore import rescore
 from millesime.report.results import RESULTS_PATH, Results, build_results
@@ -76,7 +77,8 @@ def eval_gate(root: Path, *, corpus: Corpus, data_dir: Path) -> tuple[list[str],
 def _assemble(root: Path, corpus: Corpus, data_dir: Path) -> _Report:
     results = build_results(root, corpus=corpus, data_dir=data_dir)
     specs = figure_specs(root, results, load_roles(root))
-    contents = {name: render(results) for name, render in RENDERERS.items()}
+    renderers = RENDERERS | OPENING_RENDERERS
+    contents = {name: render(results) for name, render in renderers.items()}
     documents: dict[Path, str] = {}
     for path in DOCUMENTS:
         if (root / path).is_file():
@@ -120,7 +122,10 @@ def _figures_differ(root: Path, specs: list[Spec]) -> list[str]:
 
 
 def _data_hash(spec: Spec) -> str:
-    return _hash(spec.model_dump_json() + json.dumps(STYLES, sort_keys=True))
+    # Bars and their colours enter only where a figure has them: the others keep their hash.
+    data = spec.model_dump_json(exclude=None if spec.bars else {"bars"})
+    colours = json.dumps(OUTCOMES, sort_keys=True) if spec.bars else ""
+    return _hash(data + json.dumps(STYLES, sort_keys=True) + colours)
 
 
 def _hash(text: str) -> str:

@@ -1,4 +1,8 @@
 {
+  "comparison": {
+    "data_sha256": "16ba874dd97a6e63ded8237021fa8e041b59f18c50cc76e567593dea4339b913",
+    "svg_sha256": "704b9fe48faa8b11fc0c1c0da6f79c5491f4864aeb060438e6e9f5bf43c69654"
+  },
   "cost_accuracy": {
     "data_sha256": "4931449d91c0424bd141a988306c9cb34edbbaec79c389f21805ff8126e41005",
     "svg_sha256": "16babdcb39fae33e534e8c3f31a7ee9001a296f67477b4d38705212c9b64d1c9"

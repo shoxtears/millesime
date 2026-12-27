@@ -34,6 +34,7 @@ def rescore(root: Path, *, corpus: Corpus) -> Rescored:
     roles = load_roles(root)
     listed = {run for of in roles.systems.values() for ids in of.values() for run in ids}
     listed |= {run for ids in roles.sonnet.values() for run in ids}
+    listed |= {run for of in roles.exploratory.values() for run in of.values()}
     summaries = _retrieval_summaries(root)
     try:
         retrieval_runs(root, roles)

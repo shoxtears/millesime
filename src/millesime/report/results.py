@@ -9,7 +9,9 @@ from pydantic import BaseModel, JsonValue, TypeAdapter, ValidationError
 
 from millesime.evals.power import DEV_DISCORDANCE
 from millesime.evals.stats import upper_bound
+from millesime.report.comparison import comparison_figures
 from millesime.report.corpus import Corpus
+from millesime.report.example import ExampleRow, example_rows
 from millesime.report.figure import EXACT, UPPER, Figure, rounded, share
 from millesime.report.gold import load_gold
 from millesime.report.retrieval import retrieval_report
@@ -40,6 +42,10 @@ class Results(BaseModel, frozen=True):
     protocol_commit: str
     figures: dict[str, Figure]
     verdicts: dict[str, dict[str, JsonValue] | None]
+    shipped_arm: str | None = None
+    """The retrieval arm `reports/choices.json` says is served."""
+    example: tuple[ExampleRow, ...] = ()
+    """The demo's example by date; empty while it is not recorded."""
 
     def text(self) -> str:
         dumped = self.model_dump(mode="json", exclude_defaults=False)
@@ -135,15 +141,19 @@ def build_results(root: Path, *, corpus: Corpus, data_dir: Path) -> Results:
     retrieval = retrieval_report(items, roles, splits.protocol_commit, load_choices(root))
     systems = system_report(root, roles, corpus, splits.protocol_commit, data_dir)
     figures = {**retrieval.figures, **systems.figures}
+    figures |= comparison_figures(root, roles, corpus, splits.protocol_commit, systems.h2)
     if planned := sum(splits.quotas.get("test", {}).values()):
         figures |= power_figures("planned", planned, DEV_DISCORDANCE, ())
     _committed_reports(figures, root)
     _sizes(figures, root, splits.quotas)
     _access(figures, root)
+    choices = load_choices(root)
     return Results(
         protocol_commit=splits.protocol_commit,
         figures=figures,
         verdicts={"h2": systems.h2, "h3": retrieval.h3, "h4": systems.h4},
+        shipped_arm=None if choices is None else choices.shipped_arm,
+        example=example_rows(root, corpus),
     )
 
 

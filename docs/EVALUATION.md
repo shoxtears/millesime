@@ -19,6 +19,97 @@ Every number below is written by `make report` from the runs named in `reports/c
 Source: `runs/test_access.log`.
 <!-- /report -->
 
+## Ordinary RAG against Millésime
+
+Exploratory, outside the hypotheses of the protocol. Asked for an amount on a past date, what does
+each system show? Ordinary RAG searches only the text in force today.
+
+<!-- report:comparison -->
+|  | Right amount | Wrong amount shown | No answer |
+| --- | --- | --- | --- |
+| The model without the law | not run | not run | not run |
+| Ordinary RAG (today's text) | not run | not run | not run |
+| Ordinary RAG, told its text is today's | not run | not run | not run |
+| Millésime | not run | not run | not run |
+
+Number of questions: not run.
+
+Wrong amounts shown, Millésime against ordinary RAG: not run.
+
+- Exploratory: added after the test set was opened.
+- The questions were chosen from articles whose amount changed, so this is not an error rate on everyday tax questions.
+- Checked by a program against the text; no lawyer reviewed the questions.
+<!-- /report -->
+
+<!-- report:figure-comparison -->
+![Asked for an amount on a past date, what did each one show?](../reports/figures/comparison.svg)
+
+Not run. Exploratory: added after the test set was opened.
+<!-- /report -->
+
+<!-- report:comparison-detail -->
+A comparison question counts as wrong when only one of its two amounts is right.
+
+| By category | The model without the law | Ordinary RAG (today's text) | Ordinary RAG, told its text is today's | Millésime |
+| --- | --- | --- | --- | --- |
+| explicit twin | not run | not run | not run | not run |
+| implicit date | not run | not run | not run | not run |
+| comparison | not run | not run | not run | not run |
+
+| Gold text on 2026-08-05 | The model without the law | Ordinary RAG (today's text) | Ordinary RAG, told its text is today's | Millésime |
+| --- | --- | --- | --- | --- |
+| still in force | not run | not run | not run | not run |
+| replaced since | not run | not run | not run | not run |
+
+| Same question | Millésime: right | Millésime: wrong | Millésime: no answer |
+| --- | --- | --- | --- |
+| Ordinary RAG: right | not run | not run | not run |
+| Ordinary RAG: wrong | not run | not run | not run |
+| Ordinary RAG: no answer | not run | not run | not run |
+
+Right amounts, Millésime against ordinary RAG: not run.
+
+Wrong amounts shown, Millésime against ordinary RAG: not run.
+
+Questions that have no amount to give: was an answer shown?
+
+| Category | The model without the law | Ordinary RAG (today's text) | Ordinary RAG, told its text is today's | Millésime |
+| --- | --- | --- | --- | --- |
+| refusal | not run | not run | not run | not run |
+| dateless | not run | not run | not run | not run |
+
+| Other configurations of Millésime | Right amount | Wrong amount shown | No answer |
+| --- | --- | --- | --- |
+| The system H2 does not pick | not run | not run | not run |
+| Millésime with the safety layer | not run | not run | not run |
+
+| Score of the protocol | Grounded (cases) | Shown with an error |
+| --- | --- | --- |
+| The model without the law | not run | not run |
+| Ordinary RAG (today's text) | not run | not run |
+| Ordinary RAG, told its text is today's | not run | not run |
+| Millésime | not run | not run |
+| The system H2 does not pick | not run | not run |
+| Millésime with the safety layer | not run | not run |
+<!-- /report -->
+
+## Hard questions
+
+Questions built around a trap, reported apart from the test split.
+
+<!-- report:challenge -->
+|  | Right amount | Wrong amount shown | No answer |
+| --- | --- | --- | --- |
+| The model without the law | not run | not run | not run |
+| Ordinary RAG (today's text) | not run | not run | not run |
+| Ordinary RAG, told its text is today's | not run | not run | not run |
+| Millésime | not run | not run | not run |
+
+Millésime by kind of trap: not run.
+
+Number of cases: not run. The expected answers were read by a model, not by a lawyer. Intervals: 95%, Clopper-Pearson.
+<!-- /report -->
+
 ## H1. Naming the article makes the public benchmark easy
 
 Bar: none, descriptive.
@@ -219,6 +310,17 @@ Bar: none, reported. The final system counts both samples of the safety layer, o
 | winner of H2 with claude-sonnet-5-6 in place of claude-haiku-5-5 (150 cases, one sample, without the safety layer) | not run | not run | not run |
 
 The dates of the question are read by claude-haiku-5-5 in both.
+<!-- /report -->
+
+## Decisions
+
+<!-- report:decisions -->
+| What was compared | What was chosen | Figures |
+| --- | --- | --- |
+| Agent against single pass | not run | not run |
+| Tuned against base embedder | not run | not run |
+| Reranker | not run | not run |
+| Safety layer | not run | not run |
 <!-- /report -->
 
 ## Strata
