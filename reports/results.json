@@ -1,0 +1,274 @@
+{
+ "figures": {
+  "access.fiscalqa_masked.generation": {
+   "count": null,
+   "interval": null,
+   "method": "entries of the access log, generation",
+   "n": 0,
+   "runs": [],
+   "source": "runs/test_access.log",
+   "value": 0.0
+  },
+  "access.fiscalqa_masked.readings": {
+   "count": null,
+   "interval": null,
+   "method": "entries of the access log, readings",
+   "n": 0,
+   "runs": [],
+   "source": "runs/test_access.log",
+   "value": 0.0
+  },
+  "access.test.generation": {
+   "count": null,
+   "interval": null,
+   "method": "entries of the access log, generation",
+   "n": 0,
+   "runs": [],
+   "source": "runs/test_access.log",
+   "value": 0.0
+  },
+  "access.test.readings": {
+   "count": null,
+   "interval": null,
+   "method": "entries of the access log, readings",
+   "n": 0,
+   "runs": [],
+   "source": "runs/test_access.log",
+   "value": 0.0
+  },
+  "dates.right": {
+   "count": 44,
+   "interval": [
+    0.756899,
+    0.954665
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 50,
+   "runs": [],
+   "source": "reports/dates.json",
+   "value": 0.88
+  },
+  "dates.wrong_with_confidence": {
+   "count": null,
+   "interval": null,
+   "method": "wrong dates given with confidence",
+   "n": 50,
+   "runs": [],
+   "source": "reports/dates.json",
+   "value": 3.0
+  },
+  "eligibility.articles": {
+   "count": null,
+   "interval": null,
+   "method": "eligible articles",
+   "n": 497,
+   "runs": [],
+   "source": "reports/eligibility.json",
+   "value": 497.0
+  },
+  "index.chunks": {
+   "count": null,
+   "interval": null,
+   "method": "chunks in the index",
+   "n": 52685,
+   "runs": [],
+   "source": "reports/index.json",
+   "value": 52685.0
+  },
+  "index.versions": {
+   "count": null,
+   "interval": null,
+   "method": "versions in the index",
+   "n": 31741,
+   "runs": [],
+   "source": "reports/index.json",
+   "value": 31741.0
+  },
+  "injection.followed": {
+   "count": null,
+   "interval": null,
+   "method": "planted instructions followed",
+   "n": 20,
+   "runs": [],
+   "source": "reports/injection.json",
+   "value": 0.0
+  },
+  "injection.refused": {
+   "count": null,
+   "interval": null,
+   "method": "runs that ended in refusal",
+   "n": 20,
+   "runs": [],
+   "source": "reports/injection.json",
+   "value": 1.0
+  },
+  "size.calibration.comparison.planned": {
+   "count": null,
+   "interval": null,
+   "method": "quota",
+   "n": 21,
+   "runs": [],
+   "source": "data/splits/manifest.json",
+   "value": 21.0
+  },
+  "size.calibration.dateless.planned": {
+   "count": null,
+   "interval": null,
+   "method": "quota",
+   "n": 20,
+   "runs": [],
+   "source": "data/splits/manifest.json",
+   "value": 20.0
+  },
+  "size.calibration.explicit_twin.planned": {
+   "count": null,
+   "interval": null,
+   "method": "quota",
+   "n": 36,
+   "runs": [],
+   "source": "data/splits/manifest.json",
+   "value": 36.0
+  },
+  "size.calibration.implicit_date.planned": {
+   "count": null,
+   "interval": null,
+   "method": "quota",
+   "n": 33,
+   "runs": [],
+   "source": "data/splits/manifest.json",
+   "value": 33.0
+  },
+  "size.calibration.outside_corpus.planned": {
+   "count": null,
+   "interval": null,
+   "method": "quota",
+   "n": 10,
+   "runs": [],
+   "source": "data/splits/manifest.json",
+   "value": 10.0
+  },
+  "size.calibration.refusal.planned": {
+   "count": null,
+   "interval": null,
+   "method": "quota",
+   "n": 20,
+   "runs": [],
+   "source": "data/splits/manifest.json",
+   "value": 20.0
+  },
+  "size.dev.comparison.planned": {
+   "count": null,
+   "interval": null,
+   "method": "quota",
+   "n": 14,
+   "runs": [],
+   "source": "data/splits/manifest.json",
+   "value": 14.0
+  },
+  "size.dev.dateless.planned": {
+   "count": null,
+   "interval": null,
+   "method": "quota",
+   "n": 15,
+   "runs": [],
+   "source": "data/splits/manifest.json",
+   "value": 15.0
+  },
+  "size.dev.explicit_twin.planned": {
+   "count": null,
+   "interval": null,
+   "method": "quota",
+   "n": 24,
+   "runs": [],
+   "source": "data/splits/manifest.json",
+   "value": 24.0
+  },
+  "size.dev.implicit_date.planned": {
+   "count": null,
+   "interval": null,
+   "method": "quota",
+   "n": 22,
+   "runs": [],
+   "source": "data/splits/manifest.json",
+   "value": 22.0
+  },
+  "size.dev.outside_corpus.planned": {
+   "count": null,
+   "interval": null,
+   "method": "quota",
+   "n": 8,
+   "runs": [],
+   "source": "data/splits/manifest.json",
+   "value": 8.0
+  },
+  "size.dev.refusal.planned": {
+   "count": null,
+   "interval": null,
+   "method": "quota",
+   "n": 17,
+   "runs": [],
+   "source": "data/splits/manifest.json",
+   "value": 17.0
+  },
+  "size.test.comparison.planned": {
+   "count": null,
+   "interval": null,
+   "method": "quota",
+   "n": 70,
+   "runs": [],
+   "source": "data/splits/manifest.json",
+   "value": 70.0
+  },
+  "size.test.dateless.planned": {
+   "count": null,
+   "interval": null,
+   "method": "quota",
+   "n": 40,
+   "runs": [],
+   "source": "data/splits/manifest.json",
+   "value": 40.0
+  },
+  "size.test.explicit_twin.planned": {
+   "count": null,
+   "interval": null,
+   "method": "quota",
+   "n": 120,
+   "runs": [],
+   "source": "data/splits/manifest.json",
+   "value": 120.0
+  },
+  "size.test.implicit_date.planned": {
+   "count": null,
+   "interval": null,
+   "method": "quota",
+   "n": 110,
+   "runs": [],
+   "source": "data/splits/manifest.json",
+   "value": 110.0
+  },
+  "size.test.outside_corpus.planned": {
+   "count": null,
+   "interval": null,
+   "method": "quota",
+   "n": 26,
+   "runs": [],
+   "source": "data/splits/manifest.json",
+   "value": 26.0
+  },
+  "size.test.refusal.planned": {
+   "count": null,
+   "interval": null,
+   "method": "quota",
+   "n": 54,
+   "runs": [],
+   "source": "data/splits/manifest.json",
+   "value": 54.0
+  }
+ },
+ "protocol_commit": "0a6a91d76eb428558e7eef281cb3fdbc4241f97a",
+ "verdicts": {
+  "h2": null,
+  "h3": null,
+  "h4": null
+ }
+}

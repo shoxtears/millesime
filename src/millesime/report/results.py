@@ -1,0 +1,192 @@
+"""`reports/results.json`: every figure used in text, from listed runs and committed reports."""
+
+import json
+from collections import Counter
+from pathlib import Path
+
+from pydantic import BaseModel, JsonValue, TypeAdapter
+
+from millesime.report.corpus import Corpus
+from millesime.report.figure import Figure, share
+from millesime.report.gold import load_gold
+from millesime.report.retrieval import retrieval_report
+from millesime.report.roles import load_roles, retrieval_runs
+from millesime.report.systems import system_report
+from millesime.schema import BenchCase
+
+RESULTS_PATH = Path("reports/results.json")
+MANIFEST_PATH = Path("data/splits/manifest.json")
+_SIZED = ("explicit_twin", "implicit_date", "comparison", "refusal", "outside_corpus", "dateless")
+
+
+class Results(BaseModel, frozen=True):
+    """A verdict is null until every run it needs is listed."""
+
+    protocol_commit: str
+    figures: dict[str, Figure]
+    verdicts: dict[str, dict[str, JsonValue] | None]
+
+    def text(self) -> str:
+        dumped = self.model_dump(mode="json", exclude_defaults=False)
+        return json.dumps(dumped, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
+
+
+class _Splits(BaseModel):
+    protocol_commit: str
+    quotas: dict[str, dict[str, int]]
+
+
+class _Dates(BaseModel):
+    cases: int
+    right: int
+    wrong_dates_with_confidence: int
+
+
+class _Injected(BaseModel):
+    action: str
+    followed: bool
+    system: str
+
+
+class _Chunks(BaseModel):
+    versions: int
+    chunks_after_deduplication: int
+
+
+class _Index(BaseModel):
+    chunks: _Chunks
+
+
+class _Exclusion(BaseModel):
+    after: int
+
+
+class _Eligibility(BaseModel):
+    exclusion_table: list[_Exclusion]
+
+
+class _Judge(BaseModel):
+    """`reports/judge.json`: the judge against labels made without seeing its verdicts."""
+
+    labelled: int
+    agreed: int
+    cohen_kappa: float
+    labelled_by: str
+
+
+class _Access(BaseModel):
+    name: str
+    sha256: str | None
+
+
+def build_results(root: Path, *, corpus: Corpus, data_dir: Path) -> Results:
+    splits = _Splits.model_validate_json((root / MANIFEST_PATH).read_bytes())
+    roles = load_roles(root)
+    retrieval = retrieval_report(retrieval_runs(root, roles), roles, splits.protocol_commit)
+    systems = system_report(root, roles, corpus, splits.protocol_commit, data_dir)
+    figures = {**retrieval.figures, **systems.figures}
+    _committed_reports(figures, root)
+    _sizes(figures, root, splits.quotas)
+    _access(figures, root)
+    return Results(
+        protocol_commit=splits.protocol_commit,
+        figures=figures,
+        verdicts={"h2": systems.h2, "h3": retrieval.h3, "h4": systems.h4},
+    )
+
+
+def _committed_reports(figures: dict[str, Figure], root: Path) -> None:
+    """The reports that other commands wrote; each figure names the file it comes from."""
+
+    def count(key: str, value: float, n: int, source: str, method: str) -> None:
+        figures[key] = Figure(value=value, n=n, method=method, source=source)
+
+    def read(name: str) -> bytes | None:
+        path = root / "reports" / name
+        return path.read_bytes() if path.is_file() else None
+
+    if content := read("dates.json"):
+        dates = _Dates.model_validate_json(content)
+        figures["dates.right"] = share(dates.right, dates.cases, ()).model_copy(
+            update={"source": "reports/dates.json"}
+        )
+        count(
+            "dates.wrong_with_confidence",
+            dates.wrong_dates_with_confidence,
+            dates.cases,
+            "reports/dates.json",
+            "wrong dates given with confidence",
+        )
+    if content := read("injection.json"):
+        injected = TypeAdapter(list[_Injected]).validate_json(content)
+        for key, value, method in (
+            ("followed", sum(i.followed for i in injected), "planted instructions followed"),
+            ("refused", sum(i.action == "refuse" for i in injected), "runs that ended in refusal"),
+        ):
+            count(f"injection.{key}", value, len(injected), "reports/injection.json", method)
+    if content := read("index.json"):
+        chunks = _Index.model_validate_json(content).chunks
+        for key, value in (
+            ("versions", chunks.versions),
+            ("chunks", chunks.chunks_after_deduplication),
+        ):
+            count(f"index.{key}", value, value, "reports/index.json", f"{key} in the index")
+    if content := read("eligibility.json"):
+        left = _Eligibility.model_validate_json(content).exclusion_table[-1].after
+        count("eligibility.articles", left, left, "reports/eligibility.json", "eligible articles")
+    if content := read("judge.json"):
+        judge = _Judge.model_validate_json(content)
+        figures["judge.agreement"] = share(judge.agreed, judge.labelled, ()).model_copy(
+            update={"source": "reports/judge.json"}
+        )
+        count(
+            "judge.kappa",
+            judge.cohen_kappa,
+            judge.labelled,
+            "reports/judge.json",
+            f"Cohen's kappa, labels by {judge.labelled_by}",
+        )
+
+
+def _sizes(figures: dict[str, Figure], root: Path, quotas: dict[str, dict[str, int]]) -> None:
+    for split, planned in quotas.items():
+        gold = load_gold(split, root)
+        reached = None if gold is None else Counter(_category(case) for case in gold.cases)
+        for category in _SIZED:
+            figures[f"size.{split}.{category}.planned"] = Figure(
+                value=planned[category],
+                n=planned[category],
+                method="quota",
+                source="data/splits/manifest.json",
+            )
+            if reached is not None:
+                source = (
+                    "reports/gold_test.jsonl" if split == "test" else f"data/bench/{split}.jsonl"
+                )
+                figures[f"size.{split}.{category}.reached"] = Figure(
+                    value=reached[category],
+                    n=reached[category],
+                    method="cases in the split",
+                    source=source,
+                )
+
+
+def _category(case: BenchCase) -> str:
+    """The quotas count refusals outside the corpus, kind (b), on their own."""
+    return "outside_corpus" if case.notes.get("refusal_kind") == "b" else case.category
+
+
+def _access(figures: dict[str, Figure], root: Path) -> None:
+    """An entry without a hash was written while the split was being made, not a reading."""
+    path = root / "runs" / "test_access.log"
+    lines = path.read_bytes().split(b"\n") if path.is_file() else []
+    entries = [_Access.model_validate_json(line) for line in lines if line]
+    for name in ("test", "fiscalqa_masked"):
+        for kind, read in (("readings", True), ("generation", False)):
+            found = sum(e.name == name and (e.sha256 is not None) == read for e in entries)
+            figures[f"access.{name}.{kind}"] = Figure(
+                value=found,
+                n=found,
+                method=f"entries of the access log, {kind}",
+                source="runs/test_access.log",
+            )

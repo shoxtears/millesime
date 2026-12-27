@@ -1,6 +1,6 @@
 -include Makefile.local
 
-.PHONY: setup data up down ingest index eligibility splits api mcp demo-record lint types test test-db ci
+.PHONY: setup data up down ingest index eligibility splits api mcp demo-record lint types test test-db report check-report eval-gate ci
 
 setup:
 	uv sync
@@ -38,6 +38,18 @@ mcp:
 demo-record:
 	uv run python -m millesime.demo.record $(ARGS)
 
+# Results, figures and the generated blocks of README.md and docs/EVALUATION.md, from the runs
+# named in reports/confirmatory.json. No key, no model, no database.
+report:
+	uv run python -m millesime.report build
+
+check-report:
+	uv run python -m millesime.report check
+
+# Scores the stored answers of every run again with today's scorer.
+eval-gate:
+	uv run python -m millesime.report gate
+
 # Never pass -v here: the database volume survives `down`.
 down:
 	docker compose --profile observability down
@@ -64,3 +76,5 @@ ci:
 	$(MAKE) up
 	MILLESIME_REQUIRE_ALL=1 $(MAKE) test
 	MILLESIME_REQUIRE_ALL=1 $(MAKE) test-db
+	$(MAKE) check-report
+	$(MAKE) eval-gate

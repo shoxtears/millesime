@@ -1,0 +1,18 @@
+{
+  "cost_accuracy": {
+    "data_sha256": "4931449d91c0424bd141a988306c9cb34edbbaec79c389f21805ff8126e41005",
+    "svg_sha256": "16babdcb39fae33e534e8c3f31a7ee9001a296f67477b4d38705212c9b64d1c9"
+  },
+  "ladder": {
+    "data_sha256": "fa9e52ba6715344fa4625e84e9ac6878bd2e86f799afff19cb77fbcbcc5ae025",
+    "svg_sha256": "733bc28a7e58ad7880369a7efff3aaa96095743860d5d33eeffb793fa17f9583"
+  },
+  "recall": {
+    "data_sha256": "2d2993a8a5982c05005a5f8cfc7330690566003b0be04aec49070695de9b7c55",
+    "svg_sha256": "681fdf47e42864049fcd904688e1ba7b3446bb58e0d2f597b8fbce777d412e12"
+  },
+  "risk_coverage": {
+    "data_sha256": "1f034072ebed8249d05e90135bab760447c0109295a34fb6fad1d5375c389422",
+    "svg_sha256": "b75ae641337d5f9df78da43134f56d481870fee659aa30e6f245fa0d0fa6d9b3"
+  }
+}

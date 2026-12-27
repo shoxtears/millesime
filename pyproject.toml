@@ -29,6 +29,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "hypothesis>=6.179",
+    "matplotlib>=3.11.2",
     "pyright[nodejs]>=1.1.414",
     "pytest>=9.2",
     "ruff>=0.17",
@@ -59,7 +60,7 @@ strict = ["src"]
 pythonVersion = "3.13"
 venvPath = "."
 venv = ".venv"
-extraPaths = ["tests/llm"]
+extraPaths = ["tests/llm", "tests/agent"]
 
 [tool.pytest]
 testpaths = ["tests"]
