@@ -1,0 +1,41 @@
+{
+  "chunks": {
+    "versions": 31741,
+    "versions_without_chunks": 1,
+    "versions_with_tables": 594,
+    "chunks_before_deduplication": 84844,
+    "chunks_after_deduplication": 52685,
+    "deduplication_ratio": 1.61,
+    "tokens": {
+      "p50": 329,
+      "p90": 487,
+      "p99": 510,
+      "max": 512
+    },
+    "longest_chunk_characters": 2190
+  },
+  "table_bytes": {
+    "article_version": 127721472,
+    "chunk": 141950976,
+    "chunk_bm25": 34136064,
+    "chunk_version": 30433280
+  },
+  "embedding_estimate": {
+    "sample_chunks": 500,
+    "device": "mps float16",
+    "limit_minutes": 90,
+    "Qwen/Qwen3-Embedding-0.6B": {
+      "chunks_per_second": 6.2,
+      "minutes_for_all": 141
+    },
+    "BAAI/bge-m3": {
+      "chunks_per_second": 14.5,
+      "minutes_for_all": 61
+    },
+    "float16_vs_float32_cpu_min_cosine_50_chunks": {
+      "Qwen/Qwen3-Embedding-0.6B": 0.99976,
+      "BAAI/bge-m3": 0.99975
+    },
+    "full_run": "not started: Qwen exceeds the limit"
+  }
+}

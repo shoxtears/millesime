@@ -63,7 +63,9 @@ class SentenceTransformerEmbedder:
             convert_to_numpy=True,
             show_progress_bar=False,
         )
-        return np.asarray(vectors, dtype=np.float32)
+        # Normalised again in float32: float16 leaves the lengths off in the fourth digit.
+        full = np.asarray(vectors, dtype=np.float32)
+        return full / np.linalg.norm(full, axis=1, keepdims=True)
 
 
 def _batches(longest_first: list[int], texts: Sequence[str]) -> Iterator[list[int]]:
