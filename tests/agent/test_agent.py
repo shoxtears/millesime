@@ -105,7 +105,7 @@ def test_a_missing_date_asks_back_without_calling_for_an_answer(tmp_path):
         directory = tmp_path / system_under_test.__name__
         directory.mkdir()
         articles = Articles()
-        transport = Scripted({"dates": [{"kind": "missing", "dates": []}]})
+        transport = Scripted({"dates": [{"operation": "the tax", "mentions": []}]})
         llm = scripted_llm(transport, directory)
         if system_under_test is closed_book:
             system = closed_book(articles, llm)
@@ -253,3 +253,25 @@ def test_hits_say_for_which_date_and_how_each_passage_was_found(tmp_path):
     searched = [h for h in hits if h.origin == "search"]
     assert {str(h.on) for h in searched} == {"2012-03-01", "2016-03-01"}
     assert all(h.score is not None for h in searched)
+
+
+def test_an_unreadable_date_is_an_answer_not_shown_rather_than_a_question_back(tmp_path):
+    for name in ("agent", "single_pass", "closed_book"):
+        directory = tmp_path / name
+        directory.mkdir()
+        articles = Articles()
+        transport = Scripted({"dates": ["not json", "not json"]})
+        llm = scripted_llm(transport, directory)
+        if name == "closed_book":
+            system = closed_book(articles, llm)
+        else:
+            with_search = agent if name == "agent" else single_pass
+            system = with_search(FakeRetriever(articles), articles, llm)
+
+        outcome = system.run(DATELESS)
+
+        assert outcome.answer is None
+        assert outcome.stopped_by == "date_unreadable"
+        assert transport.stages() == ["dates", "dates"]
+        assert outcome.cost_nanousd > 0
+        assert [step.node for step in outcome.steps] == ["resolve_date"]

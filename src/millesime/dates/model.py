@@ -1,5 +1,7 @@
 """Ask a model which words give the day of the operation, then work the day out ourselves."""
 
+import hashlib
+import json
 import re
 from datetime import date
 from typing import Literal
@@ -8,12 +10,15 @@ from pydantic import BaseModel, JsonValue, ValidationError
 
 from millesime.dates.derive import Mention, derive, quoted
 from millesime.dates.expressions import TODAY, fold
+from millesime.dates.models import DateUnreadable
 from millesime.llm import LLM, LLMRequest
 
 _MODEL = "claude-haiku-5-5"
 _EFFORT: Literal["low", "medium"] = "low"
 _MAX_TOKENS = 4_000
 _CONFIDENCE = 0.7
+# Sample number of the second request, as in the answerer.
+_RETRY_OFFSET = 100
 _ASKED = "day_of_the_operation_asked_about"
 _ROLES = (
     _ASKED,
@@ -94,6 +99,11 @@ _SCHEMA: dict[str, JsonValue] = {
 }
 
 
+DATE_PROMPT_VERSION = hashlib.sha256(
+    json.dumps([_MODEL, _EFFORT, _MAX_TOKENS, _SYSTEM, _SCHEMA], sort_keys=True).encode()
+).hexdigest()[:12]
+
+
 class _Mention(BaseModel):
     words: str
     role: str
@@ -114,24 +124,11 @@ class Proposal(BaseModel, frozen=True):
 
 
 def ask(question: str, today: date, llm: LLM) -> Proposal | None:
-    """None when no day is asked about or the words picked do not settle one."""
-    response = llm.call(
-        LLMRequest(
-            model=_MODEL,
-            system=_SYSTEM,
-            prompt=f"Question: {question}",
-            max_tokens=_MAX_TOKENS,
-            effort=_EFFORT,
-            json_schema=_SCHEMA,
-            stage="dates",
-        )
-    )
-    if response.stop_reason != "end_turn":
-        return None
-    try:
-        reply = _Reply.model_validate_json(response.text)
-    except ValidationError:
-        return None
+    """None when no day is asked about or the words picked do not settle one.
+
+    Raises `DateUnreadable` on a refusal, a cut-off reply, or two replies of the wrong shape.
+    """
+    reply = _reply(question, llm)
 
     mentions = [Mention(m.words, m.counted_from) for m in reply.mentions]
     found: dict[date, str] = {}
@@ -154,3 +151,26 @@ def ask(question: str, today: date, llm: LLM) -> Proposal | None:
     if not 1 <= len(found) <= 2:
         return None
     return Proposal(dates=tuple(found), evidence=tuple(found.values()), confidence=_CONFIDENCE)
+
+
+def _reply(question: str, llm: LLM) -> _Reply:
+    for sample in (0, _RETRY_OFFSET):
+        response = llm.call(
+            LLMRequest(
+                model=_MODEL,
+                system=_SYSTEM,
+                prompt=f"Question: {question}",
+                max_tokens=_MAX_TOKENS,
+                effort=_EFFORT,
+                json_schema=_SCHEMA,
+                sample=sample,
+                stage="dates",
+            )
+        )
+        if response.stop_reason != "end_turn":
+            raise DateUnreadable(f"the date reader stopped: {response.stop_reason}")
+        try:
+            return _Reply.model_validate_json(response.text)
+        except ValidationError:
+            continue
+    raise DateUnreadable("the date reader gave no readable reply in two tries")

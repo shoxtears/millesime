@@ -9,7 +9,7 @@ from millesime.answer.verifier import Violation
 from millesime.dates import AsOf
 from millesime.schema import Answer
 
-StopReason = Literal["done", "step_limit", "cost_limit"]
+StopReason = Literal["done", "step_limit", "cost_limit", "date_unreadable"]
 
 
 class Step(BaseModel, frozen=True):
@@ -39,7 +39,8 @@ class HitRef(BaseModel, frozen=True):
 
 
 class Outcome(BaseModel, frozen=True):
-    """`answer` is None when nothing is shown: a model failure (`stopped_by` is None) or a limit."""
+    """`answer` is None when nothing is shown: a limit, a date reader without a readable reply,
+    or another model failure (`stopped_by` is None)."""
 
     question: str
     as_of: AsOf

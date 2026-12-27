@@ -68,7 +68,6 @@ def test_program_does_the_arithmetic_from_the_mention_it_counts_from(tmp_path: P
 @pytest.mark.parametrize(
     ("question", "reply"),
     [
-        ("Quel était le taux l'an dernier ?", "pas du JSON"),
         ("Quel était le taux l'an dernier ?", _reply()),
         ("Quel était le taux l'an dernier ?", _reply(("en 1999", _ASKED, -1))),
         (
@@ -81,7 +80,7 @@ def test_program_does_the_arithmetic_from_the_mention_it_counts_from(tmp_path: P
             _reply(("l'entrée en vigueur de la loi du 29 décembre 2013", _ASKED, -1)),
         ),
     ],
-    ids=["not-json", "nothing", "invented", "borrowed", "no-start", "unknown-entry-into-force"],
+    ids=["nothing", "invented", "borrowed", "no-start", "unknown-entry-into-force"],
 )
 def test_reply_that_settles_nothing_gives_missing(
     question: str, reply: str, tmp_path: Path
@@ -91,11 +90,3 @@ def test_reply_that_settles_nothing_gives_missing(
     result = resolve(question, TODAY, llm)
 
     assert (result.kind, result.dates, result.source) == ("missing", (), "model")
-
-
-def test_truncated_reply_gives_missing(tmp_path: Path) -> None:
-    question = "Quel était le taux l'an dernier ?"
-    reply = _reply(("l'an dernier", _ASKED, -1))
-    llm = llm_answering(ScriptedTransport({question: reply}, stop_reason="max_tokens"), tmp_path)
-
-    assert resolve(question, TODAY, llm).kind == "missing"

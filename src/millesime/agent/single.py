@@ -18,6 +18,7 @@ from millesime.agent.trace import Trace
 from millesime.answer.answerer import draft
 from millesime.answer.context import passages
 from millesime.config import Settings
+from millesime.dates import DateUnreadable
 from millesime.llm import LLM
 from millesime.retrieval.hits import Retriever
 
@@ -46,7 +47,10 @@ class SinglePass:
 
     def run(self, question: str, *, sample: int = 0) -> Outcome:
         trace = Trace(self._llm)
-        as_of = resolve_date(question, self._today, trace)
+        try:
+            as_of = resolve_date(question, self._today, trace)
+        except DateUnreadable:
+            return trace.unread_date(question)
         ranked = {}
         if as_of.kind in ("point", "compare"):
             with trace.step("search") as note:

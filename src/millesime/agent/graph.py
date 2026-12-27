@@ -34,7 +34,7 @@ from millesime.answer.answerer import Drafted, draft
 from millesime.answer.context import Passage
 from millesime.answer.verifier import Violation, verify
 from millesime.config import Settings
-from millesime.dates import AsOf
+from millesime.dates import AsOf, DateUnreadable
 from millesime.llm import LLM
 from millesime.retrieval.hits import Retriever
 from millesime.schema import Answer
@@ -363,6 +363,8 @@ class Agent:
                 state = values
         except LimitReached as limit:
             stopped_by = limit.reason
+        except DateUnreadable:
+            return trace.unread_date(question)
         if state["failed"]:
             stopped_by = None
         ranked = merge(state["rankings"], state["looked_up"])

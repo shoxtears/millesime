@@ -13,7 +13,7 @@ from millesime.agent.trace import Trace
 from millesime.answer.answerer import MAX_TOKENS, draft
 from millesime.config import Settings
 from millesime.data.corpus import CODE_NAMES
-from millesime.dates import AsOf
+from millesime.dates import AsOf, DateUnreadable
 from millesime.llm import LLM
 from millesime.schema import Action, Answer, Claim
 
@@ -48,7 +48,10 @@ class ClosedBook:
 
     def run(self, question: str, *, sample: int = 0) -> Outcome:
         trace = Trace(self._llm)
-        as_of = resolve_date(question, self._today, trace)
+        try:
+            as_of = resolve_date(question, self._today, trace)
+        except DateUnreadable:
+            return trace.unread_date(question)
         with trace.step("answer") as note:
             answer = self._answer(question, as_of, sample, trace)
             note.summary = answer.action if answer else "no usable reply"

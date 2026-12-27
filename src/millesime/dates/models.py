@@ -28,6 +28,14 @@ class ParseResult(BaseModel, frozen=True):
     comparison: bool
 
 
+class DateUnreadable(Exception):
+    """The date reader gave no reply that can be read.
+
+    Not the same as `missing`: asking the user back would count a model failure as a right
+    answer on a question without a date (PREREG section 4).
+    """
+
+
 class AsOf(BaseModel, frozen=True):
     kind: Literal["point", "compare", "future", "missing"]
     dates: tuple[date, ...]

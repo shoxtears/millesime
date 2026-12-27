@@ -11,7 +11,7 @@ from pydantic import JsonValue
 
 from millesime.agent.outcome import HitRef, Outcome, Step, StopReason
 from millesime.answer.verifier import Violation
-from millesime.dates import AsOf
+from millesime.dates import AsOf, DateUnreadable
 from millesime.llm import LLM, LLMRequest, LLMResponse, cost_nanousd, worst_case_input_tokens
 from millesime.retrieval.cache import time_owed
 from millesime.schema import Answer
@@ -97,6 +97,9 @@ class Trace:
         except LimitReached as limit:
             note.summary = f"stopped before a model call: {limit.reason}"
             raise
+        except DateUnreadable as failure:
+            note.summary = str(failure)
+            raise
         finally:
             calls = self.llm.responses[first:]
             # A replayed call returns at once: its recorded latency stands for it. So does a
@@ -114,6 +117,11 @@ class Trace:
             )
             if listener := _LISTENER.get():
                 listener(self.steps[-1])
+
+    def unread_date(self, question: str) -> Outcome:
+        """Nothing is shown: the failure is not the user leaving out a date."""
+        as_of = AsOf(kind="missing", dates=(), evidence=(), confidence=0.0, source="model")
+        return self.outcome(question, as_of, None, stopped_by="date_unreadable")
 
     def outcome(
         self,

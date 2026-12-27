@@ -12,7 +12,7 @@ from cases import (
 )
 from scripted import ScriptedTransport, llm_answering
 
-from millesime.dates import AsOf, resolve
+from millesime.dates import AsOf, DateUnreadable, resolve
 
 
 def outcome(result: AsOf) -> tuple[str, tuple[str, ...]]:
@@ -55,3 +55,32 @@ def test_confidence_falls_with_precision() -> None:
     )
 
     assert exact > month > year > 0
+
+
+UNSETTLED = "Quel était le taux de la TVA à l'époque de ma grand-mère ?"
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "pas du JSON",
+        '{"operation": "x"}',
+    ],
+)
+def test_an_unreadable_date_reply_is_asked_again_then_fails(reply: str, tmp_path: Path) -> None:
+    transport = ScriptedTransport({UNSETTLED: reply})
+
+    with pytest.raises(DateUnreadable):
+        resolve(UNSETTLED, TODAY, llm_answering(transport, tmp_path))
+
+    assert [request.sample for request in transport.sent] == [0, 100]
+
+
+@pytest.mark.parametrize("stop_reason", ["refusal", "max_tokens"])
+def test_a_refused_or_cut_off_date_reply_fails(stop_reason: str, tmp_path: Path) -> None:
+    transport = ScriptedTransport({UNSETTLED: ""}, stop_reason=stop_reason)
+
+    with pytest.raises(DateUnreadable):
+        resolve(UNSETTLED, TODAY, llm_answering(transport, tmp_path))
+
+    assert len(transport.sent) == 1
