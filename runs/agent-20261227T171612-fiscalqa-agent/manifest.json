@@ -1,0 +1,21 @@
+{
+  "run_id": "agent-20261227T171612-fiscalqa-agent",
+  "created_at": "2026-12-27T17:16:12.445565Z",
+  "git_commit": "db55fa14885cdf648dfce27b3de7feeb5883c65f",
+  "git_dirty": false,
+  "dataset_sha256": {
+    "questions.json": "ef7d86a1032f0d181a76071d6c739b93a4132d3f9315e15e933b50559fd6c5bc"
+  },
+  "arm": "agent:hybrid+rerank",
+  "model_ids": [
+    "claude-haiku-5-5",
+    "BAAI/bge-m3"
+  ],
+  "prompts_hash": "1421b992ce9c1e6fda8863e4bde4c03717f2a025e5eab79f1cd1b6b26e817247",
+  "seed": 1,
+  "split": "fiscalqa",
+  "cost_nano_usd": 397832900,
+  "latency_p50_s": 15.54,
+  "latency_p95_s": 26.855199999999996,
+  "results_path": "items.jsonl"
+}

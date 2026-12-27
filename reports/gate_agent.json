@@ -1,0 +1,34 @@
+{
+  "system": "agent",
+  "features": [
+    "top_score"
+  ],
+  "means": [
+    0.9771716670754486
+  ],
+  "scales": [
+    0.04483329126437423
+  ],
+  "weights": [
+    0.11461648966878135
+  ],
+  "intercept": -3.038273914540974,
+  "threshold": 0.9790909967986958,
+  "configuration": {
+    "system": "agent",
+    "model": "claude-haiku-5-5",
+    "retriever": "hybrid+rerank",
+    "embedder": "BAAI/bge-m3@5617a9f6",
+    "passages": 8,
+    "cost_limit_usd": 0.02,
+    "sample": 0,
+    "prompts_hash": "1421b992ce9c1e6fda8863e4bde4c03717f2a025e5eab79f1cd1b6b26e817247",
+    "date_prompt_hash": "9e7b1f8ef436",
+    "depth": 20,
+    "max_calls": 8,
+    "gate": null,
+    "first_cases": null
+  },
+  "git_commit": "db55fa14885cdf648dfce27b3de7feeb5883c65f",
+  "version": "ea90eb8351ca"
+}

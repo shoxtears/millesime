@@ -1,0 +1,156 @@
+{
+  "single_pass": {
+    "gate_version": "42ef10c34566",
+    "threshold": 0.9742052031073902,
+    "gate_fitted_on": "dev+fiscalqa",
+    "runs": [
+      "agent-20261227T143902-dev-single_pass",
+      "agent-20261227T144120-dev-single_pass",
+      "agent-20261227T162133-fiscalqa-single_pass",
+      "agent-20261227T162423-fiscalqa-single_pass"
+    ],
+    "rows": {
+      "dev": {
+        "rows": 83,
+        "errors": 1,
+        "with_violation": 3
+      },
+      "fiscalqa": {
+        "rows": 201,
+        "errors": 8,
+        "with_violation": 2
+      },
+      "calibration": {
+        "rows": 120,
+        "errors": 3,
+        "with_violation": 3
+      }
+    },
+    "fits": {
+      "dev+fiscalqa": {
+        "model_beats_constant": false,
+        "features": [
+          "margin"
+        ],
+        "coefficients_on_standardised_features": {
+          "margin": -0.1149210374697788
+        },
+        "intercept": -3.726603101807026,
+        "dev_loao_log_loss": {
+          "model": 0.09789564573162747,
+          "constant": 0.09690549711291839,
+          "single": {
+            "top_score": 0.09675326149446574,
+            "margin": 0.09666356218626268,
+            "repaired": 0.09750112537870209,
+            "date_confidence": 0.09931217752249474,
+            "agreement": 0.09750355310862792
+          }
+        }
+      },
+      "dev": {
+        "model_beats_constant": true,
+        "features": [
+          "top_score",
+          "margin",
+          "repaired",
+          "date_confidence",
+          "agreement"
+        ],
+        "coefficients_on_standardised_features": {
+          "top_score": 0.048645896295639784,
+          "margin": -0.04033647846818286,
+          "repaired": 0.0,
+          "date_confidence": -0.05374513838223777,
+          "agreement": 0.0
+        },
+        "intercept": -4.063758281081451,
+        "dev_loao_log_loss": {
+          "model": 0.09795421643352269,
+          "constant": 0.10617507454924961,
+          "single": {
+            "top_score": 0.09793928086541065,
+            "margin": 0.09796964841022392,
+            "repaired": 0.09795602887220613,
+            "date_confidence": 0.09795687575476685,
+            "agreement": 0.09795602887220613
+          }
+        }
+      }
+    },
+    "fiscalqa_error_label": "FiscalQA has no claim-level gold. An error there is a shown answer that misses a required nugget of the public rubric, a pattern or number search over the rendered text. It counts incomplete answers as errors and misses wrong claims that sit beside the expected number."
+  },
+  "agent": {
+    "gate_version": "ea90eb8351ca",
+    "threshold": 0.9790909967986958,
+    "gate_fitted_on": "dev+fiscalqa",
+    "runs": [
+      "agent-20261227T144556-dev-agent",
+      "agent-20261227T150004-dev-agent",
+      "agent-20261227T165449-fiscalqa-agent",
+      "agent-20261227T171612-fiscalqa-agent"
+    ],
+    "rows": {
+      "dev": {
+        "rows": 82,
+        "errors": 4,
+        "with_violation": 0
+      },
+      "fiscalqa": {
+        "rows": 193,
+        "errors": 9,
+        "with_violation": 0
+      },
+      "calibration": {
+        "rows": 118,
+        "errors": 3,
+        "with_violation": 0
+      }
+    },
+    "fits": {
+      "dev+fiscalqa": {
+        "model_beats_constant": false,
+        "features": [
+          "top_score"
+        ],
+        "coefficients_on_standardised_features": {
+          "top_score": 0.11461648966878135
+        },
+        "intercept": -3.038273914540974,
+        "dev_loao_log_loss": {
+          "model": 0.19607301305575858,
+          "constant": 0.1853619671477296,
+          "single": {
+            "top_score": 0.18431498825862608,
+            "margin": 0.18848486508732298,
+            "repaired": 0.18973028746106826,
+            "date_confidence": 0.18903589125311673,
+            "agreement": 0.18813168453147433
+          }
+        }
+      },
+      "dev": {
+        "model_beats_constant": false,
+        "features": [
+          "top_score"
+        ],
+        "coefficients_on_standardised_features": {
+          "top_score": 0.07811404341753149
+        },
+        "intercept": -3.120580642415644,
+        "dev_loao_log_loss": {
+          "model": 0.1997639612275847,
+          "constant": 0.19141448242603298,
+          "single": {
+            "top_score": 0.19392301144656857,
+            "margin": 0.1958611496962369,
+            "repaired": 0.1970505923444359,
+            "date_confidence": 0.19650231316805278,
+            "agreement": 0.1945700389399475
+          }
+        }
+      }
+    },
+    "fiscalqa_error_label": "FiscalQA has no claim-level gold. An error there is a shown answer that misses a required nugget of the public rubric, a pattern or number search over the rendered text. It counts incomplete answers as errors and misses wrong claims that sit beside the expected number."
+  }
+}

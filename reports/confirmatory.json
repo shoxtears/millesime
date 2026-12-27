@@ -17,7 +17,41 @@
       "hybrid+rerank": "retrieval-20261227T112950-dev-hybrid+rerank-bge-m3-bge-reranker-v2-m3"
     }
   },
-  "systems": {},
+  "systems": {
+    "dev": {
+      "single_pass": [
+        "agent-20261227T143902-dev-single_pass",
+        "agent-20261227T144120-dev-single_pass"
+      ],
+      "agent": [
+        "agent-20261227T144556-dev-agent",
+        "agent-20261227T150004-dev-agent"
+      ]
+    },
+    "calibration": {
+      "single_pass": [
+        "agent-20261227T151658-calibration-single_pass",
+        "agent-20261227T151933-calibration-single_pass"
+      ],
+      "agent": [
+        "agent-20261227T154603-calibration-agent",
+        "agent-20261227T160626-calibration-agent"
+      ]
+    },
+    "fiscalqa": {
+      "single_pass": [
+        "agent-20261227T162133-fiscalqa-single_pass",
+        "agent-20261227T162423-fiscalqa-single_pass"
+      ],
+      "agent": [
+        "agent-20261227T165449-fiscalqa-agent",
+        "agent-20261227T171612-fiscalqa-agent"
+      ]
+    }
+  },
   "sonnet": {},
-  "gates": {}
+  "gates": {
+    "single_pass": "reports/gate_single_pass.json",
+    "agent": "reports/gate_agent.json"
+  }
 }

@@ -1,0 +1,22 @@
+{
+  "run_id": "agent-20261227T154603-calibration-agent",
+  "created_at": "2026-12-27T15:46:03.165452Z",
+  "git_commit": "db55fa14885cdf648dfce27b3de7feeb5883c65f",
+  "git_dirty": false,
+  "dataset_sha256": {
+    "calibration.jsonl": "21918f1251e223772c989d3e42a361c1864f3d1edd82ceac497ca399379dc26b"
+  },
+  "arm": "agent:hybrid+rerank",
+  "model_ids": [
+    "claude-haiku-5-5",
+    "BAAI/bge-m3",
+    "claude-opus-5-6"
+  ],
+  "prompts_hash": "1421b992ce9c1e6fda8863e4bde4c03717f2a025e5eab79f1cd1b6b26e817247",
+  "seed": 0,
+  "split": "calibration",
+  "cost_nano_usd": 973900200,
+  "latency_p50_s": 20.1995,
+  "latency_p95_s": 37.0721,
+  "results_path": "items.jsonl"
+}

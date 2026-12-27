@@ -1,0 +1,1021 @@
+{
+  "system": "agent",
+  "gate_version": "ea90eb8351ca",
+  "threshold": 0.9790909967986958,
+  "cases": 140,
+  "answerable_cases": 90,
+  "runs": [
+    "agent-20261227T154603-calibration-agent",
+    "agent-20261227T160626-calibration-agent"
+  ],
+  "points": [
+    {
+      "threshold": 0.9790909967986958,
+      "shown": 1,
+      "errors": 1,
+      "covered": 1,
+      "coverage": 0.011111111111111112,
+      "error_share": 1.0,
+      "upper_bound": 1.0
+    },
+    {
+      "threshold": 0.9775539150966324,
+      "shown": 2,
+      "errors": 1,
+      "covered": 2,
+      "coverage": 0.022222222222222223,
+      "error_share": 0.5,
+      "upper_bound": 0.9746794344808963
+    },
+    {
+      "threshold": 0.9768060403670598,
+      "shown": 3,
+      "errors": 1,
+      "covered": 3,
+      "coverage": 0.03333333333333333,
+      "error_share": 0.3333333333333333,
+      "upper_bound": 0.8646496378284162
+    },
+    {
+      "threshold": 0.974844563918059,
+      "shown": 4,
+      "errors": 1,
+      "covered": 4,
+      "coverage": 0.044444444444444446,
+      "error_share": 0.25,
+      "upper_bound": 0.7513953742698184
+    },
+    {
+      "threshold": 0.9738793524937841,
+      "shown": 5,
+      "errors": 1,
+      "covered": 5,
+      "coverage": 0.05555555555555555,
+      "error_share": 0.2,
+      "upper_bound": 0.6574083180011386
+    },
+    {
+      "threshold": 0.9723744765688245,
+      "shown": 6,
+      "errors": 1,
+      "covered": 6,
+      "coverage": 0.06666666666666667,
+      "error_share": 0.16666666666666666,
+      "upper_bound": 0.5818034092520258
+    },
+    {
+      "threshold": 0.9675171430550484,
+      "shown": 7,
+      "errors": 1,
+      "covered": 7,
+      "coverage": 0.07777777777777778,
+      "error_share": 0.14285714285714285,
+      "upper_bound": 0.520702973591307
+    },
+    {
+      "threshold": 0.9663787206530463,
+      "shown": 8,
+      "errors": 1,
+      "covered": 8,
+      "coverage": 0.08888888888888889,
+      "error_share": 0.125,
+      "upper_bound": 0.4706794086011316
+    },
+    {
+      "threshold": 0.9635374607045903,
+      "shown": 9,
+      "errors": 1,
+      "covered": 9,
+      "coverage": 0.1,
+      "error_share": 0.1111111111111111,
+      "upper_bound": 0.4291355470314344
+    },
+    {
+      "threshold": 0.9607242810037206,
+      "shown": 10,
+      "errors": 1,
+      "covered": 10,
+      "coverage": 0.1111111111111111,
+      "error_share": 0.1,
+      "upper_bound": 0.3941633024365048
+    },
+    {
+      "threshold": 0.9605498597410083,
+      "shown": 11,
+      "errors": 1,
+      "covered": 11,
+      "coverage": 0.12222222222222222,
+      "error_share": 0.09090909090909091,
+      "upper_bound": 0.36435948924724243
+    },
+    {
+      "threshold": 0.9600424989542892,
+      "shown": 11,
+      "errors": 1,
+      "covered": 11,
+      "coverage": 0.12222222222222222,
+      "error_share": 0.09090909090909091,
+      "upper_bound": 0.36435948924724243
+    },
+    {
+      "threshold": 0.9594672609040573,
+      "shown": 12,
+      "errors": 1,
+      "covered": 12,
+      "coverage": 0.13333333333333333,
+      "error_share": 0.08333333333333333,
+      "upper_bound": 0.3386806684340324
+    },
+    {
+      "threshold": 0.9591228757982305,
+      "shown": 13,
+      "errors": 1,
+      "covered": 13,
+      "coverage": 0.14444444444444443,
+      "error_share": 0.07692307692307693,
+      "upper_bound": 0.31633976476272974
+    },
+    {
+      "threshold": 0.9584141826329986,
+      "shown": 14,
+      "errors": 1,
+      "covered": 14,
+      "coverage": 0.15555555555555556,
+      "error_share": 0.07142857142857142,
+      "upper_bound": 0.2967342389488746
+    },
+    {
+      "threshold": 0.9570247225216999,
+      "shown": 15,
+      "errors": 1,
+      "covered": 15,
+      "coverage": 0.16666666666666666,
+      "error_share": 0.06666666666666667,
+      "upper_bound": 0.27939619361287654
+    },
+    {
+      "threshold": 0.9569219121260628,
+      "shown": 17,
+      "errors": 1,
+      "covered": 17,
+      "coverage": 0.18888888888888888,
+      "error_share": 0.058823529411764705,
+      "upper_bound": 0.25012445186647625
+    },
+    {
+      "threshold": 0.9569126460443798,
+      "shown": 18,
+      "errors": 1,
+      "covered": 18,
+      "coverage": 0.2,
+      "error_share": 0.05555555555555555,
+      "upper_bound": 0.23766091507463977
+    },
+    {
+      "threshold": 0.9568574058698243,
+      "shown": 18,
+      "errors": 1,
+      "covered": 18,
+      "coverage": 0.2,
+      "error_share": 0.05555555555555555,
+      "upper_bound": 0.23766091507463977
+    },
+    {
+      "threshold": 0.9566063647360832,
+      "shown": 19,
+      "errors": 1,
+      "covered": 19,
+      "coverage": 0.2111111111111111,
+      "error_share": 0.05263157894736842,
+      "upper_bound": 0.22637424927237793
+    },
+    {
+      "threshold": 0.9562665675231365,
+      "shown": 20,
+      "errors": 1,
+      "covered": 20,
+      "coverage": 0.2222222222222222,
+      "error_share": 0.05,
+      "upper_bound": 0.21610616420684736
+    },
+    {
+      "threshold": 0.956025714054813,
+      "shown": 20,
+      "errors": 1,
+      "covered": 20,
+      "coverage": 0.2222222222222222,
+      "error_share": 0.05,
+      "upper_bound": 0.21610616420684736
+    },
+    {
+      "threshold": 0.955917278477002,
+      "shown": 21,
+      "errors": 1,
+      "covered": 21,
+      "coverage": 0.23333333333333334,
+      "error_share": 0.047619047619047616,
+      "upper_bound": 0.2067253790080699
+    },
+    {
+      "threshold": 0.9554316410516495,
+      "shown": 22,
+      "errors": 1,
+      "covered": 22,
+      "coverage": 0.24444444444444444,
+      "error_share": 0.045454545454545456,
+      "upper_bound": 0.19812213163688153
+    },
+    {
+      "threshold": 0.9547668006921826,
+      "shown": 23,
+      "errors": 1,
+      "covered": 23,
+      "coverage": 0.25555555555555554,
+      "error_share": 0.043478260869565216,
+      "upper_bound": 0.19020396669201167
+    },
+    {
+      "threshold": 0.9546988642155518,
+      "shown": 24,
+      "errors": 1,
+      "covered": 24,
+      "coverage": 0.26666666666666666,
+      "error_share": 0.041666666666666664,
+      "upper_bound": 0.18289246975564638
+    },
+    {
+      "threshold": 0.9544563131233978,
+      "shown": 25,
+      "errors": 1,
+      "covered": 25,
+      "coverage": 0.2777777777777778,
+      "error_share": 0.04,
+      "upper_bound": 0.17612071060451798
+    },
+    {
+      "threshold": 0.9541752952045369,
+      "shown": 25,
+      "errors": 1,
+      "covered": 25,
+      "coverage": 0.2777777777777778,
+      "error_share": 0.04,
+      "upper_bound": 0.17612071060451798
+    },
+    {
+      "threshold": 0.9541059192022896,
+      "shown": 26,
+      "errors": 1,
+      "covered": 26,
+      "coverage": 0.28888888888888886,
+      "error_share": 0.038461538461538464,
+      "upper_bound": 0.16983122300038342
+    },
+    {
+      "threshold": 0.9540606860465659,
+      "shown": 26,
+      "errors": 1,
+      "covered": 26,
+      "coverage": 0.28888888888888886,
+      "error_share": 0.038461538461538464,
+      "upper_bound": 0.16983122300038342
+    },
+    {
+      "threshold": 0.9540562044808032,
+      "shown": 26,
+      "errors": 1,
+      "covered": 26,
+      "coverage": 0.28888888888888886,
+      "error_share": 0.038461538461538464,
+      "upper_bound": 0.16983122300038342
+    },
+    {
+      "threshold": 0.9539297077778556,
+      "shown": 26,
+      "errors": 1,
+      "covered": 26,
+      "coverage": 0.28888888888888886,
+      "error_share": 0.038461538461538464,
+      "upper_bound": 0.16983122300038342
+    },
+    {
+      "threshold": 0.9538959578043817,
+      "shown": 28,
+      "errors": 1,
+      "covered": 28,
+      "coverage": 0.3111111111111111,
+      "error_share": 0.03571428571428571,
+      "upper_bound": 0.15850717439163575
+    },
+    {
+      "threshold": 0.9538792617000267,
+      "shown": 29,
+      "errors": 1,
+      "covered": 29,
+      "coverage": 0.32222222222222224,
+      "error_share": 0.034482758620689655,
+      "upper_bound": 0.15339202452618275
+    },
+    {
+      "threshold": 0.9538503264889494,
+      "shown": 30,
+      "errors": 1,
+      "covered": 30,
+      "coverage": 0.3333333333333333,
+      "error_share": 0.03333333333333333,
+      "upper_bound": 0.1485960686591131
+    },
+    {
+      "threshold": 0.9538421289524412,
+      "shown": 31,
+      "errors": 1,
+      "covered": 31,
+      "coverage": 0.34444444444444444,
+      "error_share": 0.03225806451612903,
+      "upper_bound": 0.14409039131834478
+    },
+    {
+      "threshold": 0.9538055787266604,
+      "shown": 32,
+      "errors": 1,
+      "covered": 32,
+      "coverage": 0.35555555555555557,
+      "error_share": 0.03125,
+      "upper_bound": 0.13984946027422598
+    },
+    {
+      "threshold": 0.9536539166539431,
+      "shown": 32,
+      "errors": 2,
+      "covered": 32,
+      "coverage": 0.35555555555555557,
+      "error_share": 0.0625,
+      "upper_bound": 0.18394346817692872
+    },
+    {
+      "threshold": 0.9535372096334287,
+      "shown": 33,
+      "errors": 2,
+      "covered": 33,
+      "coverage": 0.36666666666666664,
+      "error_share": 0.06060606060606061,
+      "upper_bound": 0.17873428759749768
+    },
+    {
+      "threshold": 0.953495159680919,
+      "shown": 34,
+      "errors": 2,
+      "covered": 34,
+      "coverage": 0.37777777777777777,
+      "error_share": 0.058823529411764705,
+      "upper_bound": 0.17381130653830867
+    },
+    {
+      "threshold": 0.9533358719434526,
+      "shown": 35,
+      "errors": 2,
+      "covered": 35,
+      "coverage": 0.3888888888888889,
+      "error_share": 0.05714285714285714,
+      "upper_bound": 0.16915162947175347
+    },
+    {
+      "threshold": 0.9533044215873645,
+      "shown": 36,
+      "errors": 2,
+      "covered": 36,
+      "coverage": 0.4,
+      "error_share": 0.05555555555555555,
+      "upper_bound": 0.16473473302405436
+    },
+    {
+      "threshold": 0.9532982010085567,
+      "shown": 37,
+      "errors": 2,
+      "covered": 37,
+      "coverage": 0.4111111111111111,
+      "error_share": 0.05405405405405406,
+      "upper_bound": 0.1605421673874453
+    },
+    {
+      "threshold": 0.9531784184703298,
+      "shown": 37,
+      "errors": 2,
+      "covered": 37,
+      "coverage": 0.4111111111111111,
+      "error_share": 0.05405405405405406,
+      "upper_bound": 0.1605421673874453
+    },
+    {
+      "threshold": 0.9531555087410507,
+      "shown": 38,
+      "errors": 2,
+      "covered": 38,
+      "coverage": 0.4222222222222222,
+      "error_share": 0.05263157894736842,
+      "upper_bound": 0.15655730158942696
+    },
+    {
+      "threshold": 0.9531498204707897,
+      "shown": 39,
+      "errors": 2,
+      "covered": 39,
+      "coverage": 0.43333333333333335,
+      "error_share": 0.05128205128205128,
+      "upper_bound": 0.15276510530744297
+    },
+    {
+      "threshold": 0.9531329150844996,
+      "shown": 39,
+      "errors": 2,
+      "covered": 39,
+      "coverage": 0.43333333333333335,
+      "error_share": 0.05128205128205128,
+      "upper_bound": 0.15276510530744297
+    },
+    {
+      "threshold": 0.9531106651855596,
+      "shown": 40,
+      "errors": 2,
+      "covered": 40,
+      "coverage": 0.4444444444444444,
+      "error_share": 0.05,
+      "upper_bound": 0.14915196127321295
+    },
+    {
+      "threshold": 0.9530196957852942,
+      "shown": 41,
+      "errors": 2,
+      "covered": 41,
+      "coverage": 0.45555555555555555,
+      "error_share": 0.04878048780487805,
+      "upper_bound": 0.1457055033914299
+    },
+    {
+      "threshold": 0.9529889508103027,
+      "shown": 42,
+      "errors": 2,
+      "covered": 42,
+      "coverage": 0.4666666666666667,
+      "error_share": 0.047619047619047616,
+      "upper_bound": 0.14241447656314624
+    },
+    {
+      "threshold": 0.9529246009357583,
+      "shown": 43,
+      "errors": 2,
+      "covered": 43,
+      "coverage": 0.4777777777777778,
+      "error_share": 0.046511627906976744,
+      "upper_bound": 0.13926861490117431
+    },
+    {
+      "threshold": 0.9528771867660355,
+      "shown": 44,
+      "errors": 2,
+      "covered": 44,
+      "coverage": 0.4888888888888889,
+      "error_share": 0.045454545454545456,
+      "upper_bound": 0.13625853558883802
+    },
+    {
+      "threshold": 0.9528270218813577,
+      "shown": 45,
+      "errors": 2,
+      "covered": 45,
+      "coverage": 0.5,
+      "error_share": 0.044444444444444446,
+      "upper_bound": 0.13337564609192867
+    },
+    {
+      "threshold": 0.9527285780570196,
+      "shown": 46,
+      "errors": 2,
+      "covered": 46,
+      "coverage": 0.5111111111111111,
+      "error_share": 0.043478260869565216,
+      "upper_bound": 0.13061206280817517
+    },
+    {
+      "threshold": 0.9527123108198909,
+      "shown": 47,
+      "errors": 2,
+      "covered": 47,
+      "coverage": 0.5222222222222223,
+      "error_share": 0.0425531914893617,
+      "upper_bound": 0.1279605395456507
+    },
+    {
+      "threshold": 0.952608659196881,
+      "shown": 48,
+      "errors": 2,
+      "covered": 48,
+      "coverage": 0.5333333333333333,
+      "error_share": 0.041666666666666664,
+      "upper_bound": 0.1254144044744802
+    },
+    {
+      "threshold": 0.9525870193113759,
+      "shown": 48,
+      "errors": 2,
+      "covered": 48,
+      "coverage": 0.5333333333333333,
+      "error_share": 0.041666666666666664,
+      "upper_bound": 0.1254144044744802
+    },
+    {
+      "threshold": 0.9525623955393918,
+      "shown": 49,
+      "errors": 2,
+      "covered": 49,
+      "coverage": 0.5444444444444444,
+      "error_share": 0.04081632653061224,
+      "upper_bound": 0.12296750440536458
+    },
+    {
+      "threshold": 0.9525554681296224,
+      "shown": 50,
+      "errors": 2,
+      "covered": 50,
+      "coverage": 0.5555555555555556,
+      "error_share": 0.04,
+      "upper_bound": 0.12061415542204407
+    },
+    {
+      "threshold": 0.9525052122078603,
+      "shown": 51,
+      "errors": 2,
+      "covered": 51,
+      "coverage": 0.5666666666666667,
+      "error_share": 0.0392156862745098,
+      "upper_bound": 0.1183490990394643
+    },
+    {
+      "threshold": 0.9525019652630313,
+      "shown": 51,
+      "errors": 2,
+      "covered": 51,
+      "coverage": 0.5666666666666667,
+      "error_share": 0.0392156862745098,
+      "upper_bound": 0.1183490990394643
+    },
+    {
+      "threshold": 0.9524890788105511,
+      "shown": 51,
+      "errors": 2,
+      "covered": 51,
+      "coverage": 0.5666666666666667,
+      "error_share": 0.0392156862745098,
+      "upper_bound": 0.1183490990394643
+    },
+    {
+      "threshold": 0.9524608121364689,
+      "shown": 52,
+      "errors": 2,
+      "covered": 52,
+      "coverage": 0.5777777777777777,
+      "error_share": 0.038461538461538464,
+      "upper_bound": 0.11616746318033638
+    },
+    {
+      "threshold": 0.9524485500013803,
+      "shown": 53,
+      "errors": 2,
+      "covered": 53,
+      "coverage": 0.5888888888888889,
+      "error_share": 0.03773584905660377,
+      "upper_bound": 0.11406472736424107
+    },
+    {
+      "threshold": 0.9524245828978426,
+      "shown": 54,
+      "errors": 2,
+      "covered": 54,
+      "coverage": 0.6,
+      "error_share": 0.037037037037037035,
+      "upper_bound": 0.11203669158882404
+    },
+    {
+      "threshold": 0.9523677463599347,
+      "shown": 55,
+      "errors": 2,
+      "covered": 55,
+      "coverage": 0.6111111111111112,
+      "error_share": 0.03636363636363636,
+      "upper_bound": 0.110079448454741
+    },
+    {
+      "threshold": 0.952320179938596,
+      "shown": 57,
+      "errors": 2,
+      "covered": 57,
+      "coverage": 0.6333333333333333,
+      "error_share": 0.03508771929824561,
+      "upper_bound": 0.10636302593795688
+    },
+    {
+      "threshold": 0.9523176198383005,
+      "shown": 57,
+      "errors": 2,
+      "covered": 57,
+      "coverage": 0.6333333333333333,
+      "error_share": 0.03508771929824561,
+      "upper_bound": 0.10636302593795688
+    },
+    {
+      "threshold": 0.9523025333527884,
+      "shown": 58,
+      "errors": 2,
+      "covered": 58,
+      "coverage": 0.6444444444444445,
+      "error_share": 0.034482758620689655,
+      "upper_bound": 0.10459728191889618
+    },
+    {
+      "threshold": 0.9522975773528554,
+      "shown": 60,
+      "errors": 2,
+      "covered": 60,
+      "coverage": 0.6666666666666666,
+      "error_share": 0.03333333333333333,
+      "upper_bound": 0.10123589492416163
+    },
+    {
+      "threshold": 0.9522757471360535,
+      "shown": 60,
+      "errors": 2,
+      "covered": 60,
+      "coverage": 0.6666666666666666,
+      "error_share": 0.03333333333333333,
+      "upper_bound": 0.10123589492416163
+    },
+    {
+      "threshold": 0.952223247954997,
+      "shown": 60,
+      "errors": 2,
+      "covered": 60,
+      "coverage": 0.6666666666666666,
+      "error_share": 0.03333333333333333,
+      "upper_bound": 0.10123589492416163
+    },
+    {
+      "threshold": 0.9522124392227238,
+      "shown": 60,
+      "errors": 2,
+      "covered": 60,
+      "coverage": 0.6666666666666666,
+      "error_share": 0.03333333333333333,
+      "upper_bound": 0.10123589492416163
+    },
+    {
+      "threshold": 0.9521574930421266,
+      "shown": 61,
+      "errors": 2,
+      "covered": 61,
+      "coverage": 0.6777777777777778,
+      "error_share": 0.03278688524590164,
+      "upper_bound": 0.09963488019423233
+    },
+    {
+      "threshold": 0.9521256912326554,
+      "shown": 62,
+      "errors": 2,
+      "covered": 62,
+      "coverage": 0.6888888888888889,
+      "error_share": 0.03225806451612903,
+      "upper_bound": 0.09808368159210057
+    },
+    {
+      "threshold": 0.9521167303313559,
+      "shown": 62,
+      "errors": 3,
+      "covered": 62,
+      "coverage": 0.6888888888888889,
+      "error_share": 0.04838709677419355,
+      "upper_bound": 0.12033617960753594
+    },
+    {
+      "threshold": 0.9521114363994545,
+      "shown": 63,
+      "errors": 3,
+      "covered": 63,
+      "coverage": 0.7,
+      "error_share": 0.047619047619047616,
+      "upper_bound": 0.11849877635383627
+    },
+    {
+      "threshold": 0.9521027439751544,
+      "shown": 64,
+      "errors": 3,
+      "covered": 64,
+      "coverage": 0.7111111111111111,
+      "error_share": 0.046875,
+      "upper_bound": 0.11671658790335937
+    },
+    {
+      "threshold": 0.9520680079679844,
+      "shown": 64,
+      "errors": 3,
+      "covered": 64,
+      "coverage": 0.7111111111111111,
+      "error_share": 0.046875,
+      "upper_bound": 0.11671658790335937
+    },
+    {
+      "threshold": 0.9520648439055506,
+      "shown": 65,
+      "errors": 3,
+      "covered": 65,
+      "coverage": 0.7222222222222222,
+      "error_share": 0.046153846153846156,
+      "upper_bound": 0.11498716462527747
+    },
+    {
+      "threshold": 0.9520287178168246,
+      "shown": 65,
+      "errors": 3,
+      "covered": 65,
+      "coverage": 0.7222222222222222,
+      "error_share": 0.046153846153846156,
+      "upper_bound": 0.11498716462527747
+    },
+    {
+      "threshold": 0.9520258575135889,
+      "shown": 66,
+      "errors": 3,
+      "covered": 66,
+      "coverage": 0.7333333333333333,
+      "error_share": 0.045454545454545456,
+      "upper_bound": 0.11330819953922312
+    },
+    {
+      "threshold": 0.9520160017980064,
+      "shown": 66,
+      "errors": 3,
+      "covered": 66,
+      "coverage": 0.7333333333333333,
+      "error_share": 0.045454545454545456,
+      "upper_bound": 0.11330819953922312
+    },
+    {
+      "threshold": 0.952005071956044,
+      "shown": 66,
+      "errors": 3,
+      "covered": 66,
+      "coverage": 0.7333333333333333,
+      "error_share": 0.045454545454545456,
+      "upper_bound": 0.11330819953922312
+    },
+    {
+      "threshold": 0.9519586738896268,
+      "shown": 67,
+      "errors": 3,
+      "covered": 67,
+      "coverage": 0.7444444444444445,
+      "error_share": 0.04477611940298507,
+      "upper_bound": 0.11167751809116275
+    },
+    {
+      "threshold": 0.9519575100821751,
+      "shown": 67,
+      "errors": 3,
+      "covered": 67,
+      "coverage": 0.7444444444444445,
+      "error_share": 0.04477611940298507,
+      "upper_bound": 0.11167751809116275
+    },
+    {
+      "threshold": 0.9519394850717324,
+      "shown": 68,
+      "errors": 3,
+      "covered": 68,
+      "coverage": 0.7555555555555555,
+      "error_share": 0.04411764705882353,
+      "upper_bound": 0.1100930687952516
+    },
+    {
+      "threshold": 0.9518889166735087,
+      "shown": 69,
+      "errors": 3,
+      "covered": 69,
+      "coverage": 0.7666666666666667,
+      "error_share": 0.043478260869565216,
+      "upper_bound": 0.10855291465738348
+    },
+    {
+      "threshold": 0.9518836058067471,
+      "shown": 70,
+      "errors": 3,
+      "covered": 70,
+      "coverage": 0.7777777777777778,
+      "error_share": 0.04285714285714286,
+      "upper_bound": 0.10705522530538528
+    },
+    {
+      "threshold": 0.9518489074805404,
+      "shown": 71,
+      "errors": 3,
+      "covered": 71,
+      "coverage": 0.7888888888888889,
+      "error_share": 0.04225352112676056,
+      "upper_bound": 0.10559826975891927
+    },
+    {
+      "threshold": 0.9518423351634544,
+      "shown": 71,
+      "errors": 3,
+      "covered": 71,
+      "coverage": 0.7888888888888889,
+      "error_share": 0.04225352112676056,
+      "upper_bound": 0.10559826975891927
+    },
+    {
+      "threshold": 0.9518074548102944,
+      "shown": 72,
+      "errors": 3,
+      "covered": 72,
+      "coverage": 0.8,
+      "error_share": 0.041666666666666664,
+      "upper_bound": 0.1041804097792979
+    },
+    {
+      "threshold": 0.9517839641463224,
+      "shown": 72,
+      "errors": 3,
+      "covered": 72,
+      "coverage": 0.8,
+      "error_share": 0.041666666666666664,
+      "upper_bound": 0.1041804097792979
+    },
+    {
+      "threshold": 0.951760924354488,
+      "shown": 73,
+      "errors": 3,
+      "covered": 73,
+      "coverage": 0.8111111111111111,
+      "error_share": 0.0410958904109589,
+      "upper_bound": 0.10280009374571551
+    },
+    {
+      "threshold": 0.9517569994140904,
+      "shown": 74,
+      "errors": 3,
+      "covered": 74,
+      "coverage": 0.8222222222222222,
+      "error_share": 0.04054054054054054,
+      "upper_bound": 0.10145585100995758
+    },
+    {
+      "threshold": 0.9517517586913187,
+      "shown": 74,
+      "errors": 3,
+      "covered": 74,
+      "coverage": 0.8222222222222222,
+      "error_share": 0.04054054054054054,
+      "upper_bound": 0.10145585100995758
+    },
+    {
+      "threshold": 0.9517506740950828,
+      "shown": 75,
+      "errors": 3,
+      "covered": 75,
+      "coverage": 0.8333333333333334,
+      "error_share": 0.04,
+      "upper_bound": 0.1001462866865735
+    },
+    {
+      "threshold": 0.9517450968057245,
+      "shown": 75,
+      "errors": 3,
+      "covered": 75,
+      "coverage": 0.8333333333333334,
+      "error_share": 0.04,
+      "upper_bound": 0.1001462866865735
+    },
+    {
+      "threshold": 0.9517417725341804,
+      "shown": 76,
+      "errors": 3,
+      "covered": 76,
+      "coverage": 0.8444444444444444,
+      "error_share": 0.039473684210526314,
+      "upper_bound": 0.09887007683985308
+    },
+    {
+      "threshold": 0.9517404847579451,
+      "shown": 77,
+      "errors": 3,
+      "covered": 77,
+      "coverage": 0.8555555555555555,
+      "error_share": 0.03896103896103896,
+      "upper_bound": 0.09762596403282228
+    },
+    {
+      "threshold": 0.9517358162956238,
+      "shown": 78,
+      "errors": 3,
+      "covered": 78,
+      "coverage": 0.8666666666666667,
+      "error_share": 0.038461538461538464,
+      "upper_bound": 0.09641275320690607
+    },
+    {
+      "threshold": 0.9517343183772957,
+      "shown": 79,
+      "errors": 3,
+      "covered": 79,
+      "coverage": 0.8777777777777778,
+      "error_share": 0.0379746835443038,
+      "upper_bound": 0.09522930786397443
+    },
+    {
+      "threshold": 0.9517264570824175,
+      "shown": 79,
+      "errors": 3,
+      "covered": 79,
+      "coverage": 0.8777777777777778,
+      "error_share": 0.0379746835443038,
+      "upper_bound": 0.09522930786397443
+    },
+    {
+      "threshold": 0.9517220953946582,
+      "shown": 80,
+      "errors": 3,
+      "covered": 80,
+      "coverage": 0.8888888888888888,
+      "error_share": 0.0375,
+      "upper_bound": 0.09407454652521373
+    },
+    {
+      "threshold": 0.9517166270040252,
+      "shown": 81,
+      "errors": 3,
+      "covered": 81,
+      "coverage": 0.9,
+      "error_share": 0.037037037037037035,
+      "upper_bound": 0.09294743944370325
+    },
+    {
+      "threshold": 0.9517161788640035,
+      "shown": 82,
+      "errors": 3,
+      "covered": 82,
+      "coverage": 0.9111111111111111,
+      "error_share": 0.036585365853658534,
+      "upper_bound": 0.09184700554975765
+    },
+    {
+      "threshold": 0.9517114241352991,
+      "shown": 82,
+      "errors": 3,
+      "covered": 82,
+      "coverage": 0.9111111111111111,
+      "error_share": 0.036585365853658534,
+      "upper_bound": 0.09184700554975765
+    },
+    {
+      "threshold": 0.9517103876995017,
+      "shown": 82,
+      "errors": 3,
+      "covered": 82,
+      "coverage": 0.9111111111111111,
+      "error_share": 0.036585365853658534,
+      "upper_bound": 0.09184700554975765
+    },
+    {
+      "threshold": 0.9516965828823791,
+      "shown": 83,
+      "errors": 3,
+      "covered": 83,
+      "coverage": 0.9222222222222223,
+      "error_share": 0.03614457831325301,
+      "upper_bound": 0.0907723096100438
+    },
+    {
+      "threshold": 0.9516962886750441,
+      "shown": 84,
+      "errors": 3,
+      "covered": 84,
+      "coverage": 0.9333333333333333,
+      "error_share": 0.03571428571428571,
+      "upper_bound": 0.08972245958323209
+    },
+    {
+      "threshold": 0.9516951258389295,
+      "shown": 85,
+      "errors": 3,
+      "covered": 85,
+      "coverage": 0.9444444444444444,
+      "error_share": 0.03529411764705882,
+      "upper_bound": 0.08869660415651079
+    },
+    {
+      "threshold": 0.9516945514161039,
+      "shown": 85,
+      "errors": 3,
+      "covered": 85,
+      "coverage": 0.9444444444444444,
+      "error_share": 0.03529411764705882,
+      "upper_bound": 0.08869660415651079
+    }
+  ]
+}

@@ -2,8 +2,8 @@
   "base_embedder": "BAAI/bge-m3@5617a9f6",
   "h3_k": 1,
   "shipped_arm": "hybrid+rerank",
-  "tuned_embedder": null,
-  "tuned_from": null,
+  "tuned_embedder": "bge-m3-fiscal@b3f1c06d",
+  "tuned_from": "BAAI/bge-m3@5617a9f6",
   "figures": {
     "base_embedder": {
       "rule": "article recall@5 of dense on dev; under 2 points apart, bge-m3",

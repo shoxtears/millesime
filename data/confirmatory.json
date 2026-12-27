@@ -1,0 +1,166 @@
+{
+  "gates": [
+    {
+      "system": "single_pass",
+      "version": "42ef10c34566"
+    },
+    {
+      "system": "agent",
+      "version": "ea90eb8351ca"
+    }
+  ],
+  "configurations": [
+    {
+      "system": "single_pass",
+      "model": "claude-haiku-5-5",
+      "retriever": "hybrid+rerank",
+      "embedder": "BAAI/bge-m3@5617a9f6",
+      "passages": 8,
+      "cost_limit_usd": null,
+      "sample": 0,
+      "prompts_hash": "1421b992ce9c1e6fda8863e4bde4c03717f2a025e5eab79f1cd1b6b26e817247",
+      "date_prompt_hash": "9e7b1f8ef436",
+      "depth": 20,
+      "max_calls": null,
+      "gate": "42ef10c34566",
+      "first_cases": null
+    },
+    {
+      "system": "single_pass",
+      "model": "claude-haiku-5-5",
+      "retriever": "hybrid+rerank",
+      "embedder": "BAAI/bge-m3@5617a9f6",
+      "passages": 8,
+      "cost_limit_usd": null,
+      "sample": 1,
+      "prompts_hash": "1421b992ce9c1e6fda8863e4bde4c03717f2a025e5eab79f1cd1b6b26e817247",
+      "date_prompt_hash": "9e7b1f8ef436",
+      "depth": 20,
+      "max_calls": null,
+      "gate": "42ef10c34566",
+      "first_cases": null
+    },
+    {
+      "system": "agent",
+      "model": "claude-haiku-5-5",
+      "retriever": "hybrid+rerank",
+      "embedder": "BAAI/bge-m3@5617a9f6",
+      "passages": 8,
+      "cost_limit_usd": 0.02,
+      "sample": 0,
+      "prompts_hash": "1421b992ce9c1e6fda8863e4bde4c03717f2a025e5eab79f1cd1b6b26e817247",
+      "date_prompt_hash": "9e7b1f8ef436",
+      "depth": 20,
+      "max_calls": 8,
+      "gate": "ea90eb8351ca",
+      "first_cases": null
+    },
+    {
+      "system": "agent",
+      "model": "claude-haiku-5-5",
+      "retriever": "hybrid+rerank",
+      "embedder": "BAAI/bge-m3@5617a9f6",
+      "passages": 8,
+      "cost_limit_usd": 0.02,
+      "sample": 1,
+      "prompts_hash": "1421b992ce9c1e6fda8863e4bde4c03717f2a025e5eab79f1cd1b6b26e817247",
+      "date_prompt_hash": "9e7b1f8ef436",
+      "depth": 20,
+      "max_calls": 8,
+      "gate": "ea90eb8351ca",
+      "first_cases": null
+    },
+    {
+      "system": "closed_book",
+      "model": "claude-haiku-5-5",
+      "retriever": null,
+      "embedder": null,
+      "passages": null,
+      "cost_limit_usd": null,
+      "sample": 0,
+      "prompts_hash": "1421b992ce9c1e6fda8863e4bde4c03717f2a025e5eab79f1cd1b6b26e817247",
+      "date_prompt_hash": "9e7b1f8ef436",
+      "depth": null,
+      "max_calls": null,
+      "gate": null,
+      "first_cases": null
+    },
+    {
+      "system": "single_pass",
+      "model": "claude-sonnet-5-6",
+      "retriever": "hybrid+rerank",
+      "embedder": "BAAI/bge-m3@5617a9f6",
+      "passages": 8,
+      "cost_limit_usd": null,
+      "sample": 0,
+      "prompts_hash": "1421b992ce9c1e6fda8863e4bde4c03717f2a025e5eab79f1cd1b6b26e817247",
+      "date_prompt_hash": "9e7b1f8ef436",
+      "depth": 20,
+      "max_calls": null,
+      "gate": "42ef10c34566",
+      "first_cases": 150
+    },
+    {
+      "system": "agent",
+      "model": "claude-sonnet-5-6",
+      "retriever": "hybrid+rerank",
+      "embedder": "BAAI/bge-m3@5617a9f6",
+      "passages": 8,
+      "cost_limit_usd": 0.5,
+      "sample": 0,
+      "prompts_hash": "1421b992ce9c1e6fda8863e4bde4c03717f2a025e5eab79f1cd1b6b26e817247",
+      "date_prompt_hash": "9e7b1f8ef436",
+      "depth": 20,
+      "max_calls": 8,
+      "gate": "ea90eb8351ca",
+      "first_cases": 150
+    }
+  ],
+  "retrieval": [
+    {
+      "arm": "regex-lookup",
+      "embedder": null,
+      "reranker": null
+    },
+    {
+      "arm": "static-dense",
+      "embedder": "BAAI/bge-m3@5617a9f6",
+      "reranker": null
+    },
+    {
+      "arm": "bm25",
+      "embedder": null,
+      "reranker": null
+    },
+    {
+      "arm": "dense",
+      "embedder": "BAAI/bge-m3@5617a9f6",
+      "reranker": null
+    },
+    {
+      "arm": "hybrid",
+      "embedder": "BAAI/bge-m3@5617a9f6",
+      "reranker": null
+    },
+    {
+      "arm": "hybrid+rerank",
+      "embedder": "BAAI/bge-m3@5617a9f6",
+      "reranker": "BAAI/bge-reranker-v2-m3@953dc6f6"
+    },
+    {
+      "arm": "dense",
+      "embedder": "bge-m3-fiscal@b3f1c06d",
+      "reranker": null
+    },
+    {
+      "arm": "hybrid",
+      "embedder": "bge-m3-fiscal@b3f1c06d",
+      "reranker": null
+    },
+    {
+      "arm": "hybrid+rerank+tuned",
+      "embedder": "bge-m3-fiscal@b3f1c06d",
+      "reranker": "BAAI/bge-reranker-v2-m3@953dc6f6"
+    }
+  ]
+}
