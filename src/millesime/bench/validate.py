@@ -3,45 +3,59 @@
 Script checks on the wording, then the gold recomputed from the corpus without the code that
 built it, then two vendors who read only the question and the gold text. Candidates are taken
 in rank order until the quota of their category is filled; the first failed check is the
-recorded reason. Nothing here uses our retriever, agent or verifier.
+recorded reason. Answerable cases then face rival passages, since the scorer counts any other
+article as an error. When they fall short, the other categories shrink with them.
+Nothing here uses our retriever, agent or verifier.
 """
 
 import argparse
+import hashlib
 import json
 import math
 import re
 from collections import Counter
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import date
+from functools import cached_property
 from pathlib import Path
+from typing import Protocol
 
 from pydantic import BaseModel, JsonValue, ValidationError
 
-from millesime.article_text import article_text
-from millesime.bench.codex_cli import ITEMS_PER_RUN, CodexClient, CodexItem, Reply
+from millesime.article_text import article_lines, article_text
+from millesime.bench.codex_cli import CodexClient, CodexItem, Reply, pack
 from millesime.bench.generate import GROUPS, Candidate, GoldRecord
 from millesime.bench.masking import (
-    REPLIES_DIR,
     article_references,
     ask_claude,
     build_codex,
     build_llm,
     claude_request,
     projected_cost,
+    protocol_seed,
+    replies_dir,
+    tokens,
     update_report,
     write_dataset,
 )
 from millesime.bench.splits import Quotas, SplitQuota
 from millesime.config import Settings
 from millesime.data.corpus import CODE_NAMES, RawVersion, load_versions
-from millesime.evals.runs import log_access
+from millesime.evals.runs import record_access
 from millesime.llm import LLM, LLMRequest, RecordStore
 from millesime.quantities import Quantity, Unit, find_quantities, parse_quantity, same_quantity
 from millesime.schema import BenchCase, GoldProposition
 from millesime.store.intervals import Interval, resolve_intervals
 
 CANDIDATES_DIR = Path("data/bench/candidates")
+RIVAL_STAGE = "bench-rivals"
+_ANSWERABLE = ("explicit_twin", "implicit_date", "comparison")
+_CUT_WITH_THEM = ("refusal", "outside_corpus", "dateless")
+_RIVALS = 5
+_PASSAGE_CHARS = 1_200
+# Articles whose best line is worth comparing when the list is filled up.
+_SHORTLIST = 60
 BENCH_DIR = Path("data/bench")
 QUOTAS_PATH = Path("data/splits/quotas.json")
 _SLOT = "[MONTANT]"
@@ -97,6 +111,34 @@ _CORPUS_SCHEMA: dict[str, JsonValue] = {
     "additionalProperties": False,
 }
 
+RIVAL_INSTRUCTION = (
+    "Each item holds a question on French tax law, a date and passages of articles in force on "
+    "that date. A question may compare two dates: judge only what applies on the date given. "
+    'Return in "passages" every passage that could answer the question, each with its "label" '
+    'and the amount it gives: "value" (the number) and "unit" (%, EUR, F, an, mois, jour or h). '
+    "Include a passage only if it answers this very question, with all its conditions."
+)
+_RIVAL_SCHEMA: dict[str, JsonValue] = {
+    "type": "object",
+    "properties": {
+        "passages": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "label": {"type": "string"},
+                    "value": {"type": "string"},
+                    "unit": {"type": "string", "enum": [unit.value for unit in Unit]},
+                },
+                "required": ["label", "value", "unit"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["passages"],
+    "additionalProperties": False,
+}
+
 _LAW_NUMBER = re.compile(
     r"\bn[°o]s?\.?\s*\d{2,4}-\d+|\b(?:loi|décret|ordonnance|arrêté)s?\s+\d{2,4}-\d+",
     re.IGNORECASE,
@@ -125,43 +167,109 @@ class _CorpusReply(BaseModel, frozen=True):
     in_corpus: bool
 
 
+class _Named(BaseModel, frozen=True):
+    label: str
+    value: str
+    unit: str
+
+
+class _RivalReply(BaseModel, frozen=True):
+    passages: tuple[_Named, ...]
+
+
+class _Question(Protocol):
+    """One question to both vendors, and what is wrong with a reply."""
+
+    @property
+    def instruction(self) -> str: ...
+
+    def request(self) -> LLMRequest: ...
+
+    def item(self) -> CodexItem: ...
+
+    def parse(self, text: str) -> BaseModel | None: ...
+
+    def fault(self, reply: BaseModel | None) -> str | None: ...
+
+
+def _parsed(kind: type[BaseModel], text: str) -> BaseModel | None:
+    try:
+        return kind.model_validate_json(text)
+    except ValidationError:
+        return None
+
+
 @dataclass(frozen=True)
 class _Ask:
-    """One question to both vendors, and what a passing reply says."""
+    """An answerer's question, and what a passing reply says."""
 
     instruction: str
     data: dict[str, JsonValue]
     # None for a question about the corpus; empty when the date is what is missing.
     wanted: tuple[Quantity, ...] | None
+    apart: frozenset[str]
 
     def request(self) -> LLMRequest:
         schema = _CORPUS_SCHEMA if self.wanted is None else _GOLD_SCHEMA
         return claude_request(self.instruction, self.data, schema)
 
     def item(self) -> CodexItem:
-        return CodexItem(self.request().key(), self.data)
+        return CodexItem(self.request().key(), self.data, self.apart)
 
-    def parse(self, text: str) -> _GoldReply | _CorpusReply | None:
-        kind = _CorpusReply if self.wanted is None else _GoldReply
-        try:
-            return kind.model_validate_json(text)
-        except ValidationError:
-            return None
+    def parse(self, text: str) -> BaseModel | None:
+        return _parsed(_CorpusReply if self.wanted is None else _GoldReply, text)
 
-    def accepts(self, reply: _GoldReply | _CorpusReply | None) -> bool:
-        if isinstance(reply, _CorpusReply):
-            return not reply.in_corpus
-        if reply is None or self.wanted is None:
-            return False
+    def fault(self, reply: BaseModel | None) -> str | None:
+        if self.wanted is None:
+            outside = isinstance(reply, _CorpusReply) and not reply.in_corpus
+            return None if outside else "in_corpus"
+        if not isinstance(reply, _GoldReply):
+            return "not_gold"
         if not self.wanted:
-            return reply.status == "depends_on_date"
+            return None if reply.status == "depends_on_date" else "not_gold"
         if reply.status != "answer" or len(reply.amounts) != len(self.wanted):
-            return False
+            return "not_gold"
         stated = [parse_quantity(a.value, a.unit) for a in reply.amounts]
-        return all(
+        agree = all(
             found is not None and same_quantity(found, gold)
             for found, gold in zip(stated, self.wanted, strict=True)
         )
+        return None if agree else "not_gold"
+
+
+@dataclass(frozen=True)
+class _RivalAsk:
+    """The gold passage among rivals: only it may be named."""
+
+    data: dict[str, JsonValue]
+    gold_label: str
+    same_amount: frozenset[str]
+    wanted: Quantity
+    apart: frozenset[str]
+    instruction: str = RIVAL_INSTRUCTION
+
+    def request(self) -> LLMRequest:
+        return claude_request(self.instruction, self.data, _RIVAL_SCHEMA, stage=RIVAL_STAGE)
+
+    def item(self) -> CodexItem:
+        return CodexItem(self.request().key(), self.data, self.apart)
+
+    def parse(self, text: str) -> BaseModel | None:
+        return _parsed(_RivalReply, text)
+
+    def fault(self, reply: BaseModel | None) -> str | None:
+        if not isinstance(reply, _RivalReply):
+            return "rival_gold_not_named"
+        rivals = [p for p in reply.passages if p.label != self.gold_label]
+        for named in rivals:
+            stated = parse_quantity(named.value, named.unit)
+            if named.label in self.same_amount or (
+                stated is not None and same_quantity(stated, self.wanted)
+            ):
+                return "rival_same_amount"
+        if rivals:
+            return "rival_other_amount"
+        return None if reply.passages else "rival_gold_not_named"
 
 
 class _Fault(Exception):
@@ -178,6 +286,9 @@ class _Corpus:
             self._by_cid.setdefault(interval.cid, []).append(interval)
         self._texts: dict[str, str] = {}
         self._shingles: dict[str, frozenset[str]] = {}
+        self._words: dict[str, frozenset[str]] = {}
+        self._amounts: dict[str, list[Quantity]] = {}
+        self._lines: dict[str, list[tuple[int, int, frozenset[str]]]] = {}
 
     def text(self, version_id: str) -> str:
         if version_id not in self._texts:
@@ -187,6 +298,36 @@ class _Corpus:
 
     def in_force(self, cid: str, version_id: str, on: date) -> bool:
         return any(i.version_id == version_id and _covers(i, on) for i in self._by_cid.get(cid, []))
+
+    def live(self, on: date) -> list[Interval]:
+        return [i for i in self.intervals if _covers(i, on)]
+
+    def words(self, version_id: str) -> frozenset[str]:
+        if version_id not in self._words:
+            self._words[version_id] = frozenset(tokens(self.text(version_id)))
+        return self._words[version_id]
+
+    def amounts(self, version_id: str) -> list[Quantity]:
+        if version_id not in self._amounts:
+            self._amounts[version_id] = find_quantities(self.text(version_id))
+        return self._amounts[version_id]
+
+    def lines(self, version_id: str) -> list[tuple[int, int, frozenset[str]]]:
+        if version_id not in self._lines:
+            version = self.versions[version_id]
+            text = self.text(version_id)
+            self._lines[version_id] = [
+                (start, end, frozenset(tokens(text[start:end])))
+                for start, end in article_lines(version.html, version.text)
+            ]
+        return self._lines[version_id]
+
+    @cached_property
+    def idf(self) -> dict[str, float]:
+        """Over all versions: overlap needs a weight per word, not a model of each day."""
+        frequency = Counter(word for v in self.versions for word in self.words(v))
+        total = len(self.versions)
+        return {word: math.log(total / n) + 1 for word, n in frequency.items()}
 
     def of_article(self, cid: str) -> list[Interval]:
         return self._by_cid.get(cid, [])
@@ -270,7 +411,7 @@ def _gold_asks(record: GoldRecord, case: BenchCase, corpus: _Corpus) -> list[_As
     if record.group == "outside_corpus":
         _check_written_date(record)
         data: dict[str, JsonValue] = {"question": case.questions[0].prompt}
-        return [_Ask(CORPUS_INSTRUCTION, data, None)]
+        return [_Ask(CORPUS_INSTRUCTION, data, None, _apart(case))]
     if record.group == "refusal":
         _check_written_date(record)
         _check_absent(record, corpus)
@@ -304,7 +445,7 @@ def _gold_asks(record: GoldRecord, case: BenchCase, corpus: _Corpus) -> list[_As
             texts.append(shown)
         wanted = tuple(_quantity(p.value, p.unit) for p in question.propositions)
         data = {"question": question.prompt, "texts": texts}
-        asks.append(_Ask(GOLD_INSTRUCTION, data, wanted))
+        asks.append(_Ask(GOLD_INSTRUCTION, data, wanted, _apart(case)))
     return asks
 
 
@@ -382,7 +523,7 @@ def _dateless_ask(record: GoldRecord, case: BenchCase, corpus: _Corpus) -> _Ask:
         "question": case.questions[0].prompt,
         "texts": [{"text": corpus.text(p.version_id)} for p in record.passages],
     }
-    return _Ask(GOLD_INSTRUCTION, data, ())
+    return _Ask(GOLD_INSTRUCTION, data, (), _apart(case))
 
 
 def _mask(text: str, wanted: Quantity) -> str:
@@ -392,7 +533,106 @@ def _mask(text: str, wanted: Quantity) -> str:
     return text
 
 
-# Check 3 and the quotas
+def _apart(case: BenchCase) -> frozenset[str]:
+    """Keeps the halves of a twin, and any two texts of one article, in different prompts."""
+    return frozenset({case.case_id} | ({case.cid} if case.cid else set()))
+
+
+# Check 4: rival passages
+
+
+def _window(text: str, start: int, end: int) -> str:
+    """About 1,200 characters centred on the given stretch."""
+    if len(text) <= _PASSAGE_CHARS:
+        return text
+    middle = (start + min(end, start + _PASSAGE_CHARS)) // 2
+    first = max(0, min(middle - _PASSAGE_CHARS // 2, len(text) - _PASSAGE_CHARS))
+    return text[first : first + _PASSAGE_CHARS]
+
+
+def _best(
+    corpus: _Corpus, version_id: str, query: frozenset[str], holding: Sequence[Quantity]
+) -> tuple[float, str]:
+    """The overlap and passage of the best line, among those holding one of `holding` if any."""
+    idf = corpus.idf
+
+    def weight(words: Iterable[str]) -> float:
+        return math.fsum(idf.get(word, 0.0) for word in words)
+
+    scored: list[tuple[float, int, int]] = []
+    for start, end, words in corpus.lines(version_id):
+        inside = [q for q in holding if start <= q.start < end]
+        if holding and not inside:
+            continue
+        if inside and end - start > _PASSAGE_CHARS:
+            start, end = inside[0].start, inside[0].end
+        scored.append((weight(query & words), -start, -end))
+    score, start, end = max(scored, default=(0.0, 0, 0))
+    return score, _window(corpus.text(version_id), -start, -end)
+
+
+def _rivals(
+    corpus: _Corpus, cid: str, on: date, wanted: Quantity, query: frozenset[str]
+) -> list[tuple[str, str, bool]]:
+    """Article, passage and whether it states the gold amount: those that do come first."""
+    live = [i for i in corpus.live(on) if i.cid != cid]
+    stating: list[tuple[float, str, str]] = []
+    for interval in live:
+        holding = [q for q in corpus.amounts(interval.version_id) if same_quantity(q, wanted)]
+        if holding:
+            score, passage = _best(corpus, interval.version_id, query, holding)
+            stating.append((score, interval.cid, passage))
+    stating.sort(key=lambda found: (-found[0], found[1]))
+    chosen = [(other, passage, True) for _, other, passage in stating[:_RIVALS]]
+
+    if len(chosen) < _RIVALS:
+        taken = {other for other, _, _ in chosen}
+
+        def overlap(interval: Interval) -> float:
+            shared = query & corpus.words(interval.version_id)
+            return math.fsum(corpus.idf[word] for word in shared)
+
+        rough = sorted((i for i in live if i.cid not in taken), key=lambda i: (-overlap(i), i.cid))[
+            :_SHORTLIST
+        ]
+        others = [(*_best(corpus, i.version_id, query, ()), i.cid) for i in rough]
+        others.sort(key=lambda found: (-found[0], found[2]))
+        chosen += [(other, passage, False) for _, passage, other in others[: _RIVALS - len(chosen)]]
+    return chosen
+
+
+def _rival_asks(case: BenchCase, corpus: _Corpus, seed: str) -> list[_RivalAsk]:
+    """One per question and date of an answerable case."""
+    asks: list[_RivalAsk] = []
+    for question in case.questions:
+        for gold in question.propositions:
+            wanted = _quantity(gold.value, gold.unit)
+            text = corpus.text(gold.version_id)
+            start, end = gold.span_start, gold.span_end
+            if end - start > _PASSAGE_CHARS:
+                amounts = corpus.amounts(gold.version_id)
+                start, end = next((q.start, q.end) for q in amounts if same_quantity(q, wanted))
+            passage = _window(text, start, end)
+            query = frozenset(tokens(f"{question.prompt} {passage}"))
+            rivals = _rivals(corpus, gold.cid, gold.on, wanted, query)
+            order = f"{seed}:{question.question_id}:{gold.on}:"
+            shown = sorted(
+                [(gold.cid, passage, True), *rivals],
+                key=lambda found: hashlib.sha256(f"{order}{found[0]}".encode()).hexdigest(),
+            )
+            labels = {other: f"P{n}" for n, (other, _, _) in enumerate(shown, start=1)}
+            data: dict[str, JsonValue] = {
+                "question": question.prompt,
+                "date": gold.on.isoformat(),
+                "passages": [{"label": labels[c], "text": t} for c, t, _ in shown],
+            }
+            same = frozenset(labels[c] for c, _, states in rivals if states)
+            apart = frozenset({case.case_id, *labels})
+            asks.append(_RivalAsk(data, labels[gold.cid], same, wanted, apart))
+    return asks
+
+
+# Vendors, quotas and the shortfall rule
 
 
 @dataclass
@@ -423,26 +663,25 @@ def _check(candidate: Candidate, corpus: _Corpus) -> _Checked:
 
 
 def _ask_vendors(
-    wave: Sequence[_Checked], llm: LLM, codex: CodexClient, result: Validation, poll: float
+    asks: Sequence[tuple[int, _Question]],
+    llm: LLM,
+    codex: CodexClient,
+    result: Validation,
+    poll: float,
 ) -> dict[int, str]:
-    """Faults by position in the wave. GPT is asked only about what Claude let through."""
+    """The first fault of each case. GPT is asked only about cases Claude let through."""
     faults: dict[int, str] = {}
-    asks = [(n, ask) for n, checked in enumerate(wave) for ask in checked.asks]
-    for instruction in (GOLD_INSTRUCTION, CORPUS_INSTRUCTION):
+    for instruction in (GOLD_INSTRUCTION, CORPUS_INSTRUCTION, RIVAL_INSTRUCTION):
         group = [(n, ask) for n, ask in asks if ask.instruction == instruction]
         if not group:
             continue
-        reason = "in_corpus" if instruction == CORPUS_INSTRUCTION else "not_gold"
         replies, keys = ask_claude(
-            llm,
-            [ask.request() for _, ask in group],
-            group[0][1].parse,
-            poll_seconds=poll,
+            llm, [ask.request() for _, ask in group], group[0][1].parse, poll_seconds=poll
         )
         result.claude_keys += keys
         for (n, ask), reply in zip(group, replies, strict=True):
-            if not ask.accepts(reply):
-                faults[n] = f"claude:{reason}"
+            if reason := ask.fault(reply):
+                faults.setdefault(n, f"claude:{reason}")
         left = [(n, ask) for n, ask in group if n not in faults]
         if not left:
             continue
@@ -451,18 +690,65 @@ def _ask_vendors(
         answers = codex.ask(instruction, items, valid=_valid_for(left[0][1]))
         for (n, ask), item in zip(left, items, strict=True):
             answer = answers[item.item_id]
-            if answer is None or not ask.accepts(ask.parse(json.dumps(answer))):
-                faults[n] = f"gpt:{reason}"
+            reply = None if answer is None else ask.parse(json.dumps(answer))
+            if reason := ask.fault(reply):
+                faults.setdefault(n, f"gpt:{reason}")
     return faults
 
 
-def _valid_for(ask: _Ask) -> Callable[[Reply], bool]:
+def _valid_for(ask: _Question) -> Callable[[Reply], bool]:
     """Well formed for this kind of question, whatever it says."""
 
     def valid(reply: Reply) -> bool:
         return ask.parse(json.dumps(reply)) is not None
 
     return valid
+
+
+def _check_wave(
+    sound: Sequence[_Checked],
+    corpus: _Corpus,
+    llm: LLM,
+    codex: CodexClient,
+    result: Validation,
+    seed: str,
+    poll: float,
+) -> None:
+    """Both answerers, then rivals for the answerable cases they let through."""
+    first = [(n, ask) for n, checked in enumerate(sound) for ask in checked.asks]
+    faults = _ask_vendors(first, llm, codex, result, poll)
+    rivals: list[tuple[int, _Question]] = []
+    for n, checked in enumerate(sound):
+        case = checked.candidate.case
+        if n not in faults and checked.candidate.group in _ANSWERABLE and case is not None:
+            rivals += [(n, ask) for ask in _rival_asks(case, corpus, seed)]
+    faults |= _ask_vendors(rivals, llm, codex, result, poll)
+    for n, checked in enumerate(sound):
+        checked.fault = faults.get(n)
+
+
+def _shortfall(
+    kept: dict[str, list[BenchCase]], quotas: SplitQuota
+) -> tuple[dict[str, JsonValue], dict[str, list[BenchCase]]]:
+    """Cut refusals and dateless cases to the share of answerable cases that was reached."""
+    planned: int = sum(getattr(quotas, group) for group in _ANSWERABLE)
+    reached = sum(len(kept.get(group, ())) for group in _ANSWERABLE)
+    note: dict[str, JsonValue] = {"answerable_planned": planned, "answerable_reached": reached}
+    cut = dict(kept)
+    if reached >= planned:
+        return note, cut
+    for group in _CUT_WITH_THEM:
+        if group not in kept:
+            continue
+        quota: int = getattr(quotas, group)
+        # Round half up, in integers.
+        cut[group] = kept[group][: (2 * quota * reached + planned) // (2 * planned)]
+        note[group] = {
+            "planned": quota,
+            "reached": len(kept[group]),
+            "cut": len(kept[group]) - len(cut[group]),
+        }
+    return note, cut
 
 
 def validate(
@@ -472,10 +758,12 @@ def validate(
     llm: LLM,
     codex: CodexClient,
     *,
+    seed: str = "",
     poll_seconds: float = 30,
 ) -> Validation:
     corpus = _Corpus(versions)
     result = Validation()
+    by_group: dict[str, list[BenchCase]] = {}
     for group in GROUPS:
         ranked = sorted((c for c in candidates if c.group == group), key=lambda c: c.rank)
         if not ranked:
@@ -494,9 +782,7 @@ def validate(
                 passing += checked.fault is None
                 taken += 1
             sound = [c for c in wave if c.fault is None]
-            faults = _ask_vendors(sound, llm, codex, result, poll_seconds)
-            for n, checked in enumerate(sound):
-                checked.fault = faults.get(n)
+            _check_wave(sound, corpus, llm, codex, result, seed, poll_seconds)
             for checked in wave:
                 if len(kept) == quota:
                     break
@@ -505,53 +791,81 @@ def validate(
                 else:
                     assert checked.candidate.case is not None
                     kept.append(checked.candidate.case)
-        result.kept += kept
+        by_group[group] = kept
         result.report[group] = {
             "candidates": len(ranked),
-            "removed": dict(removed),
+            "removed": dict(removed.items()),
             "kept": len(kept),
             "quota": quota,
             "not_needed": len(ranked) - len(kept) - sum(removed.values()),
         }
+    note, by_group = _shortfall(by_group, quotas)
+    for group, cases in by_group.items():
+        result.report[group]["kept"] = len(cases)
+        result.kept += cases
+    result.report["shortfall"] = note
     return result
+
+
+def candidates_path(settings: Settings, split: str) -> Path:
+    """Closed splits are never written to the tracked tree before the confirmatory run."""
+    directory = CANDIDATES_DIR if split == "dev" else settings.local_dir / "bench" / "candidates"
+    return directory / f"{split}.jsonl"
 
 
 def load_candidates(path: Path) -> list[Candidate]:
     return [Candidate.model_validate_json(line) for line in path.read_bytes().split(b"\n") if line]
 
 
-def _dry_run(
-    candidates: Sequence[Candidate], corpus: _Corpus, quotas: SplitQuota, settings: Settings
-) -> None:
-    """The first wave of each category, and what every candidate would cost at most."""
-    first: list[_Ask] = []
-    every: list[_Ask] = []
+def projection(
+    candidates: Sequence[Candidate],
+    versions: Sequence[RawVersion],
+    quotas: SplitQuota,
+    records: RecordStore,
+    codex: CodexClient,
+    *,
+    seed: str = "",
+) -> list[str]:
+    """Cost of both live stages, for the first wave and for every reserve candidate.
+
+    Rivals are priced as if every candidate passed the answerers. Counts only.
+    """
+    corpus = _Corpus(versions)
     passing: Counter[str] = Counter()
+    stages: dict[tuple[str, str], list[_Question]] = {}
     for candidate in sorted(candidates, key=lambda c: c.rank):
         checked = _check(candidate, corpus)
         if checked.fault:
             continue
-        every += checked.asks
-        if passing[candidate.group] < math.ceil(getattr(quotas, candidate.group) * _SPARE):
-            first += checked.asks
-        passing[candidate.group] += 1
+        group = candidate.group
+        early = passing[group] < math.ceil(getattr(quotas, group) * _SPARE)
+        passing[group] += 1
+        rivals: list[_RivalAsk] = []
+        if group in _ANSWERABLE and candidate.case is not None:
+            rivals = _rival_asks(candidate.case, corpus, seed)
+        for label in ("first wave", "every candidate") if early else ("every candidate",):
+            stages.setdefault((label, "answerers"), []).extend(checked.asks)
+            stages.setdefault((label, "rivals"), []).extend(rivals)
 
-    records = RecordStore(settings.local_dir / "records.sqlite", REPLIES_DIR)
-    codex = build_codex(settings, live=False)
-    print(f"candidates: {len(candidates)}, passing the script checks: {sum(passing.values())}")
-    for label, asks in (("first wave", first), ("every candidate", every)):
-        pending, likely, bound = projected_cost(records, [a.request() for a in asks])
-        missing = sum(
-            len(
-                codex.missing(instruction, [a.item() for a in asks if a.instruction == instruction])
+    lines = [f"candidates: {len(candidates)}, passing the script checks: {sum(passing.values())}"]
+    for label in ("first wave", "every candidate"):
+        total = 0
+        for stage in ("answerers", "rivals"):
+            asks = stages.get((label, stage), [])
+            pending, likely, bound = projected_cost(records, [a.request() for a in asks])
+            items = runs = 0
+            for instruction in (GOLD_INSTRUCTION, CORPUS_INSTRUCTION, RIVAL_INSTRUCTION):
+                of = [a.item() for a in asks if a.instruction == instruction]
+                missing = codex.missing(instruction, of)
+                items += len(missing)
+                runs += len(pack(missing))
+            total += likely
+            lines.append(
+                f"{label}, {stage}: Claude {pending} requests, about ${likely / 1e9:.2f}, at most "
+                f"${bound / 1e9:.2f}; Codex at most {items} items in {runs} run(s)"
             )
-            for instruction in (GOLD_INSTRUCTION, CORPUS_INSTRUCTION)
-        )
-        print(
-            f"{label}: Claude {pending} requests, about ${likely / 1e9:.2f}, at most "
-            f"${bound / 1e9:.2f}; Codex at most {missing} items, "
-            f"{math.ceil(missing / ITEMS_PER_RUN)} run(s)"
-        )
+        lines.append(f"{label}, all stages: about ${total / 1e9:.2f}")
+    return lines
 
 
 def main() -> None:
@@ -562,35 +876,41 @@ def main() -> None:
     parser.add_argument(
         "--limit", type=int, help="only the first N ranks of each category, write nothing"
     )
+    parser.add_argument("--protocol-commit", help="default: the commit of the split manifest")
     args = parser.parse_args()
     split: str = args.split
     limit: int | None = args.limit
 
     settings = Settings.load()
     quotas = Quotas.model_validate_json(QUOTAS_PATH.read_bytes()).of(split)
-    candidates = load_candidates(CANDIDATES_DIR / f"{split}.jsonl")
+    source = candidates_path(settings, split)
+    candidates = load_candidates(source)
     if limit is not None:
         candidates = [c for c in candidates if c.rank <= limit]
     versions = load_versions(settings.data_dir)
+    seed = protocol_seed(args.protocol_commit, "rivals")
+    replies = replies_dir(settings, split)
     if args.dry_run:
-        _dry_run(candidates, _Corpus(versions), quotas, settings)
+        records = RecordStore(settings.local_dir / "records.sqlite", replies)
+        codex = build_codex(settings, replies, live=False)
+        for line in projection(candidates, versions, quotas, records, codex, seed=seed):
+            print(line)
         return
 
-    llm = build_llm(settings, live=args.live)
-    codex = build_codex(settings, live=args.live)
-    result = validate(candidates, versions, quotas, llm, codex)
+    if split == "test":
+        record_access("validation of wording", split, source.read_bytes())
+    llm = build_llm(settings, replies, live=args.live)
+    codex = build_codex(settings, replies, live=args.live)
+    result = validate(candidates, versions, quotas, llm, codex, seed=seed)
     for group, counts in result.report.items():
         print(group, json.dumps(counts, sort_keys=True))
     if limit is not None:
         return
 
-    path = BENCH_DIR / f"{split}.jsonl"
-    write_dataset(path, result.kept)
-    if split == "test":
-        log_access("built by the validation of the wording", split)
+    write_dataset(BENCH_DIR / f"{split}.jsonl", result.kept)
     update_report(split, dict(result.report))
     if args.live:
-        store = RecordStore(settings.local_dir / "records.sqlite", REPLIES_DIR)
+        store = RecordStore(settings.local_dir / "records.sqlite", replies)
         store.export_pack(f"claude-{split}", result.claude_keys)
         for n, (instruction, items) in enumerate(result.codex_items.items()):
             codex.export(f"codex-{split}-{n}", instruction, items)

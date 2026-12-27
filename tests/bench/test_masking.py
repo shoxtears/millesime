@@ -92,10 +92,11 @@ CORPUS = [
 ]
 
 
-def question(qid: str, subject: str) -> FiscalQuestion:
+def question(qid: str, subject: str, reference: str = " (art. 1)") -> FiscalQuestion:
+    asked = f"quel est le tarif de la redevance des mines {subject}{reference} ?"
     return FiscalQuestion(
         qid=qid,
-        prompt=f"Au 12 mars 2001, quel est le tarif de la redevance des mines {subject} (art. 1) ?",
+        prompt=f"Au 12 mars 2001, {asked}",
         date_anchor=date(2001, 3, 12),
         code="CGI",
         article_cid="c-1",
@@ -161,8 +162,10 @@ def petrol_and_one_more(question: str, candidates: list[dict]) -> list[str]:
     return petrol(question, candidates) + extra_wanted
 
 
-def test_a_wording_stays_only_if_both_vendors_name_the_gold_article_alone(tmp_path):
+def test_a_question_stays_only_if_both_vendors_name_the_gold_article_alone(tmp_path):
     kept, rejected = question("q1", "liquides"), question("q2", "gazeux")
+    control = question("q3", "gazeux", reference="")
+    annotations = annotations_for(kept, rejected)
     claude, gpt = Answering(petrol), Answering(petrol_and_one_more)
     llm = LLM(
         mode="live",
@@ -171,18 +174,15 @@ def test_a_wording_stays_only_if_both_vendors_name_the_gold_article_alone(tmp_pa
         transport=claude,
     )
     codex = CodexClient(RecordStore(tmp_path / "codex.sqlite", None), gpt.codex)
-    items = masking.uniqueness_items(
-        [kept, rejected], annotations_for(kept, rejected), CORPUS, seed="s"
-    )
+    asked = [kept, rejected, control]
+    items = masking.uniqueness_items(asked, annotations, CORPUS, seed="s")
 
     result = masking.check_uniqueness(items, llm, codex, poll_seconds=0)
 
-    assert [result.kept_wordings[w] for w in (i.wording for i in items)] == [True, False]
+    assert result.kept == {"q1": True, "q2": False, "q3": False}
     assert len(items[0].candidates) == 10
     assert all(len(c.text) <= 1500 for c in items[0].candidates)
-    written = masking.masked_dataset(
-        [kept, rejected], annotations_for(kept, rejected), result.kept_wordings
-    )
+    written = masking.masked_dataset(asked, annotations, result.kept)
     assert [m.qid for m in written] == ["q1"]
 
 

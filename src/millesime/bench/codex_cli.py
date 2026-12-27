@@ -12,7 +12,6 @@ import subprocess
 import tempfile
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from itertools import batched
 from pathlib import Path
 from typing import Protocol
 
@@ -47,6 +46,24 @@ class CodexFailed(RuntimeError):
 class CodexItem:
     item_id: str
     data: Mapping[str, JsonValue]
+    # Items that share one of these never share a prompt: one could give the other away.
+    apart: frozenset[str] = frozenset()
+
+
+def pack(items: Sequence[CodexItem]) -> list[list[int]]:
+    """Positions of the items of each run, first fit in the order given."""
+    runs: list[list[int]] = []
+    taken: list[set[str]] = []
+    for position, item in enumerate(items):
+        for run, tokens in zip(runs, taken, strict=True):
+            if len(run) < ITEMS_PER_RUN and tokens.isdisjoint(item.apart):
+                run.append(position)
+                tokens |= item.apart
+                break
+        else:
+            runs.append([position])
+            taken.append(set(item.apart))
+    return runs
 
 
 class Runner(Protocol):
@@ -97,7 +114,11 @@ class CodexExec:
             except (OSError, subprocess.TimeoutExpired) as error:
                 raise CodexFailed(f"codex exec did not finish: {error}") from None
             if done.returncode != 0 or not out.is_file():
-                raise CodexFailed(f"codex exec exited {done.returncode}: {done.stderr[-500:]}")
+                # The error output may repeat the prompt, so it goes to a file, not the console.
+                handle, log = tempfile.mkstemp(prefix="codex-", suffix=".log")
+                with os.fdopen(handle, "w") as file:
+                    file.write(done.stderr)
+                raise CodexFailed(f"codex exec exited {done.returncode}, see {log}")
             return out.read_text()
 
 
@@ -120,8 +141,9 @@ class CodexClient:
     ) -> dict[str, Reply | None]:
         """The reply to each item, or None where two attempts gave nothing usable."""
         pending = {_key(instruction, i): i for i in self.missing(instruction, items)}
-        for chunk in batched(pending, ITEMS_PER_RUN, strict=False):
-            self._ask_chunk(instruction, {key: pending[key] for key in chunk}, valid)
+        keys = list(pending)
+        for run in pack(list(pending.values())):
+            self._ask_chunk(instruction, {keys[n]: pending[keys[n]] for n in run}, valid)
 
         replies: dict[str, Reply | None] = {}
         for item in items:

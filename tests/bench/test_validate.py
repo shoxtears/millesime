@@ -12,8 +12,10 @@ import pytest
 from millesime.bench.codex_cli import CodexClient, CodexExec, CodexFailed, CodexItem
 from millesime.bench.date_phrases import DatePhrase
 from millesime.bench.generate import Amount, Candidate, GoldRecord, Passage
+from millesime.bench.masking import replies_dir
 from millesime.bench.splits import SplitQuota
-from millesime.bench.validate import validate
+from millesime.bench.validate import candidates_path, projection, validate
+from millesime.config import Settings
 from millesime.data.corpus import RawVersion
 from millesime.llm import LLM, BatchItem, LLMRequest, RawReply, RecordStore, SpendLedger
 from millesime.quantities import Unit, find_quantities
@@ -84,6 +86,24 @@ def test_items_are_sent_fifty_at_a_time_and_answers_come_back_by_item(tmp_path):
     assert args[-1] == "-"
     assert "do not use tools" in calls(tmp_path)[0]["prompt"].lower()
     assert "item-0" not in calls(tmp_path)[0]["prompt"]
+
+
+def test_items_that_must_stay_apart_go_to_different_runs(tmp_path):
+    cli = client(tmp_path, fake_cli(tmp_path))
+    sent = [
+        CodexItem("a", {"q": "a"}, apart=frozenset({"art-1"})),
+        CodexItem("b", {"q": "b"}, apart=frozenset({"art-1", "art-2"})),
+        CodexItem("c", {"q": "c"}, apart=frozenset({"art-3"})),
+    ]
+
+    replies = cli.ask("Echo.", sent, valid=echoes)
+
+    assert all(replies.values())
+    prompts = [call["prompt"] for call in calls(tmp_path)]
+    assert len(prompts) == 2
+    assert '"q": "a"' in prompts[0]
+    assert '"q": "c"' in prompts[0]
+    assert '"q": "b"' in prompts[1]
 
 
 def test_a_missing_reply_is_asked_once_more_and_then_counts_as_no_answer(tmp_path):
@@ -247,8 +267,9 @@ def twin(
     )
 
 
-def dateless(prompt: str = "Quel est le droit de visa ?") -> Candidate:
-    return candidate("dateless", [question(1, prompt, "ask")], record=passages(0, 1))
+def dateless(prompt: str = "Quel est le droit de visa ?", rank: int = 1) -> Candidate:
+    asked = [question(1, prompt, "ask")]
+    return candidate("dateless", asked, rank=rank, record=passages(0, 1))
 
 
 def outside(prompt: str = "Quel est le SMIC applicable le 12 mars 1998 ?") -> Candidate:
@@ -268,6 +289,14 @@ def refusal(num: str, on: date, written: str) -> Candidate:
 
 def reads_the_text(data: dict) -> dict:
     """A careful reader: the first amount of each text, or that a date is missing."""
+    if "passages" in data:
+        named = [p for p in data["passages"] if "droit de visa" in p["text"]]
+        found = [(p["label"], find_quantities(p["text"])[0]) for p in named]
+        return {
+            "passages": [
+                {"label": label, "value": str(q.value), "unit": q.unit.value} for label, q in found
+            ]
+        }
     if "texts" not in data:
         return {"in_corpus": False}
     if len(data["texts"]) == 2 and "label" not in data["texts"][0]:
@@ -286,6 +315,7 @@ class Vendor:
         self.answer = answer
         self.seen: list[dict] = []
         self.batches: dict[str, dict[str, LLMRequest]] = {}
+        self.prompts: list[list[dict]] = []
 
     def send(self, request: LLMRequest, *, timeout: float) -> RawReply:
         raise NotImplementedError
@@ -307,6 +337,9 @@ class Vendor:
             yield BatchItem(key, reply, None)
 
     def codex(self, prompt: str) -> str:
+        self.prompts.append(
+            [json.loads(line)["data"] for line in prompt.splitlines() if line.startswith('{"id"')]
+        )
         lines = []
         for line in prompt.splitlines():
             if line.startswith('{"id"'):
@@ -323,7 +356,9 @@ def run(
     gpt: Vendor | None = None,
     quota: int = 5,
     corpus: list[RawVersion] = CORPUS,
+    answerable: int = 0,
 ):
+    """`answerable` defaults to no target, so that the shortfall rule cuts nothing."""
     claude, gpt = claude or Vendor(), gpt or Vendor()
     llm = LLM(
         mode="live",
@@ -332,15 +367,18 @@ def run(
         transport=claude,
     )
     codex = CodexClient(RecordStore(tmp_path / "codex.sqlite", None), gpt.codex)
-    quotas = SplitQuota(
-        explicit_twin=quota,
-        implicit_date=quota,
-        comparison=quota,
+    return validate(candidates, corpus, quotas(quota, answerable), llm, codex, poll_seconds=0)
+
+
+def quotas(quota: int, answerable: int) -> SplitQuota:
+    return SplitQuota(
+        explicit_twin=answerable,
+        implicit_date=0,
+        comparison=0,
         refusal=quota,
         outside_corpus=quota,
         dateless=quota,
     )
-    return validate(candidates, corpus, quotas, llm, codex, poll_seconds=0)
 
 
 def removals(result, group: str) -> dict:
@@ -355,14 +393,14 @@ def test_good_candidates_of_every_kind_are_kept(tmp_path):
         dateless(),
     ]
 
-    result = run(tmp_path, candidates)
+    result = run(tmp_path, candidates, answerable=1)
 
     assert [case.case_id for case in result.kept] == [c.case.case_id for c in candidates if c.case]
     assert result.report["explicit_twin"] == {
         "candidates": 1,
         "removed": {},
         "kept": 1,
-        "quota": 5,
+        "quota": 1,
         "not_needed": 0,
     }
 
@@ -370,9 +408,10 @@ def test_good_candidates_of_every_kind_are_kept(tmp_path):
 def test_answerers_see_only_the_question_and_the_gold_text(tmp_path):
     claude = Vendor()
 
-    run(tmp_path, [twin()], claude)
+    run(tmp_path, [twin()], claude, answerable=5)
 
-    assert claude.seen == [
+    answered = [data for data in claude.seen if "texts" in data]
+    assert answered == [
         {"question": ASK.format("le 12 mars 1998"), "texts": [{"text": sentence("350 F")}]},
         {"question": ASK.format("le 1er juin 2005"), "texts": [{"text": sentence("60 €")}]},
     ]
@@ -393,7 +432,7 @@ def test_answerers_see_only_the_question_and_the_gold_text(tmp_path):
     ],
 )
 def test_a_question_that_gives_itself_away_is_removed(tmp_path, bad, reason):
-    result = run(tmp_path, [bad])
+    result = run(tmp_path, [bad], answerable=5)
 
     assert removals(result, "explicit_twin") == {f"script:{reason}": 1}
     assert result.kept == []
@@ -437,7 +476,7 @@ def test_a_dateless_question_with_a_date_is_removed(tmp_path):
     ],
 )
 def test_gold_that_the_corpus_does_not_bear_out_is_removed(tmp_path, changes, reason):
-    result = run(tmp_path, [twin(changes=changes)])
+    result = run(tmp_path, [twin(changes=changes)], answerable=5)
 
     assert removals(result, "explicit_twin") == {f"gold:{reason}": 1}
 
@@ -470,6 +509,7 @@ def test_one_vendor_missing_one_twin_amount_removes_the_case(tmp_path, vendor):
         [twin()],
         claude=wrong if vendor == "claude" else None,
         gpt=wrong if vendor == "gpt" else None,
+        answerable=5,
     )
 
     assert removals(result, "explicit_twin") == {f"{vendor}:not_gold": 1}
@@ -495,7 +535,7 @@ def test_quotas_are_filled_in_rank_order_and_the_rest_is_not_asked(tmp_path):
     candidates = [twin(rank=3), bad, twin(rank=2), twin(rank=4)]
     candidates.append(Candidate(split="dev", group="explicit_twin", rank=5, rejected="unusable"))
 
-    result = run(tmp_path, candidates, quota=2)
+    result = run(tmp_path, candidates, answerable=2)
 
     assert [case.case_id[-1] for case in result.kept] == ["2", "3"]
     assert result.report["explicit_twin"] == {
@@ -505,6 +545,117 @@ def test_quotas_are_filled_in_rank_order_and_the_rest_is_not_asked(tmp_path):
         "quota": 2,
         "not_needed": 2,
     }
+
+
+SENTENCE_ELSEWHERE = version("other", "c3", "41 M", sentence("350 F"), date(1990, 1, 1))
+ANOTHER_RATE = version(
+    "another", "c4", "41 N", "Le droit de visa est fixé à 20 F par visa.", date(1990, 1, 1)
+)
+
+
+@pytest.mark.parametrize(
+    ("second", "reason"),
+    [(SENTENCE_ELSEWHERE, "rival_same_amount"), (ANOTHER_RATE, "rival_other_amount")],
+)
+def test_a_case_with_a_second_valid_article_is_removed(tmp_path, second, reason):
+    claude, gpt = Vendor(), Vendor()
+
+    result = run(tmp_path, [twin()], claude, gpt, corpus=[*CORPUS, second], answerable=5)
+
+    assert removals(result, "explicit_twin") == {f"claude:{reason}": 1}
+    assert not any("passages" in data for data in gpt.seen)
+
+
+def test_the_second_vendor_alone_can_find_the_rival(tmp_path):
+    def overlooks_the_consular_fee(data: dict) -> dict:
+        reply = reads_the_text(data)
+        if "passages" in data:
+            ordinary = [p["label"] for p in data["passages"] if "visa est" in p["text"]]
+            reply["passages"] = [p for p in reply["passages"] if p["label"] in ordinary]
+        return reply
+
+    consular = version(
+        "other",
+        "c3",
+        "41 M",
+        "Le droit de visa consulaire est fixé à 350 F par visa.",
+        date(1990, 1, 1),
+    )
+
+    result = run(
+        tmp_path,
+        [twin()],
+        claude=Vendor(overlooks_the_consular_fee),
+        corpus=[*CORPUS, consular],
+        answerable=5,
+    )
+
+    assert removals(result, "explicit_twin") == {"gpt:rival_same_amount": 1}
+
+
+def test_each_date_is_checked_against_passages_in_force_that_day(tmp_path):
+    claude = Vendor()
+    unrelated = [
+        version(f"u{n}", f"u{n}", str(100 + n), f"La redevance {n} est due.", date(1990, 1, 1))
+        for n in range(9)
+    ]
+
+    result = run(tmp_path, [twin()], claude, corpus=[*CORPUS, *unrelated], answerable=5)
+
+    shown = [data for data in claude.seen if "passages" in data]
+    assert [data["date"] for data in shown] == ["1998-03-12", "2005-06-01"]
+    assert [len(data["passages"]) for data in shown] == [6, 6]
+    assert all(len(p["text"]) <= 1200 for data in shown for p in data["passages"])
+    assert [case.case_id for case in result.kept] == ["dev-explicit_twin-0001"]
+
+
+def test_the_halves_of_a_twin_and_texts_of_one_article_never_share_a_prompt(tmp_path):
+    gpt = Vendor()
+
+    run(tmp_path, [twin()], gpt=gpt, answerable=5)
+
+    assert [len(prompt) for prompt in gpt.prompts] == [1, 1, 1, 1]
+
+
+def test_a_shortfall_of_answerable_cases_cuts_the_others_in_proportion(tmp_path):
+    candidates = [twin(), *[dateless(rank=n) for n in (3, 1, 2)]]
+
+    result = run(tmp_path, candidates, quota=3, answerable=2)
+
+    assert [case.case_id for case in result.kept] == [
+        "dev-explicit_twin-0001",
+        "dev-dateless-0001",
+        "dev-dateless-0002",
+    ]
+    assert result.report["dateless"]["kept"] == 2
+    assert result.report["shortfall"] == {
+        "answerable_planned": 2,
+        "answerable_reached": 1,
+        "dateless": {"planned": 3, "reached": 3, "cut": 1},
+    }
+
+
+def test_closed_splits_stay_out_of_the_tracked_tree(tmp_path):
+    settings = Settings(local_dir=tmp_path / "local")
+
+    for split in ("calibration", "test"):
+        assert candidates_path(settings, split).is_relative_to(settings.local_dir)
+        assert replies_dir(settings, split).is_relative_to(settings.local_dir)
+    assert replies_dir(settings, "fiscalqa_masked").is_relative_to(settings.local_dir)
+    assert replies_dir(settings, "dev").parts[0] == "data"
+    assert candidates_path(settings, "dev").parts[0] == "data"
+
+
+def test_the_dry_run_prices_both_live_stages_without_showing_a_question(tmp_path):
+    records = RecordStore(tmp_path / "records.sqlite", None)
+    codex = CodexClient(RecordStore(tmp_path / "codex.sqlite", None), None)
+
+    lines = projection([twin(), dateless()], CORPUS, quotas(5, 5), records, codex)
+
+    text = "\n".join(lines)
+    assert "answerers: Claude 3 requests" in text
+    assert "rivals: Claude 2 requests" in text
+    assert "droit de visa" not in text
 
 
 def test_validation_never_calls_our_retriever():
