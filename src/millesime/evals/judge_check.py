@@ -43,7 +43,7 @@ from millesime.llm import (
     worst_case_input_tokens,
 )
 from millesime.quantities import parse_quantity, same_quantity
-from millesime.report.roles import BenchItem, read_items, read_manifest
+from millesime.report.roles import BenchItem, is_judged, read_items, read_manifest
 from millesime.schema import BenchCase
 from millesime.store.query import Store
 
@@ -162,6 +162,8 @@ def candidates(
             raise SystemExit(f"{directory.name} is a run on {manifest.split}: dev runs only")
         if manifest.dataset_sha256.get("dev.jsonl") != dataset_sha256:
             raise SystemExit(f"{directory.name}: dev changed since the run")
+        if not is_judged(directory):
+            raise SystemExit(f"{directory.name} was not judged: it has no failures to draw from")
         for stored in read_items(directory, BenchItem):
             case = by_id[stored.case_id]
             failed = any(

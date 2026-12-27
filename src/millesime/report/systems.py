@@ -25,6 +25,7 @@ from millesime.report.roles import (
     GateEntry,
     RoleError,
     Roles,
+    SpentItem,
     committed,
     permitted,
     read_items,
@@ -55,7 +56,9 @@ class Systems:
 @dataclass(frozen=True)
 class _Run:
     directories: list[Path]
-    samples: list[list[BenchItem]]
+    scored: list[BenchItem]
+    """Sample 0, the only one that is judged."""
+    samples: list[list[SpentItem]]
 
     @property
     def ids(self) -> tuple[str, ...]:
@@ -80,8 +83,8 @@ def system_report(
         return report
     gold = _gold(root, test.values())
     for system, run in test.items():
-        _measure(report, f"system.test.{system}", _scores(run.samples[0]), gold, run.ids[:1])
-        _strata(report, system, _scores(run.samples[0]), gold, run.ids[:1])
+        _measure(report, f"system.test.{system}", _scores(run.scored), gold, run.ids[:1])
+        _strata(report, system, _scores(run.scored), gold, run.ids[:1])
         _spend(report, system, run.samples[:1], run.ids[:1])
     _h2(report, root, test, protocol_commit)
     _safety(report, root, roles, test, gold, corpus)
@@ -90,7 +93,7 @@ def system_report(
         directories = system_directories(
             root, run_ids, system=system, split="test", model=SONNET, first_cases=SONNET_CASES
         )
-        _gold(root, [_Run(directories, [])])
+        _gold(root, [_Run(directories, [], [])])
         # One sample, without the safety layer: cost and accuracy are of the same answers.
         items = read_items(directories[0], BenchItem)
         first = set(first_cases(gold.cases, SONNET_CASES))
@@ -111,7 +114,9 @@ def _known(system: str) -> None:
 
 def _bench(root: Path, run_ids: Sequence[str], system: str, split: str) -> _Run:
     directories = system_directories(root, run_ids, system=system, split=split)
-    return _Run(directories, [read_items(d, BenchItem) for d in directories])
+    scored = read_items(directories[0], BenchItem)
+    others = [read_items(d, SpentItem) for d in directories[1:]]
+    return _Run(directories, scored, [[*scored], *others])
 
 
 def _gold(root: Path, runs: Iterable[_Run]) -> Gold:
@@ -171,7 +176,7 @@ def _strata(
 
 
 def _spend(
-    report: Systems, name: str, samples: Sequence[Sequence[BenchItem]], runs: tuple[str, ...]
+    report: Systems, name: str, samples: Sequence[Sequence[SpentItem]], runs: tuple[str, ...]
 ) -> None:
     """Per case. Two samples are counted in full, one after the other."""
     cost: dict[str, int] = {}
@@ -209,8 +214,8 @@ def _h2(report: Systems, root: Path, test: dict[str, _Run], commit: str) -> None
             "the two sides of H2 differ in more than the system and its cost limit: "
             + " and ".join(sorted(sides))
         )
-    agent = {item.case_id: item for item in test["agent"].samples[0]}
-    single = {item.case_id: item for item in test["single_pass"].samples[0]}
+    agent = {item.case_id: item for item in test["agent"].scored}
+    single = {item.case_id: item for item in test["single_pass"].scored}
     if set(agent) != set(single):
         raise RoleError("the agent and the single pass ran on different cases")
     cases = sorted(agent)

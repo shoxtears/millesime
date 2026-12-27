@@ -41,6 +41,8 @@ class _Recorded(BaseModel):
 
     limit: int | None
     first_cases: int | None
+    judged: bool = True
+    """False for a second sample, which holds no score."""
     configuration: Configuration
     """Which date prompt, what weights: not to be rebuilt from the code and files of today."""
 
@@ -52,6 +54,7 @@ class Run:
     partial: bool
     """Made with `--limit` or `--first-cases`."""
     items: tuple[_Item, ...]
+    judged: bool
 
     @property
     def system(self) -> str:
@@ -93,7 +96,7 @@ def load_run(directory: Path) -> Run:
     items = tuple(_Item.model_validate_json(line) for line in content.split(b"\n") if line)
     recorded = _Recorded.model_validate_json((directory / "config.json").read_bytes())
     partial = recorded.limit is not None or recorded.first_cases is not None
-    return Run(manifest, recorded.configuration, partial, items)
+    return Run(manifest, recorded.configuration, partial, items, recorded.judged)
 
 
 def pairs(directories: Sequence[Path], system: str) -> dict[str, Pair]:
@@ -107,6 +110,8 @@ def pairs(directories: Sequence[Path], system: str) -> dict[str, Pair]:
             raise ValueError(f"{directory} was run with uncommitted changes")
         if run.partial:
             raise ValueError(f"{directory} was run with a limit on its cases")
+        if run.manifest.seed == 0 and not run.judged:
+            raise ValueError(f"{directory} was not judged: the sample that is shown needs a score")
         samples = found.setdefault(run.manifest.split, {})
         if run.manifest.seed in samples:
             raise ValueError(f"two runs of sample {run.manifest.seed} on {run.manifest.split}")

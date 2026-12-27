@@ -12,6 +12,7 @@ from millesime.agent.confirmatory import Refused
 from millesime.agent.evaluate import (
     configuration,
     load_cases,
+    outcome_lines,
     parse_arguments,
     projection,
     score_bench,
@@ -71,6 +72,7 @@ def test_scores_a_split_and_judges_only_what_the_program_cannot_settle(tmp_path)
 
     result = score_bench(system, [case()], articles, llm, workers=2)
 
+    assert result.metrics is not None
     assert result.metrics.overall.grounded_accuracy.value == 1.0
     assert result.metrics.overall.coverage.value == 1.0
     assert transport.stages() == ["answer", "judge"]
@@ -91,6 +93,7 @@ def test_a_wrong_version_is_an_error_without_a_judge_call(tmp_path):
 
     result = score_bench(system, [case()], articles, llm, workers=1)
 
+    assert result.metrics is not None
     assert result.metrics.overall.error_share.value == 1.0
     assert transport.stages() == ["answer"]
 
@@ -138,6 +141,7 @@ def test_a_closed_split_stores_scores_and_answers_but_no_question(tmp_path):
 
     (item,) = result.items
     assert PROMPT not in json.dumps(item, ensure_ascii=False)
+    assert result.metrics is not None
     assert result.metrics.overall.grounded_accuracy.value == 1.0
     outcomes = item["outcomes"]
     assert isinstance(outcomes, dict)
@@ -206,3 +210,44 @@ def test_a_run_record_holds_its_whole_configuration(tmp_path, monkeypatch):
 
     recorded = json.loads((directory / "config.json").read_text())["configuration"]
     assert recorded == configuration(arguments).model_dump(mode="json")
+
+
+def test_a_second_sample_is_not_judged_and_holds_no_score(tmp_path, monkeypatch):
+    right = answer(("P1", "2012-03-01", "OLD900"))
+    articles, llm, transport, system = run(tmp_path, {"answer": [right]})
+
+    result = score_bench(system, [case()], articles, llm, sample=1, workers=1)
+
+    assert transport.stages() == ["answer"]
+    assert result.metrics is None
+    assert (result.judge_cost_nanousd, result.unreadable_verdicts) == (0, 0)
+    (item,) = result.items
+    assert not {"score", "verdicts"} & set(item)
+    lines = outcome_lines(result, sample=1, closed=False)
+    assert "not judged" in lines
+    assert "grounded" not in lines
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(evaluate, "_git", lambda *arguments: "c")
+    source = tmp_path / "dev.jsonl"
+    source.write_text("")
+    for sample in (0, 1):
+        # Ids carry the second only, so each sample gets a directory of its own.
+        (tmp_path / str(sample)).mkdir()
+        monkeypatch.chdir(tmp_path / str(sample))
+        arguments = parse_arguments(["--system", "single_pass", "--sample", str(sample)])
+        directory = evaluate._write(arguments, source, [], [1], [1], 0, ("m",))
+        recorded = json.loads((directory / "config.json").read_text())
+        assert recorded["judged"] is (sample == 0)
+
+
+def test_the_projection_of_a_second_sample_leaves_the_judge_out():
+    articles = Articles()
+
+    first, second = (
+        projection("single_pass", [case()], FakeRetriever(articles), articles, sample=sample)
+        for sample in (0, 1)
+    )
+
+    assert second.expected_nanousd < first.expected_nanousd
+    assert second.bound_nanousd < first.bound_nanousd

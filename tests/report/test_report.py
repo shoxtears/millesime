@@ -470,3 +470,13 @@ def test_test_runs_on_another_embedder_than_the_retrieval_roles_are_refused(root
 
     with pytest.raises(RoleError, match="embedder"):
         make(root)
+
+
+def test_an_unjudged_run_is_refused_where_a_score_is_expected(root):
+    full(root)
+    listed = json.loads((root / "reports/confirmatory.json").read_text())
+    shown = root / "runs" / listed["systems"]["test"]["agent"][0] / "config.json"
+    shown.write_text(json.dumps(json.loads(shown.read_text()) | {"judged": False}))
+
+    with pytest.raises(RoleError, match="not judged"):
+        make(root)

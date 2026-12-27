@@ -384,3 +384,11 @@ def test_a_new_sheet_leaves_out_the_labelled_answers(root):
 
     assert not {row["id"] for row in rows} & {row["id"] for row in new}
     assert len(new) == 4
+
+
+def test_an_unjudged_run_is_not_read_as_one_without_failures(root):
+    run = make_run(root, ["plain"])
+    (root / "runs" / RUN / "config.json").write_text('{"judged": false}')
+
+    with pytest.raises(SystemExit, match="not judged"):
+        sheet(root, run, size=1)

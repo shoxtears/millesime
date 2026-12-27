@@ -12,7 +12,7 @@ from pydantic import JsonValue
 
 from millesime.abstain.fit import run_fit
 from millesime.abstain.gate import load_gate, stamp
-from millesime.abstain.stored import apply_gate, fiscal_error, pairs
+from millesime.abstain.stored import apply_gate, bench_rows, fiscal_error, pairs
 from millesime.agent import evaluate
 from millesime.data.corpus import FiscalQuestion
 from millesime.evals.fiscalqa import Nugget
@@ -300,3 +300,26 @@ def test_the_gate_is_not_applied_to_a_run_of_another_configuration(tmp_path):
 
     with pytest.raises(ValueError, match="calibrated"):
         apply_gate(gate, *runs, store=Store())
+
+
+def unjudged(tmp_path, sample):
+    given = outcome(answered(), hits=(hit("CID", 0.9, "OLD900"),))
+    items = [
+        {
+            "case_id": "d0",
+            "category": "dateless",
+            "outcomes": {"d0-q": given.model_dump(mode="json")},
+        }
+    ]
+    return write(tmp_path, "dev", sample, items, record={"judged": False})
+
+
+def test_the_second_sample_may_be_unjudged_and_the_shown_one_may_not(tmp_path):
+    judged = [("d0", "dateless", 0.9, False, "12")]
+    second = [bench_run(tmp_path / "a", "dev", 0, judged), unjudged(tmp_path / "a", 1)]
+    (pair,) = pairs(second, "single_pass").values()
+    assert len(bench_rows(pair, Store(), {"d0": "d0"})) == 1
+
+    shown = [unjudged(tmp_path / "b", 0), bench_run(tmp_path / "b", "dev", 1, judged)]
+    with pytest.raises(ValueError, match="not judged"):
+        pairs(shown, "single_pass")

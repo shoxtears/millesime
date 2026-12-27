@@ -7,6 +7,8 @@
 The test split runs once per configuration: list the configuration with
 `--write-confirmatory`, commit `data/confirmatory.json`, then run with `--split test
 --reason "..."`. Its console output and its stored items hold no question text.
+Only sample 0 is judged. A second sample serves the agreement features of the gate, its cost and
+its latency: its record says `judged: false` and holds no score.
 The gate of each system with a safety layer is listed there first (`millesime.report`).
 `--first-cases 150` is the named share of the split that the larger model runs.
 """
@@ -102,7 +104,8 @@ class Timelines(Articles, Protocol):
 
 @dataclass(frozen=True)
 class BenchResult:
-    metrics: MetricsReport
+    metrics: MetricsReport | None
+    """None for a sample that is not judged."""
     items: list[dict[str, JsonValue]]
     costs: list[int]
     latencies_ms: list[int]
@@ -138,7 +141,8 @@ def score_bench(
     workers: int = 8,
     closed: bool = False,
 ) -> BenchResult:
-    """`closed` keeps the question text out of the items."""
+    """`closed` keeps the question text out of the items. Only sample 0 is judged and scored."""
+    judged = _judged(sample)
     questions = [question for case in cases for question in case.questions]
     outcomes = dict(
         zip(
@@ -162,7 +166,7 @@ def score_bench(
     )
     pending = [
         item
-        for question in questions
+        for question in (questions if judged else [])
         if (answer := outcomes[question.question_id].answer)
         for item in claims_to_judge(answer, question, facts)
     ]
@@ -177,8 +181,6 @@ def score_bench(
     latencies: list[int] = []
     for case in cases:
         ids = [q.question_id for q in case.questions]
-        score = score_case({i: outcomes[i].answer for i in ids}, case, facts, judgements)
-        scores.append(score)
         costs.append(sum(outcomes[i].cost_nanousd for i in ids))
         latencies.append(sum(outcomes[i].latency_ms for i in ids))
         items.append(
@@ -188,17 +190,38 @@ def score_bench(
                 "cost_nanousd": costs[-1],
                 "latency_ms": latencies[-1],
                 "outcomes": {i: outcomes[i].model_dump(mode="json") for i in ids},
+            }
+        )
+        if judged:
+            score = score_case({i: outcomes[i].answer for i in ids}, case, facts, judgements)
+            scores.append(score)
+            items[-1] |= {
                 "score": score.model_dump(mode="json"),
                 "verdicts": [_dump(v) for v in verdicts if v.question_id in ids],
             }
-        )
     return BenchResult(
-        metrics=aggregate(scores, cases),
+        metrics=aggregate(scores, cases) if judged else None,
         items=items,
         costs=costs,
         latencies_ms=latencies,
         judge_cost_nanousd=sum(v.cost_nanousd for v in verdicts),
         unreadable_verdicts=sum(not v.readable for v in verdicts),
+    )
+
+
+def _judged(sample: int) -> bool:
+    """Nobody reads the score of a second sample, and the judge costs far more than the answers."""
+    return sample == 0
+
+
+def outcome_lines(result: BenchResult, *, sample: int, closed: bool) -> str:
+    """What the console says of the answers and of the judge."""
+    if result.metrics is None:
+        return f"{_counts(result.items)}\nsample {sample} is not judged: no score"
+    return (
+        f"{_counts(result.items) if closed else _table(result.metrics)}\n"
+        f"judge: {result.judge_cost_nanousd / 1e9:.4f} USD, "
+        f"{result.unreadable_verdicts} unreadable verdict(s)"
     )
 
 
@@ -277,6 +300,7 @@ def projection(
     model: str = MODEL,
     today: date | None = None,
     limit: int = PASSAGES,
+    sample: int = 0,
 ) -> Projection:
     """From the prompts of the first cases, without a model: dates the parser cannot read are
     taken from gold."""
@@ -300,7 +324,7 @@ def projection(
                     call.usual * cost_nanousd(model, round(size / 3.5), call.reply_tokens)
                 )
             # One judge call for each gold amount, half price as a batch.
-            for proposition in question.propositions:
+            for proposition in question.propositions if _judged(sample) else ():
                 cited = store.version(proposition.version_id)
                 text = SYSTEM + (cited.text if cited else "") + proposition.span * 2
                 request = LLMRequest(
@@ -525,6 +549,8 @@ def _write(
         "max_calls": MAX_CALLS,
         "judge_cost_nanousd": judge_cost,
     }
+    if arguments.split != "fiscalqa":
+        settings_used["judged"] = _judged(arguments.sample)
     (directory / "config.json").write_text(json.dumps(settings_used, indent=2) + "\n")
     return directory
 
@@ -630,6 +656,7 @@ def main() -> None:
             store,
             model=arguments.model,
             limit=arguments.passages,
+            sample=arguments.sample,
         )
         print(
             f"{arguments.system} on {projected.cases} cases of {arguments.split}: about "
@@ -664,14 +691,10 @@ def main() -> None:
             result.costs,
             result.latencies_ms,
             result.judge_cost_nanousd,
-            (*models, JUDGE_MODEL),
+            (*models, JUDGE_MODEL) if _judged(arguments.sample) else models,
         )
-        print(_counts(result.items) if closed else _table(result.metrics))
+        print(outcome_lines(result, sample=arguments.sample, closed=closed))
         print(_summary(result.costs, result.latencies_ms))
-        print(
-            f"judge: {result.judge_cost_nanousd / 1e9:.4f} USD, "
-            f"{result.unreadable_verdicts} unreadable verdict(s)"
-        )
     else:
         fiscal = score_questions(
             system,

@@ -82,11 +82,18 @@ class RetrievalItem(BaseModel, frozen=True):
     ranked: tuple[tuple[str, str], ...]
 
 
-class BenchItem(BaseModel, frozen=True):
+class SpentItem(BaseModel, frozen=True):
+    """What every bench record holds, judged or not."""
+
     case_id: str
-    category: str
     cost_nanousd: int
     latency_ms: int
+
+
+class BenchItem(SpentItem, frozen=True):
+    """A case of a judged run."""
+
+    category: str
     outcomes: dict[str, Outcome]
     score: CaseScore
     verdicts: tuple[Verdict, ...]
@@ -144,7 +151,19 @@ def read_manifest(directory: Path) -> RunManifest:
     return RunManifest.model_validate_json((directory / "manifest.json").read_bytes())
 
 
+class _Judged(BaseModel):
+    judged: bool = True
+
+
+def is_judged(directory: Path) -> bool:
+    """A second sample says `judged: false`; records from before that were all judged."""
+    path = directory / "config.json"
+    return not path.is_file() or _Judged.model_validate_json(path.read_bytes()).judged
+
+
 def read_items[T: BaseModel](directory: Path, kind: type[T]) -> list[T]:
+    if kind is BenchItem and not is_judged(directory):
+        raise RoleError(f"{directory.name} was not judged: it holds no score")
     content = (directory / read_manifest(directory).results_path).read_bytes()
     # split, not splitlines: a text may contain U+2028.
     return [kind.model_validate_json(line) for line in content.split(b"\n") if line]
