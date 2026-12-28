@@ -6,11 +6,13 @@ Short answers, each with the file that backs it. Results of the test set are in 
 ## The problem
 
 **1. Why is an ordinary RAG system wrong here?**
-It indexes today's text. Ask it for the corporate tax rate of 2016 and it finds the right
-article with the wrong rate, and the quote is real, so nothing looks broken. The arm
-`static-dense` measures this: on the development split it finds the article in about half of the
-cases and the right version in 6%.
-Proof: [`reports/retrieval_dev.json`](../reports/retrieval_dev.json).
+It indexes today's text. Ask it above what other income a farmer could no longer deduct a farm
+loss in 2000, in 2009 and in 2024, and it gives today's 127 677 € each time, with a real quote
+from the right article, so nothing looks broken. The law of those days said 350 000 F,
+101 300 € and 125 419 €. How often this happens on the test set, also for a version that is told
+on which dates its passages apply, is in the report.
+Proof: [`demo/example_law.json`](../demo/example_law.json), [`demo/recorded.json`](../demo/recorded.json),
+[comparison in the report](EVALUATION.md).
 
 **2. Why not add a date filter to a vector store?**
 Because the published periods overlap. After removing the empty ones, 278 articles still have
@@ -149,6 +151,17 @@ Proof: [`abstain/gate.py`](../src/millesime/abstain/gate.py).
 **20. What would you do differently?**
 Look for a harder source of questions first. The filters that make gold certain also remove the
 entangled articles where systems fail, so both systems come close to the ceiling and small
-differences cannot be shown. I would keep the certain gold and add a smaller set written by
-practitioners from real cases.
-Proof: section 8 of the [protocol](PREREGISTRATION.md).
+differences cannot be shown. I added 30 hard questions late (exceptions, transitional rules,
+answers in a second article, false premises), but a model wrote them and a model read their
+answers against the law. I would rather have a smaller set written by practitioners from real
+cases.
+Proof: section 8 of the [protocol](PREREGISTRATION.md), [dataset card](dataset-card.md).
+
+**21. You added the comparison with ordinary RAG after opening the test set. Is that fair?**
+It is exploratory and labelled so: it decides none of the hypotheses. Arms, measure and
+statistics were written down before any answer to a test question was read, and each arm ran
+once. Two choices favour the other side: only the amount counts, not the version or the date,
+which ordinary RAG cannot get right, and a second arm is told the validity dates of its passages.
+One thing favours us and stands beside the figure: the questions come from articles whose amount
+changed, so this is not the error rate on everyday tax questions.
+Proof: section 9, items 13 and 14, of the [protocol](PREREGISTRATION.md).
