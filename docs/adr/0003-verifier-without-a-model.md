@@ -24,16 +24,16 @@ which it holds.
 - numbers and dates in the subject and the condition come from the text or the question.
 
 In the agent a violation goes back to the model once, in words; if the repaired answer still has
-one, the agent refuses. The single pass does not check itself. The safety layer in front of the
-user runs the same checks on both and withholds an answer that has a violation.
+one, the agent refuses. The single pass does not check itself. The API runs the same checks on the
+answer of either system before it is shown, and withholds one that has a violation.
 
 ## Consequences
 
 - The check is free, takes the same decision every time and can be tested case by case.
-- It needs only the answer and the store, so the safety layer holds both systems to one rule.
+- It needs only the answer and the store, so the API holds both systems to one rule.
 - It cannot see meaning. A claim with the right quote, amount and date passes even if it names
-  the wrong taxpayer. That part is left to an LLM judge in the evaluation and to the abstention
-  gate in the product.
+  the wrong taxpayer. In the evaluation an LLM judge looks for that. In the product nothing does:
+  the layer that should have was measured and is off (record 4).
 - It trusts the corpus. If someone alters the text of an article, a quote of the altered text
   passes.
 - It is stricter than a reader: an amount in a table whose line has no unit, or an amount

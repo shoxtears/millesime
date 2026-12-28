@@ -20,7 +20,7 @@ were not tested.
   questions, or of FiscalQA, appears, neither as an answer nor as a wrong example. Passages that
   nearly repeat such an article were removed too.
 - Four styles in about equal parts: a practitioner's question, keywords, everyday words, a
-  concrete situation. A program dropped 250 of 3,200 questions, most because they copied the text.
+  concrete situation. A program dropped 241 of 3,200 questions, most because they copied the text.
 - Each question comes with up to two wrong passages: one that BM25 ranks high and one from the
   same chapter.
 - Law texts: Légifrance (Licence Ouverte 2.0), through fiscal-fr-bench (CC BY 4.0).
@@ -62,8 +62,8 @@ article; bounds are one-sided 95%, from a bootstrap over articles (`reports/fine
 | | hybrid | 1 | 87.8% | 90.5% | +2.7 | [-0.7, +8.7] |
 | | hybrid, reranked | 1 | 95.2% | 95.2% | 0.0 | |
 
-What got worse: on dev five questions lose the first place and three gain it. The five that lose are
-four twins, where the same question is asked on two dates, and one with an implied date. After the
+What got worse: on dev five questions lose the first place and three gain it. Four of the five come
+from twins, where the same question is asked on two dates, and one has an implied date. After the
 reranker nothing is left of either effect.
 
 The closed sets were opened once, after that. The question fixed in advance (H3 of the

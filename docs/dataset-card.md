@@ -16,9 +16,15 @@ the [evaluation report](EVALUATION.md); the rules, fixed before the draw, are in
 ## What a case looks like
 
 Six categories: the same question on two dates (counted once, right only if both answers are
-right), a date given through an event or a small calculation, a comparison of two dates, a
-refusal (the article did not exist yet or no longer, or the question lies outside the corpus),
-and a question without the date it needs, where the right move is to ask.
+right), a date given through an event or a small calculation, a comparison of two dates, a refusal
+because the article did not exist yet or no longer, a refusal because the question lies outside the
+corpus, and a question without the date it needs, where the right move is to ask.
+
+Cases and questions are therefore two counts. The test split has 416 cases and 536 questions: 120
+cases ask the same question on two dates (240 questions), the other 296 ask one each. Of the 536
+questions 417 have an amount to give; 79 should be refused and 40 should be answered by asking for
+the date. The score of the protocol counts cases, the comparison with ordinary search counts
+questions with an amount, and every interval is drawn over cases or articles.
 
 A record holds `case_id`, `category` and `questions`; a question holds its `prompt`, the expected
 `action` (`answer`, `refuse`, `ask`) and `propositions` with `on`, `cid`, `version_id`, `value`,
@@ -43,7 +49,8 @@ four annexes and the Livre des procédures fiscales, 32,436 versions of 8,076 ar
 
 Models and programs. No lawyer and no other person has reviewed the questions or the gold. The
 assistant that built the project read 30 cases of the development split next to their gold and
-found no wrong gold. That checks the method; the test cases themselves were not read.
+found no wrong gold. That checks the method. The test cases were not read, apart from the beginning
+of one question that was seen by accident (section 9, item 9, of the protocol).
 
 ## The challenge set
 

@@ -17,6 +17,8 @@ Every number below is written by `make report` from the runs named in `reports/c
 | FiscalQA-masked | 9 | 1 |
 
 Source: `runs/test_access.log`.
+
+The assistant that built the project saw the beginning of one test question, `test-comparison-0012`, before any system ran on the set (protocol, section 9, item 9). It stays in the set.
 <!-- /report -->
 
 ## Ordinary RAG against Millésime
@@ -32,7 +34,7 @@ each system show? Ordinary RAG searches only the text in force today.
 | Ordinary RAG, told its text is today's | 7.2% (30/417) | 4.8% (20/417) | 88.0% (367/417) |
 | Millésime | 95.9% (400/417) | 0.7% (3/417) | 3.4% (14/417) |
 
-Amounts are compared by value and unit, so the same duration written in other units counts as wrong, for every arm alike.
+Amounts are compared by value and unit, so an amount given in another unit counts as wrong, for every arm alike: the same duration in other units, or francs converted to euros.
 
 417 questions that have an amount to give.
 
@@ -76,6 +78,16 @@ Comparison questions are left out of the table above: they ask for two dates.
 | Ordinary RAG (today's text): wrong | 97 | 0 | 5 |
 | Ordinary RAG (today's text): no answer | 251 | 2 | 8 |
 
+A refusal counts as no answer, also when its explanation names an amount.
+
+| Refused, with an amount to give | Refusals | Explanation names an amount in that unit | The right amount among them |
+| --- | --- | --- | --- |
+| The model without the law | 389 | 1 | 0 |
+| Ordinary RAG (today's text) | 261 | 60 | 25 |
+| Ordinary RAG, told its text is today's | 360 | 83 | 27 |
+| Millésime | 7 | 1 | 1 |
+| The single pass (not picked by H2) | 10 | 7 | 4 |
+
 Questions that have no amount to give: was an answer shown?
 
 | Category | The model without the law | Ordinary RAG (today's text) | Ordinary RAG, told its text is today's | Millésime |
@@ -111,6 +123,7 @@ Questions built around a trap, reported apart from the test split.
 | Ordinary RAG (today's text) | 59.3% (16/27) [38.8, 77.6] | 3.7% (1/27) [0.1, 19.0] | 37.0% (10/27) [19.4, 57.6] |
 | Ordinary RAG, told its text is today's | 29.6% (8/27) [13.8, 50.2] | 3.7% (1/27) [0.1, 19.0] | 66.7% (18/27) [46.0, 83.5] |
 | Millésime | 88.9% (24/27) [70.8, 97.6] | 7.4% (2/27) [0.9, 24.3] | 3.7% (1/27) [0.1, 19.0] |
+| Single search (not served) | 74.1% (20/27) [53.7, 88.9] | 7.4% (2/27) [0.9, 24.3] | 18.5% (5/27) [6.3, 38.1] |
 
 | Millésime, by kind of trap | Right amount | Wrong amount shown | No answer | Cases with no amount to give |
 | --- | --- | --- | --- | --- |
@@ -127,6 +140,7 @@ Cases with no amount to give, such as a false premise: was an answer shown?
 | Ordinary RAG (today's text) | 0.0% (0/3) [0.0, 70.8] | 100.0% (3/3) [29.2, 100.0] |
 | Ordinary RAG, told its text is today's | 0.0% (0/3) [0.0, 70.8] | 100.0% (3/3) [29.2, 100.0] |
 | Millésime | 0.0% (0/3) [0.0, 70.8] | 100.0% (3/3) [29.2, 100.0] |
+| Single search (not served) | 0.0% (0/3) [0.0, 70.8] | 100.0% (3/3) [29.2, 100.0] |
 
 30 cases, 27 of them with an amount to give. Among those, one case moves a share by about 4 points. The expected answers were read by a model, not by a lawyer. Intervals: 95%, Clopper-Pearson.
 <!-- /report -->
@@ -381,14 +395,14 @@ Lines: calibration; hollow marks: the frozen threshold; filled marks: test. sing
 Bar: none, reported. The final system counts both samples of the safety layer, one after the other.
 
 <!-- report:h5 -->
-| Configuration | Median cost per case | p95 latency per case | Cases |
-| --- | --- | --- | --- |
-| closed_book | 0.00071 USD | 11.04 s | 416 |
-| single_pass | 0.00116 USD | 30.91 s | 416 |
-| agent | 0.00216 USD | 52.78 s | 416 |
-| single_pass with safety layer (two samples) | 0.00233 USD | 61.29 s | 416 |
-| agent with safety layer (two samples) | 0.00424 USD | 101.36 s | 416 |
-| winner of H2 with claude-sonnet-5-6 in place of claude-haiku-5-5 (150 cases, one sample, without the safety layer) | not run | not run | not run |
+| Configuration | Median cost per case | Median latency per case | p95 latency per case | Cases |
+| --- | --- | --- | --- | --- |
+| closed_book | 0.00071 USD | 5.35 s | 11.04 s | 416 |
+| single_pass | 0.00116 USD | 11.41 s | 30.91 s | 416 |
+| agent | 0.00216 USD | 27.18 s | 52.78 s | 416 |
+| single_pass with safety layer (two samples) | 0.00233 USD | 22.65 s | 61.29 s | 416 |
+| agent with safety layer (two samples) | 0.00424 USD | 53.89 s | 101.36 s | 416 |
+| winner of H2 with claude-sonnet-5-6 in place of claude-haiku-5-5 (150 cases, one sample, without the safety layer) | not run | not run | not run | not run |
 
 The dates of the question are read by claude-haiku-5-5 in both.
 <!-- /report -->
@@ -398,10 +412,10 @@ The dates of the question are read by claude-haiku-5-5 in both.
 <!-- report:decisions -->
 | What was compared | What was chosen | Figures |
 | --- | --- | --- |
-| Agent against single pass | agent | H2 supported. agent: grounded 94.7% (394/416), median cost 0.00216 USD, p95 latency 52.78 s; single pass: grounded 91.3% (380/416), median cost 0.00116 USD, p95 latency 30.91 s |
+| Agent against single pass | agent | H2 supported. agent: grounded 94.7% (394/416), median cost 0.00216 USD, median latency 27.18 s, p95 latency 52.78 s; single pass: grounded 91.3% (380/416), median cost 0.00116 USD, median latency 11.41 s, p95 latency 30.91 s |
 | Tuned against base embedder | base | H3 insufficient evidence. Right article among the first 1: tuned 86.5%, base 85.5% |
 | Reranker | with reranker | Right version among the first 5 on test: without 97.8% (408/417), with 99.3% (414/417) |
-| Safety layer | H4 insufficient evidence | without: shown with an error 3.1% (9/288), coverage 97.0% (288/297), median cost 0.00216 USD, p95 latency 52.78 s; with: shown with an error 0.0% (0/5), coverage 1.7% (5/297), median cost 0.00424 USD, p95 latency 101.36 s |
+| Safety layer | off | H4 insufficient evidence. without: shown with an error 3.1% (9/288), coverage 97.0% (288/297), median cost 0.00216 USD, median latency 27.18 s, p95 latency 52.78 s; with: shown with an error 0.0% (0/5), coverage 1.7% (5/297), median cost 0.00424 USD, median latency 53.89 s, p95 latency 101.36 s |
 <!-- /report -->
 
 ## Strata

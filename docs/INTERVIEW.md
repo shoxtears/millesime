@@ -1,16 +1,17 @@
 # Hard questions about this project
 
-Short answers, each with the file that backs it. Results of the test set are in the
-[evaluation report](EVALUATION.md) and are not repeated here.
+Short answers, each with the file that backs it. All results of the test set are in the
+[evaluation report](EVALUATION.md).
 
 ## The problem
 
 **1. Why is an ordinary RAG system wrong here?**
-It indexes today's text. Ask it above what other income a farmer could no longer deduct a farm
-loss in 2000, in 2009 and in 2024, and it gives today's 127 677 € each time, with a real quote
-from the right article, so nothing looks broken. The law of those days said 350 000 F,
-101 300 € and 125 419 €. How often this happens on the test set, also for a version that is told
-on which dates its passages apply, is in the report.
+It indexes today's text. Ask how much other income a farmer could have in 2000, in 2009 and in
+2024 before a farm loss could no longer be deducted from it, and it gives today's 127 677 € each
+time, with a real quote from the right article, so nothing looks broken. The law of those days said
+350 000 F, 101 300 € and 125 419 €. I chose that example because it is clear. On 417 questions from
+articles whose amount changed, the same search gave no answer 261 times, a wrong amount 102 times
+and the right one 54 times; Millésime gave no answer 14 times, 3 wrong amounts and 400 right ones.
 Proof: [`demo/example_law.json`](../demo/example_law.json), [`demo/recorded.json`](../demo/recorded.json),
 [comparison in the report](EVALUATION.md).
 
@@ -25,7 +26,8 @@ Proof: [ADR 2](adr/0002-temporal-primary-key.md), [`migrations/0001_store.sql`](
 Rules read dates that are written out, and only in contexts we listed. For the rest a model
 names the words and their role ("three months after the notification of 12 April 2009"), and
 the program computes the date. On 50 unseen questions 44 were right, and 3 of the 6 misses were
-confident. No date in the question means the system asks.
+confident. The faults found were fixed afterwards and not measured again on new questions. No date
+in the question means the system asks.
 Proof: [`src/millesime/dates/`](../src/millesime/dates), [`reports/dates.json`](../reports/dates.json).
 
 ## Design
@@ -41,28 +43,36 @@ Proof: [ADR 1](adr/0001-exact-vector-search.md).
 What can be decided should be decided by code: is the version in force on that day, is the
 quote in the text word for word, does the quote contain the amount. That is free, repeatable
 and testable. What it cannot see is meaning, for example a right quote for the wrong taxpayer.
-That is left to the abstention gate in the product and to a judge in the evaluation.
+In the evaluation a judge model looks for that. In the product nothing does, since the safety
+layer is off (question 8).
 Proof: [ADR 3](adr/0003-verifier-without-a-model.md), [`answer/verifier.py`](../src/millesime/answer/verifier.py).
 
 **6. Why no GraphRAG? Law is full of references.**
-The questions need one passage from one version, and hybrid search with a reranker already puts
-the right article first on every development case. A graph would have to exist once per date,
-and a summary written by a model cannot be quoted as law.
+The questions need one passage from one version, and hybrid search with a reranker already finds it:
+the right article is first for 95.4% of the test questions and among the first five for 99.3%. A
+graph would have to exist once per date, and a summary written by a model cannot be quoted as law.
 Proof: [ADR 5](adr/0005-no-graph-rag.md).
 
 **7. What does the agent do that a single call does not?**
 It plans queries, judges whether the passages are enough, searches again at most twice, checks
 its answer with the verifier and gets one repair. Every exit is bounded: calls, cost, searches.
-Whether this is worth its price was a hypothesis with a bar fixed in advance (H2).
-Proof: [`agent/graph.py`](../src/millesime/agent/graph.py), [H2 in the report](EVALUATION.md).
+Whether this is worth its price was a hypothesis with a bar fixed in advance (H2), and it held:
+394 of 416 cases fully right against 380, for 1.86 times the cost per case. The gain is small and
+the agent is slower: 27 seconds at the median for a case against 11.
+Proof: [`agent/graph.py`](../src/millesime/agent/graph.py), [ADR 4](adr/0004-agent-or-single-pass.md),
+[H2 in the report](EVALUATION.md).
 
 **8. How do you decide when to stay silent?**
-A small logistic regression reads the reranker's score and lead, the confidence of the date,
-the verifier, and whether a second sample gives the same answer. The threshold is chosen on a
-separate calibration split and then frozen. The second sample is paid for, and the cost figures
-include it. One weakness: both samples share one reading of the date, so their agreement cannot
-reveal a wrong date.
-Proof: [`abstain/`](../src/millesime/abstain), section 5 of the [protocol](PREREGISTRATION.md).
+By three rules: with no date it asks, with passages it judges lacking after its last search it
+refuses, and an answer that still fails the check by program after one repair is withheld. I also
+built a statistical layer: a small logistic regression over the reranker's score and lead, the
+confidence of the date, whether a repair was needed, and whether a second sample gives the same
+answer. It failed. The agent made only 13 errors for it to learn from. Together the five signals
+did not beat a constant, so the rule fixed in the code kept the best single one, the reranker's
+score, and it pointed the wrong way. On the test set the layer let through 5 of the 297 answers
+that exist. It is off, and 9 of the 288 answers shown without it had an error.
+Proof: [`abstain/`](../src/millesime/abstain), [ADR 4](adr/0004-agent-or-single-pass.md),
+[H4 in the report](EVALUATION.md).
 
 ## Evaluation
 
@@ -141,10 +151,10 @@ Proof: [`demo/`](../demo), [`api/recorded.py`](../src/millesime/api/recorded.py)
 
 **19. What would production need that this lacks?**
 A daily feed from Légifrance instead of a frozen corpus, administrative doctrine (BOFiP) beside
-the code, a review by tax lawyers of a sample of answers, monitoring of the refusal rate and of
-the gate's calibration as questions drift, and access control: the API and the MCP server are
-built for one machine and check no identity. The gate must be calibrated again
-whenever the model, a prompt or the index changes. The code refuses a gate fitted for another
+the code, a review by tax lawyers of a sample of answers, monitoring of the refusal rate, and
+access control: the API and the MCP server are built for one machine and check no identity. The
+safety layer would come back only with real corrections to learn from, and would be calibrated again
+whenever the model, a prompt or the index changes. The code refuses a layer fitted for another
 model, prompt or retriever; it does not notice a changed index, so that step rests on a person.
 Proof: [`abstain/gate.py`](../src/millesime/abstain/gate.py).
 
@@ -160,8 +170,20 @@ Proof: section 8 of the [protocol](PREREGISTRATION.md), [dataset card](dataset-c
 **21. You added the comparison with ordinary RAG after opening the test set. Is that fair?**
 It is exploratory and labelled so: it decides none of the hypotheses. Arms, measure and
 statistics were written down before any answer to a test question was read, and each arm ran
-once. Two choices favour the other side: only the amount counts, not the version or the date,
-which ordinary RAG cannot get right, and a second arm is told the validity dates of its passages.
+once. The retrieval results of the test split had been seen when the comparison was asked for; no
+answer had been. Two choices favour the other side: only the amount counts, not the version or the
+date, which ordinary RAG cannot get right, and a second arm is told the validity dates of its
+passages.
 One thing favours us and stands beside the figure: the questions come from articles whose amount
 changed, so this is not the error rate on everyday tax questions.
 Proof: section 9, items 13 and 14, of the [protocol](PREREGISTRATION.md).
+
+**22. Where does it break?**
+On transitional rules, which keep the old amount for cases that began before a certain date. Of the
+27 hard questions with an amount to give it got 24 right; the other three are all of this kind, out
+of six. Once the paragraph was in front of the model and it quoted the general rule, once the
+paragraph of a long article was not among the passages, and once the article was not found.
+Ordinary search got 16 of the 27 right and showed one wrong amount against our two: many of these
+amounts have not changed since. I saw these failures after the runs and changed nothing, because
+the set would then no longer measure anything.
+Proof: [hard questions in the report](EVALUATION.md), [dataset card](dataset-card.md).

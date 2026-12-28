@@ -12,8 +12,8 @@ right, by two tests that both have to pass, at no more than four times the media
 (H2 in the [protocol](../PREREGISTRATION.md)).
 
 On top of either system can stand a safety layer: a second answer is drawn, and a small model
-trained on development questions withholds what looks risky. Its bar (H4) was that at most 5% of
-the shown answers have an error, on the upper bound and not on the observed share.
+trained on development questions and on FiscalQA withholds what looks risky. Its bar (H4) was that
+at most 5% of the shown answers have an error, on the upper bound and not on the observed share.
 
 ## Decision
 
@@ -24,9 +24,9 @@ Ship the agent. Leave the safety layer switched off.
 - **The agent is right more often.** It was fully right on 394 of the 416 test cases, the single
   pass on 380. They differ on 26 cases: the agent alone is right on 20, the single pass alone on 6
   (exact one-sided McNemar p = 0.0047; lower bound of the gain 1.4 points).
-- **The price is inside the bar.** The median question costs 1.86 times as much, a fraction of a
-  cent for both systems. It is slower: 27 seconds at the median against 11, on a laptop that also
-  runs the search models.
+- **The price is inside the bar.** The median test case costs 1.86 times as much, a fraction of a
+  cent for both systems. It is slower: 27 seconds at the median for a case against 11, on a laptop
+  that also runs the search models.
 - **The safety layer withholds nearly everything.** With it the agent shows 5 of 297 answerable
   cases. None of the 5 is wrong, which proves nothing at that size. The cause was known before the
   test set was opened (section 9, item 10, of the protocol): the layer had 13 errors to learn from

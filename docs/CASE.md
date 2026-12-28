@@ -1,0 +1,95 @@
+# Case study: answering from the law of the right year
+
+## Problem
+
+An audit in 2026 is about a declaration from 2009. The adviser needs the amount that applied
+then. French tax law changes every year, and an ordinary AI search holds only today's text. It
+often finds nothing. When it does answer, it can quote a real article and give the wrong amount.
+The quote is real, so the mistake is hard to see.
+
+One example, chosen because it shows this clearly. A farmer makes a loss: how much other income can
+they have before the loss can no longer be deducted from it? The law said 350 000 F at the end of
+2000, 101 300 € at the start of 2009 and 125 419 € in August 2024. The ordinary search answered
+127 677 €, today's amount, all three times. Millésime gave the three right ones, each with its
+quote.
+
+## Who has it
+
+Tax advisers and accountants who defend past declarations, tax teams during an audit, and legal
+publishers who add a question box to a collection of versions. The same problem exists wherever
+a rule depends on a date: insurance terms, collective agreements, drug labels, internal policies.
+
+## Result
+
+The same 417 questions about amounts on past dates went to ordinary search over today's law and to
+Millésime. Same model, same search engine.
+
+| | Right amount | Wrong amount shown | No answer |
+|---|---|---|---|
+| Ordinary search | 54 (13%) | 102 (24%) | 261 (63%) |
+| Ordinary search, told its text is today's | 30 (7%) | 20 (5%) | 367 (88%) |
+| Millésime | 400 (96%) | 3 (1%) | 14 (3%) |
+
+When ordinary search shows an amount, two times out of three it is wrong. Telling it the dates makes
+it careful and nearly silent. Millésime gives the right amount 83 points more often than the first
+(95% interval 79 to 86) and 89 points more often than the second (86 to 92).
+
+The questions were chosen from articles whose amount changed, so this is not the error rate on
+everyday tax questions. The comparison was added after the test set was opened, and the report
+calls it exploratory. No lawyer reviewed the questions.
+
+I then added 30 hard questions: exceptions, transitional rules, amounts set in a second article,
+false premises. Of the 27 that have an amount to give, Millésime gets 24 right, shows 2 wrong ones
+and gives no answer once. Ordinary search gets 16 right and shows 1 wrong one, because many of these
+amounts have not changed since. The three misses of Millésime are all transitional rules, which keep
+the old amount for cases that began before a certain date. Thirty questions, read by a model and not
+by a lawyer, show where it breaks and not how often.
+
+## What was built
+
+- **A database that knows time.** The published periods of 278 articles overlap. Loading settles
+  this once, and PostgreSQL then refuses two versions of an article for the same day.
+- **Search inside one date.** The date is read from the question; if there is none, the system
+  asks. Only versions in force on that day are searched, by words and by meaning, and a second
+  model orders what was found.
+- **A check without a model.** A program compares version, date, quote and amount with the
+  database. An answer that fails gets one repair; if it still fails, it is withheld.
+- **A safety layer, now off.** A small statistical model that withholds answers that look risky. It
+  missed its bar; see below.
+
+It runs behind an API and a web page. An MCP server offers the search in the law of a date, without
+the answers.
+
+## Decisions that the measurements made
+
+The rules and the bar for each claim were committed before the questions existed.
+
+**The agent stays.** It plans its searches, judges what it found and searches again if needed. On
+416 test cases it was fully right on 394; one well built search followed by one answer was right
+on 380. It costs 1.86 times as much per test case and was allowed up to four times. It is also
+slower: 27 seconds at the median for a case against 11, on a laptop.
+
+**The fine-tuned search model goes.** Trained on 2,571 questions written from the law, it found the
+right article first one point more often, which the data cannot tell from chance. With the reranker
+behind it the difference is zero. The public model stays.
+
+**The safety layer goes.** With it the agent answered 5 of the 297 questions it could have
+answered. It had 13 errors to learn from, too few: of five signals only one was kept, and it pointed
+the wrong way. Without the layer 9 of the agent's 288 answers had an error. Most of them left out or
+misread a condition, which the check by program cannot see.
+
+A larger model in place of the small one was planned and has not been run.
+
+## What production would need
+
+1. A daily feed from Légifrance in place of the frozen collection, with an alert when a new
+   version overlaps an old one.
+2. Administrative doctrine beside the code, since advisers rely on both.
+3. A sample of answers reviewed by tax lawyers each month.
+4. Monitoring of refusals, and a new calibration of the safety layer after any change of model,
+   prompt or index.
+5. Access control and a record of who asked what. Client facts appear in questions.
+
+First deployment, as I would do it: one team, one tax, the articles they cite most, answers shown
+beside the text of the version, and a button that says "wrong". Four weeks of that say more than
+the benchmark.
