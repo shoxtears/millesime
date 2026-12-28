@@ -40,7 +40,8 @@ class Backend(Protocol):
 
 
 class _Shared:
-    """One embedder and one connection serve every run, a search at a time."""
+    """One retriever, with its models and connection, serves both sides of every question, a
+    search at a time."""
 
     def __init__(
         self, retriever: Retriever, lock: threading.Lock, cancelled: threading.Event
@@ -66,14 +67,12 @@ class LiveBackend:
         database_url: str,
         clients: Callable[[], LLM],
         retriever: Retriever,
-        static_retriever: Retriever,
         shipped: Shipped,
     ) -> None:
         self.shipped = shipped
         self._database_url = database_url
         self._clients = clients
         self._retriever = retriever
-        self._static = static_retriever
         self._lock = threading.Lock()
 
     def answer(
@@ -96,7 +95,7 @@ class LiveBackend:
         with psycopg.connect(self._database_url, autocommit=True) as connection:
             store = Store(connection)
             llm = GuardedLLM(self._clients(), cancelled)
-            retriever = _Shared(self._static, self._lock, cancelled)
+            retriever = _Shared(self._retriever, self._lock, cancelled)
             with tracing_context(enabled=False):
                 outcome = CurrentText(retriever, store, llm, today=today).run(question)
             return present(outcome, store=store, gate=None, replayed=llm.replayed)

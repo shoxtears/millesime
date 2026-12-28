@@ -52,9 +52,7 @@ def make(indexed, connection, tmp_path, monkeypatch):
             "millesime.api.live.AnthropicTransport", transport or (lambda env_file: scripted)
         )
         retriever = build("bm25", connection)
-        monkeypatch.setattr(
-            "millesime.api.live.retrievers", lambda settings, choice: (retriever, retriever)
-        )
+        monkeypatch.setattr("millesime.api.live.retriever", lambda settings, choice: retriever)
         settings = Settings().model_copy(
             update={
                 "local_dir": tmp_path,

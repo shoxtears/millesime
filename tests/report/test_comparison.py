@@ -320,13 +320,17 @@ def test_the_hard_questions_by_kind_of_trap(root):
     challenge_cases(root)
     add_roles(
         root,
-        exploratory={"challenge_eval": {"single_pass": challenge_run(root, "single_pass")}},
+        exploratory={
+            "challenge_eval": {s: challenge_run(root, s) for s in ("single_pass", "agent")}
+        },
     )
 
     make(root)
 
     written = blocks(root)["challenge"]
     assert "| Millésime | 50.0% (3/6) [11.8, 88.2] |" in written
+    # The system H2 did not pick is run here, and each system run is reported.
+    assert "| Agent (not served) | " in written
     assert "| Ordinary RAG (today's text) | not run | not run | not run |" in written
     assert "| Question with a false premise |" in written
     assert "6 cases, 6 of them with an amount to give." in written
@@ -440,6 +444,15 @@ def test_the_decisions_say_what_was_chosen(root):
     assert "| Reranker |" in written
     assert "| Safety layer |" in written
     assert "median cost" in written
+
+
+def test_the_decisions_say_the_safety_layer_is_off_when_no_gate_is_shipped(root):
+    full(root)
+    (root / "reports/shipped.json").write_text('{"gate": null}')
+
+    make(root)
+
+    assert "| Safety layer | off | H4 " in blocks(root)["decisions"]
 
 
 def test_a_narrow_part_of_a_bar_is_named_in_whole_words():

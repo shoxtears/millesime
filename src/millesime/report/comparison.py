@@ -50,6 +50,8 @@ ORDINARY = ("current_text", "current_text_told")
 UNSCORED = "current_text"
 _SHARE = "share of questions"
 _COUNT = "questions"
+_REFUSALS_NAMING = "share of refusals whose reason names an amount in a gold unit"
+_REFUSALS_GOLD = "share of those refusals that name a gold amount"
 _DIFFERENCE = "paired bootstrap over cases, two-sided 95%"
 
 
@@ -126,18 +128,26 @@ def _split(
         _counts(figures, prefix, arm.rows, arm.runs, interval=split != "test")
         if split == "test":
             _detail(figures, prefix, arm, gold)
+            _refusals(figures, prefix, arm, gold)
             if name != UNSCORED:
                 _strict(figures, prefix, [item.score for item in arm.items], gold, arm.runs)
         elif name == "millesime":
             for kind in sorted({k for k in kinds.values() if k}):
                 rows = [r for r in arm.rows if kinds[r.case_id] == kind]
                 _counts(figures, f"{prefix}.kind.{kind}", rows, arm.runs, interval=True)
+    if split == "challenge_eval" and best is not None and (arm := arms.get(_loser(best))):
+        # Each system run is reported (PREREG section 9, item 14); the chart keeps the four.
+        _counts(figures, f"comparison.{split}.other", arm.rows, arm.runs, interval=True)
     if split == "test" and "millesime" in arms:
         assert best is not None
         _others(figures, root, roles, corpus, gold, current, arms, best)
         for name in ORDINARY:
             if name in arms:
                 _paired(figures, name, arms[name], arms["millesime"], protocol_commit)
+
+
+def _loser(best: str) -> str:
+    return "agent" if best == "single_pass" else "single_pass"
 
 
 def _arm(
@@ -188,6 +198,18 @@ def _detail(figures: dict[str, Figure], prefix: str, arm: _Arm, gold: Gold) -> N
         _counts(figures, f"{prefix}.validity.{word}", rows, arm.runs)
 
 
+def _refusals(figures: dict[str, Figure], prefix: str, arm: _Arm, gold: Gold) -> None:
+    found = amounts.refusals(arm.items, gold.cases)
+    named = sum(r.names_amount for r in found)
+    for name, count, n, method in (
+        ("named", named, len(found), _REFUSALS_NAMING),
+        ("gold", sum(r.names_gold for r in found), named, _REFUSALS_GOLD),
+    ):
+        figures[f"{prefix}.refusals.{name}"] = Figure(
+            value=rounded(count / n) if n else None, n=n, count=count, method=method, runs=arm.runs
+        )
+
+
 def _strict(
     figures: dict[str, Figure],
     prefix: str,
@@ -216,11 +238,12 @@ def _others(
     best: str,
 ) -> None:
     """The system H2 did not pick, and the one it picked behind the safety layer."""
-    loser = "agent" if best == "single_pass" else "single_pass"
+    loser = _loser(best)
     if (arm := arms.get(loser)) is not None:
         prefix = "comparison.test.other"
         _counts(figures, prefix, arm.rows, arm.runs)
         _strict(figures, prefix, [i.score for i in arm.items], gold, arm.runs)
+        _refusals(figures, prefix, arm, gold)
     samples = roles.systems["test"][best]
     path = roles.gates.get(best)
     if path is None or len(samples) != 2:

@@ -1,7 +1,7 @@
+import json
 import os
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
 from api_fakes import NEW, QUESTION, TODAY, Scripted, answer, claim, events, matches, scripted_llm
@@ -11,7 +11,7 @@ from millesime.api.app import create_app
 from millesime.api.recorded import RecordedBackend
 from millesime.api.settings import ApiSettings
 from millesime.api.shipped import Choice, Shipped, load_shipped
-from millesime.demo.questions import Asked, Cited, DemoQuestion, expand, load_questions
+from millesime.demo.questions import Asked, Cited, DemoQuestion, expand
 from millesime.demo.record import projected, record
 from millesime.demo.recordings import load_recordings
 from millesime.retrieval.arms import build
@@ -39,7 +39,6 @@ def recorded(connection, tmp_path):
     record(
         asked,
         SHIPPED,
-        bm25,
         bm25,
         Store(connection),
         scripted_llm(transport, tmp_path),
@@ -91,6 +90,14 @@ def test_recordings_of_another_system_are_not_replayed(small_corpus, recorded):
     agent = Shipped(Choice(system="agent", retriever="bm25"), True, None)
 
     assert ask(serve(small_corpus, recorded, agent))[-1][1]["action"] == "not_recorded"
+
+
+def test_recordings_that_name_no_configuration_are_not_replayed(small_corpus, recorded):
+    content = json.loads(recorded.read_text())
+    del content["configuration"]
+    recorded.write_text(json.dumps(content))
+
+    assert ask(serve(small_corpus, recorded))[-1][1]["action"] == "not_recorded"
 
 
 def test_without_a_recording_the_law_of_the_date_is_shown(small_corpus, tmp_path):
@@ -164,12 +171,6 @@ def test_a_demo_question_is_asked_on_each_date_its_article_changes(connection):
         ("g@2000-01-01", "Au 1er janvier 2000 ?"),
         ("g@2015-01-01", "Au 1er janvier 2015 ?"),
     ]
-
-
-def test_the_committed_demo_questions_load():
-    path = Path(__file__).parents[2] / "demo" / "questions.json"
-
-    assert len(load_questions(path)) == 3
 
 
 def test_projects_the_cost_of_recording_without_a_call(connection):

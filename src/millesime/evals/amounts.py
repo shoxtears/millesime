@@ -3,6 +3,9 @@
 The measure of the exploratory comparison with ordinary RAG. It is lenient on purpose: only the
 value and the unit of an amount count, not the version, date, quote or condition a claim names.
 It decides none of the hypotheses of the protocol.
+
+A refusal counts as no answer also when its reason names an amount: the rule was fixed before
+the runs. `refusals` counts those.
 """
 
 from collections import Counter
@@ -13,7 +16,7 @@ from typing import Literal, Protocol
 
 from millesime.answer.verifier import Versions
 from millesime.evals.stats import Bootstrap, cluster_bootstrap
-from millesime.quantities import parse_quantity, same_quantity
+from millesime.quantities import find_quantities, parse_quantity, same_quantity
 from millesime.schema import Answer, BenchCase, Category, GoldProposition
 
 Measure = Literal["right", "wrong", "none", "shown", "not_shown"]
@@ -59,7 +62,7 @@ class Measured:
 
 
 def measure(answer: Answer | None, gold: Sequence[GoldProposition]) -> Measure:
-    """A refusal, a question back and no usable reply all show nothing."""
+    """A refusal, a question back and no usable reply all show nothing, whatever a reason says."""
     shown = answer is not None and answer.action == "answer"
     if not gold:
         return "shown" if shown else "not_shown"
@@ -73,6 +76,35 @@ def measure(answer: Answer | None, gold: Sequence[GoldProposition]) -> Measure:
         if not any(found is not None and same_quantity(found, wanted) for found in stated):
             return "wrong"
     return "right"
+
+
+@dataclass(frozen=True)
+class Refusal:
+    """A refused question that has a gold amount, and what its reason names."""
+
+    names_amount: bool
+    """An amount in the unit of a gold amount."""
+    names_gold: bool
+
+
+def refusals(items: Sequence[Item], cases: Sequence[BenchCase]) -> list[Refusal]:
+    gold = {case.case_id: case for case in cases}
+    found: list[Refusal] = []
+    for item in items:
+        for question in gold[item.case_id].questions:
+            answer = item.outcomes[question.question_id].answer
+            if not question.propositions or answer is None or answer.action != "refuse":
+                continue
+            wanted = [
+                q
+                for p in question.propositions
+                if (q := parse_quantity(p.value, p.unit)) is not None
+            ]
+            units = {q.unit for q in wanted}
+            named = [q for q in find_quantities(answer.reason) if q.unit in units]
+            among = any(same_quantity(a, b) for a in named for b in wanted)
+            found.append(Refusal(bool(named), among))
+    return found
 
 
 def still_in_force(cases: Sequence[BenchCase], store: Versions, today: date) -> frozenset[str]:

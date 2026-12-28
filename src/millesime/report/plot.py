@@ -85,6 +85,7 @@ def _usd(value: float, position: int | None) -> str:
 
 # A share this wide holds its own percentage.
 _INSIDE = 0.09
+_SLIVER = 0.02
 _WORDS = {"right": "right amount", "wrong": "wrong amount shown", "none": "no answer"}
 _SHORT = {"right": "right", "wrong": "wrong", "none": "no answer"}
 
@@ -99,8 +100,17 @@ def _bars(axes: object, spec: Spec) -> None:
         left, narrow = 0.0, list[str]()
         for name, share in bar.parts:
             colour = OUTCOMES[name]
+            # The gap between two parts would cover a sliver, and a rare error has to be seen.
+            sliver = share < _SLIVER
             axes.barh(
-                bar.row, share, left=left, height=0.62, color=colour, edgecolor=SURFACE, linewidth=2
+                bar.row,
+                share,
+                left=left,
+                height=0.62,
+                color=colour,
+                edgecolor=SURFACE,
+                linewidth=0 if sliver else 2,
+                zorder=3 if sliver else 2,
             )
             if share >= _INSIDE:
                 axes.text(

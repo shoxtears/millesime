@@ -55,7 +55,7 @@ def test_a_store_ingested_and_never_indexed_is_refused(scratch):
 def test_live_startup_checks_before_it_loads_a_model(small_corpus, monkeypatch, tmp_path):
     with psycopg.connect(small_corpus, autocommit=True) as connection:
         connection.execute("DELETE FROM chunk_embedding")
-    monkeypatch.setattr("millesime.api.live.retrievers", lambda *a: pytest.fail("loaded"))
+    monkeypatch.setattr("millesime.api.live.retriever", lambda *a: pytest.fail("loaded"))
     settings = Settings().model_copy(update={"database_url": small_corpus, "local_dir": tmp_path})
 
     with pytest.raises(ValueError, match=r"millesime\.index\.embed"):

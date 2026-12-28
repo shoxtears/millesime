@@ -252,7 +252,7 @@ def create_app(
         if not settings.questions.is_file():
             return Questions(questions=())
         recordings = load_recordings(settings.recordings)
-        replayable = recordings.system == backend.shipped.choice.system
+        replayable = recordings.configuration == backend.shipped.digest
         prepared: list[Prepared] = []
         for item in load_questions(settings.questions):
             dates = tuple(

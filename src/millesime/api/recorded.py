@@ -33,6 +33,7 @@ class RecordedBackend:
         self.shipped = shipped
         self._database_url = database_url
         self._recordings = recordings
+        self._replayable = recordings.configuration == shipped.digest
 
     def answer(
         self, question: str, today: date, *, on_step: OnStep, cancelled: threading.Event
@@ -61,7 +62,7 @@ class RecordedBackend:
             return present(found.current_text, store=Store(connection), gate=None, recorded=True)
 
     def _find(self, question: str, today: date) -> Recorded | None:
-        if self._recordings.system != self.shipped.choice.system:
+        if not self._replayable:
             return None
         return self._recordings.find(question, today)
 

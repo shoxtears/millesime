@@ -1,7 +1,8 @@
 """Record the demo answers: `python -m millesime.demo.record [--dry-run]`.
 
 Each question of `demo/questions.json`, on each of its dates, goes to the shipped system and
-to the current text only. Paid calls; a second run replays what was already answered.
+to the current text only, both over the shipped retriever. Paid calls; a second run replays what
+was already answered. It starts only when what the server would run is what was evaluated.
 `--dry-run` sends nothing and projects the cost, with BM25 passages standing in for those of
 the shipped retriever.
 """
@@ -16,7 +17,7 @@ from millesime.agent import agent, single_pass
 from millesime.agent.current_text import CurrentText
 from millesime.agent.evaluate import Projection, projection
 from millesime.api.settings import ApiSettings
-from millesime.api.shipped import Shipped, load_shipped
+from millesime.api.shipped import Shipped, load_shipped, not_evaluated
 from millesime.config import Settings
 from millesime.demo.questions import QUESTIONS_FILE, Asked, expand, load_questions
 from millesime.demo.recordings import Recorded, Recordings, save_recordings
@@ -31,19 +32,19 @@ def record(
     asked: Sequence[Asked],
     shipped: Shipped,
     retriever: Retriever,
-    static_retriever: Retriever,
     store: Store,
     llm: LLM,
     settings: Settings,
     out: Path,
 ) -> Recordings:
-    """Written after every question, so that an interrupted run keeps what it has."""
+    """An unfinished run is kept beside `out`, which is replaced only by a whole one."""
     today = settings.today
     build_system = agent if shipped.choice.system == "agent" else single_pass
     system = build_system(retriever, store, llm, today=today)
-    current = CurrentText(static_retriever, store, llm, today=today)
+    current = CurrentText(retriever, store, llm, today=today)
     entries: list[Recorded] = []
-    recordings = Recordings(system=shipped.choice.system)
+    recordings = Recordings(system=shipped.choice.system, configuration=shipped.digest)
+    unfinished = out.with_name(f"{out.name}.part")
     for item in asked:
         first = system.run(item.question)
         second = None
@@ -59,9 +60,11 @@ def record(
                 current_text=current.run(item.question),
             )
         )
-        recordings = Recordings(system=shipped.choice.system, entries=tuple(entries))
-        save_recordings(recordings, out)
+        recordings = recordings.model_copy(update={"entries": tuple(entries)})
+        save_recordings(recordings, unfinished)
         print(f"{len(entries)}/{len(asked)} {item.id}", flush=True)
+    save_recordings(recordings, out)
+    unfinished.unlink(missing_ok=True)
     return recordings
 
 
@@ -114,11 +117,13 @@ def main() -> None:
                 f"{line.bound_nanousd / 1e9:.3f} USD"
             )
         return
-    from millesime.api.live import paid_llm, retrievers
+    if problem := not_evaluated(shipped, api.reports):
+        raise SystemExit(f"nothing recorded: {problem}")
+    from millesime.api.live import paid_llm, retriever
 
     llm = paid_llm(settings)
-    retriever, static = retrievers(settings, shipped.choice)
-    record(asked, shipped, retriever, static, store, llm, settings, api.recordings)
+    search = retriever(settings, shipped.choice)
+    record(asked, shipped, search, store, llm, settings, api.recordings)
 
 
 if __name__ == "__main__":

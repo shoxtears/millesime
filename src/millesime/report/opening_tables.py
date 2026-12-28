@@ -23,9 +23,10 @@ _SENTENCES = (
     "Checked by a program against the text; no lawyer reviewed the questions.",
 )
 _UNITS = (
-    "Amounts are compared by value and unit, so the same duration written in other units counts "
-    "as wrong, for every arm alike."
+    "Amounts are compared by value and unit, so an amount given in another unit counts as wrong, "
+    "for every arm alike: the same duration in other units, or francs converted to euros."
 )
+_REFUSED = "A refusal counts as no answer, also when its explanation names an amount."
 _NO_AMOUNT = "no amount to give"
 _UNSCORED = (
     f"{ARM_NAMES[UNSCORED]} has no score of the protocol: its answers carry the day of its texts "
@@ -54,10 +55,13 @@ def _shares(results: Results, prefix: str, *, interval: bool = False) -> list[st
     return [rate(results.figures.get(f"{prefix}.{m}"), interval=interval) for m in WITH_AMOUNT]
 
 
-def _arm_table(results: Results, split: str, *, interval: bool = False) -> str:
+def _arm_table(
+    results: Results, split: str, *, interval: bool = False, extra: Sequence[tuple[str, str]] = ()
+) -> str:
+    """A row for each arm, then for each (name, key) of `extra`."""
     rows = [
-        [ARM_NAMES[arm], *_shares(results, f"comparison.{split}.{arm}", interval=interval)]
-        for arm in ARMS_SHOWN
+        [name, *_shares(results, f"comparison.{split}.{arm}", interval=interval)]
+        for name, arm in (*((ARM_NAMES[a], a) for a in ARMS_SHOWN), *extra)
     ]
     return table(["", *_HEAD], rows)
 
@@ -171,6 +175,26 @@ def _strict(results: Results) -> str:
     return table(["Score of the protocol", "Grounded (cases)", "Shown with an error"], rows)
 
 
+def _refusals(results: Results, loser: str) -> list[str]:
+    arms = [(ARM_NAMES[arm], f"comparison.test.{arm}") for arm in ARMS_SHOWN]
+    arms.append((loser, "comparison.test.other"))
+    rows: list[list[str]] = []
+    for name, prefix in arms:
+        named = results.figures.get(f"{prefix}.refusals.named")
+        gold = results.figures.get(f"{prefix}.refusals.gold")
+        if named is None or gold is None:
+            rows.append([name, NOT_RUN, NOT_RUN, NOT_RUN])
+            continue
+        rows.append([name, str(named.n), str(named.count), str(gold.count)])
+    head = [
+        "Refused, with an amount to give",
+        "Refusals",
+        "Explanation names an amount in that unit",
+        "The right amount among them",
+    ]
+    return [_REFUSED, table(head, rows)]
+
+
 def _detail(results: Results) -> str:
     loser, safe = _other_names(results)
     others = [
@@ -191,6 +215,7 @@ def _detail(results: Results) -> str:
         ),
         "Comparison questions are left out of the table above: they ask for two dates.",
         _paired_table(results),
+        *_refusals(results, loser),
         "Questions that have no amount to give: was an answer shown?",
         _by_arm(
             results,
@@ -231,17 +256,17 @@ def _by_kind(results: Results, prefix: str) -> str:
     return table(["Millésime, by kind of trap", *_HEAD, "Cases with no amount to give"], rows)
 
 
-def _without_amount(results: Results, split: str) -> list[str]:
+def _without_amount(
+    results: Results, split: str, extra: Sequence[tuple[str, str]] = ()
+) -> list[str]:
     """A table for the arms, where the set has such cases."""
-    prefixes = {arm: f"comparison.{split}.{arm}" for arm in ARMS_SHOWN}
+    named = (*((ARM_NAMES[a], a) for a in ARMS_SHOWN), *extra)
+    prefixes = {name: f"comparison.{split}.{arm}" for name, arm in named}
     if not any(f"{prefix}.shown" in results.figures for prefix in prefixes.values()):
         return []
     rows = [
-        [
-            ARM_NAMES[arm],
-            *(rate(results.figures.get(f"{prefix}.{m}")) for m in ("shown", "not_shown")),
-        ]
-        for arm, prefix in prefixes.items()
+        [name, *(rate(results.figures.get(f"{prefix}.{m}")) for m in ("shown", "not_shown"))]
+        for name, prefix in prefixes.items()
     ]
     return [
         "Cases with no amount to give, such as a false premise: was an answer shown?",
@@ -263,10 +288,13 @@ def _size(results: Results, split: str) -> str:
 
 def _challenge(results: Results) -> str:
     split = "challenge_eval"
+    h2 = results.verdicts.get("h2")
+    agent_left = h2 is not None and winner(h2) == "single_pass"
+    other = [("Agent (not served)" if agent_left else "Single search (not served)", "other")]
     return block(
-        _arm_table(results, split, interval=True),
+        _arm_table(results, split, interval=True, extra=other),
         _by_kind(results, f"comparison.{split}.millesime"),
-        *_without_amount(results, split),
+        *_without_amount(results, split, other),
         f"{_size(results, split)} The expected answers were read by a model, not by a lawyer. "
         "Intervals: 95%, Clopper-Pearson.",
     )
@@ -290,8 +318,11 @@ def _figure(results: Results, key: str, shown: Callable[[float], str]) -> str:
 
 def _cost(results: Results, key: str) -> str:
     money = _figure(results, f"cost.{key}.median_usd", lambda v: f"{v:.5f} USD")
-    seconds = _figure(results, f"latency.{key}.p95_s", lambda v: f"{v:.2f} s")
-    return f"median cost {money}, p95 latency {seconds}"
+    median, p95 = (
+        _figure(results, f"latency.{key}.{name}_s", lambda v: f"{v:.2f} s")
+        for name in ("median", "p95")
+    )
+    return f"median cost {money}, median latency {median}, p95 latency {p95}"
 
 
 def _agent_row(results: Results) -> list[str]:
@@ -344,9 +375,11 @@ def _reranker_row(results: Results) -> list[str]:
 
 def _safety_row(results: Results) -> list[str]:
     title = "Safety layer"
+    gate = results.shipped_gate
+    served = NOT_RUN if gate is None else "off" if gate == "off" else "on"
     h4 = results.verdicts.get("h4")
     if h4 is None:
-        return [title, NOT_RUN, NOT_RUN]
+        return [title, served, NOT_RUN]
     system = str(h4["system"])
     sides = "; ".join(
         f"{word}: shown with an error "
@@ -358,7 +391,7 @@ def _safety_row(results: Results) -> list[str]:
         )
     )
     verdict = str(h4["verdict"]).replace("_", " ")
-    return [title, f"H4 {verdict}", sides]
+    return [title, served, f"H4 {verdict}. {sides}"]
 
 
 def _decisions(results: Results) -> str:

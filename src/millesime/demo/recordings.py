@@ -21,9 +21,11 @@ class Recorded(BaseModel, frozen=True):
 
 
 class Recordings(BaseModel, frozen=True):
-    """`system` is the shipped system when they were made; another one must not replay them."""
+    """`configuration` is the digest of the served configuration that made them; another one
+    must not replay them, nor may a file without it. `system` is there to be read."""
 
     system: str = ""
+    configuration: str = ""
     entries: tuple[Recorded, ...] = ()
 
     def find(self, question: str, today: date) -> Recorded | None:

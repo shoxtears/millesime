@@ -165,7 +165,6 @@ def serve(
         database_url,
         lambda: llm,
         retriever,
-        retriever,
         shipped,
     )
     app = create_app(

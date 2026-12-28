@@ -245,6 +245,7 @@ def _cost(results: Results) -> str:
         [
             label,
             _value(results, f"cost.{key}.median_usd", _usd),
+            _value(results, f"latency.{key}.median_s", _seconds),
             _value(results, f"latency.{key}.p95_s", _seconds),
             str(results.figures[f"cost.{key}.median_usd"].n)
             if f"cost.{key}.median_usd" in results.figures
@@ -257,7 +258,13 @@ def _cost(results: Results) -> str:
         if ran is None
         else [f"{substitution}, grounded: {rate(results.figures[f'system.sonnet.{ran}.grounded'])}"]
     )
-    head = ["Configuration", "Median cost per case", "p95 latency per case", "Cases"]
+    head = [
+        "Configuration",
+        "Median cost per case",
+        "Median latency per case",
+        "p95 latency per case",
+        "Cases",
+    ]
     dates = f"The dates of the question are read by {MODEL} in both."
     return block(table(head, rows), dates, *sonnet)
 
@@ -440,6 +447,14 @@ def _sizes(results: Results) -> str:
     return block(table(head, rows))
 
 
+# A fixed fact, promised by PREREG section 9, item 9.
+_SEEN = (
+    "The assistant that built the project saw the beginning of one test question, "
+    "`test-comparison-0012`, before any system ran on the set (protocol, section 9, item 9). "
+    "It stays in the set."
+)
+
+
 def _access(results: Results) -> str:
     rows = [
         [
@@ -450,7 +465,7 @@ def _access(results: Results) -> str:
         for name, title in (("test", "test split"), ("fiscalqa_masked", "FiscalQA-masked"))
     ]
     head = ["Closed set", "Readings of the file", "Entries from making and checking it"]
-    return block(table(head, rows), "Source: `runs/test_access.log`.")
+    return block(table(head, rows), "Source: `runs/test_access.log`.", _SEEN)
 
 
 def _protocol(results: Results) -> str:

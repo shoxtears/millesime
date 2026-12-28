@@ -6,6 +6,7 @@ import pytest
 
 from millesime.evals.amounts import (
     Measured,
+    Refusal,
     by_category,
     by_validity,
     counts,
@@ -13,6 +14,7 @@ from millesime.evals.amounts import (
     measure,
     measured,
     paired_table,
+    refusals,
     still_in_force,
 )
 from millesime.quantities import Unit
@@ -231,3 +233,22 @@ def test_an_item_that_does_not_fit_the_gold_is_refused():
         rows([Item("nowhere", {})])
     with pytest.raises(ValueError, match="twin"):
         rows([Item("twin", {"t-old": Stored(REFUSAL)})])
+
+
+def test_the_amounts_a_refusal_names_are_counted():
+    def refused(reason: str) -> Answer:
+        return Answer(action="refuse", reason=reason)
+
+    run = items(
+        refused("Le taux de 12 % figure ailleurs."),
+        refused("Un autre taux est de 20 %."),
+        refused("Un délai de 15 ans."),
+        refused("Un taux de 12 %."),
+    )
+
+    # The refusal question has no gold amount; a duration is not in the unit of a rate.
+    assert refusals(run, CASES) == [
+        Refusal(True, True),
+        Refusal(True, False),
+        Refusal(False, False),
+    ]

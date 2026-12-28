@@ -48,16 +48,14 @@ def check_index(connection: Connection, embedder: str) -> None:
     require_vectors(connection, spec.key, embedder)
 
 
-def retrievers(settings: Settings, choice: Choice) -> tuple[Retriever, Retriever]:
-    """The shipped arm and `static-dense`, over one embedder."""
+def retriever(settings: Settings, choice: Choice) -> Retriever:
+    """The shipped arm. Ordinary search uses it too, as the published comparison did."""
     from millesime.index.embed import load_embedder
     from millesime.retrieval.arms import build
 
     connection = psycopg.connect(settings.database_url, autocommit=True)
     embedder = load_embedder(choice.embedder)
-    shipped = build(choice.retriever, connection, embedder=embedder, today=settings.today)
-    static = build("static-dense", connection, embedder=embedder, today=settings.today)
-    return shipped, static
+    return build(choice.retriever, connection, embedder=embedder, today=settings.today)
 
 
 def live_backend(settings: Settings, api: ApiSettings, shipped: Shipped) -> LiveBackend:
@@ -66,8 +64,8 @@ def live_backend(settings: Settings, api: ApiSettings, shipped: Shipped) -> Live
         check_index(connection, shipped.choice.embedder)
     budget = DailyBudget(settings.local_dir / "api_spend.sqlite", api.daily_usd)
     clients = _clients(settings, budget, keep=api.keep_replies)
-    retriever, static = retrievers(settings, shipped.choice)
-    return LiveBackend(settings.database_url, clients, retriever, static, shipped)
+    search = retriever(settings, shipped.choice)
+    return LiveBackend(settings.database_url, clients, search, shipped)
 
 
 def _clients(settings: Settings, daily: DailyBudget, *, keep: bool) -> Callable[[], LLM]:

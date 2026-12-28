@@ -5,6 +5,7 @@ from api_fakes import TODAY, declared, matches, serve
 from fastapi.testclient import TestClient
 
 from millesime.agent.outcome import Outcome
+from millesime.api.shipped import Choice, Shipped
 from millesime.dates.models import AsOf
 from millesime.demo.recordings import Recorded, Recordings, save_recordings
 
@@ -46,7 +47,8 @@ def write_recording(path, system):
         second=None,
         current_text=outcome(text),
     )
-    save_recordings(Recordings(system=system, entries=(entry,)), path)
+    made_by = Shipped(Choice(system=system, retriever="bm25"), False, None).digest
+    save_recordings(Recordings(configuration=made_by, entries=(entry,)), path)
 
 
 @pytest.mark.parametrize(("system", "recorded"), [("single_pass", True), ("agent", False)])

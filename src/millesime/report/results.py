@@ -44,6 +44,8 @@ class Results(BaseModel, frozen=True):
     verdicts: dict[str, dict[str, JsonValue] | None]
     shipped_arm: str | None = None
     """The retrieval arm `reports/choices.json` says is served."""
+    shipped_gate: str | None = None
+    """The gate `reports/shipped.json` serves, "off" when none; null without the file."""
     example: tuple[ExampleRow, ...] = ()
     """The demo's example by date; empty while it is not recorded."""
 
@@ -153,8 +155,22 @@ def build_results(root: Path, *, corpus: Corpus, data_dir: Path) -> Results:
         figures=figures,
         verdicts={"h2": systems.h2, "h3": retrieval.h3, "h4": systems.h4},
         shipped_arm=None if choices is None else choices.shipped_arm,
+        shipped_gate=_shipped_gate(root),
         example=example_rows(root, corpus),
     )
+
+
+class _Served(BaseModel):
+    """What is read here of `reports/shipped.json`."""
+
+    gate: str | None
+
+
+def _shipped_gate(root: Path) -> str | None:
+    path = root / "reports" / "shipped.json"
+    if not path.is_file():
+        return None
+    return _Served.model_validate_json(path.read_bytes()).gate or "off"
 
 
 def _committed_reports(figures: dict[str, Figure], root: Path) -> None:

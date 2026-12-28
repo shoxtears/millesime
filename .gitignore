@@ -13,3 +13,5 @@ Makefile.local
 data/raw/
 # Spend ledger, local recordings, caches.
 .local/
+# A demo recording that is not whole yet.
+demo/*.part

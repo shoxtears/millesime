@@ -243,6 +243,12 @@ def _spend(
         method="median cost per case, judge excluded",
         runs=runs,
     )
+    report.figures[f"latency.{name}.median_s"] = Figure(
+        value=rounded(float(np.median(list(latency.values()))) / 1000),
+        n=len(latency),
+        method="median latency per case",
+        runs=runs,
+    )
     report.figures[f"latency.{name}.p95_s"] = Figure(
         value=rounded(float(np.percentile(list(latency.values()), 95)) / 1000),
         n=len(latency),

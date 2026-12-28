@@ -58,6 +58,11 @@ class Shipped:
     gate_refused: str = ""
     """Why a gate file that is there is not applied."""
 
+    @property
+    def digest(self) -> str:
+        """Of the served configuration: what a recording must have been made with."""
+        return served_configuration(self.choice).digest
+
 
 class _Evaluated(BaseModel, frozen=True):
     run_id: str
@@ -95,6 +100,13 @@ def served_configuration(choice: Choice) -> Configuration:
         first_cases=None,
     )
     return calibrated_for(configuration(settings))
+
+
+def not_evaluated(shipped: Shipped, reports: Path) -> str:
+    """Why what would be served live is not what was evaluated; empty when it is."""
+    if not shipped.decided:
+        return f"{reports}/shipped.json does not exist: nothing is decided"
+    return f"what would be served {shipped.differs}" if shipped.differs else ""
 
 
 def load_shipped(reports: Path) -> Shipped:
