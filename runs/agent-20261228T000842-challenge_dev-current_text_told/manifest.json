@@ -1,0 +1,22 @@
+{
+  "run_id": "agent-20261228T000842-challenge_dev-current_text_told",
+  "created_at": "2026-12-28T00:08:42.788956Z",
+  "git_commit": "d64e3ecee71ec0c907701d5da13726efd52d1f44",
+  "git_dirty": false,
+  "dataset_sha256": {
+    "challenge_dev.jsonl": "546bc6be4346d57f75fac727d8785c920c26ab74267cc7d67596671b7b3ed8bb"
+  },
+  "arm": "current_text_told:hybrid+rerank",
+  "model_ids": [
+    "claude-haiku-5-5",
+    "BAAI/bge-m3",
+    "claude-opus-5-6"
+  ],
+  "prompts_hash": "1a5ffd9d2b6db53fe45e13896b676409d7cb456158365a1cf3e70350cc8c0733",
+  "seed": 0,
+  "split": "challenge_dev",
+  "cost_nano_usd": 12504700,
+  "latency_p50_s": 9.465,
+  "latency_p95_s": 11.944,
+  "results_path": "items.jsonl"
+}
