@@ -4,19 +4,19 @@
    "law": "350 000 F",
    "millesime": "350 000 F",
    "on": "2000-12-31",
-   "ordinary": "no answer (declined)"
+   "ordinary": "wrong: 127 677 €"
   },
   {
    "law": "101 300 euros",
    "millesime": "101 300 €",
    "on": "2009-01-01",
-   "ordinary": "no answer (declined)"
+   "ordinary": "wrong: 127 677 €"
   },
   {
    "law": "125 419 €",
    "millesime": "125 419 €",
    "on": "2024-08-08",
-   "ordinary": "no answer (declined)"
+   "ordinary": "wrong: 127 677 €"
   }
  ],
  "figures": {
@@ -532,6 +532,76 @@
    "source": null,
    "value": 0.074074
   },
+  "comparison.challenge_eval.other.none": {
+   "count": 5,
+   "interval": [
+    0.063,
+    0.38083
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 27,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0"
+   ],
+   "source": null,
+   "value": 0.185185
+  },
+  "comparison.challenge_eval.other.not_shown": {
+   "count": 3,
+   "interval": [
+    0.292402,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 3,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "comparison.challenge_eval.other.right": {
+   "count": 20,
+   "interval": [
+    0.537151,
+    0.888855
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 27,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0"
+   ],
+   "source": null,
+   "value": 0.740741
+  },
+  "comparison.challenge_eval.other.shown": {
+   "count": 0,
+   "interval": [
+    0.0,
+    0.707598
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 3,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "comparison.challenge_eval.other.wrong": {
+   "count": 2,
+   "interval": [
+    0.0091,
+    0.242898
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 27,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0"
+   ],
+   "source": null,
+   "value": 0.074074
+  },
   "comparison.test.closed_book.category.comparison.none": {
    "count": 70,
    "interval": null,
@@ -696,6 +766,28 @@
    ],
    "source": null,
    "value": 1.0
+  },
+  "comparison.test.closed_book.refusals.gold": {
+   "count": 0,
+   "interval": null,
+   "method": "share of those refusals that name a gold amount",
+   "n": 1,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "comparison.test.closed_book.refusals.named": {
+   "count": 1,
+   "interval": null,
+   "method": "share of refusals whose reason names an amount in a gold unit",
+   "n": 389,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.002571
   },
   "comparison.test.closed_book.right": {
    "count": 13,
@@ -989,6 +1081,28 @@
    "source": null,
    "value": 0.588235
   },
+  "comparison.test.current_text.refusals.gold": {
+   "count": 25,
+   "interval": null,
+   "method": "share of those refusals that name a gold amount",
+   "n": 60,
+   "runs": [
+    "agent-20261228T202135-test-current_text-2aff8365949f"
+   ],
+   "source": null,
+   "value": 0.416667
+  },
+  "comparison.test.current_text.refusals.named": {
+   "count": 60,
+   "interval": null,
+   "method": "share of refusals whose reason names an amount in a gold unit",
+   "n": 261,
+   "runs": [
+    "agent-20261228T202135-test-current_text-2aff8365949f"
+   ],
+   "source": null,
+   "value": 0.229885
+  },
   "comparison.test.current_text.right": {
    "count": 54,
    "interval": null,
@@ -1252,6 +1366,28 @@
    ],
    "source": null,
    "value": 1.0
+  },
+  "comparison.test.current_text_told.refusals.gold": {
+   "count": 27,
+   "interval": null,
+   "method": "share of those refusals that name a gold amount",
+   "n": 83,
+   "runs": [
+    "agent-20261228T202603-test-current_text_told-09c6804754d7"
+   ],
+   "source": null,
+   "value": 0.325301
+  },
+  "comparison.test.current_text_told.refusals.named": {
+   "count": 83,
+   "interval": null,
+   "method": "share of refusals whose reason names an amount in a gold unit",
+   "n": 360,
+   "runs": [
+    "agent-20261228T202603-test-current_text_told-09c6804754d7"
+   ],
+   "source": null,
+   "value": 0.230556
   },
   "comparison.test.current_text_told.right": {
    "count": 30,
@@ -1605,6 +1741,28 @@
    "source": null,
    "value": 1.0
   },
+  "comparison.test.millesime.refusals.gold": {
+   "count": 1,
+   "interval": null,
+   "method": "share of those refusals that name a gold amount",
+   "n": 1,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "comparison.test.millesime.refusals.named": {
+   "count": 1,
+   "interval": null,
+   "method": "share of refusals whose reason names an amount in a gold unit",
+   "n": 7,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.142857
+  },
   "comparison.test.millesime.right": {
    "count": 400,
    "interval": null,
@@ -1753,6 +1911,28 @@
    ],
    "source": null,
    "value": 1.0
+  },
+  "comparison.test.other.refusals.gold": {
+   "count": 4,
+   "interval": null,
+   "method": "share of those refusals that name a gold amount",
+   "n": 7,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.571429
+  },
+  "comparison.test.other.refusals.named": {
+   "count": 7,
+   "interval": null,
+   "method": "share of refusals whose reason names an amount in a gold unit",
+   "n": 10,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.7
   },
   "comparison.test.other.right": {
    "count": 394,
@@ -3537,6 +3717,18 @@
    "source": "reports/judge.json",
    "value": 37.0
   },
+  "latency.agent.final.median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per case",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261228T165620-test-agent-71a5b1e6bf4e"
+   ],
+   "source": null,
+   "value": 53.89
+  },
   "latency.agent.final.p95_s": {
    "count": null,
    "interval": null,
@@ -3549,6 +3741,17 @@
    "source": null,
    "value": 101.3625
   },
+  "latency.agent.median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per case",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 27.18
+  },
   "latency.agent.p95_s": {
    "count": null,
    "interval": null,
@@ -3559,6 +3762,17 @@
    ],
    "source": null,
    "value": 52.77625
+  },
+  "latency.closed_book.median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per case",
+   "n": 416,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 5.3475
   },
   "latency.closed_book.p95_s": {
    "count": null,
@@ -3571,6 +3785,18 @@
    "source": null,
    "value": 11.04425
   },
+  "latency.single_pass.final.median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per case",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T221525-test-single_pass-b0db29a15eea"
+   ],
+   "source": null,
+   "value": 22.646
+  },
   "latency.single_pass.final.p95_s": {
    "count": null,
    "interval": null,
@@ -3582,6 +3808,17 @@
    ],
    "source": null,
    "value": 61.28725
+  },
+  "latency.single_pass.median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per case",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 11.406
   },
   "latency.single_pass.p95_s": {
    "count": null,
@@ -11577,6 +11814,7 @@
  },
  "protocol_commit": "0a6a91d76eb428558e7eef281cb3fdbc4241f97a",
  "shipped_arm": "hybrid+rerank",
+ "shipped_gate": "off",
  "verdicts": {
   "h2": {
    "agent_grounded": 394,

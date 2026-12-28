@@ -1,0 +1,106 @@
+{
+  "commit": "fba246a4599c2d8a5c1436bb4955dd74ea381cf4",
+  "dirty": true,
+  "rule": "On dev, among the policies under which no question loses a gold version it has at rank 1 with depth 40, the one that reads the fewest chunks on average; ties go to a fixed depth before an adaptive policy, then to the higher threshold. Calibration is only counted.",
+  "scope": "Mean chunks read and search times are over questions that have an answer in the corpus.",
+  "embedder": "BAAI/bge-m3@5617a9f6",
+  "reranker": "BAAI/bge-reranker-v2-m3@953dc6f6",
+  "dev": {
+    "digests": {
+      "dataset_sha256": "b062b0e1555175f5ed49438f13e158d131b4d9a887429725dda0d0da6d4a6cd9",
+      "corpus": "561dd2b2ce723c42d9b2e45acb94dff97ae3e873745b0ff71657bd9bc307f84f",
+      "code": "0d5eb01786b8a5e59ad61585b800f110c9a2c400be36db7c8d2a1d4075ba8cea",
+      "vectors": "0d6639af0ad1d98b52d0a96c53e9958c",
+      "embedder": "BAAI/bge-m3@5617a9f6",
+      "reranker": "BAAI/bge-reranker-v2-m3@953dc6f6"
+    },
+    "scored_at": [
+      "28e535a2feb519a82af6d94cf865febc09206a64-dirty"
+    ],
+    "searches": 98,
+    "policies": {
+      "fixed-0": {
+        "rank1_kept": 77,
+        "rank1_of": 84,
+        "first8_kept": 84,
+        "first8_of": 84,
+        "mean_read": 0.0
+      },
+      "fixed-8": {
+        "rank1_kept": 84,
+        "rank1_of": 84,
+        "first8_kept": 84,
+        "first8_of": 84,
+        "mean_read": 8.0
+      },
+      "fixed-16": {
+        "rank1_kept": 84,
+        "rank1_of": 84,
+        "first8_kept": 84,
+        "first8_of": 84,
+        "mean_read": 16.0
+      },
+      "fixed-40": {
+        "rank1_kept": 84,
+        "rank1_of": 84,
+        "first8_kept": 84,
+        "first8_of": 84,
+        "mean_read": 40.0
+      },
+      "adaptive-0.5": {
+        "rank1_kept": 84,
+        "rank1_of": 84,
+        "first8_kept": 84,
+        "first8_of": 84,
+        "mean_read": 8.0
+      },
+      "adaptive-0.8": {
+        "rank1_kept": 84,
+        "rank1_of": 84,
+        "first8_kept": 84,
+        "first8_of": 84,
+        "mean_read": 9.31
+      },
+      "adaptive-0.9": {
+        "rank1_kept": 84,
+        "rank1_of": 84,
+        "first8_kept": 84,
+        "first8_of": 84,
+        "mean_read": 11.27
+      },
+      "adaptive-0.95": {
+        "rank1_kept": 84,
+        "rank1_of": 84,
+        "first8_kept": 84,
+        "first8_of": 84,
+        "mean_read": 12.57
+      },
+      "adaptive-0.99": {
+        "rank1_kept": 84,
+        "rank1_of": 84,
+        "first8_kept": 84,
+        "first8_of": 84,
+        "mean_read": 20.08
+      }
+    }
+  },
+  "chosen": "fixed-8",
+  "calibration": {
+    "digests": {
+      "dataset_sha256": "21918f1251e223772c989d3e42a361c1864f3d1edd82ceac497ca399379dc26b",
+      "corpus": "561dd2b2ce723c42d9b2e45acb94dff97ae3e873745b0ff71657bd9bc307f84f",
+      "code": "0d5eb01786b8a5e59ad61585b800f110c9a2c400be36db7c8d2a1d4075ba8cea",
+      "vectors": "0d6639af0ad1d98b52d0a96c53e9958c",
+      "embedder": "BAAI/bge-m3@5617a9f6",
+      "reranker": "BAAI/bge-reranker-v2-m3@953dc6f6"
+    },
+    "scored_at": [
+      "fba246a4599c2d8a5c1436bb4955dd74ea381cf4-dirty"
+    ],
+    "searches": 147,
+    "rank1_of": 116,
+    "rank1_lost": 0,
+    "first8_of": 125,
+    "first8_lost": 2
+  }
+}
