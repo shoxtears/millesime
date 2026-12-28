@@ -102,5 +102,42 @@
     "rank1_lost": 0,
     "first8_of": 125,
     "first8_lost": 2
+  },
+  "time": {
+    "commit": "88e127eb64cf3154d007e126d4fd01f6056440c4",
+    "dirty": false,
+    "split": "dev",
+    "dataset_sha256": "b062b0e1555175f5ed49438f13e158d131b4d9a887429725dda0d0da6d4a6cd9",
+    "searches": 60,
+    "seed": 0,
+    "note": "Warm pages: each question is searched once, untimed, before its timed searches. Every policy stands at each position equally often, up to one.",
+    "seconds": {
+      "fixed-40": {
+        "p50": 3.4271,
+        "p95": 4.0507
+      },
+      "fixed-8": {
+        "p50": 1.0234,
+        "p95": 1.198
+      },
+      "fixed-16": {
+        "p50": 1.589,
+        "p95": 1.8511
+      }
+    },
+    "unlike_replay": {
+      "fixed-40": {
+        "ranked": 0,
+        "depth": 0
+      },
+      "fixed-8": {
+        "ranked": 0,
+        "depth": 0
+      },
+      "fixed-16": {
+        "ranked": 0,
+        "depth": 0
+      }
+    }
   }
 }

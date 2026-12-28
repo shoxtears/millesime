@@ -141,7 +141,7 @@ measured too; it missed its bar and is switched off (see Decisions).
 | Part | Where | Why it is built this way |
 | --- | --- | --- |
 | One version per article and day | `store/`, `migrations/` | [The database forbids two](docs/adr/0002-temporal-primary-key.md) |
-| Search on a date | `retrieval/`, `index/` | [Exact vector search after the date filter](docs/adr/0001-exact-vector-search.md), [no GraphRAG](docs/adr/0005-no-graph-rag.md) |
+| Search on a date | `retrieval/`, `index/` | [Exact vector search after the date filter](docs/adr/0001-exact-vector-search.md), [no GraphRAG](docs/adr/0005-no-graph-rag.md), [how many passages to rerank](docs/adr/0007-how-many-passages-to-rerank.md) |
 | Date reading | `dates/` | Rules read written dates; a model only names words, and the program computes the date |
 | Citation check | `answer/verifier.py` | [A program, not a model](docs/adr/0003-verifier-without-a-model.md) |
 | Benchmark | `bench/`, `evals/` | [One article, one case](docs/adr/0006-one-article-one-case.md), [dataset card](docs/dataset-card.md) |
