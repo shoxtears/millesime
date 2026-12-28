@@ -25,7 +25,7 @@ depth.
 
 - **The adaptive policies bring nothing.** The cheapest of them reads 8 passages on average, as
   many as the fixed depth of 8, and the others read more.
-- **Eight is enough on both open sets.** On the calibration questions no right version loses first
+- **Eight is enough on the calibration questions too.** No right version there loses first
   place (116 of 116), and 2 of 125 fall out of the first eight.
 
 ## Decision
