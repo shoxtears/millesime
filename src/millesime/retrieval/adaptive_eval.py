@@ -3,7 +3,8 @@
 `score` keeps the fused order and the score of every chunk for each question and gold date,
 `choose` replays the policies of `millesime.retrieval.adaptive` over them without a model or
 the database, and `time` measures the searches of the policies that matter. Only ids, hashes,
-ranks and scores are written, never a question.
+ranks and scores are written, never a question. Every figure is over questions that have an
+answer in the corpus: the others have no gold version to rank.
 """
 
 import argparse
@@ -31,15 +32,25 @@ from millesime.retrieval.adaptive import (
     arrange,
     read_scores,
 )
-from millesime.retrieval.candidates import require_vectors, vector_digest
+from millesime.retrieval.cache import (
+    _code_digest,  # pyright: ignore[reportPrivateUsage]
+    _corpus_digest,  # pyright: ignore[reportPrivateUsage]
+)
+from millesime.retrieval.candidates import Connection, require_vectors, vector_digest
 from millesime.retrieval.evaluate import Query, dev_queries, percentiles, repository_state
-from millesime.retrieval.rerank import CrossEncoderReranker
+from millesime.retrieval.hits import Hit
+from millesime.retrieval.rerank import CrossEncoderReranker, Reranker
 
 REPORT_PATH = Path("reports/adaptive_rerank.json")
 RULE = (
     "On dev, among the policies under which no question loses a gold version it has at rank 1 "
     "with depth 40, the one that reads the fewest chunks on average; ties go to a fixed depth "
     "before an adaptive policy, then to the higher threshold. Calibration is only counted."
+)
+SCOPE = "Mean chunks read and search times are over questions that have an answer in the corpus."
+_TIMES_ARE = (
+    "Warm pages: each question is searched once, untimed, before its timed searches. "
+    "Every policy stands at each position equally often, up to one."
 )
 _EMBEDDER = BGE_M3.name
 _SPLITS = ("dev", "calibration")
@@ -64,7 +75,9 @@ class Row(BaseModel, frozen=True):
     cid: str
     version_id: str
     stamp: dict[str, str]
-    """Data digests and model keys the scores were computed from."""
+    """Data and code digests and model keys the scores were computed from."""
+    commit: str
+    """Where it was scored; not in the stamp, so that an unrelated commit keeps the row."""
     chunks: list[Scored]
 
 
@@ -89,16 +102,24 @@ class _Ref:
     version_id: str
 
 
-def _replay(row: Row, policy: Policy) -> tuple[int | None, int]:
-    """The rank of the gold version under `policy`, and the chunks it read."""
+def _replay(row: Row, policy: Policy) -> tuple[list[_Ref], int]:
+    """The ranking under `policy`, and the chunks it read."""
     scores = read_scores(
         policy, len(row.chunks), lambda start, end: [c.score for c in row.chunks[start:end]]
     )
     refs = [_Ref(bytes.fromhex(c.hash), cid, v) for c in row.chunks for cid, v in c.articles]
-    ranked = arrange([bytes.fromhex(c.hash) for c in row.chunks], refs, scores)
+    return arrange([bytes.fromhex(c.hash) for c in row.chunks], refs, scores), len(scores)
+
+
+def _gold_rank(row: Row, ranked: Sequence[_Ref]) -> int | None:
     gold = (row.cid, row.version_id)
-    rank = next((i for i, r in enumerate(ranked, 1) if (r.cid, r.version_id) == gold), None)
-    return rank, len(scores)
+    return next((i for i, r in enumerate(ranked, 1) if (r.cid, r.version_id) == gold), None)
+
+
+def differs(row: Row, policy: Policy, hits: Sequence[Hit], read: int) -> tuple[bool, bool]:
+    """Whether a live search ranked other chunks than the replay, and read to another depth."""
+    ranked, replayed = _replay(row, policy)
+    return [h.chunk_hash for h in hits] != [r.hash for r in ranked[:_HITS]], read != replayed
 
 
 def compare(rows: Sequence[Row], policy: Policy) -> Figures:
@@ -106,8 +127,9 @@ def compare(rows: Sequence[Row], policy: Policy) -> Figures:
     lost: dict[int, set[str]] = {1: set(), _FIRST: set()}
     read = 0
     for row in rows:
-        full, _ = _replay(row, FULL)
-        rank, count = _replay(row, policy)
+        full = _gold_rank(row, _replay(row, FULL)[0])
+        ranked, count = _replay(row, policy)
+        rank = _gold_rank(row, ranked)
         read += count
         for cut in had:
             if full is not None and full <= cut:
@@ -162,6 +184,23 @@ def _read_rows(path: Path) -> list[Row]:
     return rows
 
 
+def stamp(conn: Connection, dataset_sha256: str, embedder: str) -> dict[str, str]:
+    """What the scores depend on: the result cache's digests of the store and of the code."""
+    return {
+        "dataset_sha256": dataset_sha256,
+        "corpus": _corpus_digest(conn),
+        "code": _code_digest(),
+        "vectors": vector_digest(conn, embedder),
+        "embedder": embedder,
+        "reranker": CrossEncoderReranker.key,
+    }
+
+
+def _commit() -> str:
+    state = repository_state()
+    return state.commit + ("-dirty" if state.dirty else "")
+
+
 def _score(split: str) -> None:
     settings = Settings.load()
     queries = _queries(split)
@@ -169,15 +208,9 @@ def _score(split: str) -> None:
     path = _scores_path(split)
     with psycopg.connect(settings.database_url, autocommit=True) as conn:
         require_vectors(conn, key, _EMBEDDER)
-        corpus = conn.execute("SELECT sha256 FROM corpus_state").fetchone()
-        stamp = {
-            "dataset_sha256": _dataset_sha256(split),
-            "corpus_sha256": str(corpus[0] if corpus else None),
-            "vectors": vector_digest(conn, key),
-            "embedder": key,
-            "reranker": CrossEncoderReranker.key,
-        }
-        done = {(r.question_id, r.on): r for r in _read_rows(path) if r.stamp == stamp}
+        current = stamp(conn, _dataset_sha256(split), key)
+        commit = _commit()
+        done = {(r.question_id, r.on): r for r in _read_rows(path) if r.stamp == current}
         path.parent.mkdir(parents=True, exist_ok=True)
         partial = path.with_suffix(".tmp")
         partial.write_text("".join(row.model_dump_json() + "\n" for row in done.values()))
@@ -206,7 +239,8 @@ def _score(split: str) -> None:
                     on=query.on,
                     cid=query.cid,
                     version_id=query.version_id,
-                    stamp=stamp,
+                    stamp=current,
+                    commit=commit,
                     chunks=chunks,
                 )
                 file.write(row.model_dump_json() + "\n")
@@ -230,6 +264,12 @@ def _scored(split: str) -> list[Row]:
     return rows
 
 
+def _commits(rows: Sequence[Row]) -> list[JsonValue]:
+    found: list[JsonValue] = []
+    found.extend(sorted({r.commit for r in rows}))
+    return found
+
+
 def _choose() -> None:
     dev = _scored("dev")
     figures = table(dev)
@@ -237,9 +277,20 @@ def _choose() -> None:
     calibration: JsonValue = None
     if _scores_path("calibration").exists():
         rows = _scored("calibration")
+        differing = sorted(
+            key
+            for key in dev[0].stamp.keys() | rows[0].stamp.keys()
+            if key != "dataset_sha256" and dev[0].stamp.get(key) != rows[0].stamp.get(key)
+        )
+        if differing:
+            raise SystemExit(
+                f"dev and calibration were not scored alike ({', '.join(differing)}): "
+                "run `score` again on both"
+            )
         counts = compare(rows, chosen)
         calibration = {
             "digests": dict(rows[0].stamp),
+            "scored_at": _commits(rows),
             "searches": len(rows),
             "rank1_of": counts.rank1_of,
             "rank1_lost": counts.rank1_lost,
@@ -251,10 +302,12 @@ def _choose() -> None:
         "commit": state.commit,
         "dirty": state.dirty,
         "rule": RULE,
+        "scope": SCOPE,
         "embedder": dev[0].stamp["embedder"],
         "reranker": dev[0].stamp["reranker"],
         "dev": {
             "digests": dict(dev[0].stamp),
+            "scored_at": _commits(dev),
             "searches": len(dev),
             "policies": {
                 name: {
@@ -284,6 +337,35 @@ def _write(report: dict[str, JsonValue]) -> None:
     REPORT_PATH.write_text(json.dumps(report, indent=2) + "\n")
 
 
+def orders(names: Sequence[str], count: int, seed: int) -> list[list[str]]:
+    """The order of the policies for each of `count` questions.
+
+    Rotations of a shuffled order, shuffled anew once each has had every position.
+    """
+    shuffle = random.Random(seed)
+    base: list[str] = []
+    found: list[list[str]] = []
+    for number in range(count):
+        shift = number % len(names)
+        if shift == 0:
+            base = shuffle.sample(list(names), len(names))
+        found.append(base[shift:] + base[:shift])
+    return found
+
+
+class _Counting:
+    """The reranker, counting the chunks it is asked to read."""
+
+    def __init__(self, reranker: Reranker) -> None:
+        self.key = reranker.key
+        self.read = 0
+        self._reranker = reranker
+
+    def score(self, query: str, passages: Sequence[str]) -> list[float]:
+        self.read += len(passages)
+        return self._reranker.score(query, passages)
+
+
 def _time(split: str, count: int) -> None:
     if not REPORT_PATH.exists():
         raise SystemExit("run `choose` first")
@@ -295,21 +377,32 @@ def _time(split: str, count: int) -> None:
     size = min(count, len(queries))
     # Spread over the whole split, which may be ordered by article.
     sample = [queries[i * len(queries) // size] for i in range(size)]
+    rows = {(r.question_id, r.on): r for r in _scored(split)}
     seconds: dict[str, list[float]] = {name: [] for name in names}
+    ranked_differs = dict.fromkeys(names, 0)
+    depth_differs = dict.fromkeys(names, 0)
     with psycopg.connect(settings.database_url, autocommit=True) as conn:
         require_vectors(conn, SPECS[_EMBEDDER].key, _EMBEDDER)
         embedder = load_embedder(_EMBEDDER)
-        reranker = CrossEncoderReranker(settings.local_dir)
+        reranker = _Counting(CrossEncoderReranker(settings.local_dir))
         retrievers = {n: Retriever(conn, embedder, reranker, by_name[n]) for n in names}
+        # The same queries to the database as every policy, and no chunk read.
+        pages = Retriever(conn, embedder, reranker, by_name["fixed-0"])
         for query in sample[:_WARM_UP]:
             for retriever in retrievers.values():
                 retriever.search(query.prompt, query.on, _HITS)
-        order = random.Random(_SEED)
-        for number, query in enumerate(sample, 1):
-            for name in order.sample(list(names), len(names)):
+        planned = orders(list(names), size, _SEED)
+        for number, (query, order) in enumerate(zip(sample, planned, strict=True), 1):
+            pages.search(query.prompt, query.on, _HITS)
+            for name in order:
+                reranker.read = 0
                 started = time.perf_counter()
-                retrievers[name].search(query.prompt, query.on, _HITS)
+                hits = retrievers[name].search(query.prompt, query.on, _HITS)
                 seconds[name].append(time.perf_counter() - started)
+                row = rows[query.question_id, query.on]
+                ranked, depth = differs(row, by_name[name], hits, reranker.read)
+                ranked_differs[name] += ranked
+                depth_differs[name] += depth
             if number % 10 == 0 or number == size:
                 print(f"{number} of {size} timed", flush=True)
     timings = {name: percentiles(of) for name, of in seconds.items()}
@@ -321,11 +414,18 @@ def _time(split: str, count: int) -> None:
         "dataset_sha256": _dataset_sha256(split),
         "searches": size,
         "seed": _SEED,
+        "note": _TIMES_ARE,
         "seconds": {name: dict(timing) for name, timing in timings.items()},
+        "unlike_replay": {
+            name: {"ranked": ranked_differs[name], "depth": depth_differs[name]} for name in names
+        },
     }
     _write(report)
     for name, timing in timings.items():
-        print(f"{name:14} median {timing['p50']}s  p95 {timing['p95']}s")
+        print(
+            f"{name:14} median {timing['p50']}s  p95 {timing['p95']}s  unlike the replay: "
+            f"{ranked_differs[name]} rankings, {depth_differs[name]} depths"
+        )
 
 
 def main() -> None:

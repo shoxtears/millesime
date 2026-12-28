@@ -1,12 +1,15 @@
 """Reading fewer chunks with the cross-encoder: the policies, the retriever and the choice."""
 
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
+from pathlib import Path
 
 import pytest
 from test_retrieval_arms import FakeReranker, arm, corpus, empty_store
 
+from millesime.retrieval import adaptive_eval
 from millesime.retrieval.adaptive import (
     FULL,
     POLICIES,
@@ -15,7 +18,17 @@ from millesime.retrieval.adaptive import (
     arrange,
     read_scores,
 )
-from millesime.retrieval.adaptive_eval import Row, Scored, choose, compare, table
+from millesime.retrieval.adaptive_eval import (
+    Row,
+    Scored,
+    choose,
+    compare,
+    orders,
+    stamp,
+    table,
+)
+from millesime.retrieval.evaluate import Query
+from millesime.retrieval.rerank import CrossEncoderReranker
 
 __all__ = ["corpus", "empty_store"]
 
@@ -162,6 +175,7 @@ def row(question: str, scores: dict[int, float], gold: int, on: int = 2005) -> R
         cid=f"art{gold}",
         version_id=f"v{gold}",
         stamp={},
+        commit="abc",
         chunks=[
             Scored(
                 hash=digest(i).hex(),
@@ -213,3 +227,71 @@ def test_a_tie_goes_to_the_fixed_depth_then_to_the_higher_threshold():
 
 def test_when_only_full_depth_keeps_rank_1_it_is_chosen():
     assert choose(table([row("q1", {30: 0.3}, 30)])) == FULL
+
+
+@pytest.mark.parametrize(("policies", "questions"), [(4, 60), (4, 7), (3, 60)])
+def test_each_policy_stands_at_each_position_equally_often(policies, questions):
+    names = [f"p{i}" for i in range(policies)]
+
+    found = orders(names, questions, 0)
+
+    assert len(found) == questions
+    assert all(sorted(order) == names for order in found)
+    for position in range(policies):
+        counts = Counter(order[position] for order in found)
+        assert max(counts[n] for n in names) - min(counts[n] for n in names) <= 1
+    assert found == orders(names, questions, 0)
+
+
+def scored(tmp_path: Path, monkeypatch, calibration: dict[str, str]) -> Path:
+    """Scores of one question per split on disk, as `choose` finds them."""
+    query = Query("q1", "?", date(2005, 1, 1), "art0", "v0", "s")
+    monkeypatch.setattr(adaptive_eval, "_queries", lambda split: [query])
+    monkeypatch.setattr(adaptive_eval, "_dataset_sha256", lambda split: split)
+    monkeypatch.setattr(adaptive_eval, "_scores_path", lambda split: tmp_path / split)
+    monkeypatch.setattr(adaptive_eval, "REPORT_PATH", tmp_path / "report.json")
+    monkeypatch.setattr("sys.argv", ["adaptive_eval", "choose"])
+    reranker = CrossEncoderReranker.key
+    for split, changed in (("dev", {}), ("calibration", calibration)):
+        digests = {"dataset_sha256": split, "reranker": reranker, "embedder": "e", "code": "c"}
+        stored = row("q1", {0: 0.999}, 0).model_copy(update={"stamp": digests | changed})
+        (tmp_path / split).write_text(stored.model_dump_json() + "\n")
+    return tmp_path / "report.json"
+
+
+def test_choose_takes_splits_that_differ_only_in_their_dataset(tmp_path, monkeypatch):
+    report = scored(tmp_path, monkeypatch, {})
+
+    adaptive_eval.main()
+
+    assert '"scored_at"' in report.read_text()
+
+
+def test_choose_refuses_splits_that_were_not_scored_alike(tmp_path, monkeypatch):
+    report = scored(tmp_path, monkeypatch, {"code": "changed"})
+
+    with pytest.raises(SystemExit, match="code"):
+        adaptive_eval.main()
+
+    assert not report.exists()
+
+
+@pytest.mark.db
+def test_the_stamp_changes_with_the_chunks_of_a_version(corpus):
+    before = stamp(corpus.connection, "d", corpus.embedder.key)
+
+    with corpus.connection.transaction(force_rollback=True):
+        corpus.connection.execute("DELETE FROM chunk_version WHERE version_id = 'B1'")
+        after = stamp(corpus.connection, "d", corpus.embedder.key)
+
+    assert before["corpus"] != after["corpus"]
+    assert before["code"] == after["code"]
+
+
+@pytest.mark.db
+@pytest.mark.parametrize("policy", POLICIES, ids=lambda policy: policy.name)
+def test_the_retriever_is_named_after_its_policy(corpus, policy):
+    lazy = Retriever(corpus.connection, corpus.embedder, FakeReranker(), policy)
+
+    assert lazy.name == f"hybrid+rerank+{policy.name}"
+    assert ("adaptive" in lazy.name) == (policy.threshold is not None)

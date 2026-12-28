@@ -99,14 +99,14 @@ class Retriever(Hybrid):
     A hit the cross-encoder did not read scores 0.
     """
 
-    name = "hybrid+rerank+adaptive"
-
     def __init__(
         self, conn: Connection, embedder: Embedder, reranker: Reranker, policy: Policy
     ) -> None:
         super().__init__(conn, embedder)
         self._reranker = reranker
         self._policy = policy
+        # Named after the policy: a fixed depth is not to be recorded as adaptive.
+        self.name = f"hybrid+rerank+{policy.name}"
 
     def candidates(self, query: str, on: date) -> tuple[list[bytes], list[Passage]]:
         """The chunks a full depth would read, in fused order, and their articles."""
