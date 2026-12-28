@@ -1,0 +1,21 @@
+{
+  "run_id": "retrieval-20261228T170839-fiscalqa_masked-hybrid+rerank-cab0963c2d7b",
+  "created_at": "2026-12-28T17:08:39.159564Z",
+  "git_commit": "4913efbc2a6c710d8b7a2003dce77c39d37e08dd",
+  "git_dirty": false,
+  "dataset_sha256": {
+    "fiscalqa_masked.jsonl": "1d945d3900a685df8299fd14a4572689d5a64238bbc0ac1223d05f923ddfe4f6"
+  },
+  "arm": "hybrid+rerank",
+  "model_ids": [
+    "BAAI/bge-m3@5617a9f6",
+    "BAAI/bge-reranker-v2-m3@953dc6f6"
+  ],
+  "prompts_hash": "cb44985366c2b32af1fa73635de72f701683cb210be2c47abb2425a702d7b9e0",
+  "seed": 0,
+  "split": "fiscalqa_masked",
+  "cost_nano_usd": 0,
+  "latency_p50_s": 3.8287,
+  "latency_p95_s": 4.12,
+  "results_path": "items.jsonl"
+}

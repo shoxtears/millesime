@@ -1,0 +1,18 @@
+{
+  "run_id": "retrieval-20261228T165715-fiscalqa_masked-bm25-f39515b10543",
+  "created_at": "2026-12-28T16:57:15.108170Z",
+  "git_commit": "4913efbc2a6c710d8b7a2003dce77c39d37e08dd",
+  "git_dirty": false,
+  "dataset_sha256": {
+    "fiscalqa_masked.jsonl": "1d945d3900a685df8299fd14a4572689d5a64238bbc0ac1223d05f923ddfe4f6"
+  },
+  "arm": "bm25",
+  "model_ids": [],
+  "prompts_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "seed": 0,
+  "split": "fiscalqa_masked",
+  "cost_nano_usd": 0,
+  "latency_p50_s": 0.0978,
+  "latency_p95_s": 0.1188,
+  "results_path": "items.jsonl"
+}

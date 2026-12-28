@@ -7,7 +7,7 @@ Temporal retrieval over French tax law: the version of an article in force on a 
 <!-- report:figure-recall -->
 ![Article recall@5 on FiscalQA](reports/figures/recall.svg)
 
-Filled marks: original wording; hollow: article references removed. original n = 209 questions, masked not run. Intervals: two-sided 95%, bootstrap over articles; none where all or none were found.
+Filled marks: original wording; hollow: article references removed. original n = 209 questions, masked n = 184 questions. Intervals: two-sided 95%, bootstrap over articles; none where all or none were found.
 <!-- /report -->
 
 ## Demo
@@ -79,43 +79,43 @@ once and answers; the same verifier and gate stand between either system and the
 Generated from the run records by `make report`; method and limits are in [the evaluation report](docs/EVALUATION.md).
 
 <!-- report:verdicts -->
-H2 (agent worth its cost): not run.
+H2 (agent worth its cost): **supported**. The agent is grounded on more cases and its median cost is within the bar. Grounded: agent 394/416, single pass 380/416; difference 3.4%, one-sided 95% lower bound 1.4% (paired bootstrap), exact McNemar p = 0.0047; median cost 1.86 times the single pass.
 
-H3 (fine-tuning helps retrieval): not run.
+H3 (fine-tuning helps retrieval): **insufficient evidence**. No gain is shown, but the data do not rule one out. Article recall@1 over 297 articles (417 questions): tuned 86.5%, base 85.5%; difference 1.0%, one-sided 95% lower bound -1.7% (bootstrap over articles), exact sign test p = 0.3776. The tuned embedder does not ship. It ships if H3 is supported and, on the shipped arm, its article recall@k does not fall: each article's questions averaged first, every article with equal weight, and a tie ships.
 
-H4 (safe to show): not run.
+H4 (safe to show), agent with the safety layer: **insufficient evidence**. 0 of 5 shown cases have an error (0.0%, one-sided 95% upper bound 45.1%, bar 5.0%), at a coverage of 1.7% of 297 answerable cases.
 <!-- /report -->
 
 <!-- report:retrieval -->
 | Arm | FiscalQA original: article @1 | @5 | FiscalQA-masked: article @1 | @5 | Test: version @1 | @5 |
 | --- | --- | --- | --- | --- | --- | --- |
-| regex-lookup | 73.2% | 73.2% | not run | not run | not run | not run |
-| static-dense | 77.5% | 92.3% | not run | not run | not run | not run |
-| bm25 | 84.7% | 100.0% | not run | not run | not run | not run |
-| dense | 87.1% | 100.0% | not run | not run | not run | not run |
-| hybrid | 89.5% | 100.0% | not run | not run | not run | not run |
-| hybrid+rerank | 92.3% | 100.0% | not run | not run | not run | not run |
-| hybrid+rerank+tuned | 92.3% | 100.0% | not run | not run | not run | not run |
+| regex-lookup | 73.2% | 73.2% | 0.0% | 0.0% | 0.0% | 0.0% |
+| static-dense | 77.5% | 92.3% | 79.9% | 94.6% | 4.6% | 5.0% |
+| bm25 | 84.7% | 100.0% | 85.9% | 93.5% | 91.6% | 97.1% |
+| dense | 87.1% | 100.0% | 85.9% | 99.5% | 85.9% | 97.4% |
+| hybrid | 89.5% | 100.0% | 87.5% | 100.0% | 91.1% | 97.8% |
+| hybrid+rerank | 92.3% | 100.0% | 88.0% | 100.0% | 95.4% | 99.3% |
+| hybrid+rerank+tuned | 92.3% | 100.0% | 88.0% | 100.0% | 95.4% | 99.3% |
 
-Questions: FiscalQA original 209. Strata, counts, intervals and the dev set are in [docs/EVALUATION.md](docs/EVALUATION.md).
+Questions: FiscalQA original 209, FiscalQA-masked 184, Millesime-Bench test 417. Strata, counts, intervals and the dev set are in [docs/EVALUATION.md](docs/EVALUATION.md).
 <!-- /report -->
 
 <!-- report:systems -->
 | System (test) | Grounded | Coverage | Shown with an error | Refused when due | Asked when due | Over-refusal |
 | --- | --- | --- | --- | --- | --- | --- |
-| closed_book | not run | not run | not run | not run | not run | not run |
-| single_pass | not run | not run | not run | not run | not run | not run |
-| agent | not run | not run | not run | not run | not run | not run |
+| closed_book | 28.6% (119/416) [24.3, 33.2] | 5.7% (17/297) [3.4, 9.0] | 100.0% (17/17), at most 100.0% | 100.0% (79/79) [95.4, 100.0] | 100.0% (40/40) [91.2, 100.0] | 94.3% (280/297) [91.0, 96.6] |
+| single_pass | 91.3% (380/416) [88.2, 93.9] | 95.3% (283/297) [92.2, 97.4] | 5.3% (15/283), at most 8.0% | 100.0% (79/79) [95.4, 100.0] | 100.0% (40/40) [91.2, 100.0] | 4.7% (14/297) [2.6, 7.8] |
+| agent | 94.7% (394/416) [92.1, 96.7] | 97.0% (288/297) [94.3, 98.6] | 3.1% (9/288), at most 5.4% | 100.0% (79/79) [95.4, 100.0] | 100.0% (40/40) [91.2, 100.0] | 3.0% (9/297) [1.4, 5.7] |
 <!-- /report -->
 
 <!-- report:h5 -->
 | Configuration | Median cost per case | p95 latency per case | Cases |
 | --- | --- | --- | --- |
-| closed_book | not run | not run | not run |
-| single_pass | not run | not run | not run |
-| agent | not run | not run | not run |
-| single_pass with safety layer (two samples) | not run | not run | not run |
-| agent with safety layer (two samples) | not run | not run | not run |
+| closed_book | 0.00071 USD | 11.04 s | 416 |
+| single_pass | 0.00116 USD | 30.91 s | 416 |
+| agent | 0.00216 USD | 52.78 s | 416 |
+| single_pass with safety layer (two samples) | 0.00233 USD | 61.29 s | 416 |
+| agent with safety layer (two samples) | 0.00424 USD | 101.36 s | 416 |
 | winner of H2 with claude-sonnet-5-6 in place of claude-haiku-5-5 (150 cases, one sample, without the safety layer) | not run | not run | not run |
 
 The dates of the question are read by claude-haiku-5-5 in both.
@@ -151,9 +151,8 @@ The full list is in [section 8 of the protocol](docs/PREREGISTRATION.md#8-what-t
 ## What did not work
 
 <!-- report:negative -->
-- H2: not run.
-- H3: not run.
-- H4: not run.
+- H3: insufficient evidence. No gain is shown, but the data do not rule one out.
+- H4: insufficient evidence. The observed error share is within 5 % but its upper bound is not.
 - The system refused without need in 3 of 40 runs with a planted instruction.
 - 2 of the 60 natural claims are rejected by a labeller, so how often the judge misses a natural error is not established.
 - 3 wrong dates were given with confidence.

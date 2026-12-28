@@ -1,0 +1,20 @@
+{
+  "run_id": "retrieval-20261227T192013-test-dense-50d63ed5830e",
+  "created_at": "2026-12-27T19:20:13.598287Z",
+  "git_commit": "4913efbc2a6c710d8b7a2003dce77c39d37e08dd",
+  "git_dirty": false,
+  "dataset_sha256": {
+    "test.jsonl": "2703fd10ecf830851f524ba6e51d41a035826d540b1a1bfb72743540f25d6b48"
+  },
+  "arm": "dense",
+  "model_ids": [
+    "BAAI/bge-m3@5617a9f6"
+  ],
+  "prompts_hash": "cb44985366c2b32af1fa73635de72f701683cb210be2c47abb2425a702d7b9e0",
+  "seed": 0,
+  "split": "test",
+  "cost_nano_usd": 0,
+  "latency_p50_s": 0.1101,
+  "latency_p95_s": 0.1558,
+  "results_path": "items.jsonl"
+}

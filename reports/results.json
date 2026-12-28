@@ -33,10 +33,10 @@
    "count": null,
    "interval": null,
    "method": "entries of the access log, readings",
-   "n": 0,
+   "n": 9,
    "runs": [],
    "source": "runs/test_access.log",
-   "value": 0.0
+   "value": 9.0
   },
   "access.test.generation": {
    "count": null,
@@ -51,10 +51,794 @@
    "count": null,
    "interval": null,
    "method": "entries of the access log, readings",
-   "n": 0,
+   "n": 18,
    "runs": [],
    "source": "runs/test_access.log",
+   "value": 18.0
+  },
+  "comparison.test.closed_book.category.comparison.none": {
+   "count": 70,
+   "interval": null,
+   "method": "share of questions",
+   "n": 70,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "comparison.test.closed_book.category.comparison.right": {
+   "count": 0,
+   "interval": null,
+   "method": "share of questions",
+   "n": 70,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
    "value": 0.0
+  },
+  "comparison.test.closed_book.category.comparison.wrong": {
+   "count": 0,
+   "interval": null,
+   "method": "share of questions",
+   "n": 70,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "comparison.test.closed_book.category.dateless.not_shown": {
+   "count": 40,
+   "interval": null,
+   "method": "share of questions",
+   "n": 40,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "comparison.test.closed_book.category.dateless.shown": {
+   "count": 0,
+   "interval": null,
+   "method": "share of questions",
+   "n": 40,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "comparison.test.closed_book.category.explicit_twin.none": {
+   "count": 226,
+   "interval": null,
+   "method": "share of questions",
+   "n": 240,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.941667
+  },
+  "comparison.test.closed_book.category.explicit_twin.right": {
+   "count": 9,
+   "interval": null,
+   "method": "share of questions",
+   "n": 240,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.0375
+  },
+  "comparison.test.closed_book.category.explicit_twin.wrong": {
+   "count": 5,
+   "interval": null,
+   "method": "share of questions",
+   "n": 240,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.020833
+  },
+  "comparison.test.closed_book.category.implicit_date.none": {
+   "count": 100,
+   "interval": null,
+   "method": "share of questions",
+   "n": 107,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.934579
+  },
+  "comparison.test.closed_book.category.implicit_date.right": {
+   "count": 4,
+   "interval": null,
+   "method": "share of questions",
+   "n": 107,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.037383
+  },
+  "comparison.test.closed_book.category.implicit_date.wrong": {
+   "count": 3,
+   "interval": null,
+   "method": "share of questions",
+   "n": 107,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.028037
+  },
+  "comparison.test.closed_book.category.refusal.not_shown": {
+   "count": 79,
+   "interval": null,
+   "method": "share of questions",
+   "n": 79,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "comparison.test.closed_book.category.refusal.shown": {
+   "count": 0,
+   "interval": null,
+   "method": "share of questions",
+   "n": 79,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "comparison.test.closed_book.none": {
+   "count": 396,
+   "interval": null,
+   "method": "share of questions",
+   "n": 417,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.94964
+  },
+  "comparison.test.closed_book.not_shown": {
+   "count": 119,
+   "interval": null,
+   "method": "share of questions",
+   "n": 119,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "comparison.test.closed_book.right": {
+   "count": 13,
+   "interval": null,
+   "method": "share of questions",
+   "n": 417,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.031175
+  },
+  "comparison.test.closed_book.shown": {
+   "count": 0,
+   "interval": null,
+   "method": "share of questions",
+   "n": 119,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "comparison.test.closed_book.strict.error_share": {
+   "count": 17,
+   "interval": [
+    0.804936,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 17,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "comparison.test.closed_book.strict.grounded": {
+   "count": 119,
+   "interval": [
+    0.243085,
+    0.332104
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 416,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.286058
+  },
+  "comparison.test.closed_book.validity.in_force.none": {
+   "count": 16,
+   "interval": null,
+   "method": "share of questions",
+   "n": 21,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.761905
+  },
+  "comparison.test.closed_book.validity.in_force.right": {
+   "count": 3,
+   "interval": null,
+   "method": "share of questions",
+   "n": 21,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.142857
+  },
+  "comparison.test.closed_book.validity.in_force.wrong": {
+   "count": 2,
+   "interval": null,
+   "method": "share of questions",
+   "n": 21,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.095238
+  },
+  "comparison.test.closed_book.validity.replaced.none": {
+   "count": 310,
+   "interval": null,
+   "method": "share of questions",
+   "n": 326,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.95092
+  },
+  "comparison.test.closed_book.validity.replaced.right": {
+   "count": 10,
+   "interval": null,
+   "method": "share of questions",
+   "n": 326,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.030675
+  },
+  "comparison.test.closed_book.validity.replaced.wrong": {
+   "count": 6,
+   "interval": null,
+   "method": "share of questions",
+   "n": 326,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.018405
+  },
+  "comparison.test.closed_book.wrong": {
+   "count": 8,
+   "interval": null,
+   "method": "share of questions",
+   "n": 417,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.019185
+  },
+  "comparison.test.millesime.category.comparison.none": {
+   "count": 1,
+   "interval": null,
+   "method": "share of questions",
+   "n": 70,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.014286
+  },
+  "comparison.test.millesime.category.comparison.right": {
+   "count": 68,
+   "interval": null,
+   "method": "share of questions",
+   "n": 70,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.971429
+  },
+  "comparison.test.millesime.category.comparison.wrong": {
+   "count": 1,
+   "interval": null,
+   "method": "share of questions",
+   "n": 70,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.014286
+  },
+  "comparison.test.millesime.category.dateless.not_shown": {
+   "count": 40,
+   "interval": null,
+   "method": "share of questions",
+   "n": 40,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "comparison.test.millesime.category.dateless.shown": {
+   "count": 0,
+   "interval": null,
+   "method": "share of questions",
+   "n": 40,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "comparison.test.millesime.category.explicit_twin.none": {
+   "count": 6,
+   "interval": null,
+   "method": "share of questions",
+   "n": 240,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.025
+  },
+  "comparison.test.millesime.category.explicit_twin.right": {
+   "count": 232,
+   "interval": null,
+   "method": "share of questions",
+   "n": 240,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.966667
+  },
+  "comparison.test.millesime.category.explicit_twin.wrong": {
+   "count": 2,
+   "interval": null,
+   "method": "share of questions",
+   "n": 240,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.008333
+  },
+  "comparison.test.millesime.category.implicit_date.none": {
+   "count": 7,
+   "interval": null,
+   "method": "share of questions",
+   "n": 107,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.065421
+  },
+  "comparison.test.millesime.category.implicit_date.right": {
+   "count": 100,
+   "interval": null,
+   "method": "share of questions",
+   "n": 107,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.934579
+  },
+  "comparison.test.millesime.category.implicit_date.wrong": {
+   "count": 0,
+   "interval": null,
+   "method": "share of questions",
+   "n": 107,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "comparison.test.millesime.category.refusal.not_shown": {
+   "count": 79,
+   "interval": null,
+   "method": "share of questions",
+   "n": 79,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "comparison.test.millesime.category.refusal.shown": {
+   "count": 0,
+   "interval": null,
+   "method": "share of questions",
+   "n": 79,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "comparison.test.millesime.none": {
+   "count": 14,
+   "interval": null,
+   "method": "share of questions",
+   "n": 417,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.033573
+  },
+  "comparison.test.millesime.not_shown": {
+   "count": 119,
+   "interval": null,
+   "method": "share of questions",
+   "n": 119,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "comparison.test.millesime.right": {
+   "count": 400,
+   "interval": null,
+   "method": "share of questions",
+   "n": 417,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.959233
+  },
+  "comparison.test.millesime.shown": {
+   "count": 0,
+   "interval": null,
+   "method": "share of questions",
+   "n": 119,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "comparison.test.millesime.strict.error_share": {
+   "count": 9,
+   "interval": [
+    0.014387,
+    0.058491
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 288,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.03125
+  },
+  "comparison.test.millesime.strict.grounded": {
+   "count": 394,
+   "interval": [
+    0.921024,
+    0.966564
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.947115
+  },
+  "comparison.test.millesime.validity.in_force.none": {
+   "count": 0,
+   "interval": null,
+   "method": "share of questions",
+   "n": 21,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "comparison.test.millesime.validity.in_force.right": {
+   "count": 21,
+   "interval": null,
+   "method": "share of questions",
+   "n": 21,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "comparison.test.millesime.validity.in_force.wrong": {
+   "count": 0,
+   "interval": null,
+   "method": "share of questions",
+   "n": 21,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "comparison.test.millesime.validity.replaced.none": {
+   "count": 13,
+   "interval": null,
+   "method": "share of questions",
+   "n": 326,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.039877
+  },
+  "comparison.test.millesime.validity.replaced.right": {
+   "count": 311,
+   "interval": null,
+   "method": "share of questions",
+   "n": 326,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.953988
+  },
+  "comparison.test.millesime.validity.replaced.wrong": {
+   "count": 2,
+   "interval": null,
+   "method": "share of questions",
+   "n": 326,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.006135
+  },
+  "comparison.test.millesime.wrong": {
+   "count": 3,
+   "interval": null,
+   "method": "share of questions",
+   "n": 417,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.007194
+  },
+  "comparison.test.other.none": {
+   "count": 17,
+   "interval": null,
+   "method": "share of questions",
+   "n": 417,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.040767
+  },
+  "comparison.test.other.not_shown": {
+   "count": 119,
+   "interval": null,
+   "method": "share of questions",
+   "n": 119,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "comparison.test.other.right": {
+   "count": 394,
+   "interval": null,
+   "method": "share of questions",
+   "n": 417,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.944844
+  },
+  "comparison.test.other.shown": {
+   "count": 0,
+   "interval": null,
+   "method": "share of questions",
+   "n": 119,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "comparison.test.other.strict.error_share": {
+   "count": 15,
+   "interval": [
+    0.029966,
+    0.085915
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 283,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.053004
+  },
+  "comparison.test.other.strict.grounded": {
+   "count": 380,
+   "interval": [
+    0.882207,
+    0.938654
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.913462
+  },
+  "comparison.test.other.wrong": {
+   "count": 6,
+   "interval": null,
+   "method": "share of questions",
+   "n": 417,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.014388
+  },
+  "comparison.test.safe.none": {
+   "count": 411,
+   "interval": null,
+   "method": "share of questions",
+   "n": 417,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261228T165620-test-agent-71a5b1e6bf4e"
+   ],
+   "source": null,
+   "value": 0.985612
+  },
+  "comparison.test.safe.not_shown": {
+   "count": 119,
+   "interval": null,
+   "method": "share of questions",
+   "n": 119,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261228T165620-test-agent-71a5b1e6bf4e"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "comparison.test.safe.right": {
+   "count": 6,
+   "interval": null,
+   "method": "share of questions",
+   "n": 417,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261228T165620-test-agent-71a5b1e6bf4e"
+   ],
+   "source": null,
+   "value": 0.014388
+  },
+  "comparison.test.safe.shown": {
+   "count": 0,
+   "interval": null,
+   "method": "share of questions",
+   "n": 119,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261228T165620-test-agent-71a5b1e6bf4e"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "comparison.test.safe.wrong": {
+   "count": 0,
+   "interval": null,
+   "method": "share of questions",
+   "n": 417,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261228T165620-test-agent-71a5b1e6bf4e"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "cost.agent.final.median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per case, judge excluded",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261228T165620-test-agent-71a5b1e6bf4e"
+   ],
+   "source": null,
+   "value": 0.0042441
+  },
+  "cost.agent.median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per case, judge excluded",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.0021614
+  },
+  "cost.closed_book.median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per case, judge excluded",
+   "n": 416,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.00070875
+  },
+  "cost.single_pass.final.median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per case, judge excluded",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T221525-test-single_pass-b0db29a15eea"
+   ],
+   "source": null,
+   "value": 0.00232575
+  },
+  "cost.single_pass.median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per case, judge excluded",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.0011605
   },
   "dates.right": {
    "count": 44,
@@ -114,6 +898,69 @@
    "source": null,
    "value": 0.923445
   },
+  "h2.pairs.both": {
+   "count": null,
+   "interval": null,
+   "method": "paired outcomes over the test cases",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 374.0
+  },
+  "h2.pairs.differ": {
+   "count": 26,
+   "interval": [
+    0.04123,
+    0.090238
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.0625
+  },
+  "h2.pairs.neither": {
+   "count": null,
+   "interval": null,
+   "method": "paired outcomes over the test cases",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 16.0
+  },
+  "h2.pairs.only_agent": {
+   "count": null,
+   "interval": null,
+   "method": "paired outcomes over the test cases",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 20.0
+  },
+  "h2.pairs.only_single": {
+   "count": null,
+   "interval": null,
+   "method": "paired outcomes over the test cases",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 6.0
+  },
   "h3.k": {
    "count": null,
    "interval": null,
@@ -124,6 +971,81 @@
    ],
    "source": null,
    "value": 1.0
+  },
+  "h3.secondary.comparison": {
+   "count": null,
+   "interval": [
+    -0.057143,
+    0.085714
+   ],
+   "method": "recall@1 tuned minus base; one-sided 95% bounds, bootstrap on articles",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T192013-test-dense-50d63ed5830e",
+    "retrieval-20261227T200105-test-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.014286
+  },
+  "h3.secondary.fiscalqa_masked": {
+   "count": null,
+   "interval": [
+    0.033333,
+    0.183333
+   ],
+   "method": "recall@1 tuned minus base; one-sided 95% bounds, bootstrap on articles",
+   "n": 30,
+   "runs": [
+    "retrieval-20261228T165743-fiscalqa_masked-dense-50d63ed5830e",
+    "retrieval-20261228T170912-fiscalqa_masked-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.1
+  },
+  "h3.secondary.hybrid": {
+   "count": null,
+   "interval": [
+    -0.013468,
+    0.020202
+   ],
+   "method": "recall@1 tuned minus base; one-sided 95% bounds, bootstrap on articles",
+   "n": 297,
+   "runs": [
+    "retrieval-20261227T192202-test-hybrid-c6fe29f31164",
+    "retrieval-20261227T200239-test-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 0.003367
+  },
+  "h3.secondary.hybrid+rerank": {
+   "count": null,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "method": "recall@1 tuned minus base; one-sided 95% bounds, bootstrap on articles",
+   "n": 297,
+   "runs": [
+    "retrieval-20261227T195817-test-hybrid+rerank-cab0963c2d7b",
+    "retrieval-20261227T203817-test-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "h3.secondary.single_date": {
+   "count": null,
+   "interval": [
+    -0.019824,
+    0.039648
+   ],
+   "method": "recall@1 tuned minus base; one-sided 95% bounds, bootstrap on articles",
+   "n": 227,
+   "runs": [
+    "retrieval-20261227T192013-test-dense-50d63ed5830e",
+    "retrieval-20261227T200105-test-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.008811
   },
   "index.chunks": {
    "count": null,
@@ -1307,6 +2229,159 @@
    "source": "reports/judge.json",
    "value": 37.0
   },
+  "latency.agent.final.p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per case",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261228T165620-test-agent-71a5b1e6bf4e"
+   ],
+   "source": null,
+   "value": 101.3625
+  },
+  "latency.agent.p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per case",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 52.77625
+  },
+  "latency.closed_book.p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per case",
+   "n": 416,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 11.04425
+  },
+  "latency.single_pass.final.p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per case",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T221525-test-single_pass-b0db29a15eea"
+   ],
+   "source": null,
+   "value": 61.28725
+  },
+  "latency.single_pass.p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per case",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 30.912
+  },
+  "pairwise.bm25 to dense": {
+   "count": null,
+   "interval": null,
+   "method": "change in article recall@1; two-sided exact sign test over articles, Holm-adjusted p = 0.0482",
+   "n": 297,
+   "runs": [
+    "retrieval-20261227T191849-test-bm25-f39515b10543",
+    "retrieval-20261227T192013-test-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": -0.057554
+  },
+  "pairwise.dense to hybrid": {
+   "count": null,
+   "interval": null,
+   "method": "change in article recall@1; two-sided exact sign test over articles, Holm-adjusted p = 0.0035",
+   "n": 297,
+   "runs": [
+    "retrieval-20261227T192013-test-dense-50d63ed5830e",
+    "retrieval-20261227T192202-test-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 0.052758
+  },
+  "pairwise.hybrid to hybrid+rerank": {
+   "count": null,
+   "interval": null,
+   "method": "change in article recall@1; two-sided exact sign test over articles, Holm-adjusted p = 0.0122",
+   "n": 297,
+   "runs": [
+    "retrieval-20261227T192202-test-hybrid-c6fe29f31164",
+    "retrieval-20261227T195817-test-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 0.043165
+  },
+  "pairwise.hybrid+rerank to hybrid+rerank+tuned": {
+   "count": null,
+   "interval": null,
+   "method": "change in article recall@1; two-sided exact sign test over articles, Holm-adjusted p = 1.0000",
+   "n": 297,
+   "runs": [
+    "retrieval-20261227T195817-test-hybrid+rerank-cab0963c2d7b",
+    "retrieval-20261227T203817-test-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "pairwise.regex-lookup to static-dense": {
+   "count": null,
+   "interval": null,
+   "method": "change in article recall@1; two-sided exact sign test over articles, Holm-adjusted p = 0.0000",
+   "n": 297,
+   "runs": [
+    "retrieval-20261227T191612-test-regex-lookup-d9f3c0941bcd",
+    "retrieval-20261227T191722-test-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.419664
+  },
+  "pairwise.static-dense to bm25": {
+   "count": null,
+   "interval": null,
+   "method": "change in article recall@1; two-sided exact sign test over articles, Holm-adjusted p = 0.0000",
+   "n": 297,
+   "runs": [
+    "retrieval-20261227T191722-test-static-dense-eb423a4a17a4",
+    "retrieval-20261227T191849-test-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.496403
+  },
+  "power.h2.dev.1pt": {
+   "count": null,
+   "interval": null,
+   "method": "one-sided exact McNemar at 5%, true gain 1 point(s), share of differing cases 0.04, their number binomial",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.197106
+  },
+  "power.h2.dev.2pt": {
+   "count": null,
+   "interval": null,
+   "method": "one-sided exact McNemar at 5%, true gain 2 point(s), share of differing cases 0.04, their number binomial",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.586502
+  },
   "power.h2.planned.1pt": {
    "count": null,
    "interval": null,
@@ -1324,6 +2399,30 @@
    "runs": [],
    "source": null,
    "value": 0.591102
+  },
+  "power.h2.test.1pt": {
+   "count": null,
+   "interval": null,
+   "method": "one-sided exact McNemar at 5%, true gain 1 point(s), share of differing cases 0.0625, their number binomial",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.155778
+  },
+  "power.h2.test.2pt": {
+   "count": null,
+   "interval": null,
+   "method": "one-sided exact McNemar at 5%, true gain 2 point(s), share of differing cases 0.0625, their number binomial",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.427632
   },
   "recall.dev.bm25.all.article@1": {
    "count": 79,
@@ -3089,6 +4188,1344 @@
    "source": null,
    "value": 0.0
   },
+  "recall.fiscalqa_masked.bm25.all.article@1": {
+   "count": 158,
+   "interval": [
+    0.653176,
+    0.9711
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T165715-fiscalqa_masked-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.858696
+  },
+  "recall.fiscalqa_masked.bm25.all.article@5": {
+   "count": 172,
+   "interval": [
+    0.80327,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T165715-fiscalqa_masked-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.934783
+  },
+  "recall.fiscalqa_masked.bm25.all.version@1": {
+   "count": 158,
+   "interval": [
+    0.656711,
+    0.971264
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T165715-fiscalqa_masked-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.858696
+  },
+  "recall.fiscalqa_masked.bm25.all.version@5": {
+   "count": 172,
+   "interval": [
+    0.805714,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T165715-fiscalqa_masked-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.934783
+  },
+  "recall.fiscalqa_masked.bm25.named.article@1": {
+   "count": 136,
+   "interval": [
+    0.621113,
+    0.97449
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T165715-fiscalqa_masked-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.85
+  },
+  "recall.fiscalqa_masked.bm25.named.article@5": {
+   "count": 148,
+   "interval": [
+    0.77451,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T165715-fiscalqa_masked-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.925
+  },
+  "recall.fiscalqa_masked.bm25.named.version@1": {
+   "count": 136,
+   "interval": [
+    0.611933,
+    0.974026
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T165715-fiscalqa_masked-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.85
+  },
+  "recall.fiscalqa_masked.bm25.named.version@5": {
+   "count": 148,
+   "interval": [
+    0.774826,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T165715-fiscalqa_masked-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.925
+  },
+  "recall.fiscalqa_masked.bm25.never_named.article@1": {
+   "count": 22,
+   "interval": [
+    0.73913,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T165715-fiscalqa_masked-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.916667
+  },
+  "recall.fiscalqa_masked.bm25.never_named.article@5": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T165715-fiscalqa_masked-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.bm25.never_named.version@1": {
+   "count": 22,
+   "interval": [
+    0.73913,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T165715-fiscalqa_masked-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.916667
+  },
+  "recall.fiscalqa_masked.bm25.never_named.version@5": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T165715-fiscalqa_masked-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.dense+tuned.all.article@1": {
+   "count": 164,
+   "interval": [
+    0.688312,
+    0.995215
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T170912-fiscalqa_masked-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.891304
+  },
+  "recall.fiscalqa_masked.dense+tuned.all.article@5": {
+   "count": 173,
+   "interval": [
+    0.80814,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T170912-fiscalqa_masked-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.940217
+  },
+  "recall.fiscalqa_masked.dense+tuned.all.version@1": {
+   "count": 164,
+   "interval": [
+    0.680471,
+    0.995215
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T170912-fiscalqa_masked-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.891304
+  },
+  "recall.fiscalqa_masked.dense+tuned.all.version@5": {
+   "count": 173,
+   "interval": [
+    0.811422,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T170912-fiscalqa_masked-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.940217
+  },
+  "recall.fiscalqa_masked.dense+tuned.named.article@1": {
+   "count": 140,
+   "interval": [
+    0.641509,
+    0.994709
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T170912-fiscalqa_masked-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.875
+  },
+  "recall.fiscalqa_masked.dense+tuned.named.article@5": {
+   "count": 149,
+   "interval": [
+    0.78,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T170912-fiscalqa_masked-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.93125
+  },
+  "recall.fiscalqa_masked.dense+tuned.named.version@1": {
+   "count": 140,
+   "interval": [
+    0.642857,
+    0.994286
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T170912-fiscalqa_masked-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.875
+  },
+  "recall.fiscalqa_masked.dense+tuned.named.version@5": {
+   "count": 149,
+   "interval": [
+    0.782895,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T170912-fiscalqa_masked-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.93125
+  },
+  "recall.fiscalqa_masked.dense+tuned.never_named.article@1": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T170912-fiscalqa_masked-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.dense+tuned.never_named.article@5": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T170912-fiscalqa_masked-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.dense+tuned.never_named.version@1": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T170912-fiscalqa_masked-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.dense+tuned.never_named.version@5": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T170912-fiscalqa_masked-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.dense.all.article@1": {
+   "count": 158,
+   "interval": [
+    0.650792,
+    0.97895
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T165743-fiscalqa_masked-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.858696
+  },
+  "recall.fiscalqa_masked.dense.all.article@5": {
+   "count": 183,
+   "interval": [
+    0.982759,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T165743-fiscalqa_masked-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.994565
+  },
+  "recall.fiscalqa_masked.dense.all.version@1": {
+   "count": 158,
+   "interval": [
+    0.645161,
+    0.979253
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T165743-fiscalqa_masked-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.858696
+  },
+  "recall.fiscalqa_masked.dense.all.version@5": {
+   "count": 183,
+   "interval": [
+    0.982857,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T165743-fiscalqa_masked-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.994565
+  },
+  "recall.fiscalqa_masked.dense.named.article@1": {
+   "count": 137,
+   "interval": [
+    0.612665,
+    0.984043
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T165743-fiscalqa_masked-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.85625
+  },
+  "recall.fiscalqa_masked.dense.named.article@5": {
+   "count": 159,
+   "interval": [
+    0.98,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T165743-fiscalqa_masked-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.99375
+  },
+  "recall.fiscalqa_masked.dense.named.version@1": {
+   "count": 137,
+   "interval": [
+    0.61457,
+    0.984536
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T165743-fiscalqa_masked-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.85625
+  },
+  "recall.fiscalqa_masked.dense.named.version@5": {
+   "count": 159,
+   "interval": [
+    0.979729,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T165743-fiscalqa_masked-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.99375
+  },
+  "recall.fiscalqa_masked.dense.never_named.article@1": {
+   "count": 21,
+   "interval": [
+    0.571429,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T165743-fiscalqa_masked-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.875
+  },
+  "recall.fiscalqa_masked.dense.never_named.article@5": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T165743-fiscalqa_masked-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.dense.never_named.version@1": {
+   "count": 21,
+   "interval": [
+    0.55,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T165743-fiscalqa_masked-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.875
+  },
+  "recall.fiscalqa_masked.dense.never_named.version@5": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T165743-fiscalqa_masked-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+rerank+tuned.all.article@1": {
+   "count": 162,
+   "interval": [
+    0.677775,
+    0.988001
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T171951-fiscalqa_masked-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 0.880435
+  },
+  "recall.fiscalqa_masked.hybrid+rerank+tuned.all.article@5": {
+   "count": 184,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T171951-fiscalqa_masked-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+rerank+tuned.all.version@1": {
+   "count": 162,
+   "interval": [
+    0.676125,
+    0.988506
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T171951-fiscalqa_masked-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 0.880435
+  },
+  "recall.fiscalqa_masked.hybrid+rerank+tuned.all.version@5": {
+   "count": 184,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T171951-fiscalqa_masked-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+rerank+tuned.named.article@1": {
+   "count": 138,
+   "interval": [
+    0.631312,
+    0.986548
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T171951-fiscalqa_masked-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 0.8625
+  },
+  "recall.fiscalqa_masked.hybrid+rerank+tuned.named.article@5": {
+   "count": 160,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T171951-fiscalqa_masked-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+rerank+tuned.named.version@1": {
+   "count": 138,
+   "interval": [
+    0.614679,
+    0.985507
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T171951-fiscalqa_masked-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 0.8625
+  },
+  "recall.fiscalqa_masked.hybrid+rerank+tuned.named.version@5": {
+   "count": 160,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T171951-fiscalqa_masked-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+rerank+tuned.never_named.article@1": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T171951-fiscalqa_masked-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+rerank+tuned.never_named.article@5": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T171951-fiscalqa_masked-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+rerank+tuned.never_named.version@1": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T171951-fiscalqa_masked-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+rerank+tuned.never_named.version@5": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T171951-fiscalqa_masked-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+rerank.all.article@1": {
+   "count": 162,
+   "interval": [
+    0.678258,
+    0.987654
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T170839-fiscalqa_masked-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 0.880435
+  },
+  "recall.fiscalqa_masked.hybrid+rerank.all.article@5": {
+   "count": 184,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T170839-fiscalqa_masked-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+rerank.all.version@1": {
+   "count": 162,
+   "interval": [
+    0.676647,
+    0.987881
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T170839-fiscalqa_masked-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 0.880435
+  },
+  "recall.fiscalqa_masked.hybrid+rerank.all.version@5": {
+   "count": 184,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T170839-fiscalqa_masked-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+rerank.named.article@1": {
+   "count": 138,
+   "interval": [
+    0.62069,
+    0.985402
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T170839-fiscalqa_masked-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 0.8625
+  },
+  "recall.fiscalqa_masked.hybrid+rerank.named.article@5": {
+   "count": 160,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T170839-fiscalqa_masked-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+rerank.named.version@1": {
+   "count": 138,
+   "interval": [
+    0.629438,
+    0.986209
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T170839-fiscalqa_masked-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 0.8625
+  },
+  "recall.fiscalqa_masked.hybrid+rerank.named.version@5": {
+   "count": 160,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T170839-fiscalqa_masked-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+rerank.never_named.article@1": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T170839-fiscalqa_masked-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+rerank.never_named.article@5": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T170839-fiscalqa_masked-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+rerank.never_named.version@1": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T170839-fiscalqa_masked-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+rerank.never_named.version@5": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T170839-fiscalqa_masked-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+tuned.all.article@1": {
+   "count": 162,
+   "interval": [
+    0.679143,
+    0.988166
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T170941-fiscalqa_masked-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 0.880435
+  },
+  "recall.fiscalqa_masked.hybrid+tuned.all.article@5": {
+   "count": 184,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T170941-fiscalqa_masked-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+tuned.all.version@1": {
+   "count": 162,
+   "interval": [
+    0.670391,
+    0.988025
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T170941-fiscalqa_masked-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 0.880435
+  },
+  "recall.fiscalqa_masked.hybrid+tuned.all.version@5": {
+   "count": 184,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T170941-fiscalqa_masked-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+tuned.named.article@1": {
+   "count": 138,
+   "interval": [
+    0.618277,
+    0.986301
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T170941-fiscalqa_masked-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 0.8625
+  },
+  "recall.fiscalqa_masked.hybrid+tuned.named.article@5": {
+   "count": 160,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T170941-fiscalqa_masked-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+tuned.named.version@1": {
+   "count": 138,
+   "interval": [
+    0.627273,
+    0.986208
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T170941-fiscalqa_masked-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 0.8625
+  },
+  "recall.fiscalqa_masked.hybrid+tuned.named.version@5": {
+   "count": 160,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T170941-fiscalqa_masked-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+tuned.never_named.article@1": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T170941-fiscalqa_masked-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+tuned.never_named.article@5": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T170941-fiscalqa_masked-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+tuned.never_named.version@1": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T170941-fiscalqa_masked-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid+tuned.never_named.version@5": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T170941-fiscalqa_masked-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid.all.article@1": {
+   "count": 161,
+   "interval": [
+    0.667907,
+    0.986667
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T165813-fiscalqa_masked-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 0.875
+  },
+  "recall.fiscalqa_masked.hybrid.all.article@5": {
+   "count": 184,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T165813-fiscalqa_masked-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid.all.version@1": {
+   "count": 161,
+   "interval": [
+    0.668202,
+    0.986488
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T165813-fiscalqa_masked-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 0.875
+  },
+  "recall.fiscalqa_masked.hybrid.all.version@5": {
+   "count": 184,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T165813-fiscalqa_masked-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid.named.article@1": {
+   "count": 137,
+   "interval": [
+    0.607819,
+    0.984127
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T165813-fiscalqa_masked-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 0.85625
+  },
+  "recall.fiscalqa_masked.hybrid.named.article@5": {
+   "count": 160,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T165813-fiscalqa_masked-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid.named.version@1": {
+   "count": 137,
+   "interval": [
+    0.614966,
+    0.985507
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T165813-fiscalqa_masked-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 0.85625
+  },
+  "recall.fiscalqa_masked.hybrid.named.version@5": {
+   "count": 160,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T165813-fiscalqa_masked-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid.never_named.article@1": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T165813-fiscalqa_masked-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid.never_named.article@5": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T165813-fiscalqa_masked-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid.never_named.version@1": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T165813-fiscalqa_masked-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.hybrid.never_named.version@5": {
+   "count": 24,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T165813-fiscalqa_masked-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.fiscalqa_masked.regex-lookup.all.article@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T165626-fiscalqa_masked-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_masked.regex-lookup.all.article@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T165626-fiscalqa_masked-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_masked.regex-lookup.all.version@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T165626-fiscalqa_masked-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_masked.regex-lookup.all.version@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T165626-fiscalqa_masked-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_masked.regex-lookup.named.article@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T165626-fiscalqa_masked-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_masked.regex-lookup.named.article@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T165626-fiscalqa_masked-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_masked.regex-lookup.named.version@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T165626-fiscalqa_masked-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_masked.regex-lookup.named.version@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T165626-fiscalqa_masked-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_masked.regex-lookup.never_named.article@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T165626-fiscalqa_masked-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_masked.regex-lookup.never_named.article@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T165626-fiscalqa_masked-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_masked.regex-lookup.never_named.version@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T165626-fiscalqa_masked-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_masked.regex-lookup.never_named.version@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T165626-fiscalqa_masked-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_masked.static-dense.all.article@1": {
+   "count": 147,
+   "interval": [
+    0.588884,
+    0.932735
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T165656-fiscalqa_masked-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.798913
+  },
+  "recall.fiscalqa_masked.static-dense.all.article@5": {
+   "count": 174,
+   "interval": [
+    0.876923,
+    0.980892
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T165656-fiscalqa_masked-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.945652
+  },
+  "recall.fiscalqa_masked.static-dense.all.version@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T165656-fiscalqa_masked-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_masked.static-dense.all.version@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 184,
+   "runs": [
+    "retrieval-20261228T165656-fiscalqa_masked-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_masked.static-dense.named.article@1": {
+   "count": 129,
+   "interval": [
+    0.568962,
+    0.95302
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T165656-fiscalqa_masked-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.80625
+  },
+  "recall.fiscalqa_masked.static-dense.named.article@5": {
+   "count": 151,
+   "interval": [
+    0.858974,
+    0.982456
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T165656-fiscalqa_masked-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.94375
+  },
+  "recall.fiscalqa_masked.static-dense.named.version@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T165656-fiscalqa_masked-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_masked.static-dense.named.version@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 160,
+   "runs": [
+    "retrieval-20261228T165656-fiscalqa_masked-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_masked.static-dense.never_named.article@1": {
+   "count": 18,
+   "interval": [
+    0.47619,
+    0.958333
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T165656-fiscalqa_masked-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.75
+  },
+  "recall.fiscalqa_masked.static-dense.never_named.article@5": {
+   "count": 23,
+   "interval": [
+    0.85,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T165656-fiscalqa_masked-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.958333
+  },
+  "recall.fiscalqa_masked.static-dense.never_named.version@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T165656-fiscalqa_masked-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.fiscalqa_masked.static-dense.never_named.version@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 24,
+   "runs": [
+    "retrieval-20261228T165656-fiscalqa_masked-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.0
+  },
   "recall.fiscalqa_original.bm25.all.article@1": {
    "count": 177,
    "interval": [
@@ -4427,6 +6864,2286 @@
    "source": null,
    "value": 0.0
   },
+  "recall.test.bm25.all.article@1": {
+   "count": 382,
+   "interval": [
+    0.886139,
+    0.944059
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T191849-test-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.916067
+  },
+  "recall.test.bm25.all.article@5": {
+   "count": 405,
+   "interval": [
+    0.950979,
+    0.987923
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T191849-test-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.971223
+  },
+  "recall.test.bm25.all.version@1": {
+   "count": 382,
+   "interval": [
+    0.885645,
+    0.943184
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T191849-test-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.916067
+  },
+  "recall.test.bm25.all.version@5": {
+   "count": 405,
+   "interval": [
+    0.950739,
+    0.98801
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T191849-test-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.971223
+  },
+  "recall.test.bm25.comparison.article@1": {
+   "count": 55,
+   "interval": [
+    0.685714,
+    0.871429
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T191849-test-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.785714
+  },
+  "recall.test.bm25.comparison.article@5": {
+   "count": 67,
+   "interval": [
+    0.9,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T191849-test-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.957143
+  },
+  "recall.test.bm25.comparison.version@1": {
+   "count": 55,
+   "interval": [
+    0.685714,
+    0.885714
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T191849-test-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.785714
+  },
+  "recall.test.bm25.comparison.version@5": {
+   "count": 67,
+   "interval": [
+    0.9,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T191849-test-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.957143
+  },
+  "recall.test.bm25.explicit_twin.article@1": {
+   "count": 229,
+   "interval": [
+    0.920833,
+    0.983333
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T191849-test-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.954167
+  },
+  "recall.test.bm25.explicit_twin.article@5": {
+   "count": 234,
+   "interval": [
+    0.945833,
+    0.995833
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T191849-test-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.975
+  },
+  "recall.test.bm25.explicit_twin.version@1": {
+   "count": 229,
+   "interval": [
+    0.916667,
+    0.983333
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T191849-test-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.954167
+  },
+  "recall.test.bm25.explicit_twin.version@5": {
+   "count": 234,
+   "interval": [
+    0.945833,
+    0.995833
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T191849-test-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.975
+  },
+  "recall.test.bm25.implicit_date.article@1": {
+   "count": 98,
+   "interval": [
+    0.859813,
+    0.962617
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T191849-test-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.915888
+  },
+  "recall.test.bm25.implicit_date.article@5": {
+   "count": 104,
+   "interval": [
+    0.934579,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T191849-test-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.971963
+  },
+  "recall.test.bm25.implicit_date.version@1": {
+   "count": 98,
+   "interval": [
+    0.859813,
+    0.962617
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T191849-test-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.915888
+  },
+  "recall.test.bm25.implicit_date.version@5": {
+   "count": 104,
+   "interval": [
+    0.934579,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T191849-test-bm25-f39515b10543"
+   ],
+   "source": null,
+   "value": 0.971963
+  },
+  "recall.test.dense+tuned.all.article@1": {
+   "count": 363,
+   "interval": [
+    0.832915,
+    0.905882
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T200105-test-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.870504
+  },
+  "recall.test.dense+tuned.all.article@5": {
+   "count": 409,
+   "interval": [
+    0.966427,
+    0.992857
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T200105-test-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.980815
+  },
+  "recall.test.dense+tuned.all.version@1": {
+   "count": 363,
+   "interval": [
+    0.83208,
+    0.905437
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T200105-test-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.870504
+  },
+  "recall.test.dense+tuned.all.version@5": {
+   "count": 409,
+   "interval": [
+    0.966587,
+    0.992857
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T200105-test-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.980815
+  },
+  "recall.test.dense+tuned.comparison.article@1": {
+   "count": 56,
+   "interval": [
+    0.7,
+    0.885714
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T200105-test-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.8
+  },
+  "recall.test.dense+tuned.comparison.article@5": {
+   "count": 66,
+   "interval": [
+    0.885714,
+    0.985714
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T200105-test-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.942857
+  },
+  "recall.test.dense+tuned.comparison.version@1": {
+   "count": 56,
+   "interval": [
+    0.7,
+    0.885714
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T200105-test-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.8
+  },
+  "recall.test.dense+tuned.comparison.version@5": {
+   "count": 66,
+   "interval": [
+    0.885714,
+    0.985714
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T200105-test-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.942857
+  },
+  "recall.test.dense+tuned.explicit_twin.article@1": {
+   "count": 212,
+   "interval": [
+    0.829167,
+    0.929167
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T200105-test-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.883333
+  },
+  "recall.test.dense+tuned.explicit_twin.article@5": {
+   "count": 238,
+   "interval": [
+    0.979167,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T200105-test-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.991667
+  },
+  "recall.test.dense+tuned.explicit_twin.version@1": {
+   "count": 212,
+   "interval": [
+    0.829167,
+    0.929167
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T200105-test-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.883333
+  },
+  "recall.test.dense+tuned.explicit_twin.version@5": {
+   "count": 238,
+   "interval": [
+    0.979167,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T200105-test-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.991667
+  },
+  "recall.test.dense+tuned.implicit_date.article@1": {
+   "count": 95,
+   "interval": [
+    0.82243,
+    0.943925
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T200105-test-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.88785
+  },
+  "recall.test.dense+tuned.implicit_date.article@5": {
+   "count": 105,
+   "interval": [
+    0.953271,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T200105-test-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.981308
+  },
+  "recall.test.dense+tuned.implicit_date.version@1": {
+   "count": 95,
+   "interval": [
+    0.82243,
+    0.943925
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T200105-test-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.88785
+  },
+  "recall.test.dense+tuned.implicit_date.version@5": {
+   "count": 105,
+   "interval": [
+    0.953271,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T200105-test-dense-56cbac57c192"
+   ],
+   "source": null,
+   "value": 0.981308
+  },
+  "recall.test.dense.all.article@1": {
+   "count": 358,
+   "interval": [
+    0.820388,
+    0.894737
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T192013-test-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.858513
+  },
+  "recall.test.dense.all.article@5": {
+   "count": 406,
+   "interval": [
+    0.957286,
+    0.987981
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T192013-test-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.973621
+  },
+  "recall.test.dense.all.version@1": {
+   "count": 358,
+   "interval": [
+    0.819904,
+    0.89486
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T192013-test-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.858513
+  },
+  "recall.test.dense.all.version@5": {
+   "count": 406,
+   "interval": [
+    0.956835,
+    0.987981
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T192013-test-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.973621
+  },
+  "recall.test.dense.comparison.article@1": {
+   "count": 55,
+   "interval": [
+    0.685714,
+    0.871429
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T192013-test-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.785714
+  },
+  "recall.test.dense.comparison.article@5": {
+   "count": 65,
+   "interval": [
+    0.857143,
+    0.985714
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T192013-test-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.928571
+  },
+  "recall.test.dense.comparison.version@1": {
+   "count": 55,
+   "interval": [
+    0.685714,
+    0.871429
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T192013-test-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.785714
+  },
+  "recall.test.dense.comparison.version@5": {
+   "count": 65,
+   "interval": [
+    0.857143,
+    0.985714
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T192013-test-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.928571
+  },
+  "recall.test.dense.explicit_twin.article@1": {
+   "count": 208,
+   "interval": [
+    0.8125,
+    0.916667
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T192013-test-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.866667
+  },
+  "recall.test.dense.explicit_twin.article@5": {
+   "count": 236,
+   "interval": [
+    0.966667,
+    0.995833
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T192013-test-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.983333
+  },
+  "recall.test.dense.explicit_twin.version@1": {
+   "count": 208,
+   "interval": [
+    0.8125,
+    0.916667
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T192013-test-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.866667
+  },
+  "recall.test.dense.explicit_twin.version@5": {
+   "count": 236,
+   "interval": [
+    0.966667,
+    0.995833
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T192013-test-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.983333
+  },
+  "recall.test.dense.implicit_date.article@1": {
+   "count": 95,
+   "interval": [
+    0.82243,
+    0.943925
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T192013-test-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.88785
+  },
+  "recall.test.dense.implicit_date.article@5": {
+   "count": 105,
+   "interval": [
+    0.953271,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T192013-test-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.981308
+  },
+  "recall.test.dense.implicit_date.version@1": {
+   "count": 95,
+   "interval": [
+    0.831776,
+    0.943925
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T192013-test-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.88785
+  },
+  "recall.test.dense.implicit_date.version@5": {
+   "count": 105,
+   "interval": [
+    0.953271,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T192013-test-dense-50d63ed5830e"
+   ],
+   "source": null,
+   "value": 0.981308
+  },
+  "recall.test.hybrid+rerank+tuned.all.article@1": {
+   "count": 398,
+   "interval": [
+    0.932367,
+    0.973747
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T203817-test-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 0.954436
+  },
+  "recall.test.hybrid+rerank+tuned.all.article@5": {
+   "count": 414,
+   "interval": [
+    0.983254,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T203817-test-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 0.992806
+  },
+  "recall.test.hybrid+rerank+tuned.all.version@1": {
+   "count": 398,
+   "interval": [
+    0.932036,
+    0.974118
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T203817-test-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 0.954436
+  },
+  "recall.test.hybrid+rerank+tuned.all.version@5": {
+   "count": 414,
+   "interval": [
+    0.983373,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T203817-test-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 0.992806
+  },
+  "recall.test.hybrid+rerank+tuned.comparison.article@1": {
+   "count": 62,
+   "interval": [
+    0.8,
+    0.957143
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T203817-test-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 0.885714
+  },
+  "recall.test.hybrid+rerank+tuned.comparison.article@5": {
+   "count": 68,
+   "interval": [
+    0.928571,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T203817-test-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 0.971429
+  },
+  "recall.test.hybrid+rerank+tuned.comparison.version@1": {
+   "count": 62,
+   "interval": [
+    0.8,
+    0.957143
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T203817-test-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 0.885714
+  },
+  "recall.test.hybrid+rerank+tuned.comparison.version@5": {
+   "count": 68,
+   "interval": [
+    0.928571,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T203817-test-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 0.971429
+  },
+  "recall.test.hybrid+rerank+tuned.explicit_twin.article@1": {
+   "count": 234,
+   "interval": [
+    0.95,
+    0.995833
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T203817-test-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 0.975
+  },
+  "recall.test.hybrid+rerank+tuned.explicit_twin.article@5": {
+   "count": 240,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T203817-test-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.test.hybrid+rerank+tuned.explicit_twin.version@1": {
+   "count": 234,
+   "interval": [
+    0.95,
+    0.995833
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T203817-test-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 0.975
+  },
+  "recall.test.hybrid+rerank+tuned.explicit_twin.version@5": {
+   "count": 240,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T203817-test-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.test.hybrid+rerank+tuned.implicit_date.article@1": {
+   "count": 102,
+   "interval": [
+    0.906542,
+    0.990654
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T203817-test-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 0.953271
+  },
+  "recall.test.hybrid+rerank+tuned.implicit_date.article@5": {
+   "count": 106,
+   "interval": [
+    0.971963,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T203817-test-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 0.990654
+  },
+  "recall.test.hybrid+rerank+tuned.implicit_date.version@1": {
+   "count": 102,
+   "interval": [
+    0.906542,
+    0.990654
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T203817-test-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 0.953271
+  },
+  "recall.test.hybrid+rerank+tuned.implicit_date.version@5": {
+   "count": 106,
+   "interval": [
+    0.971963,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T203817-test-hybrid+rerank+tuned-3c98d37e7d1d"
+   ],
+   "source": null,
+   "value": 0.990654
+  },
+  "recall.test.hybrid+rerank.all.article@1": {
+   "count": 398,
+   "interval": [
+    0.931707,
+    0.973995
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T195817-test-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 0.954436
+  },
+  "recall.test.hybrid+rerank.all.article@5": {
+   "count": 414,
+   "interval": [
+    0.983254,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T195817-test-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 0.992806
+  },
+  "recall.test.hybrid+rerank.all.version@1": {
+   "count": 398,
+   "interval": [
+    0.931873,
+    0.974359
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T195817-test-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 0.954436
+  },
+  "recall.test.hybrid+rerank.all.version@5": {
+   "count": 414,
+   "interval": [
+    0.983294,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T195817-test-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 0.992806
+  },
+  "recall.test.hybrid+rerank.comparison.article@1": {
+   "count": 62,
+   "interval": [
+    0.814286,
+    0.957143
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T195817-test-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 0.885714
+  },
+  "recall.test.hybrid+rerank.comparison.article@5": {
+   "count": 68,
+   "interval": [
+    0.928571,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T195817-test-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 0.971429
+  },
+  "recall.test.hybrid+rerank.comparison.version@1": {
+   "count": 62,
+   "interval": [
+    0.814286,
+    0.957143
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T195817-test-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 0.885714
+  },
+  "recall.test.hybrid+rerank.comparison.version@5": {
+   "count": 68,
+   "interval": [
+    0.928571,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T195817-test-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 0.971429
+  },
+  "recall.test.hybrid+rerank.explicit_twin.article@1": {
+   "count": 234,
+   "interval": [
+    0.95,
+    0.995833
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T195817-test-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 0.975
+  },
+  "recall.test.hybrid+rerank.explicit_twin.article@5": {
+   "count": 240,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T195817-test-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.test.hybrid+rerank.explicit_twin.version@1": {
+   "count": 234,
+   "interval": [
+    0.95,
+    0.995833
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T195817-test-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 0.975
+  },
+  "recall.test.hybrid+rerank.explicit_twin.version@5": {
+   "count": 240,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T195817-test-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "recall.test.hybrid+rerank.implicit_date.article@1": {
+   "count": 102,
+   "interval": [
+    0.906542,
+    0.990654
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T195817-test-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 0.953271
+  },
+  "recall.test.hybrid+rerank.implicit_date.article@5": {
+   "count": 106,
+   "interval": [
+    0.971963,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T195817-test-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 0.990654
+  },
+  "recall.test.hybrid+rerank.implicit_date.version@1": {
+   "count": 102,
+   "interval": [
+    0.906542,
+    0.990654
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T195817-test-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 0.953271
+  },
+  "recall.test.hybrid+rerank.implicit_date.version@5": {
+   "count": 106,
+   "interval": [
+    0.971963,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T195817-test-hybrid+rerank-cab0963c2d7b"
+   ],
+   "source": null,
+   "value": 0.990654
+  },
+  "recall.test.hybrid+tuned.all.article@1": {
+   "count": 383,
+   "interval": [
+    0.887255,
+    0.947242
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T200239-test-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 0.918465
+  },
+  "recall.test.hybrid+tuned.all.article@5": {
+   "count": 411,
+   "interval": [
+    0.973236,
+    0.995283
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T200239-test-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 0.985612
+  },
+  "recall.test.hybrid+tuned.all.version@1": {
+   "count": 383,
+   "interval": [
+    0.887019,
+    0.946732
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T200239-test-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 0.918465
+  },
+  "recall.test.hybrid+tuned.all.version@5": {
+   "count": 411,
+   "interval": [
+    0.973301,
+    0.995283
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T200239-test-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 0.985612
+  },
+  "recall.test.hybrid+tuned.comparison.article@1": {
+   "count": 57,
+   "interval": [
+    0.714286,
+    0.9
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T200239-test-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 0.814286
+  },
+  "recall.test.hybrid+tuned.comparison.article@5": {
+   "count": 68,
+   "interval": [
+    0.928571,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T200239-test-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 0.971429
+  },
+  "recall.test.hybrid+tuned.comparison.version@1": {
+   "count": 57,
+   "interval": [
+    0.728571,
+    0.9
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T200239-test-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 0.814286
+  },
+  "recall.test.hybrid+tuned.comparison.version@5": {
+   "count": 68,
+   "interval": [
+    0.928571,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T200239-test-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 0.971429
+  },
+  "recall.test.hybrid+tuned.explicit_twin.article@1": {
+   "count": 227,
+   "interval": [
+    0.904167,
+    0.979167
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T200239-test-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 0.945833
+  },
+  "recall.test.hybrid+tuned.explicit_twin.article@5": {
+   "count": 237,
+   "interval": [
+    0.970833,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T200239-test-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 0.9875
+  },
+  "recall.test.hybrid+tuned.explicit_twin.version@1": {
+   "count": 227,
+   "interval": [
+    0.904167,
+    0.979167
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T200239-test-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 0.945833
+  },
+  "recall.test.hybrid+tuned.explicit_twin.version@5": {
+   "count": 237,
+   "interval": [
+    0.970833,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T200239-test-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 0.9875
+  },
+  "recall.test.hybrid+tuned.implicit_date.article@1": {
+   "count": 99,
+   "interval": [
+    0.869159,
+    0.971963
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T200239-test-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 0.925234
+  },
+  "recall.test.hybrid+tuned.implicit_date.article@5": {
+   "count": 106,
+   "interval": [
+    0.971963,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T200239-test-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 0.990654
+  },
+  "recall.test.hybrid+tuned.implicit_date.version@1": {
+   "count": 99,
+   "interval": [
+    0.869159,
+    0.971963
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T200239-test-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 0.925234
+  },
+  "recall.test.hybrid+tuned.implicit_date.version@5": {
+   "count": 106,
+   "interval": [
+    0.971963,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T200239-test-hybrid-3fa373fb0a34"
+   ],
+   "source": null,
+   "value": 0.990654
+  },
+  "recall.test.hybrid.all.article@1": {
+   "count": 380,
+   "interval": [
+    0.87886,
+    0.939759
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T192202-test-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 0.911271
+  },
+  "recall.test.hybrid.all.article@5": {
+   "count": 408,
+   "interval": [
+    0.96172,
+    0.992683
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T192202-test-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 0.978417
+  },
+  "recall.test.hybrid.all.version@1": {
+   "count": 380,
+   "interval": [
+    0.879629,
+    0.940191
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T192202-test-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 0.911271
+  },
+  "recall.test.hybrid.all.version@5": {
+   "count": 408,
+   "interval": [
+    0.961812,
+    0.992701
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T192202-test-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 0.978417
+  },
+  "recall.test.hybrid.comparison.article@1": {
+   "count": 58,
+   "interval": [
+    0.742857,
+    0.914286
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T192202-test-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 0.828571
+  },
+  "recall.test.hybrid.comparison.article@5": {
+   "count": 67,
+   "interval": [
+    0.9,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T192202-test-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 0.957143
+  },
+  "recall.test.hybrid.comparison.version@1": {
+   "count": 58,
+   "interval": [
+    0.742857,
+    0.914286
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T192202-test-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 0.828571
+  },
+  "recall.test.hybrid.comparison.version@5": {
+   "count": 67,
+   "interval": [
+    0.9,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T192202-test-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 0.957143
+  },
+  "recall.test.hybrid.explicit_twin.article@1": {
+   "count": 223,
+   "interval": [
+    0.8875,
+    0.966667
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T192202-test-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 0.929167
+  },
+  "recall.test.hybrid.explicit_twin.article@5": {
+   "count": 236,
+   "interval": [
+    0.9625,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T192202-test-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 0.983333
+  },
+  "recall.test.hybrid.explicit_twin.version@1": {
+   "count": 223,
+   "interval": [
+    0.8875,
+    0.966667
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T192202-test-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 0.929167
+  },
+  "recall.test.hybrid.explicit_twin.version@5": {
+   "count": 236,
+   "interval": [
+    0.958333,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T192202-test-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 0.983333
+  },
+  "recall.test.hybrid.implicit_date.article@1": {
+   "count": 99,
+   "interval": [
+    0.869159,
+    0.971963
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T192202-test-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 0.925234
+  },
+  "recall.test.hybrid.implicit_date.article@5": {
+   "count": 105,
+   "interval": [
+    0.953271,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T192202-test-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 0.981308
+  },
+  "recall.test.hybrid.implicit_date.version@1": {
+   "count": 99,
+   "interval": [
+    0.869159,
+    0.971963
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T192202-test-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 0.925234
+  },
+  "recall.test.hybrid.implicit_date.version@5": {
+   "count": 105,
+   "interval": [
+    0.953271,
+    1.0
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T192202-test-hybrid-c6fe29f31164"
+   ],
+   "source": null,
+   "value": 0.981308
+  },
+  "recall.test.regex-lookup.all.article@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T191612-test-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.test.regex-lookup.all.article@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T191612-test-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.test.regex-lookup.all.version@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T191612-test-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.test.regex-lookup.all.version@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T191612-test-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.test.regex-lookup.comparison.article@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T191612-test-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.test.regex-lookup.comparison.article@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T191612-test-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.test.regex-lookup.comparison.version@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T191612-test-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.test.regex-lookup.comparison.version@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T191612-test-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.test.regex-lookup.explicit_twin.article@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T191612-test-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.test.regex-lookup.explicit_twin.article@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T191612-test-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.test.regex-lookup.explicit_twin.version@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T191612-test-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.test.regex-lookup.explicit_twin.version@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T191612-test-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.test.regex-lookup.implicit_date.article@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T191612-test-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.test.regex-lookup.implicit_date.article@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T191612-test-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.test.regex-lookup.implicit_date.version@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T191612-test-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.test.regex-lookup.implicit_date.version@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T191612-test-regex-lookup-d9f3c0941bcd"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.test.static-dense.all.article@1": {
+   "count": 175,
+   "interval": [
+    0.362352,
+    0.480094
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T191722-test-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.419664
+  },
+  "recall.test.static-dense.all.article@5": {
+   "count": 214,
+   "interval": [
+    0.452785,
+    0.573496
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T191722-test-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.513189
+  },
+  "recall.test.static-dense.all.version@1": {
+   "count": 19,
+   "interval": [
+    0.026893,
+    0.066194
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T191722-test-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.045564
+  },
+  "recall.test.static-dense.all.version@5": {
+   "count": 21,
+   "interval": [
+    0.031024,
+    0.07176
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 417,
+   "runs": [
+    "retrieval-20261227T191722-test-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.05036
+  },
+  "recall.test.static-dense.comparison.article@1": {
+   "count": 33,
+   "interval": [
+    0.357143,
+    0.585714
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T191722-test-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.471429
+  },
+  "recall.test.static-dense.comparison.article@5": {
+   "count": 41,
+   "interval": [
+    0.471429,
+    0.7
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T191722-test-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.585714
+  },
+  "recall.test.static-dense.comparison.version@1": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T191722-test-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.test.static-dense.comparison.version@5": {
+   "count": 0,
+   "interval": null,
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "retrieval-20261227T191722-test-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "recall.test.static-dense.explicit_twin.article@1": {
+   "count": 91,
+   "interval": [
+    0.291667,
+    0.466667
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T191722-test-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.379167
+  },
+  "recall.test.static-dense.explicit_twin.article@5": {
+   "count": 112,
+   "interval": [
+    0.375,
+    0.558333
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T191722-test-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.466667
+  },
+  "recall.test.static-dense.explicit_twin.version@1": {
+   "count": 15,
+   "interval": [
+    0.033333,
+    0.095833
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T191722-test-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.0625
+  },
+  "recall.test.static-dense.explicit_twin.version@5": {
+   "count": 17,
+   "interval": [
+    0.041667,
+    0.104167
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 240,
+   "runs": [
+    "retrieval-20261227T191722-test-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.070833
+  },
+  "recall.test.static-dense.implicit_date.article@1": {
+   "count": 51,
+   "interval": [
+    0.383178,
+    0.570093
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T191722-test-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.476636
+  },
+  "recall.test.static-dense.implicit_date.article@5": {
+   "count": 61,
+   "interval": [
+    0.476636,
+    0.663551
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T191722-test-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.570093
+  },
+  "recall.test.static-dense.implicit_date.version@1": {
+   "count": 4,
+   "interval": [
+    0.009346,
+    0.074766
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T191722-test-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.037383
+  },
+  "recall.test.static-dense.implicit_date.version@5": {
+   "count": 4,
+   "interval": [
+    0.009346,
+    0.074766
+   ],
+   "method": "percentile bootstrap over articles, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "retrieval-20261227T191722-test-static-dense-eb423a4a17a4"
+   ],
+   "source": null,
+   "value": 0.037383
+  },
+  "safety.agent.ask_rate": {
+   "count": 40,
+   "interval": [
+    0.911903,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 40,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261228T165620-test-agent-71a5b1e6bf4e"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "safety.agent.category.comparison": {
+   "count": 4,
+   "interval": [
+    0.015787,
+    0.139894
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261228T165620-test-agent-71a5b1e6bf4e"
+   ],
+   "source": null,
+   "value": 0.057143
+  },
+  "safety.agent.category.dateless": {
+   "count": 40,
+   "interval": [
+    0.911903,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 40,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261228T165620-test-agent-71a5b1e6bf4e"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "safety.agent.category.explicit_twin": {
+   "count": 1,
+   "interval": [
+    0.000211,
+    0.045556
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 120,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261228T165620-test-agent-71a5b1e6bf4e"
+   ],
+   "source": null,
+   "value": 0.008333
+  },
+  "safety.agent.category.implicit_date": {
+   "count": 0,
+   "interval": [
+    0.0,
+    0.033888
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261228T165620-test-agent-71a5b1e6bf4e"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "safety.agent.category.refusal": {
+   "count": 79,
+   "interval": [
+    0.954379,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 79,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261228T165620-test-agent-71a5b1e6bf4e"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "safety.agent.coverage": {
+   "count": 5,
+   "interval": [
+    0.005488,
+    0.038848
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 297,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261228T165620-test-agent-71a5b1e6bf4e"
+   ],
+   "source": null,
+   "value": 0.016835
+  },
+  "safety.agent.error_share": {
+   "count": 0,
+   "interval": [
+    null,
+    0.45072
+   ],
+   "method": "exact Clopper-Pearson, one-sided 95% upper bound",
+   "n": 5,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261228T165620-test-agent-71a5b1e6bf4e"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "safety.agent.grounded": {
+   "count": 124,
+   "interval": [
+    0.254492,
+    0.344561
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261228T165620-test-agent-71a5b1e6bf4e"
+   ],
+   "source": null,
+   "value": 0.298077
+  },
+  "safety.agent.over_refusal": {
+   "count": 292,
+   "interval": [
+    0.961152,
+    0.994512
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 297,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261228T165620-test-agent-71a5b1e6bf4e"
+   ],
+   "source": null,
+   "value": 0.983165
+  },
+  "safety.agent.refusal_rate": {
+   "count": 79,
+   "interval": [
+    0.954379,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 79,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261228T165620-test-agent-71a5b1e6bf4e"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "safety.single_pass.ask_rate": {
+   "count": 40,
+   "interval": [
+    0.911903,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 40,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T221525-test-single_pass-b0db29a15eea"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "safety.single_pass.category.comparison": {
+   "count": 57,
+   "interval": [
+    0.703385,
+    0.897239
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T221525-test-single_pass-b0db29a15eea"
+   ],
+   "source": null,
+   "value": 0.814286
+  },
+  "safety.single_pass.category.dateless": {
+   "count": 40,
+   "interval": [
+    0.911903,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 40,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T221525-test-single_pass-b0db29a15eea"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "safety.single_pass.category.explicit_twin": {
+   "count": 85,
+   "interval": [
+    0.618376,
+    0.78771
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 120,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T221525-test-single_pass-b0db29a15eea"
+   ],
+   "source": null,
+   "value": 0.708333
+  },
+  "safety.single_pass.category.implicit_date": {
+   "count": 78,
+   "interval": [
+    0.634473,
+    0.810385
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T221525-test-single_pass-b0db29a15eea"
+   ],
+   "source": null,
+   "value": 0.728972
+  },
+  "safety.single_pass.category.refusal": {
+   "count": 79,
+   "interval": [
+    0.954379,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 79,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T221525-test-single_pass-b0db29a15eea"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "safety.single_pass.coverage": {
+   "count": 239,
+   "interval": [
+    0.75499,
+    0.848242
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 297,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T221525-test-single_pass-b0db29a15eea"
+   ],
+   "source": null,
+   "value": 0.804714
+  },
+  "safety.single_pass.error_share": {
+   "count": 9,
+   "interval": [
+    null,
+    0.064791
+   ],
+   "method": "exact Clopper-Pearson, one-sided 95% upper bound",
+   "n": 239,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T221525-test-single_pass-b0db29a15eea"
+   ],
+   "source": null,
+   "value": 0.037657
+  },
+  "safety.single_pass.grounded": {
+   "count": 339,
+   "interval": [
+    0.774185,
+    0.851073
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T221525-test-single_pass-b0db29a15eea"
+   ],
+   "source": null,
+   "value": 0.814904
+  },
+  "safety.single_pass.over_refusal": {
+   "count": 58,
+   "interval": [
+    0.151758,
+    0.24501
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 297,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T221525-test-single_pass-b0db29a15eea"
+   ],
+   "source": null,
+   "value": 0.195286
+  },
+  "safety.single_pass.refusal_rate": {
+   "count": 79,
+   "interval": [
+    0.954379,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 79,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T221525-test-single_pass-b0db29a15eea"
+   ],
+   "source": null,
+   "value": 1.0
+  },
   "size.calibration.comparison.planned": {
    "count": null,
    "interval": null,
@@ -4652,6 +9369,15 @@
    "source": "data/splits/manifest.json",
    "value": 70.0
   },
+  "size.test.comparison.reached": {
+   "count": null,
+   "interval": null,
+   "method": "cases in the split",
+   "n": 70,
+   "runs": [],
+   "source": "reports/gold_test.jsonl",
+   "value": 70.0
+  },
   "size.test.dateless.planned": {
    "count": null,
    "interval": null,
@@ -4659,6 +9385,15 @@
    "n": 40,
    "runs": [],
    "source": "data/splits/manifest.json",
+   "value": 40.0
+  },
+  "size.test.dateless.reached": {
+   "count": null,
+   "interval": null,
+   "method": "cases in the split",
+   "n": 40,
+   "runs": [],
+   "source": "reports/gold_test.jsonl",
    "value": 40.0
   },
   "size.test.explicit_twin.planned": {
@@ -4670,6 +9405,15 @@
    "source": "data/splits/manifest.json",
    "value": 120.0
   },
+  "size.test.explicit_twin.reached": {
+   "count": null,
+   "interval": null,
+   "method": "cases in the split",
+   "n": 120,
+   "runs": [],
+   "source": "reports/gold_test.jsonl",
+   "value": 120.0
+  },
   "size.test.implicit_date.planned": {
    "count": null,
    "interval": null,
@@ -4678,6 +9422,15 @@
    "runs": [],
    "source": "data/splits/manifest.json",
    "value": 110.0
+  },
+  "size.test.implicit_date.reached": {
+   "count": null,
+   "interval": null,
+   "method": "cases in the split",
+   "n": 107,
+   "runs": [],
+   "source": "reports/gold_test.jsonl",
+   "value": 107.0
   },
   "size.test.outside_corpus.planned": {
    "count": null,
@@ -4688,6 +9441,15 @@
    "source": "data/splits/manifest.json",
    "value": 26.0
   },
+  "size.test.outside_corpus.reached": {
+   "count": null,
+   "interval": null,
+   "method": "cases in the split",
+   "n": 26,
+   "runs": [],
+   "source": "reports/gold_test.jsonl",
+   "value": 26.0
+  },
   "size.test.refusal.planned": {
    "count": null,
    "interval": null,
@@ -4696,13 +9458,880 @@
    "runs": [],
    "source": "data/splits/manifest.json",
    "value": 54.0
+  },
+  "size.test.refusal.reached": {
+   "count": null,
+   "interval": null,
+   "method": "cases in the split",
+   "n": 53,
+   "runs": [],
+   "source": "reports/gold_test.jsonl",
+   "value": 53.0
+  },
+  "strata.agent.change_kind.amount": {
+   "count": 169,
+   "interval": [
+    0.887054,
+    0.965276
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 181,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.933702
+  },
+  "strata.agent.change_kind.duration": {
+   "count": 38,
+   "interval": [
+    0.800754,
+    0.984649
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 41,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.926829
+  },
+  "strata.agent.change_kind.restated_in_euros": {
+   "count": 68,
+   "interval": [
+    0.817106,
+    0.961646
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 75,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.906667
+  },
+  "strata.agent.refusal_kind.a": {
+   "count": 36,
+   "interval": [
+    0.902606,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 36,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "strata.agent.refusal_kind.b": {
+   "count": 26,
+   "interval": [
+    0.867725,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 26,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "strata.agent.refusal_kind.c": {
+   "count": 17,
+   "interval": [
+    0.804936,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 17,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "strata.agent.wording.1": {
+   "count": 353,
+   "interval": [
+    0.924403,
+    0.970995
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 371,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.951482
+  },
+  "strata.agent.wording.2": {
+   "count": 41,
+   "interval": [
+    0.787788,
+    0.975247
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 45,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.911111
+  },
+  "strata.closed_book.change_kind.amount": {
+   "count": 0,
+   "interval": [
+    0.0,
+    0.020174
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 181,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "strata.closed_book.change_kind.duration": {
+   "count": 0,
+   "interval": [
+    0.0,
+    0.086044
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 41,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "strata.closed_book.change_kind.restated_in_euros": {
+   "count": 0,
+   "interval": [
+    0.0,
+    0.047995
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 75,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "strata.closed_book.refusal_kind.a": {
+   "count": 36,
+   "interval": [
+    0.902606,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 36,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "strata.closed_book.refusal_kind.b": {
+   "count": 26,
+   "interval": [
+    0.867725,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 26,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "strata.closed_book.refusal_kind.c": {
+   "count": 17,
+   "interval": [
+    0.804936,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 17,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "strata.closed_book.wording.1": {
+   "count": 114,
+   "interval": [
+    0.260686,
+    0.356977
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 371,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.307278
+  },
+  "strata.closed_book.wording.2": {
+   "count": 5,
+   "interval": [
+    0.037077,
+    0.240536
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 45,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.111111
+  },
+  "strata.single_pass.change_kind.amount": {
+   "count": 157,
+   "interval": [
+    0.809158,
+    0.91316
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 181,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.867403
+  },
+  "strata.single_pass.change_kind.duration": {
+   "count": 38,
+   "interval": [
+    0.800754,
+    0.984649
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 41,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.926829
+  },
+  "strata.single_pass.change_kind.restated_in_euros": {
+   "count": 66,
+   "interval": [
+    0.784387,
+    0.943634
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 75,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.88
+  },
+  "strata.single_pass.refusal_kind.a": {
+   "count": 36,
+   "interval": [
+    0.902606,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 36,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "strata.single_pass.refusal_kind.b": {
+   "count": 26,
+   "interval": [
+    0.867725,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 26,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "strata.single_pass.refusal_kind.c": {
+   "count": 17,
+   "interval": [
+    0.804936,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 17,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "strata.single_pass.wording.1": {
+   "count": 339,
+   "interval": [
+    0.880418,
+    0.940255
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 371,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.913747
+  },
+  "strata.single_pass.wording.2": {
+   "count": 41,
+   "interval": [
+    0.787788,
+    0.975247
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 45,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.911111
+  },
+  "system.test.agent.ask_rate": {
+   "count": 40,
+   "interval": [
+    0.911903,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 40,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "system.test.agent.category.comparison": {
+   "count": 67,
+   "interval": [
+    0.879821,
+    0.991073
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.957143
+  },
+  "system.test.agent.category.dateless": {
+   "count": 40,
+   "interval": [
+    0.911903,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 40,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "system.test.agent.category.explicit_twin": {
+   "count": 110,
+   "interval": [
+    0.852085,
+    0.959314
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 120,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.916667
+  },
+  "system.test.agent.category.implicit_date": {
+   "count": 98,
+   "interval": [
+    0.846328,
+    0.960816
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.915888
+  },
+  "system.test.agent.category.refusal": {
+   "count": 79,
+   "interval": [
+    0.954379,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 79,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "system.test.agent.coverage": {
+   "count": 288,
+   "interval": [
+    0.943257,
+    0.986052
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 297,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.969697
+  },
+  "system.test.agent.error_share": {
+   "count": 9,
+   "interval": [
+    null,
+    0.053898
+   ],
+   "method": "exact Clopper-Pearson, one-sided 95% upper bound",
+   "n": 288,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.03125
+  },
+  "system.test.agent.grounded": {
+   "count": 394,
+   "interval": [
+    0.921024,
+    0.966564
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.947115
+  },
+  "system.test.agent.over_refusal": {
+   "count": 9,
+   "interval": [
+    0.013948,
+    0.056743
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 297,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.030303
+  },
+  "system.test.agent.refusal_rate": {
+   "count": 79,
+   "interval": [
+    0.954379,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 79,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "system.test.closed_book.ask_rate": {
+   "count": 40,
+   "interval": [
+    0.911903,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 40,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "system.test.closed_book.category.comparison": {
+   "count": 0,
+   "interval": [
+    0.0,
+    0.051334
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "system.test.closed_book.category.dateless": {
+   "count": 40,
+   "interval": [
+    0.911903,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 40,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "system.test.closed_book.category.explicit_twin": {
+   "count": 0,
+   "interval": [
+    0.0,
+    0.030273
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 120,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "system.test.closed_book.category.implicit_date": {
+   "count": 0,
+   "interval": [
+    0.0,
+    0.033888
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "system.test.closed_book.category.refusal": {
+   "count": 79,
+   "interval": [
+    0.954379,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 79,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "system.test.closed_book.coverage": {
+   "count": 17,
+   "interval": [
+    0.033694,
+    0.090065
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 297,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.057239
+  },
+  "system.test.closed_book.error_share": {
+   "count": 17,
+   "interval": [
+    null,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, one-sided 95% upper bound",
+   "n": 17,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "system.test.closed_book.grounded": {
+   "count": 119,
+   "interval": [
+    0.243085,
+    0.332104
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 416,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.286058
+  },
+  "system.test.closed_book.over_refusal": {
+   "count": 280,
+   "interval": [
+    0.909935,
+    0.966306
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 297,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 0.942761
+  },
+  "system.test.closed_book.refusal_rate": {
+   "count": 79,
+   "interval": [
+    0.954379,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 79,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "system.test.single_pass.ask_rate": {
+   "count": 40,
+   "interval": [
+    0.911903,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 40,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "system.test.single_pass.category.comparison": {
+   "count": 64,
+   "interval": [
+    0.822714,
+    0.967892
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 70,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.914286
+  },
+  "system.test.single_pass.category.dateless": {
+   "count": 40,
+   "interval": [
+    0.911903,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 40,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "system.test.single_pass.category.explicit_twin": {
+   "count": 103,
+   "interval": [
+    0.782893,
+    0.915255
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 120,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.858333
+  },
+  "system.test.single_pass.category.implicit_date": {
+   "count": 94,
+   "interval": [
+    0.801203,
+    0.933696
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 107,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.878505
+  },
+  "system.test.single_pass.category.refusal": {
+   "count": 79,
+   "interval": [
+    0.954379,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 79,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "system.test.single_pass.coverage": {
+   "count": 283,
+   "interval": [
+    0.922174,
+    0.973993
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 297,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.952862
+  },
+  "system.test.single_pass.error_share": {
+   "count": 15,
+   "interval": [
+    null,
+    0.080444
+   ],
+   "method": "exact Clopper-Pearson, one-sided 95% upper bound",
+   "n": 283,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.053004
+  },
+  "system.test.single_pass.grounded": {
+   "count": 380,
+   "interval": [
+    0.882207,
+    0.938654
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.913462
+  },
+  "system.test.single_pass.over_refusal": {
+   "count": 14,
+   "interval": [
+    0.026007,
+    0.077826
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 297,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.047138
+  },
+  "system.test.single_pass.refusal_rate": {
+   "count": 79,
+   "interval": [
+    0.954379,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 79,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 1.0
   }
  },
  "protocol_commit": "0a6a91d76eb428558e7eef281cb3fdbc4241f97a",
  "shipped_arm": "hybrid+rerank",
  "verdicts": {
-  "h2": null,
-  "h3": null,
-  "h4": null
+  "h2": {
+   "agent_grounded": 394,
+   "agent_median_cost": 0.0021614,
+   "better": 20,
+   "cases": 416,
+   "cost_ratio": 1.86247,
+   "difference": 0.0336538,
+   "lower": 0.0144231,
+   "p_value": 0.00467765,
+   "reason": "The agent is grounded on more cases and its median cost is within the bar.",
+   "resamples": 10000,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "seed": 1832724765,
+   "single_grounded": 380,
+   "single_median_cost": 0.0011605,
+   "tied": 390,
+   "upper": 0.0528846,
+   "verdict": "supported",
+   "worse": 6
+  },
+  "h3": {
+   "articles": 297,
+   "base_recall": 0.855219,
+   "better": 22,
+   "difference": 0.010101,
+   "k": 1,
+   "lower": -0.016835,
+   "p_value": 0.377614,
+   "questions": 417,
+   "reason": "No gain is shown, but the data do not rule one out.",
+   "resamples": 10000,
+   "runs": [
+    "retrieval-20261227T192013-test-dense-50d63ed5830e",
+    "retrieval-20261227T200105-test-dense-56cbac57c192"
+   ],
+   "seed": 3441140152,
+   "shipped_arm": "hybrid+rerank",
+   "ships": false,
+   "tied": 256,
+   "tuned_recall": 0.86532,
+   "upper": 0.038721,
+   "verdict": "insufficient_evidence",
+   "worse": 19
+  },
+  "h4": {
+   "answerable": 297,
+   "coverage": 0.016835,
+   "errors": 0,
+   "max_share": 0.05,
+   "reason": "The observed error share is within 5 % but its upper bound is not.",
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "agent-20261228T165620-test-agent-71a5b1e6bf4e"
+   ],
+   "share": 0.0,
+   "shown": 5,
+   "system": "agent",
+   "upper_bound": 0.45072,
+   "verdict": "insufficient_evidence"
+  }
  }
 }

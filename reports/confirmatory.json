@@ -21,6 +21,28 @@
       "hybrid+rerank+tuned": "retrieval-20261227T184730-dev-hybrid+rerank+tuned-bge-m3-fiscal-bge-reranker-v2-m3",
       "dense+tuned": "retrieval-20261227T182519-dev-dense-bge-m3-fiscal",
       "hybrid+tuned": "retrieval-20261227T182552-dev-hybrid-bge-m3-fiscal"
+    },
+    "test": {
+      "regex-lookup": "retrieval-20261227T191612-test-regex-lookup-d9f3c0941bcd",
+      "static-dense": "retrieval-20261227T191722-test-static-dense-eb423a4a17a4",
+      "bm25": "retrieval-20261227T191849-test-bm25-f39515b10543",
+      "dense": "retrieval-20261227T192013-test-dense-50d63ed5830e",
+      "hybrid": "retrieval-20261227T192202-test-hybrid-c6fe29f31164",
+      "hybrid+rerank": "retrieval-20261227T195817-test-hybrid+rerank-cab0963c2d7b",
+      "hybrid+rerank+tuned": "retrieval-20261227T203817-test-hybrid+rerank+tuned-3c98d37e7d1d",
+      "dense+tuned": "retrieval-20261227T200105-test-dense-56cbac57c192",
+      "hybrid+tuned": "retrieval-20261227T200239-test-hybrid-3fa373fb0a34"
+    },
+    "fiscalqa_masked": {
+      "regex-lookup": "retrieval-20261228T165626-fiscalqa_masked-regex-lookup-d9f3c0941bcd",
+      "static-dense": "retrieval-20261228T165656-fiscalqa_masked-static-dense-eb423a4a17a4",
+      "bm25": "retrieval-20261228T165715-fiscalqa_masked-bm25-f39515b10543",
+      "dense": "retrieval-20261228T165743-fiscalqa_masked-dense-50d63ed5830e",
+      "hybrid": "retrieval-20261228T165813-fiscalqa_masked-hybrid-c6fe29f31164",
+      "hybrid+rerank": "retrieval-20261228T170839-fiscalqa_masked-hybrid+rerank-cab0963c2d7b",
+      "hybrid+rerank+tuned": "retrieval-20261228T171951-fiscalqa_masked-hybrid+rerank+tuned-3c98d37e7d1d",
+      "dense+tuned": "retrieval-20261228T170912-fiscalqa_masked-dense-56cbac57c192",
+      "hybrid+tuned": "retrieval-20261228T170941-fiscalqa_masked-hybrid-3fa373fb0a34"
     }
   },
   "systems": {
@@ -52,6 +74,19 @@
       "agent": [
         "agent-20261227T165449-fiscalqa-agent",
         "agent-20261227T171612-fiscalqa-agent"
+      ]
+    },
+    "test": {
+      "closed_book": [
+        "agent-20261227T204327-test-closed_book-930b50a05dcb"
+      ],
+      "single_pass": [
+        "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+        "agent-20261227T221525-test-single_pass-b0db29a15eea"
+      ],
+      "agent": [
+        "agent-20261227T235100-test-agent-e8db14c0b40f",
+        "agent-20261228T165620-test-agent-71a5b1e6bf4e"
       ]
     }
   },

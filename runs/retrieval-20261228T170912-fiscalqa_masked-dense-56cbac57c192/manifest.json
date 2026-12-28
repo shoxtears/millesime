@@ -1,0 +1,20 @@
+{
+  "run_id": "retrieval-20261228T170912-fiscalqa_masked-dense-56cbac57c192",
+  "created_at": "2026-12-28T17:09:12.078985Z",
+  "git_commit": "4913efbc2a6c710d8b7a2003dce77c39d37e08dd",
+  "git_dirty": false,
+  "dataset_sha256": {
+    "fiscalqa_masked.jsonl": "1d945d3900a685df8299fd14a4572689d5a64238bbc0ac1223d05f923ddfe4f6"
+  },
+  "arm": "dense",
+  "model_ids": [
+    "bge-m3-fiscal@b3f1c06d"
+  ],
+  "prompts_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "seed": 0,
+  "split": "fiscalqa_masked",
+  "cost_nano_usd": 0,
+  "latency_p50_s": 0.096,
+  "latency_p95_s": 0.1109,
+  "results_path": "items.jsonl"
+}

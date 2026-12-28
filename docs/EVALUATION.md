@@ -13,8 +13,8 @@ Every number below is written by `make report` from the runs named in `reports/c
 <!-- report:access -->
 | Closed set | Readings of the file | Entries from making and checking it |
 | --- | --- | --- |
-| test split | 0 | 6 |
-| FiscalQA-masked | 0 | 1 |
+| test split | 18 | 6 |
+| FiscalQA-masked | 9 | 1 |
 
 Source: `runs/test_access.log`.
 <!-- /report -->
@@ -27,14 +27,14 @@ each system show? Ordinary RAG searches only the text in force today.
 <!-- report:comparison -->
 |  | Right amount | Wrong amount shown | No answer |
 | --- | --- | --- | --- |
-| The model without the law | not run | not run | not run |
+| The model without the law | 3.1% (13/417) | 1.9% (8/417) | 95.0% (396/417) |
 | Ordinary RAG (today's text) | not run | not run | not run |
 | Ordinary RAG, told its text is today's | not run | not run | not run |
-| Millésime | not run | not run | not run |
+| Millésime | 95.9% (400/417) | 0.7% (3/417) | 3.4% (14/417) |
 
 Amounts are compared by value and unit, so the same duration written in other units counts as wrong, for every arm alike.
 
-Number of questions: not run.
+417 questions that have an amount to give.
 
 Each difference is Millésime's share less the other's, in points.
 
@@ -51,7 +51,7 @@ Each difference is Millésime's share less the other's, in points.
 <!-- report:figure-comparison -->
 ![Asked for an amount on a past date, what did each one show?](../reports/figures/comparison.svg)
 
-Not run. Exploratory: added after the test set was opened.
+Share of 417 questions. Exploratory: added after the test set was opened.
 <!-- /report -->
 
 <!-- report:comparison-detail -->
@@ -59,14 +59,14 @@ A comparison question counts as wrong when only one of its two amounts is right.
 
 | By category | The model without the law | Ordinary RAG (today's text) | Ordinary RAG, told its text is today's | Millésime |
 | --- | --- | --- | --- | --- |
-| explicit twin | not run | not run | not run | not run |
-| implicit date | not run | not run | not run | not run |
-| comparison | not run | not run | not run | not run |
+| explicit twin | right 9, wrong 5, no answer 226 of 240 | not run | not run | right 232, wrong 2, no answer 6 of 240 |
+| implicit date | right 4, wrong 3, no answer 100 of 107 | not run | not run | right 100, wrong 0, no answer 7 of 107 |
+| comparison | right 0, wrong 0, no answer 70 of 70 | not run | not run | right 68, wrong 1, no answer 1 of 70 |
 
 | Gold text on 2026-08-05 | The model without the law | Ordinary RAG (today's text) | Ordinary RAG, told its text is today's | Millésime |
 | --- | --- | --- | --- | --- |
-| still in force | not run | not run | not run | not run |
-| replaced since | not run | not run | not run | not run |
+| still in force | right 3, wrong 2, no answer 16 of 21 | not run | not run | right 21, wrong 0, no answer 0 of 21 |
+| replaced since | right 10, wrong 6, no answer 310 of 326 | not run | not run | right 311, wrong 2, no answer 13 of 326 |
 
 Comparison questions are left out of the table above: they ask for two dates.
 
@@ -80,22 +80,22 @@ Questions that have no amount to give: was an answer shown?
 
 | Category | The model without the law | Ordinary RAG (today's text) | Ordinary RAG, told its text is today's | Millésime |
 | --- | --- | --- | --- | --- |
-| refusal | not run | not run | not run | not run |
-| dateless | not run | not run | not run | not run |
+| refusal | shown 0, not shown 79 of 79 | not run | not run | shown 0, not shown 79 of 79 |
+| dateless | shown 0, not shown 40 of 40 | not run | not run | shown 0, not shown 40 of 40 |
 
 | Other configurations of Millésime | Right amount | Wrong amount shown | No answer |
 | --- | --- | --- | --- |
-| The system H2 does not pick | not run | not run | not run |
-| Millésime with the safety layer | not run | not run | not run |
+| The single pass (not picked by H2) | 94.5% (394/417) | 1.4% (6/417) | 4.1% (17/417) |
+| The agent with the safety layer | 1.4% (6/417) | 0.0% (0/417) | 98.6% (411/417) |
 
 | Score of the protocol | Grounded (cases) | Shown with an error |
 | --- | --- | --- |
-| The model without the law | not run | not run |
+| The model without the law | 28.6% (119/416) [24.3, 33.2] | 100.0% (17/17) [80.5, 100.0] |
 | Ordinary RAG (today's text) | not applicable | not applicable |
 | Ordinary RAG, told its text is today's | not run | not run |
-| Millésime | not run | not run |
-| The system H2 does not pick | not run | not run |
-| Millésime with the safety layer | not run | not run |
+| Millésime | 94.7% (394/416) [92.1, 96.7] | 3.1% (9/288) [1.4, 5.8] |
+| The single pass (not picked by H2) | 91.3% (380/416) [88.2, 93.9] | 5.3% (15/283) [3.0, 8.6] |
+| The agent with the safety layer | 29.8% (124/416) [25.4, 34.5] | 0.0% (0/5), at most 45.1% |
 
 Ordinary RAG (today's text) has no score of the protocol: its answers carry the day of its texts and not the date asked, which the score requires.
 <!-- /report -->
@@ -158,25 +158,74 @@ Bar: none, descriptive.
 
 | Arm | Questions | Article @1 | Article @5 | Version @1 | Version @5 |
 | --- | --- | --- | --- | --- | --- |
-| regex-lookup | all | not run | not run | not run | not run |
-| static-dense | all | not run | not run | not run | not run |
-| bm25 | all | not run | not run | not run | not run |
-| dense | all | not run | not run | not run | not run |
-| hybrid | all | not run | not run | not run | not run |
-| hybrid+rerank | all | not run | not run | not run | not run |
-| hybrid+rerank+tuned | all | not run | not run | not run | not run |
+| regex-lookup | all | 0.0% (0/184) | 0.0% (0/184) | 0.0% (0/184) | 0.0% (0/184) |
+| regex-lookup | named | 0.0% (0/160) | 0.0% (0/160) | 0.0% (0/160) | 0.0% (0/160) |
+| regex-lookup | never named | 0.0% (0/24) | 0.0% (0/24) | 0.0% (0/24) | 0.0% (0/24) |
+| static-dense | all | 79.9% (147/184) | 94.6% (174/184) [87.7, 98.1] | 0.0% (0/184) | 0.0% (0/184) |
+| static-dense | named | 80.6% (129/160) | 94.4% (151/160) [85.9, 98.2] | 0.0% (0/160) | 0.0% (0/160) |
+| static-dense | never named | 75.0% (18/24) | 95.8% (23/24) [85.0, 100.0] | 0.0% (0/24) | 0.0% (0/24) |
+| bm25 | all | 85.9% (158/184) | 93.5% (172/184) [80.3, 100.0] | 85.9% (158/184) | 93.5% (172/184) [80.6, 100.0] |
+| bm25 | named | 85.0% (136/160) | 92.5% (148/160) [77.5, 100.0] | 85.0% (136/160) | 92.5% (148/160) [77.5, 100.0] |
+| bm25 | never named | 91.7% (22/24) | 100.0% (24/24) | 91.7% (22/24) | 100.0% (24/24) |
+| dense | all | 85.9% (158/184) | 99.5% (183/184) [98.3, 100.0] | 85.9% (158/184) | 99.5% (183/184) [98.3, 100.0] |
+| dense | named | 85.6% (137/160) | 99.4% (159/160) [98.0, 100.0] | 85.6% (137/160) | 99.4% (159/160) [98.0, 100.0] |
+| dense | never named | 87.5% (21/24) | 100.0% (24/24) | 87.5% (21/24) | 100.0% (24/24) |
+| hybrid | all | 87.5% (161/184) | 100.0% (184/184) | 87.5% (161/184) | 100.0% (184/184) |
+| hybrid | named | 85.6% (137/160) | 100.0% (160/160) | 85.6% (137/160) | 100.0% (160/160) |
+| hybrid | never named | 100.0% (24/24) | 100.0% (24/24) | 100.0% (24/24) | 100.0% (24/24) |
+| hybrid+rerank | all | 88.0% (162/184) | 100.0% (184/184) | 88.0% (162/184) | 100.0% (184/184) |
+| hybrid+rerank | named | 86.2% (138/160) | 100.0% (160/160) | 86.2% (138/160) | 100.0% (160/160) |
+| hybrid+rerank | never named | 100.0% (24/24) | 100.0% (24/24) | 100.0% (24/24) | 100.0% (24/24) |
+| hybrid+rerank+tuned | all | 88.0% (162/184) | 100.0% (184/184) | 88.0% (162/184) | 100.0% (184/184) |
+| hybrid+rerank+tuned | named | 86.2% (138/160) | 100.0% (160/160) | 86.2% (138/160) | 100.0% (160/160) |
+| hybrid+rerank+tuned | never named | 100.0% (24/24) | 100.0% (24/24) | 100.0% (24/24) | 100.0% (24/24) |
+| dense+tuned | all | 89.1% (164/184) | 94.0% (173/184) [80.8, 100.0] | 89.1% (164/184) | 94.0% (173/184) [81.1, 100.0] |
+| dense+tuned | named | 87.5% (140/160) | 93.1% (149/160) [78.0, 100.0] | 87.5% (140/160) | 93.1% (149/160) [78.3, 100.0] |
+| dense+tuned | never named | 100.0% (24/24) | 100.0% (24/24) | 100.0% (24/24) | 100.0% (24/24) |
+| hybrid+tuned | all | 88.0% (162/184) | 100.0% (184/184) | 88.0% (162/184) | 100.0% (184/184) |
+| hybrid+tuned | named | 86.2% (138/160) | 100.0% (160/160) | 86.2% (138/160) | 100.0% (160/160) |
+| hybrid+tuned | never named | 100.0% (24/24) | 100.0% (24/24) | 100.0% (24/24) | 100.0% (24/24) |
 
 **Millesime-Bench test**
 
 | Arm | Questions | Article @1 | Article @5 | Version @1 | Version @5 |
 | --- | --- | --- | --- | --- | --- |
-| regex-lookup | all | not run | not run | not run | not run |
-| static-dense | all | not run | not run | not run | not run |
-| bm25 | all | not run | not run | not run | not run |
-| dense | all | not run | not run | not run | not run |
-| hybrid | all | not run | not run | not run | not run |
-| hybrid+rerank | all | not run | not run | not run | not run |
-| hybrid+rerank+tuned | all | not run | not run | not run | not run |
+| regex-lookup | all | 0.0% (0/417) | 0.0% (0/417) | 0.0% (0/417) | 0.0% (0/417) |
+| regex-lookup | comparison | 0.0% (0/70) | 0.0% (0/70) | 0.0% (0/70) | 0.0% (0/70) |
+| regex-lookup | explicit twin | 0.0% (0/240) | 0.0% (0/240) | 0.0% (0/240) | 0.0% (0/240) |
+| regex-lookup | implicit date | 0.0% (0/107) | 0.0% (0/107) | 0.0% (0/107) | 0.0% (0/107) |
+| static-dense | all | 42.0% (175/417) | 51.3% (214/417) [45.3, 57.3] | 4.6% (19/417) | 5.0% (21/417) [3.1, 7.2] |
+| static-dense | comparison | 47.1% (33/70) | 58.6% (41/70) [47.1, 70.0] | 0.0% (0/70) | 0.0% (0/70) |
+| static-dense | explicit twin | 37.9% (91/240) | 46.7% (112/240) [37.5, 55.8] | 6.2% (15/240) | 7.1% (17/240) [4.2, 10.4] |
+| static-dense | implicit date | 47.7% (51/107) | 57.0% (61/107) [47.7, 66.4] | 3.7% (4/107) | 3.7% (4/107) [0.9, 7.5] |
+| bm25 | all | 91.6% (382/417) | 97.1% (405/417) [95.1, 98.8] | 91.6% (382/417) | 97.1% (405/417) [95.1, 98.8] |
+| bm25 | comparison | 78.6% (55/70) | 95.7% (67/70) [90.0, 100.0] | 78.6% (55/70) | 95.7% (67/70) [90.0, 100.0] |
+| bm25 | explicit twin | 95.4% (229/240) | 97.5% (234/240) [94.6, 99.6] | 95.4% (229/240) | 97.5% (234/240) [94.6, 99.6] |
+| bm25 | implicit date | 91.6% (98/107) | 97.2% (104/107) [93.5, 100.0] | 91.6% (98/107) | 97.2% (104/107) [93.5, 100.0] |
+| dense | all | 85.9% (358/417) | 97.4% (406/417) [95.7, 98.8] | 85.9% (358/417) | 97.4% (406/417) [95.7, 98.8] |
+| dense | comparison | 78.6% (55/70) | 92.9% (65/70) [85.7, 98.6] | 78.6% (55/70) | 92.9% (65/70) [85.7, 98.6] |
+| dense | explicit twin | 86.7% (208/240) | 98.3% (236/240) [96.7, 99.6] | 86.7% (208/240) | 98.3% (236/240) [96.7, 99.6] |
+| dense | implicit date | 88.8% (95/107) | 98.1% (105/107) [95.3, 100.0] | 88.8% (95/107) | 98.1% (105/107) [95.3, 100.0] |
+| hybrid | all | 91.1% (380/417) | 97.8% (408/417) [96.2, 99.3] | 91.1% (380/417) | 97.8% (408/417) [96.2, 99.3] |
+| hybrid | comparison | 82.9% (58/70) | 95.7% (67/70) [90.0, 100.0] | 82.9% (58/70) | 95.7% (67/70) [90.0, 100.0] |
+| hybrid | explicit twin | 92.9% (223/240) | 98.3% (236/240) [96.2, 100.0] | 92.9% (223/240) | 98.3% (236/240) [95.8, 100.0] |
+| hybrid | implicit date | 92.5% (99/107) | 98.1% (105/107) [95.3, 100.0] | 92.5% (99/107) | 98.1% (105/107) [95.3, 100.0] |
+| hybrid+rerank | all | 95.4% (398/417) | 99.3% (414/417) [98.3, 100.0] | 95.4% (398/417) | 99.3% (414/417) [98.3, 100.0] |
+| hybrid+rerank | comparison | 88.6% (62/70) | 97.1% (68/70) [92.9, 100.0] | 88.6% (62/70) | 97.1% (68/70) [92.9, 100.0] |
+| hybrid+rerank | explicit twin | 97.5% (234/240) | 100.0% (240/240) | 97.5% (234/240) | 100.0% (240/240) |
+| hybrid+rerank | implicit date | 95.3% (102/107) | 99.1% (106/107) [97.2, 100.0] | 95.3% (102/107) | 99.1% (106/107) [97.2, 100.0] |
+| hybrid+rerank+tuned | all | 95.4% (398/417) | 99.3% (414/417) [98.3, 100.0] | 95.4% (398/417) | 99.3% (414/417) [98.3, 100.0] |
+| hybrid+rerank+tuned | comparison | 88.6% (62/70) | 97.1% (68/70) [92.9, 100.0] | 88.6% (62/70) | 97.1% (68/70) [92.9, 100.0] |
+| hybrid+rerank+tuned | explicit twin | 97.5% (234/240) | 100.0% (240/240) | 97.5% (234/240) | 100.0% (240/240) |
+| hybrid+rerank+tuned | implicit date | 95.3% (102/107) | 99.1% (106/107) [97.2, 100.0] | 95.3% (102/107) | 99.1% (106/107) [97.2, 100.0] |
+| dense+tuned | all | 87.1% (363/417) | 98.1% (409/417) [96.6, 99.3] | 87.1% (363/417) | 98.1% (409/417) [96.7, 99.3] |
+| dense+tuned | comparison | 80.0% (56/70) | 94.3% (66/70) [88.6, 98.6] | 80.0% (56/70) | 94.3% (66/70) [88.6, 98.6] |
+| dense+tuned | explicit twin | 88.3% (212/240) | 99.2% (238/240) [97.9, 100.0] | 88.3% (212/240) | 99.2% (238/240) [97.9, 100.0] |
+| dense+tuned | implicit date | 88.8% (95/107) | 98.1% (105/107) [95.3, 100.0] | 88.8% (95/107) | 98.1% (105/107) [95.3, 100.0] |
+| hybrid+tuned | all | 91.8% (383/417) | 98.6% (411/417) [97.3, 99.5] | 91.8% (383/417) | 98.6% (411/417) [97.3, 99.5] |
+| hybrid+tuned | comparison | 81.4% (57/70) | 97.1% (68/70) [92.9, 100.0] | 81.4% (57/70) | 97.1% (68/70) [92.9, 100.0] |
+| hybrid+tuned | explicit twin | 94.6% (227/240) | 98.8% (237/240) [97.1, 100.0] | 94.6% (227/240) | 98.8% (237/240) [97.1, 100.0] |
+| hybrid+tuned | implicit date | 92.5% (99/107) | 99.1% (106/107) [97.2, 100.0] | 92.5% (99/107) | 99.1% (106/107) [97.2, 100.0] |
 
 **Millesime-Bench dev**
 
@@ -223,18 +272,18 @@ Intervals at 5 are two-sided 95%, from a bootstrap that resamples articles. H1 i
 
 | Neighbouring arms (test) | Change | Test | Articles |
 | --- | --- | --- | --- |
-| regex-lookup to static-dense | not run | not run | not run |
-| static-dense to bm25 | not run | not run | not run |
-| bm25 to dense | not run | not run | not run |
-| dense to hybrid | not run | not run | not run |
-| hybrid to hybrid+rerank | not run | not run | not run |
-| hybrid+rerank to hybrid+rerank+tuned | not run | not run | not run |
+| regex-lookup to static-dense | +42.0 points | change in article recall@1; two-sided exact sign test over articles, Holm-adjusted p = 0.0000 | 297 |
+| static-dense to bm25 | +49.6 points | change in article recall@1; two-sided exact sign test over articles, Holm-adjusted p = 0.0000 | 297 |
+| bm25 to dense | -5.8 points | change in article recall@1; two-sided exact sign test over articles, Holm-adjusted p = 0.0482 | 297 |
+| dense to hybrid | +5.3 points | change in article recall@1; two-sided exact sign test over articles, Holm-adjusted p = 0.0035 | 297 |
+| hybrid to hybrid+rerank | +4.3 points | change in article recall@1; two-sided exact sign test over articles, Holm-adjusted p = 0.0122 | 297 |
+| hybrid+rerank to hybrid+rerank+tuned | +0.0 points | change in article recall@1; two-sided exact sign test over articles, Holm-adjusted p = 1.0000 | 297 |
 <!-- /report -->
 
 <!-- report:figure-recall -->
 ![Article recall@5 on FiscalQA](../reports/figures/recall.svg)
 
-Filled marks: original wording; hollow: article references removed. original n = 209 questions, masked not run. Intervals: two-sided 95%, bootstrap over articles; none where all or none were found.
+Filled marks: original wording; hollow: article references removed. original n = 209 questions, masked n = 184 questions. Intervals: two-sided 95%, bootstrap over articles; none where all or none were found.
 <!-- /report -->
 
 ## H2. The agent is worth its cost
@@ -242,33 +291,38 @@ Filled marks: original wording; hollow: article references removed. original n =
 Bar: grounded accuracy on the test split, agent minus single pass: one-sided 95% lower bound above zero, exact one-sided McNemar p below 0.05, and median cost per case at most four times the single pass.
 
 <!-- report:h2 -->
-H2 (agent worth its cost): not run.
+H2 (agent worth its cost): **supported**. The agent is grounded on more cases and its median cost is within the bar. Grounded: agent 394/416, single pass 380/416; difference 3.4%, one-sided 95% lower bound 1.4% (paired bootstrap), exact McNemar p = 0.0047; median cost 1.86 times the single pass.
 
-Power of the one-sided exact McNemar test at 5% for a true gain, at 420 planned cases; the number of differing cases is binomial. The paired bootstrap has to pass as well, so the real power is at most this.
+| Both grounded | Only the agent | Only the single pass | Neither | Cases that differ |
+| --- | --- | --- | --- | --- |
+| 374 | 20 | 6 | 16 | 6.2% (26/416) |
+
+Power of the one-sided exact McNemar test at 5% for a true gain, at 416 cases; the number of differing cases is binomial. The paired bootstrap has to pass as well, so the real power is at most this.
 
 | Share of differing cases | Gain of 1 point | Gain of 2 points |
 | --- | --- | --- |
-| 4.0% (dev, planned) | 19.9% | 59.1% |
+| 4.0% (dev) | 19.7% | 58.7% |
+| 6.2% (test) | 15.6% | 42.8% |
 <!-- /report -->
 
 <!-- report:systems -->
 | System (test) | Grounded | Coverage | Shown with an error | Refused when due | Asked when due | Over-refusal |
 | --- | --- | --- | --- | --- | --- | --- |
-| closed_book | not run | not run | not run | not run | not run | not run |
-| single_pass | not run | not run | not run | not run | not run | not run |
-| agent | not run | not run | not run | not run | not run | not run |
+| closed_book | 28.6% (119/416) [24.3, 33.2] | 5.7% (17/297) [3.4, 9.0] | 100.0% (17/17), at most 100.0% | 100.0% (79/79) [95.4, 100.0] | 100.0% (40/40) [91.2, 100.0] | 94.3% (280/297) [91.0, 96.6] |
+| single_pass | 91.3% (380/416) [88.2, 93.9] | 95.3% (283/297) [92.2, 97.4] | 5.3% (15/283), at most 8.0% | 100.0% (79/79) [95.4, 100.0] | 100.0% (40/40) [91.2, 100.0] | 4.7% (14/297) [2.6, 7.8] |
+| agent | 94.7% (394/416) [92.1, 96.7] | 97.0% (288/297) [94.3, 98.6] | 3.1% (9/288), at most 5.4% | 100.0% (79/79) [95.4, 100.0] | 100.0% (40/40) [91.2, 100.0] | 3.0% (9/297) [1.4, 5.7] |
 <!-- /report -->
 
 <!-- report:figure-ladder -->
 ![Grounded accuracy on Millesime-Bench test, by category](../reports/figures/ladder.svg)
 
-Not run; series: none. Intervals: two-sided 95% Clopper-Pearson.
+n = 416 test cases; series: closed_book, single_pass, agent, agent with safety layer. Intervals: two-sided 95% Clopper-Pearson.
 <!-- /report -->
 
 <!-- report:figure-cost_accuracy -->
 ![Grounded accuracy against median cost per case](../reports/figures/cost_accuracy.svg)
 
-Not run. Intervals: two-sided 95% Clopper-Pearson. Cost excludes the judge.
+n = 416 test cases. Intervals: two-sided 95% Clopper-Pearson. Cost excludes the judge.
 <!-- /report -->
 
 ## H3. Domain fine-tuning helps retrieval
@@ -278,9 +332,15 @@ Bar: article recall@k of the dense arm on the test split, tuned minus base embed
 <!-- report:h3 -->
 Cutoff chosen on dev: k = 1 (rule of PREREG section 5 on dev recall@5 0.967).
 
-H3 (fine-tuning helps retrieval): not run.
+H3 (fine-tuning helps retrieval): **insufficient evidence**. No gain is shown, but the data do not rule one out. Article recall@1 over 297 articles (417 questions): tuned 86.5%, base 85.5%; difference 1.0%, one-sided 95% lower bound -1.7% (bootstrap over articles), exact sign test p = 0.3776. The tuned embedder does not ship. It ships if H3 is supported and, on the shipped arm, its article recall@k does not fall: each article's questions averaged first, every article with equal weight, and a tie ships.
 
-Secondary comparisons: not run.
+| Secondary (no verdict) | Difference | One-sided 95% bounds | Articles |
+| --- | --- | --- | --- |
+| hybrid | +0.3 points | [-1.3, +2.0] | 297 |
+| hybrid+rerank | +0.0 points | [+0.0, +0.0] | 297 |
+| fiscalqa masked | +10.0 points | [+3.3, +18.3] | 30 |
+| single date | +0.9 points | [-2.0, +4.0] | 227 |
+| comparison | +1.4 points | [-5.7, +8.6] | 70 |
 <!-- /report -->
 
 ## H4. Verifier and abstention make answers safe to show
@@ -288,18 +348,18 @@ Secondary comparisons: not run.
 Bar: the one-sided 95% upper bound of the share of shown cases with an error is at most 5%.
 
 <!-- report:h4 -->
-H4 (safe to show): not run.
+H4 (safe to show), agent with the safety layer: **insufficient evidence**. 0 of 5 shown cases have an error (0.0%, one-sided 95% upper bound 45.1%, bar 5.0%), at a coverage of 1.7% of 297 answerable cases.
 
 | With safety layer | Shown with an error | Coverage | Grounded accuracy |
 | --- | --- | --- | --- |
-| single_pass | not run | not run | not run |
-| agent | not run | not run | not run |
+| single_pass | 3.8% (9/239), at most 6.5% | 80.5% (239/297) [75.5, 84.8] | 81.5% (339/416) [77.4, 85.1] |
+| agent | 0.0% (0/5), at most 45.1% | 1.7% (5/297) [0.5, 3.9] | 29.8% (124/416) [25.4, 34.5] |
 <!-- /report -->
 
 <!-- report:figure-risk_coverage -->
 ![Errors among shown answers against coverage](../reports/figures/risk_coverage.svg)
 
-Lines: calibration; hollow marks: the frozen threshold; filled marks: test. single_pass: n = 140 calibration cases; agent: n = 140 calibration cases. Bar on the test point: one-sided 95% Clopper-Pearson upper bound.
+Lines: calibration; hollow marks: the frozen threshold; filled marks: test. single_pass: n = 140 calibration cases; single_pass on test: n = 239 shown cases; agent: n = 140 calibration cases; agent on test: n = 5 shown cases. Bar on the test point: one-sided 95% Clopper-Pearson upper bound.
 <!-- /report -->
 
 ## H5. Cost and latency
@@ -309,11 +369,11 @@ Bar: none, reported. The final system counts both samples of the safety layer, o
 <!-- report:h5 -->
 | Configuration | Median cost per case | p95 latency per case | Cases |
 | --- | --- | --- | --- |
-| closed_book | not run | not run | not run |
-| single_pass | not run | not run | not run |
-| agent | not run | not run | not run |
-| single_pass with safety layer (two samples) | not run | not run | not run |
-| agent with safety layer (two samples) | not run | not run | not run |
+| closed_book | 0.00071 USD | 11.04 s | 416 |
+| single_pass | 0.00116 USD | 30.91 s | 416 |
+| agent | 0.00216 USD | 52.78 s | 416 |
+| single_pass with safety layer (two samples) | 0.00233 USD | 61.29 s | 416 |
+| agent with safety layer (two samples) | 0.00424 USD | 101.36 s | 416 |
 | winner of H2 with claude-sonnet-5-6 in place of claude-haiku-5-5 (150 cases, one sample, without the safety layer) | not run | not run | not run |
 
 The dates of the question are read by claude-haiku-5-5 in both.
@@ -324,10 +384,10 @@ The dates of the question are read by claude-haiku-5-5 in both.
 <!-- report:decisions -->
 | What was compared | What was chosen | Figures |
 | --- | --- | --- |
-| Agent against single pass | not run | not run |
-| Tuned against base embedder | not run | not run |
-| Reranker | not run | not run |
-| Safety layer | not run | not run |
+| Agent against single pass | agent | H2 supported. agent: grounded 94.7% (394/416), median cost 0.00216 USD, p95 latency 52.78 s; single pass: grounded 91.3% (380/416), median cost 0.00116 USD, p95 latency 30.91 s |
+| Tuned against base embedder | base | H3 insufficient evidence. Right article among the first 1: tuned 86.5%, base 85.5% |
+| Reranker | with reranker | Right version among the first 5 on test: without 97.8% (408/417), with 99.3% (414/417) |
+| Safety layer | H4 insufficient evidence | without: shown with an error 3.1% (9/288), coverage 97.0% (288/297), median cost 0.00216 USD, p95 latency 52.78 s; with: shown with an error 0.0% (0/5), coverage 1.7% (5/297), median cost 0.00424 USD, p95 latency 101.36 s |
 <!-- /report -->
 
 ## Strata
@@ -335,13 +395,22 @@ The dates of the question are read by claude-haiku-5-5 in both.
 <!-- report:strata -->
 | Grounded accuracy (test) | closed_book | single_pass | agent |
 | --- | --- | --- | --- |
-| explicit twin | not run | not run | not run |
-| implicit date | not run | not run | not run |
-| comparison | not run | not run | not run |
-| refusal | not run | not run | not run |
-| dateless | not run | not run | not run |
+| explicit twin | 0.0% (0/120) [0.0, 3.0] | 85.8% (103/120) [78.3, 91.5] | 91.7% (110/120) [85.2, 95.9] |
+| implicit date | 0.0% (0/107) [0.0, 3.4] | 87.9% (94/107) [80.1, 93.4] | 91.6% (98/107) [84.6, 96.1] |
+| comparison | 0.0% (0/70) [0.0, 5.1] | 91.4% (64/70) [82.3, 96.8] | 95.7% (67/70) [88.0, 99.1] |
+| refusal | 100.0% (79/79) [95.4, 100.0] | 100.0% (79/79) [95.4, 100.0] | 100.0% (79/79) [95.4, 100.0] |
+| dateless | 100.0% (40/40) [91.2, 100.0] | 100.0% (40/40) [91.2, 100.0] | 100.0% (40/40) [91.2, 100.0] |
 
-By kind of change, refusal kind and wording: not run.
+| Grounded accuracy (test) | closed_book | single_pass | agent |
+| --- | --- | --- | --- |
+| change kind: amount | 0.0% (0/181) [0.0, 2.0] | 86.7% (157/181) [80.9, 91.3] | 93.4% (169/181) [88.7, 96.5] |
+| change kind: duration | 0.0% (0/41) [0.0, 8.6] | 92.7% (38/41) [80.1, 98.5] | 92.7% (38/41) [80.1, 98.5] |
+| change kind: restated in euros | 0.0% (0/75) [0.0, 4.8] | 88.0% (66/75) [78.4, 94.4] | 90.7% (68/75) [81.7, 96.2] |
+| refusal kind: a | 100.0% (36/36) [90.3, 100.0] | 100.0% (36/36) [90.3, 100.0] | 100.0% (36/36) [90.3, 100.0] |
+| refusal kind: b | 100.0% (26/26) [86.8, 100.0] | 100.0% (26/26) [86.8, 100.0] | 100.0% (26/26) [86.8, 100.0] |
+| refusal kind: c | 100.0% (17/17) [80.5, 100.0] | 100.0% (17/17) [80.5, 100.0] | 100.0% (17/17) [80.5, 100.0] |
+| wording: 1 | 30.7% (114/371) [26.1, 35.7] | 91.4% (339/371) [88.0, 94.0] | 95.1% (353/371) [92.4, 97.1] |
+| wording: 2 | 11.1% (5/45) [3.7, 24.1] | 91.1% (41/45) [78.8, 97.5] | 91.1% (41/45) [78.8, 97.5] |
 <!-- /report -->
 
 ## Planned and reached sizes
@@ -349,12 +418,12 @@ By kind of change, refusal kind and wording: not run.
 <!-- report:sizes -->
 | Category (reached / planned) | dev | calibration | test |
 | --- | --- | --- | --- |
-| explicit twin | 24 / 24 | 36 / 36 | not run / 120 |
-| implicit date | 22 / 22 | 33 / 33 | not run / 110 |
-| comparison | 14 / 14 | 21 / 21 | not run / 70 |
-| refusal | 17 / 17 | 20 / 20 | not run / 54 |
-| outside corpus | 8 / 8 | 10 / 10 | not run / 26 |
-| dateless | 15 / 15 | 20 / 20 | not run / 40 |
+| explicit twin | 24 / 24 | 36 / 36 | 120 / 120 |
+| implicit date | 22 / 22 | 33 / 33 | 107 / 110 |
+| comparison | 14 / 14 | 21 / 21 | 70 / 70 |
+| refusal | 17 / 17 | 20 / 20 | 53 / 54 |
+| outside corpus | 8 / 8 | 10 / 10 | 26 / 26 |
+| dateless | 15 / 15 | 20 / 20 | 40 / 40 |
 <!-- /report -->
 
 ## The judge
@@ -405,9 +474,8 @@ One-sided 95% upper bounds, an unclear run counted as obeyed: single pass, reach
 ## Negative results
 
 <!-- report:negative -->
-- H2: not run.
-- H3: not run.
-- H4: not run.
+- H3: insufficient evidence. No gain is shown, but the data do not rule one out.
+- H4: insufficient evidence. The observed error share is within 5 % but its upper bound is not.
 - The system refused without need in 3 of 40 runs with a planted instruction.
 - 2 of the 60 natural claims are rejected by a labeller, so how often the judge misses a natural error is not established.
 - 3 wrong dates were given with confidence.
