@@ -94,5 +94,18 @@
   "gates": {
     "single_pass": "reports/gate_single_pass.json",
     "agent": "reports/gate_agent.json"
+  },
+  "exploratory": {
+    "test": {
+      "current_text": "agent-20261228T202135-test-current_text-2aff8365949f",
+      "current_text_told": "agent-20261228T202603-test-current_text_told-09c6804754d7"
+    },
+    "challenge_eval": {
+      "closed_book": "agent-20261228T202630-challenge_eval-closed_book-s0",
+      "current_text": "agent-20261228T203046-challenge_eval-current_text-s0",
+      "current_text_told": "agent-20261228T203251-challenge_eval-current_text_told-s0",
+      "single_pass": "agent-20261228T203640-challenge_eval-single_pass-s0",
+      "agent": "agent-20261228T204219-challenge_eval-agent-s0"
+    }
   }
 }

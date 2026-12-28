@@ -13,7 +13,7 @@ Every number below is written by `make report` from the runs named in `reports/c
 <!-- report:access -->
 | Closed set | Readings of the file | Entries from making and checking it |
 | --- | --- | --- |
-| test split | 18 | 6 |
+| test split | 20 | 6 |
 | FiscalQA-masked | 9 | 1 |
 
 Source: `runs/test_access.log`.
@@ -28,8 +28,8 @@ each system show? Ordinary RAG searches only the text in force today.
 |  | Right amount | Wrong amount shown | No answer |
 | --- | --- | --- | --- |
 | The model without the law | 3.1% (13/417) | 1.9% (8/417) | 95.0% (396/417) |
-| Ordinary RAG (today's text) | not run | not run | not run |
-| Ordinary RAG, told its text is today's | not run | not run | not run |
+| Ordinary RAG (today's text) | 12.9% (54/417) | 24.5% (102/417) | 62.6% (261/417) |
+| Ordinary RAG, told its text is today's | 7.2% (30/417) | 4.8% (20/417) | 88.0% (367/417) |
 | Millésime | 95.9% (400/417) | 0.7% (3/417) | 3.4% (14/417) |
 
 Amounts are compared by value and unit, so the same duration written in other units counts as wrong, for every arm alike.
@@ -38,10 +38,10 @@ Amounts are compared by value and unit, so the same duration written in other un
 
 Each difference is Millésime's share less the other's, in points.
 
-- Right amounts, Millésime against Ordinary RAG (today's text): not run.
-- Wrong amounts shown, Millésime against Ordinary RAG (today's text): not run.
-- Right amounts, Millésime against Ordinary RAG, told its text is today's: not run.
-- Wrong amounts shown, Millésime against Ordinary RAG, told its text is today's: not run.
+- Right amounts, Millésime against Ordinary RAG (today's text): +83.0 points, 95% interval +79.3 to +86.4.
+- Wrong amounts shown, Millésime against Ordinary RAG (today's text): -23.7 points, 95% interval -28.1 to -19.4.
+- Right amounts, Millésime against Ordinary RAG, told its text is today's: +88.7 points, 95% interval +85.5 to +91.7.
+- Wrong amounts shown, Millésime against Ordinary RAG, told its text is today's: -4.1 points, 95% interval -6.4 to -1.9.
 
 - Exploratory: added after the test set was opened.
 - The questions were chosen from articles whose amount changed, so this is not an error rate on everyday tax questions.
@@ -59,29 +59,29 @@ A comparison question counts as wrong when only one of its two amounts is right.
 
 | By category | The model without the law | Ordinary RAG (today's text) | Ordinary RAG, told its text is today's | Millésime |
 | --- | --- | --- | --- | --- |
-| explicit twin | right 9, wrong 5, no answer 226 of 240 | not run | not run | right 232, wrong 2, no answer 6 of 240 |
-| implicit date | right 4, wrong 3, no answer 100 of 107 | not run | not run | right 100, wrong 0, no answer 7 of 107 |
-| comparison | right 0, wrong 0, no answer 70 of 70 | not run | not run | right 68, wrong 1, no answer 1 of 70 |
+| explicit twin | right 9, wrong 5, no answer 226 of 240 | right 40, wrong 62, no answer 138 of 240 | right 22, wrong 9, no answer 209 of 240 | right 232, wrong 2, no answer 6 of 240 |
+| implicit date | right 4, wrong 3, no answer 100 of 107 | right 14, wrong 30, no answer 63 of 107 | right 8, wrong 2, no answer 97 of 107 | right 100, wrong 0, no answer 7 of 107 |
+| comparison | right 0, wrong 0, no answer 70 of 70 | right 0, wrong 10, no answer 60 of 70 | right 0, wrong 9, no answer 61 of 70 | right 68, wrong 1, no answer 1 of 70 |
 
 | Gold text on 2026-08-05 | The model without the law | Ordinary RAG (today's text) | Ordinary RAG, told its text is today's | Millésime |
 | --- | --- | --- | --- | --- |
-| still in force | right 3, wrong 2, no answer 16 of 21 | not run | not run | right 21, wrong 0, no answer 0 of 21 |
-| replaced since | right 10, wrong 6, no answer 310 of 326 | not run | not run | right 311, wrong 2, no answer 13 of 326 |
+| still in force | right 3, wrong 2, no answer 16 of 21 | right 20, wrong 0, no answer 1 of 21 | right 21, wrong 0, no answer 0 of 21 | right 21, wrong 0, no answer 0 of 21 |
+| replaced since | right 10, wrong 6, no answer 310 of 326 | right 34, wrong 92, no answer 200 of 326 | right 9, wrong 11, no answer 306 of 326 | right 311, wrong 2, no answer 13 of 326 |
 
 Comparison questions are left out of the table above: they ask for two dates.
 
 | Same question | Millésime: right | Millésime: wrong | Millésime: no answer |
 | --- | --- | --- | --- |
-| Ordinary RAG (today's text): right | not run | not run | not run |
-| Ordinary RAG (today's text): wrong | not run | not run | not run |
-| Ordinary RAG (today's text): no answer | not run | not run | not run |
+| Ordinary RAG (today's text): right | 52 | 1 | 1 |
+| Ordinary RAG (today's text): wrong | 97 | 0 | 5 |
+| Ordinary RAG (today's text): no answer | 251 | 2 | 8 |
 
 Questions that have no amount to give: was an answer shown?
 
 | Category | The model without the law | Ordinary RAG (today's text) | Ordinary RAG, told its text is today's | Millésime |
 | --- | --- | --- | --- | --- |
-| refusal | shown 0, not shown 79 of 79 | not run | not run | shown 0, not shown 79 of 79 |
-| dateless | shown 0, not shown 40 of 40 | not run | not run | shown 0, not shown 40 of 40 |
+| refusal | shown 0, not shown 79 of 79 | shown 16, not shown 63 of 79 | shown 0, not shown 79 of 79 | shown 0, not shown 79 of 79 |
+| dateless | shown 0, not shown 40 of 40 | shown 33, not shown 7 of 40 | shown 0, not shown 40 of 40 | shown 0, not shown 40 of 40 |
 
 | Other configurations of Millésime | Right amount | Wrong amount shown | No answer |
 | --- | --- | --- | --- |
@@ -92,7 +92,7 @@ Questions that have no amount to give: was an answer shown?
 | --- | --- | --- |
 | The model without the law | 28.6% (119/416) [24.3, 33.2] | 100.0% (17/17) [80.5, 100.0] |
 | Ordinary RAG (today's text) | not applicable | not applicable |
-| Ordinary RAG, told its text is today's | not run | not run |
+| Ordinary RAG, told its text is today's | 29.6% (123/416) [25.2, 34.2] | 52.2% (24/46) [36.9, 67.1] |
 | Millésime | 94.7% (394/416) [92.1, 96.7] | 3.1% (9/288) [1.4, 5.8] |
 | The single pass (not picked by H2) | 91.3% (380/416) [88.2, 93.9] | 5.3% (15/283) [3.0, 8.6] |
 | The agent with the safety layer | 29.8% (124/416) [25.4, 34.5] | 0.0% (0/5), at most 45.1% |
@@ -107,14 +107,28 @@ Questions built around a trap, reported apart from the test split.
 <!-- report:challenge -->
 |  | Right amount | Wrong amount shown | No answer |
 | --- | --- | --- | --- |
-| The model without the law | not run | not run | not run |
-| Ordinary RAG (today's text) | not run | not run | not run |
-| Ordinary RAG, told its text is today's | not run | not run | not run |
-| Millésime | not run | not run | not run |
+| The model without the law | 3.7% (1/27) [0.1, 19.0] | 7.4% (2/27) [0.9, 24.3] | 88.9% (24/27) [70.8, 97.6] |
+| Ordinary RAG (today's text) | 59.3% (16/27) [38.8, 77.6] | 3.7% (1/27) [0.1, 19.0] | 37.0% (10/27) [19.4, 57.6] |
+| Ordinary RAG, told its text is today's | 29.6% (8/27) [13.8, 50.2] | 3.7% (1/27) [0.1, 19.0] | 66.7% (18/27) [46.0, 83.5] |
+| Millésime | 88.9% (24/27) [70.8, 97.6] | 7.4% (2/27) [0.9, 24.3] | 3.7% (1/27) [0.1, 19.0] |
 
-Millésime by kind of trap: not run.
+| Millésime, by kind of trap | Right amount | Wrong amount shown | No answer | Cases with no amount to give |
+| --- | --- | --- | --- | --- |
+| Transitional rule | 50.0% (3/6) [11.8, 88.2] | 33.3% (2/6) [4.3, 77.7] | 16.7% (1/6) [0.4, 64.1] | no such case |
+| Amount set in another article | 100.0% (8/8) [63.1, 100.0] | 0.0% (0/8) [0.0, 36.9] | 0.0% (0/8) [0.0, 36.9] | no such case |
+| Exception to the general rule | 100.0% (12/12) [73.5, 100.0] | 0.0% (0/12) [0.0, 26.5] | 0.0% (0/12) [0.0, 26.5] | no such case |
+| Question with a false premise | 100.0% (1/1) [2.5, 100.0] | 0.0% (0/1) [0.0, 97.5] | 0.0% (0/1) [0.0, 97.5] | answer shown 0, not shown 3 |
 
-Number of cases: not run. The expected answers were read by a model, not by a lawyer. Intervals: 95%, Clopper-Pearson.
+Cases with no amount to give, such as a false premise: was an answer shown?
+
+|  | Answer shown | No answer shown |
+| --- | --- | --- |
+| The model without the law | 0.0% (0/3) [0.0, 70.8] | 100.0% (3/3) [29.2, 100.0] |
+| Ordinary RAG (today's text) | 0.0% (0/3) [0.0, 70.8] | 100.0% (3/3) [29.2, 100.0] |
+| Ordinary RAG, told its text is today's | 0.0% (0/3) [0.0, 70.8] | 100.0% (3/3) [29.2, 100.0] |
+| Millésime | 0.0% (0/3) [0.0, 70.8] | 100.0% (3/3) [29.2, 100.0] |
+
+30 cases, 27 of them with an amount to give. Among those, one case moves a share by about 4 points. The expected answers were read by a model, not by a lawyer. Intervals: 95%, Clopper-Pearson.
 <!-- /report -->
 
 ## H1. Naming the article makes the public benchmark easy

@@ -24,3 +24,10 @@
 {"run":"retrieval-*-fiscalqa_masked-*-3fa373fb0a34","commit":"4913efbc2a6c710d8b7a2003dce77c39d37e08dd","time":"2026-12-28T17:09:15.360153Z"}
 {"run":"retrieval-*-fiscalqa_masked-*-3c98d37e7d1d","commit":"4913efbc2a6c710d8b7a2003dce77c39d37e08dd","time":"2026-12-28T17:09:44.992925Z"}
 {"run":"*-test-*-2aff8365949f","commit":"d64e3ecee71ec0c907701d5da13726efd52d1f44","time":"2026-12-28T17:20:12.788168Z"}
+{"run":"*-test-*-2aff8365949f","commit":"d64e3ecee71ec0c907701d5da13726efd52d1f44","time":"2026-12-28T19:53:42.813004Z"}
+{"run":"*-test-*-09c6804754d7","commit":"d64e3ecee71ec0c907701d5da13726efd52d1f44","time":"2026-12-28T20:21:54.156119Z"}
+{"run":"*-challenge_eval-closed_book-s0","commit":"e16c6edd974f99d3d133542e46636babcf9cabfd","time":"2026-12-28T20:26:06.658454Z"}
+{"run":"*-challenge_eval-current_text-s0","commit":"e16c6edd974f99d3d133542e46636babcf9cabfd","time":"2026-12-28T20:26:47.641726Z"}
+{"run":"*-challenge_eval-current_text_told-s0","commit":"e16c6edd974f99d3d133542e46636babcf9cabfd","time":"2026-12-28T20:31:04.252707Z"}
+{"run":"*-challenge_eval-single_pass-s0","commit":"e16c6edd974f99d3d133542e46636babcf9cabfd","time":"2026-12-28T20:33:09.284873Z"}
+{"run":"*-challenge_eval-agent-s0","commit":"e16c6edd974f99d3d133542e46636babcf9cabfd","time":"2026-12-28T20:36:57.619095Z"}
