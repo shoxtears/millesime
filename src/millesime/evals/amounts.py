@@ -50,6 +50,13 @@ class Measured:
     """Whether the gold version is still in force today, for a comparison the later one; None
     for a question without a gold amount."""
 
+    @property
+    def validity(self) -> Validity | None:
+        """None also for a comparison: it asks for two dates, whose texts can differ in this."""
+        if self.gold_in_force is None or self.category == "comparison":
+            return None
+        return "in_force" if self.gold_in_force else "replaced"
+
 
 def measure(answer: Answer | None, gold: Sequence[GoldProposition]) -> Measure:
     """A refusal, a question back and no usable reply all show nothing."""
@@ -125,8 +132,11 @@ def by_category(rows: Sequence[Measured]) -> dict[Category, dict[Measure, int]]:
 
 def by_validity(rows: Sequence[Measured]) -> dict[Validity, dict[Measure, int]]:
     """Where the gold version is still in force, today's text is the right text."""
-    with_gold = [row for row in rows if row.gold_in_force is not None]
-    return _grouped(with_gold, lambda row: "in_force" if row.gold_in_force else "replaced")
+    dated: dict[Validity, list[Measured]] = {}
+    for row in rows:
+        if row.validity is not None:
+            dated.setdefault(row.validity, []).append(row)
+    return {name: counts(group) for name, group in dated.items()}
 
 
 def _grouped[K](

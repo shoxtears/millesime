@@ -295,8 +295,44 @@ def system_directories(
             raise RoleError(f"{run_id} did not use {model}")
         if split == "test":
             _as_listed(root, permitted(root, run_id), manifest, (system, sample, first_cases))
+        elif split == "challenge_eval":
+            _as_committed(root, directory, manifest, system)
         directories.append(directory)
     return directories
+
+
+class _Stored(BaseModel):
+    """What `config.json` of a run keeps of the configuration it ran."""
+
+    configuration: Configuration
+
+
+def _as_committed(root: Path, directory: Path, manifest: RunManifest, system: str) -> None:
+    """A run on the hard questions has no digest in its id: its stored configuration must be
+    one that the committed list holds."""
+    path = directory / "config.json"
+    if not path.is_file():
+        raise RoleError(f"{manifest.run_id} keeps no configuration")
+    stored = _Stored.model_validate_json(path.read_bytes()).configuration
+    listed = [Configuration.model_validate(e) for e in committed(root, "configurations")]
+    if stored not in listed:
+        raise RoleError(
+            f"{manifest.run_id} matches no configuration of the committed {CONFIRMATORY_PATH}"
+        )
+    _as_listed(root, stored, manifest, (system, 0, None))
+
+
+def one_challenge_run_each(root: Path) -> None:
+    """The hard questions are asked once: a second finished run would leave a choice."""
+    found: dict[str, list[str]] = {}
+    # By name, so that no record of another split is opened.
+    for path in sorted(root.glob("runs/*-challenge_eval-*/manifest.json")):
+        manifest = read_manifest(path.parent)
+        if manifest.split == "challenge_eval":
+            found.setdefault(manifest.arm.split(":")[0], []).append(path.parent.name)
+    for system, runs in found.items():
+        if len(runs) > 1:
+            raise RoleError(f"{system} has more than one run on challenge_eval: {runs}")
 
 
 def _as_listed(

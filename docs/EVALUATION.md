@@ -32,9 +32,16 @@ each system show? Ordinary RAG searches only the text in force today.
 | Ordinary RAG, told its text is today's | not run | not run | not run |
 | Millésime | not run | not run | not run |
 
+Amounts are compared by value and unit, so the same duration written in other units counts as wrong, for every arm alike.
+
 Number of questions: not run.
 
-Wrong amounts shown, Millésime against ordinary RAG: not run.
+Each difference is Millésime's share less the other's, in points.
+
+- Right amounts, Millésime against Ordinary RAG (today's text): not run.
+- Wrong amounts shown, Millésime against Ordinary RAG (today's text): not run.
+- Right amounts, Millésime against Ordinary RAG, told its text is today's: not run.
+- Wrong amounts shown, Millésime against Ordinary RAG, told its text is today's: not run.
 
 - Exploratory: added after the test set was opened.
 - The questions were chosen from articles whose amount changed, so this is not an error rate on everyday tax questions.
@@ -61,15 +68,13 @@ A comparison question counts as wrong when only one of its two amounts is right.
 | still in force | not run | not run | not run | not run |
 | replaced since | not run | not run | not run | not run |
 
+Comparison questions are left out of the table above: they ask for two dates.
+
 | Same question | Millésime: right | Millésime: wrong | Millésime: no answer |
 | --- | --- | --- | --- |
-| Ordinary RAG: right | not run | not run | not run |
-| Ordinary RAG: wrong | not run | not run | not run |
-| Ordinary RAG: no answer | not run | not run | not run |
-
-Right amounts, Millésime against ordinary RAG: not run.
-
-Wrong amounts shown, Millésime against ordinary RAG: not run.
+| Ordinary RAG (today's text): right | not run | not run | not run |
+| Ordinary RAG (today's text): wrong | not run | not run | not run |
+| Ordinary RAG (today's text): no answer | not run | not run | not run |
 
 Questions that have no amount to give: was an answer shown?
 
@@ -86,11 +91,13 @@ Questions that have no amount to give: was an answer shown?
 | Score of the protocol | Grounded (cases) | Shown with an error |
 | --- | --- | --- |
 | The model without the law | not run | not run |
-| Ordinary RAG (today's text) | not run | not run |
+| Ordinary RAG (today's text) | not applicable | not applicable |
 | Ordinary RAG, told its text is today's | not run | not run |
 | Millésime | not run | not run |
 | The system H2 does not pick | not run | not run |
 | Millésime with the safety layer | not run | not run |
+
+Ordinary RAG (today's text) has no score of the protocol: its answers carry the day of its texts and not the date asked, which the score requires.
 <!-- /report -->
 
 ## Hard questions

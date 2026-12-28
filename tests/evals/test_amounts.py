@@ -158,11 +158,8 @@ def test_counts_overall_by_category_and_by_validity_of_the_gold_version():
         "explicit_twin": {"right": 1, "wrong": 1},
         "refusal": {"shown": 1},
     }
-    # The comparison goes with its later amount; a refusal question has no gold version.
-    assert by_validity(ordinary) == {
-        "in_force": {"right": 1, "wrong": 1},
-        "replaced": {"wrong": 1},
-    }
+    # A comparison has two dates and a refusal question no gold version: neither is counted.
+    assert by_validity(ordinary) == {"in_force": {"right": 1}, "replaced": {"wrong": 1}}
 
 
 def test_the_versions_in_force_are_read_from_the_corpus():

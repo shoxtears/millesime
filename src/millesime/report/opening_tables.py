@@ -3,7 +3,13 @@ decisions. From `results.json` alone, in plain words."""
 
 from collections.abc import Callable, Sequence
 
-from millesime.report.comparison import ARM_NAMES, ARMS_SHOWN, WITH_AMOUNT
+from millesime.report.comparison import (
+    ARM_NAMES,
+    ARMS_SHOWN,
+    ORDINARY,
+    UNSCORED,
+    WITH_AMOUNT,
+)
 from millesime.report.results import Results
 from millesime.report.systems import winner
 from millesime.report.tables import NOT_RUN, block, percent, rate, table
@@ -15,6 +21,15 @@ _SENTENCES = (
     "The questions were chosen from articles whose amount changed, so this is not an error rate "
     "on everyday tax questions.",
     "Checked by a program against the text; no lawyer reviewed the questions.",
+)
+_UNITS = (
+    "Amounts are compared by value and unit, so the same duration written in other units counts "
+    "as wrong, for every arm alike."
+)
+_NO_AMOUNT = "no amount to give"
+_UNSCORED = (
+    f"{ARM_NAMES[UNSCORED]} has no score of the protocol: its answers carry the day of its texts "
+    "and not the date asked, which the score requires."
 )
 _KINDS = {
     "boundary": "Date at the edge of a change",
@@ -33,6 +48,9 @@ def _n(results: Results, prefix: str, measure: str = "right") -> int:
 
 
 def _shares(results: Results, prefix: str, *, interval: bool = False) -> list[str]:
+    # Questions were asked here, and none of them has an amount: that is not "not run".
+    if f"{prefix}.right" not in results.figures and f"{prefix}.shown" in results.figures:
+        return [_NO_AMOUNT] * len(WITH_AMOUNT)
     return [rate(results.figures.get(f"{prefix}.{m}"), interval=interval) for m in WITH_AMOUNT]
 
 
@@ -49,12 +67,14 @@ def _asked(results: Results, split: str) -> int:
 
 
 def _points(value: float) -> str:
-    return f"{100 * value:+.1f}"
+    points = round(100 * value, 1)
+    # Neither side of zero: "-0.0" would name a direction.
+    return "0.0" if points == 0 else f"{points:+.1f}"
 
 
-def _difference(results: Results, measure: str, word: str) -> str:
-    lead = f"{word}, Millésime against ordinary RAG"
-    found = results.figures.get(f"comparison.test.difference.{measure}")
+def _difference(results: Results, arm: str, measure: str, word: str) -> str:
+    lead = f"{word}, Millésime against {ARM_NAMES[arm]}"
+    found = results.figures.get(f"comparison.test.difference.{arm}.{measure}")
     if found is None or found.value is None:
         return f"{lead}: {NOT_RUN}."
     # Stored as ordinary RAG less Millésime; read here as what Millésime changes.
@@ -71,8 +91,14 @@ def _comparison(results: Results) -> str:
     n = _asked(results, "test")
     return block(
         _arm_table(results, "test"),
+        _UNITS,
         f"{n} questions that have an amount to give." if n else f"Number of questions: {NOT_RUN}.",
-        _difference(results, "wrong", "Wrong amounts shown"),
+        "Each difference is Millésime's share less the other's, in points.",
+        "\n".join(
+            f"- {_difference(results, arm, measure, word)}"
+            for arm in ORDINARY
+            for measure, word in (("right", "Right amounts"), ("wrong", "Wrong amounts shown"))
+        ),
         "\n".join(f"- {sentence}" for sentence in _SENTENCES),
     )
 
@@ -106,10 +132,13 @@ def _by_arm(
 def _paired_table(results: Results) -> str:
     rows: list[list[str]] = []
     for first in WITH_AMOUNT:
-        cells = [results.figures.get(f"comparison.test.pairs.{first}.{m}") for m in WITH_AMOUNT]
+        cells = [
+            results.figures.get(f"comparison.test.pairs.current_text.{first}.{m}")
+            for m in WITH_AMOUNT
+        ]
         rows.append(
             [
-                f"Ordinary RAG: {_WORDS[first]}",
+                f"{ARM_NAMES['current_text']}: {_WORDS[first]}",
                 *(NOT_RUN if c is None or c.value is None else f"{c.value:g}" for c in cells),
             ]
         )
@@ -134,7 +163,9 @@ def _strict(results: Results) -> str:
     arms.append((loser, "comparison.test.other.strict"))
     arms.append((safe, f"safety.{best}"))
     rows = [
-        [name, *(rate(results.figures.get(f"{p}.{c}")) for c in ("grounded", "error_share"))]
+        [name, "not applicable", "not applicable"]
+        if name == ARM_NAMES[UNSCORED]
+        else [name, *(rate(results.figures.get(f"{p}.{c}")) for c in ("grounded", "error_share"))]
         for name, p in arms
     ]
     return table(["Score of the protocol", "Grounded (cases)", "Shown with an error"], rows)
@@ -158,9 +189,8 @@ def _detail(results: Results) -> str:
             "Gold text on 2026-08-05",
             [("still in force", "validity.in_force"), ("replaced since", "validity.replaced")],
         ),
+        "Comparison questions are left out of the table above: they ask for two dates.",
         _paired_table(results),
-        _difference(results, "right", "Right amounts"),
-        _difference(results, "wrong", "Wrong amounts shown"),
         "Questions that have no amount to give: was an answer shown?",
         _by_arm(
             results,
@@ -170,52 +200,75 @@ def _detail(results: Results) -> str:
         ),
         table(["Other configurations of Millésime", *_HEAD], others),
         _strict(results),
+        _UNSCORED,
     )
 
 
-def _challenge(results: Results) -> str:
-    split = "challenge_eval"
-    prefix = f"comparison.{split}.millesime"
-    n = _asked(results, split)
+def _shown(results: Results, prefix: str) -> str:
+    """The cases without an amount: whether anything was shown."""
+    shown = results.figures.get(f"{prefix}.shown")
+    other = results.figures.get(f"{prefix}.not_shown")
+    if shown is None or other is None:
+        return "no such case"
+    return f"answer shown {shown.count}, not shown {other.count}"
+
+
+def _by_kind(results: Results, prefix: str) -> str:
     kinds = sorted(
         {k.split(".")[4] for k in results.figures if k.startswith(f"{prefix}.kind.")},
         key=lambda k: list(_KINDS).index(k) if k in _KINDS else len(_KINDS),
     )
-    if kinds:
-        rows: list[list[str]] = []
-        for kind in kinds:
-            at = f"{prefix}.kind.{kind}"
-            shown = results.figures.get(f"{at}.shown")
-            rows.append(
-                [
-                    _KINDS.get(kind, kind.replace("_", " ")),
-                    *_shares(results, at, interval=True),
-                    "none" if shown is None else f"{shown.count} of {shown.n} shown",
-                ]
-            )
-        by_kind = table(["Millésime, by kind of trap", *_HEAD, "Nothing to give"], rows)
-    else:
-        by_kind = f"Millésime by kind of trap: {NOT_RUN}."
-    unanswerable = [
-        f"{ARM_NAMES[arm]} {found.count} of {found.n}"
-        for arm in ARMS_SHOWN
-        if (found := results.figures.get(f"comparison.{split}.{arm}.shown")) is not None
+    if not kinds:
+        return f"Millésime by kind of trap: {NOT_RUN}."
+    rows = [
+        [
+            _KINDS.get(kind, kind.replace("_", " ")),
+            *_shares(results, f"{prefix}.kind.{kind}", interval=True),
+            _shown(results, f"{prefix}.kind.{kind}"),
+        ]
+        for kind in kinds
     ]
-    size = (
-        f"{n} cases, so one case moves the share by about {100 / n:.0f} points."
-        if n
-        else f"Number of cases: {NOT_RUN}."
-    )
+    return table(["Millésime, by kind of trap", *_HEAD, "Cases with no amount to give"], rows)
+
+
+def _without_amount(results: Results, split: str) -> list[str]:
+    """A table for the arms, where the set has such cases."""
+    prefixes = {arm: f"comparison.{split}.{arm}" for arm in ARMS_SHOWN}
+    if not any(f"{prefix}.shown" in results.figures for prefix in prefixes.values()):
+        return []
+    rows = [
+        [
+            ARM_NAMES[arm],
+            *(rate(results.figures.get(f"{prefix}.{m}")) for m in ("shown", "not_shown")),
+        ]
+        for arm, prefix in prefixes.items()
+    ]
+    return [
+        "Cases with no amount to give, such as a false premise: was an answer shown?",
+        table(["", "Answer shown", "No answer shown"], rows),
+    ]
+
+
+def _size(results: Results, split: str) -> str:
+    with_amount = _asked(results, split)
+    without = max(_n(results, f"comparison.{split}.{arm}", "shown") for arm in ARMS_SHOWN)
+    if not with_amount + without:
+        return f"Number of cases: {NOT_RUN}."
+    text = f"{with_amount + without} cases, {with_amount} of them with an amount to give."
+    if with_amount:
+        points = 100 / with_amount
+        text += f" Among those, one case moves a share by about {points:.0f} points."
+    return text
+
+
+def _challenge(results: Results) -> str:
+    split = "challenge_eval"
     return block(
         _arm_table(results, split, interval=True),
-        by_kind,
-        *(
-            [f"Questions with no amount to give, answer shown: {'; '.join(unanswerable)}."]
-            if unanswerable
-            else []
-        ),
-        f"{size} The expected answers were read by a model, not by a lawyer. Intervals: 95%, "
-        "Clopper-Pearson.",
+        _by_kind(results, f"comparison.{split}.millesime"),
+        *_without_amount(results, split),
+        f"{_size(results, split)} The expected answers were read by a model, not by a lawyer. "
+        "Intervals: 95%, Clopper-Pearson.",
     )
 
 

@@ -11,11 +11,14 @@ from report_fakes import CASES, bench_run, case, case_id, project, roles
 from test_report import both_sides, differences, full, make
 
 from millesime.abstain.stored import Applied
+from millesime.agent import evaluate
+from millesime.agent.confirmatory import write_confirmatory
 from millesime.answer.verifier import Versions
 from millesime.demo.recordings import Recorded, Recordings, save_recordings
 from millesime.report import comparison
-from millesime.report.figures import figure_specs
+from millesime.report.figures import Bar, Spec, figure_specs
 from millesime.report.gold import extract_test_gold
+from millesime.report.plot import svg
 from millesime.report.results import Results
 from millesime.report.roles import BenchItem, RoleError, load_roles
 from millesime.schema import Answer, BenchCase, Claim, GoldQuestion
@@ -134,9 +137,50 @@ def challenge_cases(root, kinds=("transitional", "exception", "false_premise")):
         (root / path).write_text(content)
 
 
-def test_a_challenge_run_on_other_data_is_refused(root):
+def challenge_run(root, system: str, *, right: int = 3, sample: int = 0, count: int = CASES) -> str:
+    """A run on the hard questions whose configuration is listed, as the real ones are."""
+    run = bench_run(root, system, "challenge_eval", right=right, sample=sample, count=count)
+    arguments = evaluate.parse_arguments(["--system", system, "--split", "challenge_eval"])
+    write_confirmatory(evaluate.configuration(arguments, root=root), root=root)
+    return run
+
+
+def test_a_challenge_run_of_an_unlisted_configuration_is_refused(root):
     challenge_cases(root)
     run = bench_run(root, "agent", "challenge_eval", right=1)
+    roles(root, exploratory={"challenge_eval": {"agent": run}})
+
+    with pytest.raises(RoleError, match="configuration"):
+        make(root)
+
+
+def test_a_challenge_run_set_up_otherwise_than_listed_is_refused(root):
+    challenge_cases(root)
+    run = challenge_run(root, "agent")
+    path = root / "runs" / run / "config.json"
+    content = json.loads(path.read_text())
+    content["configuration"]["passages"] = 4
+    path.write_text(json.dumps(content))
+    roles(root, exploratory={"challenge_eval": {"agent": run}})
+
+    with pytest.raises(RoleError, match="matches no configuration"):
+        make(root)
+
+
+@pytest.mark.parametrize("listed", [True, False], ids=["listed", "not listed"])
+def test_a_second_challenge_run_of_a_system_is_refused(root, listed):
+    challenge_cases(root)
+    run = challenge_run(root, "agent")
+    challenge_run(root, "agent", right=6, sample=1)
+    roles(root, **({"exploratory": {"challenge_eval": {"agent": run}}} if listed else {}))
+
+    with pytest.raises(RoleError, match="more than one run"):
+        make(root)
+
+
+def test_a_challenge_run_on_other_data_is_refused(root):
+    challenge_cases(root)
+    run = challenge_run(root, "agent")
     roles(root, exploratory={"challenge_eval": {"agent": run}})
     path = root / "data/challenge/eval.jsonl"
     path.write_text(path.read_text() + "\n")
@@ -147,7 +191,7 @@ def test_a_challenge_run_on_other_data_is_refused(root):
 
 def test_a_run_that_does_not_hold_every_case_is_refused(root):
     challenge_cases(root)
-    run = bench_run(root, "agent", "challenge_eval", right=1, count=2)
+    run = challenge_run(root, "agent", right=1, count=2)
     roles(root, exploratory={"challenge_eval": {"agent": run}})
 
     with pytest.raises(RoleError, match="every case"):
@@ -164,9 +208,7 @@ def test_exploratory_roles_change_no_other_block_and_no_verdict(root):
         root,
         exploratory={
             "test": exploratory_runs(root, right=3),
-            "challenge_eval": {
-                s: bench_run(root, s, "challenge_eval", right=3) for s in ALL_SYSTEMS
-            },
+            "challenge_eval": {s: challenge_run(root, s) for s in ALL_SYSTEMS},
         },
     )
 
@@ -231,7 +273,11 @@ def test_the_counts_of_a_small_run(root, monkeypatch):
     assert "| Millésime | 20.0% (1/5) | 80.0% (4/5) | 0.0% (0/5) |" in table
     assert "5 questions" in table
     # Millésime shows four wrong amounts where ordinary RAG shows three.
-    assert "+20.0 points" in table
+    ordinary = "Wrong amounts shown, Millésime against Ordinary RAG"
+    assert f"{ordinary} (today's text): +20.0 points" in table
+    assert f"{ordinary}, told its text is today's: +20.0 points" in table
+    assert "Right amounts, Millésime against Ordinary RAG (today's text): -20.0 points" in table
+    assert "compared by value and unit" in table
     detail = written["comparison-detail"]
     assert "only one of its two amounts is right" in detail
     assert "replaced since" in detail
@@ -239,8 +285,17 @@ def test_the_counts_of_a_small_run(root, monkeypatch):
     assert figures["comparison.test.millesime.category.refusal.shown"]["count"] == 1
     assert figures["comparison.test.other.right"]["count"] == 4
     assert figures["comparison.test.millesime.category.comparison.wrong"]["count"] == 1
-    assert figures["comparison.test.pairs.right.wrong"]["value"] == 1
-    assert figures["comparison.test.current_text.strict.grounded"]["n"] == 6
+    assert figures["comparison.test.pairs.current_text.right.wrong"]["value"] == 1
+    for arm in EXPLORATORY:
+        assert figures[f"comparison.test.difference.{arm}.right"]["interval"] is not None
+    # Its claims carry no asked date, so the protocol's score of them would mean nothing.
+    assert "comparison.test.current_text.strict.grounded" not in figures
+    assert figures["comparison.test.current_text_told.strict.grounded"]["n"] == 6
+    assert "| Ordinary RAG (today's text) | not applicable | not applicable |" in detail
+    assert "has no score of the protocol" in detail
+    # Cases 1 to 4 have one date each and a text that was replaced; the comparison stays out.
+    assert figures["comparison.test.millesime.validity.replaced.right"]["n"] == 4
+    assert "Comparison questions are left out" in detail
 
 
 def test_an_answer_the_safety_layer_withholds_is_no_answer(root, monkeypatch):
@@ -265,11 +320,7 @@ def test_the_hard_questions_by_kind_of_trap(root):
     challenge_cases(root)
     add_roles(
         root,
-        exploratory={
-            "challenge_eval": {
-                "single_pass": bench_run(root, "single_pass", "challenge_eval", right=3)
-            }
-        },
+        exploratory={"challenge_eval": {"single_pass": challenge_run(root, "single_pass")}},
     )
 
     make(root)
@@ -278,7 +329,8 @@ def test_the_hard_questions_by_kind_of_trap(root):
     assert "| Millésime | 50.0% (3/6) [11.8, 88.2] |" in written
     assert "| Ordinary RAG (today's text) | not run | not run | not run |" in written
     assert "| Question with a false premise |" in written
-    assert "6 cases, so one case moves the share by about 17 points" in written
+    assert "6 cases, 6 of them with an amount to give." in written
+    assert "one case moves a share by about 17 points" in written
     assert "read by a model, not by a lawyer" in written
 
 
@@ -388,3 +440,65 @@ def test_the_decisions_say_what_was_chosen(root):
     assert "| Reranker |" in written
     assert "| Safety layer |" in written
     assert "median cost" in written
+
+
+def test_a_narrow_part_of_a_bar_is_named_in_whole_words():
+    parts = (("right", 0.9), ("wrong", 0.07), ("none", 0.03))
+    spec = Spec(
+        name="comparison",
+        title="t",
+        caption="c",
+        x_label="",
+        rows=("a",),
+        bars=(Bar(row=0, parts=parts),),
+    )
+
+    assert "wrong 7%, no answer 3%" in svg(spec)
+
+
+def test_a_difference_of_nothing_names_no_direction(root):
+    both_sides(root, agent=6, single=3)
+    add_roles(root, exploratory={"test": exploratory_runs(root, right=3)})
+
+    make(root)
+
+    table = blocks(root)["comparison"]
+    assert "(today's text): 0.0 points" in table
+    assert "-0.0" not in table
+
+
+def test_a_hard_question_without_an_amount_reads_shown_or_not(root, monkeypatch):
+    original = report_fakes.case
+
+    def premise(number_id: str) -> BenchCase:
+        made = original(number_id)
+        if not number_id.startswith("challenge_eval") or not number_id.endswith(("2", "5")):
+            return made
+        question = made.questions[0]
+        asked = GoldQuestion(
+            question_id=question.question_id,
+            prompt=question.prompt,
+            action="refuse",
+            propositions=(),
+        )
+        return made.model_copy(update={"category": "refusal", "questions": (asked,)})
+
+    monkeypatch.setattr(report_fakes, "case", premise)
+    monkeypatch.setattr("test_comparison.case", premise)
+    both_sides(root, agent=6, single=2)
+    # Cases 2 and 5 are the two false premises: the kinds take turns.
+    challenge_cases(root)
+    add_roles(
+        root,
+        exploratory={"challenge_eval": {"single_pass": challenge_run(root, "single_pass")}},
+    )
+
+    make(root)
+
+    written = blocks(root)["challenge"]
+    row = next(line for line in written.splitlines() if "false premise |" in line)
+    assert row.count("no amount to give |") == 3
+    assert "answer shown 2, not shown 0" in row
+    assert "| Millésime | 50.0% (2/4)" in written
+    assert "6 cases, 4 of them with an amount to give." in written
+    assert "about 25 points" in written

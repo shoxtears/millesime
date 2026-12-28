@@ -86,6 +86,7 @@ def _usd(value: float, position: int | None) -> str:
 # A share this wide holds its own percentage.
 _INSIDE = 0.09
 _WORDS = {"right": "right amount", "wrong": "wrong amount shown", "none": "no answer"}
+_SHORT = {"right": "right", "wrong": "wrong", "none": "no answer"}
 
 
 def _bars(axes: object, spec: Spec) -> None:
@@ -112,7 +113,7 @@ def _bars(axes: object, spec: Spec) -> None:
                     fontweight="bold",
                 )
             else:
-                narrow.append(f"{_WORDS[name].split()[0]} {100 * share:.0f}%")
+                narrow.append(f"{_SHORT[name]} {100 * share:.0f}%")
             left += share
         if narrow:
             axes.text(1.01, bar.row, ", ".join(narrow), va="center", fontsize=8, color=INK)

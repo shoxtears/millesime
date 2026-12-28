@@ -26,6 +26,7 @@ from millesime.report.roles import (
     ExploratorySplit,
     RoleError,
     Roles,
+    one_challenge_run_each,
     read_items,
     read_manifest,
     system_directories,
@@ -43,6 +44,10 @@ ARM_NAMES = {
 ARMS_SHOWN = tuple(ARM_NAMES)
 WITH_AMOUNT: tuple[amounts.Measure, ...] = ("right", "wrong", "none")
 WITHOUT_AMOUNT: tuple[amounts.Measure, ...] = ("shown", "not_shown")
+ORDINARY = ("current_text", "current_text_told")
+# Every claim of this arm is stamped with the day of its texts, and the protocol's score asks
+# for the date of the question: it would count right answers as wrong.
+UNSCORED = "current_text"
 _SHARE = "share of questions"
 _COUNT = "questions"
 _DIFFERENCE = "paired bootstrap over cases, two-sided 95%"
@@ -95,6 +100,8 @@ def _split(
                 f"{system} has no exploratory role on {split}: {EXPLORATORY_ROLES[split]}"
             )
     best = None if h2 is None else winner(h2)
+    if split == "challenge_eval":
+        one_challenge_run_each(root)
     if split == "test":
         registered = roles.systems.get("test", {})
         listed |= {s: ids[0] for s, ids in registered.items() if ids}
@@ -119,6 +126,8 @@ def _split(
         _counts(figures, prefix, arm.rows, arm.runs, interval=split != "test")
         if split == "test":
             _detail(figures, prefix, arm, gold)
+            if name != UNSCORED:
+                _strict(figures, prefix, [item.score for item in arm.items], gold, arm.runs)
         elif name == "millesime":
             for kind in sorted({k for k in kinds.values() if k}):
                 rows = [r for r in arm.rows if kinds[r.case_id] == kind]
@@ -126,8 +135,9 @@ def _split(
     if split == "test" and "millesime" in arms:
         assert best is not None
         _others(figures, root, roles, corpus, gold, current, arms, best)
-        if "current_text" in arms:
-            _paired(figures, arms["current_text"], arms["millesime"], protocol_commit)
+        for name in ORDINARY:
+            if name in arms:
+                _paired(figures, name, arms[name], arms["millesime"], protocol_commit)
 
 
 def _arm(
@@ -173,10 +183,9 @@ def _detail(figures: dict[str, Figure], prefix: str, arm: _Arm, gold: Gold) -> N
     for category in sorted({r.category for r in arm.rows}):
         rows = [r for r in arm.rows if r.category == category]
         _counts(figures, f"{prefix}.category.{category}", rows, arm.runs)
-    for word, held in (("in_force", True), ("replaced", False)):
-        rows = [r for r in arm.rows if r.gold_in_force is held]
+    for word in ("in_force", "replaced"):
+        rows = [r for r in arm.rows if r.validity == word]
         _counts(figures, f"{prefix}.validity.{word}", rows, arm.runs)
-    _strict(figures, prefix, [item.score for item in arm.items], gold, arm.runs)
 
 
 def _strict(
@@ -230,23 +239,23 @@ def _others(
 
 
 def _paired(
-    figures: dict[str, Figure], ordinary: _Arm, millesime: _Arm, protocol_commit: str
+    figures: dict[str, Figure], name: str, ordinary: _Arm, millesime: _Arm, protocol_commit: str
 ) -> None:
     runs = (*ordinary.runs, *millesime.runs)
     cells = amounts.paired_table(ordinary.rows, millesime.rows)
     n = sum(r.gold_in_force is not None for r in ordinary.rows)
     for first in WITH_AMOUNT:
         for second in WITH_AMOUNT:
-            figures[f"comparison.test.pairs.{first}.{second}"] = Figure(
+            figures[f"comparison.test.pairs.{name}.{first}.{second}"] = Figure(
                 value=cells.get((first, second), 0), n=n, method=_COUNT, runs=runs
             )
     measures: tuple[amounts.Measure, ...] = ("right", "wrong")
     for measure in measures:
-        at = seed(protocol_commit, f"comparison.{measure}")
+        at = seed(protocol_commit, f"comparison.{name}.{measure}")
         found = amounts.difference(ordinary.rows, millesime.rows, measure, seed=at)
         low, high = found.interval(0.95)
         # When every resample gives the same, a width of zero would read as certainty.
-        figures[f"comparison.test.difference.{measure}"] = Figure(
+        figures[f"comparison.test.difference.{name}.{measure}"] = Figure(
             value=rounded(found.estimate),
             n=n,
             interval=None if low == high else (rounded(low), rounded(high)),
