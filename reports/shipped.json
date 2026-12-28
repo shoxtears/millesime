@@ -1,0 +1,25 @@
+{
+  "system": "agent",
+  "retriever": "hybrid+rerank",
+  "embedder": "BAAI/bge-m3",
+  "gate": null,
+  "evaluated": {
+    "run_id": "agent-20261227T235100-test-agent-e8db14c0b40f",
+    "digest": "e8db14c0b40f",
+    "configuration": {
+      "system": "agent",
+      "model": "claude-haiku-5-5",
+      "retriever": "hybrid+rerank",
+      "embedder": "BAAI/bge-m3@5617a9f6",
+      "passages": 8,
+      "cost_limit_usd": 0.02,
+      "sample": 0,
+      "prompts_hash": "1421b992ce9c1e6fda8863e4bde4c03717f2a025e5eab79f1cd1b6b26e817247",
+      "date_prompt_hash": "9e7b1f8ef436",
+      "depth": 20,
+      "max_calls": 8,
+      "gate": "ea90eb8351ca",
+      "first_cases": null
+    }
+  }
+}
