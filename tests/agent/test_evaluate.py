@@ -1,3 +1,4 @@
+import argparse
 import hashlib
 import json
 import subprocess
@@ -14,7 +15,7 @@ from pydantic import BaseModel
 
 from millesime.agent import Outcome, evaluate, single_pass
 from millesime.agent.common import DEPTH
-from millesime.agent.confirmatory import Refused, write_confirmatory
+from millesime.agent.confirmatory import Refused, run_id, write_confirmatory
 from millesime.agent.evaluate import (
     configuration,
     load_cases,
@@ -353,3 +354,103 @@ def test_a_challenge_run_records_the_digest_of_its_own_file(tmp_path, monkeypatc
     manifest = json.loads((directory / "manifest.json").read_text())
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
     assert manifest["dataset_sha256"] == {"challenge_dev.jsonl": digest}
+
+
+def challenge(root: Path, system: str = "single_pass", *more: str) -> argparse.Namespace:
+    argv = ["--system", system, "--split", "challenge_eval", "--reason", "item 14", *more]
+    return parse_arguments(argv)
+
+
+def commit_all(root: Path) -> None:
+    git(root, "add", "-A", "--", ".", ":(exclude)runs")
+    git(root, "commit", "-q", "--allow-empty", "-m", "state")
+
+
+@pytest.fixture
+def challenge_repo(tmp_path: Path) -> Path:
+    """A repository with one challenge case and the default single pass listed."""
+    (tmp_path / "data" / "challenge").mkdir(parents=True)
+    (tmp_path / "data" / "challenge" / "eval.jsonl").write_text(f"{case().model_dump_json()}\n")
+    git(tmp_path, "init", "-q")
+    write_confirmatory(configuration(challenge(tmp_path), root=tmp_path), root=tmp_path)
+    commit_all(tmp_path)
+    return tmp_path
+
+
+def finished(root: Path, name: str) -> None:
+    (root / "runs" / name).mkdir(parents=True)
+    (root / "runs" / name / "manifest.json").write_text("{}")
+
+
+def test_a_listed_arm_runs_on_the_challenge_cases_and_its_start_is_noted(challenge_repo):
+    assert load_cases(challenge(challenge_repo), root=challenge_repo) == [case()]
+
+    [start] = (challenge_repo / "runs" / "test_starts.log").read_text().splitlines()
+    assert json.loads(start)["run"] == "*-challenge_eval-single_pass-s0"
+
+
+def test_the_challenge_cases_refuse_an_unlisted_configuration(challenge_repo):
+    arguments = challenge(challenge_repo, "single_pass", "--passages", "3")
+
+    with pytest.raises(Refused, match="not listed"):
+        load_cases(arguments, root=challenge_repo)
+    assert not (challenge_repo / "runs").exists()
+
+
+def test_the_challenge_cases_refuse_a_changed_tree(challenge_repo):
+    (challenge_repo / "scratch.txt").write_text("x")
+
+    with pytest.raises(Refused, match="uncommitted"):
+        load_cases(challenge(challenge_repo), root=challenge_repo)
+
+
+@pytest.mark.parametrize("cut", [["--limit", "1"], ["--first-cases", "1"], ["--dry-run"]])
+def test_the_challenge_cases_run_whole(challenge_repo, cut):
+    arguments = challenge(challenge_repo, "single_pass", *cut)
+
+    with pytest.raises(Refused, match="whole"):
+        load_cases(arguments, root=challenge_repo)
+    assert not (challenge_repo / "runs").exists()
+
+
+def test_the_challenge_cases_run_once_for_a_system_and_sample(challenge_repo):
+    arguments = challenge(challenge_repo)
+    listed = configuration(arguments, root=challenge_repo)
+    finished(challenge_repo, run_id(listed, "challenge_eval", "20260101T000000"))
+
+    with pytest.raises(Refused, match="already run"):
+        load_cases(arguments, root=challenge_repo)
+
+
+@pytest.mark.parametrize("other", [("single_pass", 1), ("current_text", 0), ("agent", 0)])
+def test_the_run_of_another_arm_or_sample_does_not_count(challenge_repo, other):
+    system, sample = other
+    ran = configuration(
+        challenge(challenge_repo, system, "--sample", str(sample)), root=challenge_repo
+    )
+    finished(challenge_repo, run_id(ran, "challenge_eval", "20260101T000000"))
+
+    assert load_cases(challenge(challenge_repo), root=challenge_repo) == [case()]
+
+
+def test_a_broken_challenge_run_starts_again_at_its_commit_only(challenge_repo):
+    arguments = challenge(challenge_repo)
+    load_cases(arguments, root=challenge_repo)
+
+    assert load_cases(arguments, root=challenge_repo) == [case()]
+
+    (challenge_repo / "change.txt").write_text("x")
+    commit_all(challenge_repo)
+    with pytest.raises(Refused, match="may be resumed there only"):
+        load_cases(arguments, root=challenge_repo)
+
+
+def test_the_challenge_development_cases_stay_open(tmp_path):
+    (tmp_path / "data" / "challenge").mkdir(parents=True)
+    (tmp_path / "data" / "challenge" / "dev.jsonl").write_text(f"{case().model_dump_json()}\n")
+    arguments = parse_arguments(
+        ["--system", "single_pass", "--split", "challenge_dev", "--limit", "1"]
+    )
+
+    assert load_cases(arguments, root=tmp_path) == [case()]
+    assert not (tmp_path / "runs").exists()

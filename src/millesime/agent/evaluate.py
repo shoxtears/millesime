@@ -37,6 +37,7 @@ from millesime.agent.confirmatory import (
     Refused,
     listed_gate,
     open_confirmatory,
+    permit_challenge,
     redact,
     run_id,
     write_confirmatory,
@@ -95,6 +96,8 @@ from millesime.store.query import ArticleVersion, Store
 
 SYSTEMS = ("single_pass", "agent", "closed_book", *EXPLORATORY)
 _SPLITS = ("dev", "calibration", "test", "fiscalqa", "challenge_dev", "challenge_eval")
+# The splits that a listed configuration runs once, whole.
+_RUN_ONCE = ("test", "challenge_eval")
 _WITHOUT_EMBEDDER = ("regex-lookup", "bm25")
 _SAMPLED = 5
 
@@ -515,17 +518,29 @@ def source_of(split: str) -> Path:
 
 
 def load_cases(arguments: argparse.Namespace, *, root: Path = Path(".")) -> list[BenchCase]:
-    """The cases of a benchmark split; `test` only for a listed configuration, run whole."""
-    if arguments.split != "test":
+    """The cases of a benchmark split; `test` and `challenge_eval` only for a listed
+    configuration, run whole."""
+    if arguments.split not in _RUN_ONCE:
         return _share(load_split(arguments.split, root=root), arguments)[: arguments.limit]
     _whole(arguments)
+    if arguments.split == "challenge_eval":
+        # Read before the start is noted: a file that cannot be read leaves no trace.
+        cases = load_split(arguments.split, root=root)
+        permit_challenge(configuration(arguments, root=root), arguments.reason, root=root)
+        return cases
     listed = configuration(arguments, root=root)
     return _share(open_confirmatory(listed, arguments.reason, root=root), arguments)
 
 
 def _whole(arguments: argparse.Namespace) -> None:
-    if arguments.limit is not None or arguments.dry_run:
-        raise Refused("test runs whole and once: no --limit, and project costs on calibration")
+    # A listed test arm may hold the first cases only; the challenge cases are never cut.
+    cut = arguments.split == "challenge_eval" and arguments.first_cases is not None
+    if arguments.limit is not None or arguments.dry_run or cut:
+        first = " or --first-cases" if cut else ""
+        raise Refused(
+            f"{arguments.split} runs whole and once: no --limit{first}, "
+            "and project costs on calibration"
+        )
 
 
 def _share(cases: list[BenchCase], arguments: argparse.Namespace) -> list[BenchCase]:
@@ -680,7 +695,7 @@ def main() -> None:
         raise SystemExit("--first-cases is for a benchmark split")
     # Everything that can fail comes before the cases: reading the test split notes its one start.
     try:
-        if closed:
+        if arguments.split in _RUN_ONCE:
             _whole(arguments)
         store = Store(psycopg.connect(settings.database_url, autocommit=True))
         retriever = None if arguments.system == "closed_book" else _retriever(arguments, settings)

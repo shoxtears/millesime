@@ -31,6 +31,7 @@ __all__ = [
     "Refused",
     "listed_gate",
     "open_confirmatory",
+    "permit_challenge",
     "redact",
     "run_id",
     "write_confirmatory",
@@ -94,8 +95,11 @@ def listed_gate(system: str, *, root: Path = Path(".")) -> str | None:
 
 
 def run_id(configuration: Configuration, split: str, moment: str) -> str:
-    """The id of a test run ends with its configuration, which is how it is found again."""
+    """The id of a test run ends with its configuration and that of a challenge evaluation run
+    with its sample, which is how each is found again."""
     name = f"agent-{moment}-{split}-{configuration.system}"
+    if split == "challenge_eval":
+        return f"{name}-s{configuration.sample}"
     return f"{name}-{configuration.digest}" if split == "test" else name
 
 
@@ -123,6 +127,15 @@ def _check_gates(configuration: Configuration, root: Path) -> None:
             raise Refused(f"no gate of {system} is listed in {CONFIRMATORY_PATH}")
     if configuration.gate != listed_gate(configuration.system, root=root):
         raise Refused("the configuration does not name the listed gate of its system")
+
+
+def permit_challenge(
+    configuration: Configuration, reason: str | None, *, root: Path = Path(".")
+) -> None:
+    """PREREG section 9, item 14: the challenge evaluation cases run once for each system and
+    sample, in a configuration listed for the test split. The start is noted."""
+    pattern = f"*-challenge_eval-{configuration.system}-s{configuration.sample}"
+    require_permission("configurations", [(configuration, pattern)], reason, root=root)
 
 
 def redact(outcome: Outcome) -> Outcome:
