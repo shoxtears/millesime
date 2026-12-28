@@ -228,13 +228,17 @@ def agrees(
     reading: Reading | None,
     gold: tuple[GoldProposition, ...],
 ) -> bool:
-    """Both refuse, or every gold amount is claimed from its version with a quote of its span."""
+    """Both refuse, or every gold amount is claimed from its version with a quote of its span,
+    and the first claim, which the reader was told is its answer, is one of them.
+    """
     if reading is None:
         return False
     if not gold:
         return reading.action == "refuse"
-    return reading.action == "answer" and all(
-        any(_claims(claim, proposition) for claim in reading.claims) for proposition in gold
+    return (
+        reading.action == "answer"
+        and all(any(_claims(claim, p) for claim in reading.claims) for p in gold)
+        and any(_claims(reading.claims[0], p) for p in gold)
     )
 
 

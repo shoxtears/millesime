@@ -21,7 +21,7 @@ from millesime.challenge.build import (
     publish,
     writer_request,
 )
-from millesime.challenge.checks import Draft, Fault, gold_of
+from millesime.challenge.checks import Claimed, Draft, Fault, Reading, agrees, gold_of
 from millesime.challenge.select import Candidate, Corpus, select
 from millesime.config import Settings
 from millesime.evals.runs import CANARY_ID
@@ -209,6 +209,15 @@ def test_the_write_stage_stops_before_the_readers(tmp_path):
     assert result.counts["drafts"] == 1
     assert not result.cases["eval"]
     assert "not yet read" in result.reading
+
+
+def test_a_reader_whose_first_claim_is_the_general_rule_does_not_agree():
+    gold = gold_of(Draft.model_validate(draft()), candidate(), corpus())
+    right = Claimed(version_id="a1-1", value="100", unit="EUR", quote=SENTENCE)
+    general = right.model_copy(update={"value": "150", "quote": "La taxe est de 150 euros."})
+
+    assert agrees(Reading(action="answer", claims=(right, general)), gold)
+    assert not agrees(Reading(action="answer", claims=(general, right)), gold)
 
 
 def test_the_report_holds_counts_only(tmp_path):

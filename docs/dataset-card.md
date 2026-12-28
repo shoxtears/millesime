@@ -58,7 +58,8 @@ none of its hypotheses and is reported apart.
 | Exception | 16 | the general rule is easy to quote, and the case falls under its exception |
 | False premise | 6 | the question states an amount of another version, or relies on an article that had ended |
 
-A program chose the articles and the dates. Claude Opus wrote question and gold from the text, and
+A program chose the articles and the dates: in all 39 cases the gold date is the one it drew.
+Claude Opus wrote question and gold from the text, and
 a program checked every quote, amount and date. Claude and GPT then answered without the gold, and
 a case stayed only if both agreed and a reading that takes the shortcut came out elsewhere. Claude
 Opus read the gold of the 54 cases left against the full texts and rejected 7; the reasons are in
@@ -66,8 +67,11 @@ Opus read the gold of the 54 cases left against the full texts and rejected 7; t
 
 It is small, so one case moves a kind by many points. Cases on which the two readers disagree are
 missing, and these may be the hardest. In 5 of the 10 cases on two articles a plain search in the
-second article is enough. Some articles also served to train the fine-tuned embedder, so the set
-must not be used to judge that model.
+second article is enough: 3 of the 8 in the evaluation split and both of the 2 for development.
+Two evaluation cases are kept with a known doubt, because a NOTA of the article bears on how it
+applies: `challenge_eval-two_articles-0003` (article 242 nonies B of annex II) and
+`challenge_eval-exception-0004` (article 1840 Y). Some articles also served to train the
+fine-tuned embedder, so the set must not be used to judge that model.
 
 ## Known gaps
 
