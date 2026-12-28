@@ -27,7 +27,7 @@ Every answer of the ordinary search comes with a correct quote from a real artic
 tells the reader that the amount belongs to another year. This example was chosen because it shows
 the problem clearly; the next section says how often it happens.
 
-![The three answers side by side](docs/media/demo.gif)
+![The web page: both answers for one date, another date, and what changed in the article between them](docs/media/demo.gif)
 
 ## How often does it happen?
 
@@ -156,7 +156,7 @@ make demo
 ```
 
 The page is at http://localhost:3100. The first start downloads the corpus and builds a
-database of its own; `make demo-down` stops it.
+database of its own, which takes a few minutes; `make demo-down` stops it.
 
 To work on the code (Python 3.13 with `uv`, Docker for PostgreSQL):
 
