@@ -56,7 +56,8 @@ export const today = (page: Page) => page.getByRole("region", { name: "With the 
 /** Choose a question, read the answer, move the date, see the other answer, open the diff. */
 export async function sixtySeconds(page: Page, pause: (ms: number) => Promise<void> = async () => {}) {
   const [first, second] = twoVersions();
-  await page.goto("/");
+  // Relative: the static copy lives under a base path.
+  await page.goto("./");
   await pause(3000);
   await preparedButton(page, first).click();
   await expect(dated(page).locator(".amount").first()).toContainText(first.claim.value);

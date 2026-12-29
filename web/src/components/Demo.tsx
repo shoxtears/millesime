@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as api from "@/api/client";
+import { STATIC } from "@/api/static";
 import { covers, date, frenchDate, toDay } from "@/lib/format";
 import { AnswerPanel } from "./AnswerPanel";
 import { Ask } from "./Ask";
@@ -22,8 +23,9 @@ export type Run = {
 type Server = { health: api.Health; prepared: api.Prepared[] };
 type Focus = { timeline: api.Timeline; on: string };
 
-const UNREACHABLE =
-  "The API is not reachable. Start it with `make demo` or `make api`, then try again.";
+const UNREACHABLE = STATIC
+  ? "The page could not load its saved data. Check the connection and try again."
+  : "The API is not reachable. Start it with `make demo` or `make api`, then try again.";
 
 const message = (error: unknown) =>
   error instanceof api.Refused ? error.message : error instanceof api.Unreachable ? UNREACHABLE
@@ -188,7 +190,7 @@ export function Demo() {
             </button>
           </div>
         )}
-        {!server && !down && <p role="status">Connecting to the API.</p>}
+        {!server && !down && <p role="status">{STATIC ? "Loading." : "Connecting to the API."}</p>}
 
         {server && (
           <>

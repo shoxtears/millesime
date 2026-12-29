@@ -1,6 +1,6 @@
 -include Makefile.local
 
-.PHONY: setup data up down ingest index eligibility splits api mcp demo-record demo demo-down demo-gif web web-types lint types test test-db report check-report eval-gate ci
+.PHONY: setup data up down ingest index eligibility splits api mcp demo-record demo demo-down demo-gif web web-types lint types test test-db report check-report eval-gate ci static-demo static-serve static-test
 
 setup:
 	uv sync
@@ -59,6 +59,26 @@ demo:
 # Removes the demo's containers; its volumes stay.
 demo-down:
 	docker compose -p $(DEMO_PROJECT) --profile demo down
+
+# The page without API or database, in web/out. Needs the database of `make up ingest`.
+# BASE_PATH is where it will be served, such as /millesime.
+BASE_PATH ?=
+static-demo:
+	uv run python web/scripts/snapshot.py web/snapshot
+	cd web && pnpm install --frozen-lockfile
+	cd web && NEXT_TELEMETRY_DISABLED=1 BASE_PATH=$(BASE_PATH) pnpm run build:static
+	cp -R web/snapshot web/out/snapshot
+	touch web/out/.nojekyll
+	python3 web/scripts/size.py web/out
+
+# Port 3100. Give the BASE_PATH of the build.
+static-serve:
+	python3 web/scripts/serve.py web/out $(BASE_PATH)
+
+# Browser tests of the copy as GitHub Pages would serve it.
+static-test:
+	$(MAKE) static-demo BASE_PATH=/millesime
+	cd web && pnpm exec playwright install chromium && pnpm run test:static
 
 # Records the 60-second path to docs/media/demo.gif. Needs pnpm, ffmpeg, the database of
 # `make up ingest index` and the ports 3100 and 8100 free.

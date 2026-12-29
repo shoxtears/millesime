@@ -1,4 +1,9 @@
+import { Refused, Unreachable } from "./errors";
 import type { components } from "./schema";
+import * as saved from "./snapshot";
+import { STATIC } from "./static";
+
+export { Refused, Unreachable };
 
 type Schemas = components["schemas"];
 
@@ -13,11 +18,6 @@ export type Questions = Schemas["Questions"];
 export type Segment = Schemas["Segment"];
 export type StepEvent = Schemas["StepEvent"];
 export type Timeline = Schemas["Timeline"];
-
-export class Unreachable extends Error {}
-
-/** A reply the server made on purpose; its message is written for the reader. */
-export class Refused extends Error {}
 
 async function call(path: string, init?: RequestInit): Promise<Response> {
   let response: Response;
@@ -43,8 +43,8 @@ async function get<T>(path: string): Promise<T> {
   return (await (await call(path)).json()) as T;
 }
 
-export const health = () => get<Health>("health");
-export const questions = () => get<Questions>("questions");
+export const health = () => (STATIC ? saved.health() : get<Health>("health"));
+export const questions = () => (STATIC ? saved.questions() : get<Questions>("questions"));
 async function post(path: string, body: object): Promise<Response> {
   return call(path, {
     method: "POST",
@@ -54,18 +54,29 @@ async function post(path: string, body: object): Promise<Response> {
 }
 
 export const currentText = async (question: string) =>
-  (await (await post("static-answer", { question })).json()) as Answered;
+  STATIC
+    ? (await saved.run(question)).current
+    : ((await (await post("static-answer", { question })).json()) as Answered);
 export const articleAt = (cid: string, on: string) =>
-  get<ArticleView>(`articles/${encodeURIComponent(cid)}?${new URLSearchParams({ as_of: on })}`);
+  STATIC
+    ? saved.articleAt(cid, on)
+    : get<ArticleView>(`articles/${encodeURIComponent(cid)}?${new URLSearchParams({ as_of: on })}`);
 export const timelineOf = (cid: string) =>
-  get<Timeline>(`articles/${encodeURIComponent(cid)}/timeline`);
+  STATIC ? saved.timelineOf(cid) : get<Timeline>(`articles/${encodeURIComponent(cid)}/timeline`);
 export const diffOf = (cid: string, from: string, to: string) =>
-  get<Diff>(`articles/${encodeURIComponent(cid)}/diff?${new URLSearchParams({ from, to })}`);
+  STATIC
+    ? saved.diffOf(cid, from, to)
+    : get<Diff>(`articles/${encodeURIComponent(cid)}/diff?${new URLSearchParams({ from, to })}`);
 
 export async function ask(
   question: string,
   onStep: (step: StepEvent) => void,
 ): Promise<Answered> {
+  if (STATIC) {
+    const run = await saved.run(question);
+    run.steps.forEach(onStep);
+    return run.answer;
+  }
   const response = await post("ask", { question });
   for await (const { name, data } of events(response)) {
     if (name === "step") onStep(JSON.parse(data) as StepEvent);

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { Health, Prepared } from "@/api/client";
+import { STATIC } from "@/api/static";
 import { date } from "@/lib/format";
 
 export function Ask({
@@ -28,26 +29,33 @@ export function Ask({
 
   return (
     <section className="ask" aria-label="Question">
-      <form onSubmit={submit}>
-        <label htmlFor="question">Your question, in French, with its date</label>
-        <div className="field">
-          <textarea
-            id="question"
-            lang="fr"
-            rows={3}
-            maxLength={1000}
-            value={draft}
-            placeholder="Au 1er mars 2016, quel est le taux normal de l'impôt sur les sociétés ?"
-            onChange={(e) => onDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) submit(e);
-            }}
-          />
-          <button type="submit" className="primary">
-            Ask
-          </button>
-        </div>
-      </form>
+      {STATIC ? (
+        <p>
+          This hosted copy holds the prepared questions only. To ask your own,{" "}
+          <a href="https://github.com/shoxtears/millesime#try-it">run the project</a>.
+        </p>
+      ) : (
+        <form onSubmit={submit}>
+          <label htmlFor="question">Your question, in French, with its date</label>
+          <div className="field">
+            <textarea
+              id="question"
+              lang="fr"
+              rows={3}
+              maxLength={1000}
+              value={draft}
+              placeholder="Au 1er mars 2016, quel est le taux normal de l'impôt sur les sociétés ?"
+              onChange={(e) => onDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) submit(e);
+              }}
+            />
+            <button type="submit" className="primary">
+              Ask
+            </button>
+          </div>
+        </form>
+      )}
 
       {prepared.length > 0 && (
         <details

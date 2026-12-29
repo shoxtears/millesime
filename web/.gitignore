@@ -4,3 +4,6 @@ next-env.d.ts
 *.tsbuildinfo
 test-results/
 playwright-report/
+# The static copy and the replies saved for it.
+out/
+snapshot/
