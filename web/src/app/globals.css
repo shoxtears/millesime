@@ -8,6 +8,7 @@
   --rule: light-dark(#d5d6d9, #363c45);
   --accent: light-dark(#1d4a8f, #93b9f2);
   --mark: light-dark(#dbe6fa, #2b426b);
+  --wrong: light-dark(#b23a1e, #f0906f);
   --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, "Noto Serif", serif;
   --sans: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
 }
@@ -36,6 +37,17 @@ h3 { font: 600 1.375rem/1.3 var(--serif); margin-bottom: 0.5rem; }
 
 main > * { margin-top: 2rem; }
 
+/* The static copy opens on an answer: its header is tight, to bring the amounts up. */
+body:has(> .compact) { padding-top: 0.75rem; }
+.compact { padding-bottom: 0.5rem; }
+.compact .lede, .compact .provenance { margin-top: 0; max-width: none; }
+.result { font-size: 0.9375rem; font-weight: 600; border-bottom: 1px solid var(--rule); padding-bottom: 0.35rem; margin-bottom: 0.35rem; }
+.compact ~ main > * { margin-top: 1rem; }
+.compact ~ main > .ask { margin-top: 0.5rem; }
+.ask .prepared:not([open]) summary { padding: 0.2rem 0; }
+.english { color: var(--soft); font-size: 0.9375rem; }
+.in-view .law { max-width: 60rem; line-height: 1.45; }
+
 .law { font: 1.0625rem/1.65 var(--serif); }
 .hint, .source, .cost, .fold { color: var(--soft); font-size: 0.875rem; }
 
@@ -53,6 +65,7 @@ button:disabled { color: var(--soft); cursor: default; }
 button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--paper); font-weight: 600; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); }
 summary { cursor: pointer; font-weight: 600; padding: 0.4rem 0; }
 
 label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
@@ -126,16 +139,19 @@ textarea::placeholder { color: var(--soft); }
 .today .amount { font-weight: 400; }
 .condition { font-family: var(--serif); }
 .dated blockquote { margin-top: 0.5rem; }
-.claim.differs { border-left-color: var(--accent); }
+.claim.differs { border-left-color: var(--wrong); }
 .claim.differs .amount {
-  color: var(--accent);
+  color: var(--wrong);
   text-decoration: underline wavy;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.3em;
+  margin-bottom: 0.25rem;
 }
 .today > .hint { margin-bottom: 0.75rem; }
 .difference { margin-top: 0.5rem; }
-.difference[data-differs="true"] { font-weight: 700; color: var(--accent); }
+.difference[data-differs="true"] { font-weight: 700; color: var(--wrong); }
+/* No amount at all is a difference, not a wrong amount. */
+.difference.unstated[data-differs="true"] { color: var(--ink); }
 .verdict { border-top: 1px solid var(--rule); margin-top: 0.75rem; padding-top: 0.5rem; font-size: 0.9375rem; }
 .warning { margin-top: 0.5rem; }
 .passages { margin-top: 0.75rem; }

@@ -601,7 +601,7 @@
         "type": "object"
       },
       "Prepared": {
-        "description": "`text` holds `{date}`; `recorded` speaks of the shipped system and the corpus date.",
+        "description": "`text` holds `{date}`; `english` says it in English, without a date. `recorded` speaks of\nthe shipped system and the corpus date.",
         "properties": {
           "dates": {
             "items": {
@@ -609,6 +609,10 @@
             },
             "title": "Dates",
             "type": "array"
+          },
+          "english": {
+            "title": "English",
+            "type": "string"
           },
           "id": {
             "title": "Id",
@@ -622,6 +626,7 @@
         "required": [
           "id",
           "text",
+          "english",
           "dates"
         ],
         "title": "Prepared",

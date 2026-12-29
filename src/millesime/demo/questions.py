@@ -1,9 +1,11 @@
 """`demo/questions.json`: the questions of the demo, written once for several dates.
 
     {"questions": [{"id": "a-name", "question": "... au {date} ... ?",
+                    "english": "... ?",
                     "article": {"number": "156", "code": "CGI"},
                     "dates": ["2009-01-01", "2014-05-30"]}]}
 
+`english` says what the question asks, without its date; the page shows it under the French.
 `{date}` is replaced by the French form of each date. Without `dates`, the question is asked
 on every date on which the cited article changes, which for some articles is dozens.
 """
@@ -50,6 +52,7 @@ class Cited(BaseModel, frozen=True):
 class DemoQuestion(BaseModel, frozen=True):
     id: str
     question: str
+    english: str
     article: Cited
     dates: tuple[date, ...] = Field(default=())
 

@@ -3,7 +3,8 @@
     uv run python web/scripts/snapshot.py web/snapshot
 
 Needs the database of `make up ingest`, no BM25 index: every prepared question has a recording,
-and only a question without one searches. No model is called.
+and only a question without one searches. No model is called. The figures of the page's result line
+are read from reports/results.json.
 """
 
 import json
@@ -23,15 +24,18 @@ from millesime.config import Settings
 from millesime.quantities import find_quantities
 
 _SAFE = re.compile(r"[A-Za-z0-9_-]+")
+_RESULTS = Path(__file__).parents[2] / "reports" / "results.json"
 
 
 def main() -> None:
     target = Path(sys.argv[1])
+    results = _results(_RESULTS)
     _empty(target)
     # The defaults, whatever the environment says: recorded mode, so that nothing can be paid.
     app = build_app(Settings.load(), ApiSettings())
     with TestClient(app) as client:
         _save(target / "health.json", _reply(client, "health"))
+        _save(target / "results.json", results)
         questions = _reply(client, "questions")
         _save(target / "questions.json", questions)
         cids: set[str] = set()
@@ -56,6 +60,25 @@ def main() -> None:
         for cid in sorted(cids):
             _save_article(client, target / "articles" / _safe(cid), cid)
     print(f"snapshot: {len(prepared)} questions, {len(cids)} articles in {target}")
+
+
+def _results(report: Path) -> dict[str, int]:
+    """The questions about amounts that changed, and the whole percent of them each system
+    gets right."""
+    figures = json.loads(report.read_text(encoding="utf-8")).get("figures", {})
+    percents: dict[str, int] = {}
+    counted: set[int] = set()
+    for system in ("millesime", "current_text"):
+        name = f"comparison.test.{system}.right"
+        figure = figures.get(name) or {}
+        count, n = figure.get("count"), figure.get("n")
+        if not isinstance(count, int) or not isinstance(n, int) or n <= 0:
+            raise SystemExit(f"{report} holds no count and n for the figure {name}")
+        percents[system] = round(100 * count / n)
+        counted.add(n)
+    if len(counted) != 1:
+        raise SystemExit(f"{report}: the two figures count different questions: {sorted(counted)}")
+    return {"n": counted.pop(), **percents}
 
 
 def _empty(target: Path) -> None:

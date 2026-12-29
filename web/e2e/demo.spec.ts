@@ -25,6 +25,7 @@ test("choose a question, move the date, see the other answer, open the diff", as
 test("says whether the current text gives another amount", async ({ page }) => {
   const [first] = twoVersions();
   await page.goto("/");
+  await expect(page.locator(`[data-question="${first.id}"] .english`)).toContainText("In English: ");
   await preparedButton(page, first).click();
 
   const difference = today(page).locator(".difference");

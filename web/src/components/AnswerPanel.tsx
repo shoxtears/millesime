@@ -94,31 +94,43 @@ export function AnswerPanel({
   );
 }
 
+// The codes of `ViolationCode` in answer/verifier.py. The API sends them as plain strings, so
+// one that is missing here is shown by its code.
+const FAULTS: Record<string, string> = {
+  unknown_version: "it cites a version of an article that does not exist",
+  not_in_force: "it cites a version that was not in force on the date",
+  date_not_asked: "it answers for a date that was not asked",
+  quote_not_verbatim: "its quote is not word for word in the law",
+  quote_too_short: "its quote is too short to prove anything",
+  amount_not_in_quote: "the amount is not in the words it quotes",
+  condition_not_in_text:
+    "it states a condition with a date or number found neither in the article nor in the question",
+  date_without_claim: "it gives no answer for one of the dates asked",
+};
+
 function verdict({ action, decision, violations = [] }: Answered): string {
-  const codes = violations.map((v) => v.code).join(", ");
+  const faults = [...new Set(violations.map((v) => FAULTS[v.code] ?? v.code))].join("; ");
+  const rejected = `A program checked the draft answer and found a fault: ${faults}. The draft is not shown.`;
   const scored =
     decision.score === null || decision.threshold === null
       ? ""
-      : ` Score ${decision.score.toFixed(2)}, threshold ${decision.threshold.toFixed(2)}.`;
+      : ` (score ${decision.score.toFixed(2)}, threshold ${decision.threshold.toFixed(2)})`;
+  const checked = "Checked by program: version, date, quote and amount match the law.";
   if (action === "not_recorded") return "Nothing was answered, so nothing was verified.";
   if (decision.shown) {
-    return decision.gate
-      ? `Verifier: passed. Safety layer: shown.${scored}`
-      : "Verifier: passed. Safety layer: shown; no gate is fitted, the verifier alone decides.";
+    return decision.gate ? `${checked} The safety layer let it through${scored}.` : checked;
   }
   switch (decision.withheld_by) {
     case "verifier":
-      return `Verifier: rejected (${codes}). Safety layer: nothing is shown.`;
+      return rejected;
     case "gate":
-      return `Verifier: passed. Safety layer: withheld.${scored}`;
+      return `The program's check passed, but the safety layer found the answer too risky to show${scored}.`;
     case "limit":
       return "The run reached its limit of searches or cost before an answer.";
     case "failure":
       return "The model gave no usable reply.";
     default:
-      return codes
-        ? `Verifier: rejected (${codes}). The system refused instead.`
-        : "The system stated no amount, so there was none to verify.";
+      return faults ? rejected : "No amount was stated, so there was none to check.";
   }
 }
 

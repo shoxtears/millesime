@@ -380,11 +380,14 @@ export interface components {
         };
         /**
          * Prepared
-         * @description `text` holds `{date}`; `recorded` speaks of the shipped system and the corpus date.
+         * @description `text` holds `{date}`; `english` says it in English, without a date. `recorded` speaks of
+         *     the shipped system and the corpus date.
          */
         Prepared: {
             /** Dates */
             dates: components["schemas"]["PreparedDate"][];
+            /** English */
+            english: string;
             /** Id */
             id: string;
             /** Text */

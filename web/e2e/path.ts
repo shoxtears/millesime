@@ -44,6 +44,13 @@ export const english = (iso: string) =>
 
 export const day = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000;
 
+/** The static copy starts with the list of questions closed. */
+export async function openPrepared(page: Page) {
+  const list = page.locator("details.prepared");
+  await expect(list).toBeVisible();
+  if ((await list.getAttribute("open")) === null) await list.locator("summary").click();
+}
+
 export function preparedButton(page: Page, asked: Dated) {
   return page
     .locator(`[data-question="${asked.id}"]`)
@@ -59,6 +66,7 @@ export async function sixtySeconds(page: Page, pause: (ms: number) => Promise<vo
   // Relative: the static copy lives under a base path.
   await page.goto("./");
   await pause(3000);
+  await openPrepared(page);
   await preparedButton(page, first).click();
   await expect(dated(page).locator(".amount").first()).toContainText(first.claim.value);
   for (const claim of first.current) {

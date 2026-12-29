@@ -31,6 +31,7 @@ def write_questions(path):
     question = {
         "id": "garden",
         "question": "Quel taux au {date} ?",
+        "english": "What rate?",
         "article": {"number": "900", "code": "CGI"},
         "dates": ["2012-03-01", "2016-03-01"],
     }
@@ -73,6 +74,7 @@ def test_lists_the_prepared_questions_and_which_are_recorded(
             {
                 "id": "garden",
                 "text": "Quel taux au {date} ?",
+                "english": "What rate?",
                 "dates": [
                     {
                         "date": "2012-03-01",

@@ -5,7 +5,7 @@ import * as api from "@/api/client";
 import { STATIC } from "@/api/static";
 import { covers, date, frenchDate, toDay } from "@/lib/format";
 import { AnswerPanel } from "./AnswerPanel";
-import { Ask } from "./Ask";
+import { Ask, InView } from "./Ask";
 import { ArticleText } from "./ArticleText";
 import { CurrentPanel } from "./CurrentPanel";
 import { DiffPanel } from "./DiffPanel";
@@ -20,6 +20,9 @@ export type Run = {
   currentError?: string;
 };
 
+/** Whole percents of `n` questions about amounts that changed, saved by the snapshot. */
+export type Results = { n: number; millesime: number; current_text: number };
+
 type Server = { health: api.Health; prepared: api.Prepared[] };
 type Focus = { timeline: api.Timeline; on: string };
 
@@ -27,11 +30,34 @@ const UNREACHABLE = STATIC
   ? "The page could not load its saved data. Check the connection and try again."
   : "The API is not reachable. Start it with `make demo` or `make api`, then try again.";
 
+/** What the static copy opens with when the address names no prepared question. */
+const OPENING = "#farm-deficits/2009-01-01";
+
+/** The address of the static copy that opens a question on one of its dates. */
+function addresses(prepared: api.Prepared[]) {
+  return prepared.flatMap((q) =>
+    q.dates.map((d) => ({ hash: `#${q.id}/${d.date}`, text: d.text })),
+  );
+}
+
+function addressed(prepared: api.Prepared[]) {
+  const all = addresses(prepared);
+  return (
+    all.find((a) => a.hash === window.location.hash) ??
+    all.find((a) => a.hash === OPENING) ??
+    all[0]
+  );
+}
+
+const writeAddress = (hash: string) => {
+  if (window.location.hash !== hash) window.history.replaceState(null, "", hash);
+};
+
 const message = (error: unknown) =>
   error instanceof api.Refused ? error.message : error instanceof api.Unreachable ? UNREACHABLE
     : "The page could not read the server's reply. Reload and try again.";
 
-export function Demo() {
+export function Demo({ results }: { results?: Results | undefined }) {
   const [server, setServer] = useState<Server | null>(null);
   const [down, setDown] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -43,21 +69,6 @@ export function Demo() {
   const started = useRef(new Set<string>());
   // The latest question shown; a slower reply to an earlier one must not move the page.
   const latest = useRef<string | null>(null);
-
-  const connect = useCallback(async () => {
-    try {
-      const [health, found] = await Promise.all([api.health(), api.questions()]);
-      setServer({ health, prepared: found.questions });
-      setDown(null);
-    } catch (error) {
-      setDown(message(error));
-    }
-  }, []);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- state is set after the request
-    void connect();
-  }, [connect]);
 
   const update = useCallback((text: string, change: (run: Run) => Run) => {
     setRuns((all) => ({ ...all, [text]: change(all[text] ?? { steps: [] }) }));
@@ -98,6 +109,43 @@ export function Demo() {
     },
     [show],
   );
+
+  const connect = useCallback(async () => {
+    try {
+      const [health, found] = await Promise.all([api.health(), api.questions()]);
+      setServer({ health, prepared: found.questions });
+      setDown(null);
+      // In the same render as the questions, so that no frame shows the page without one.
+      const opened = STATIC ? addressed(found.questions) : undefined;
+      if (opened) submit(opened.text);
+    } catch (error) {
+      setDown(message(error));
+    }
+  }, [submit]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- state is set after the request
+    void connect();
+  }, [connect]);
+
+  // The address of the static copy follows the question shown, and opens one when edited.
+  useEffect(() => {
+    if (!STATIC || !server || shown === null) return;
+    const address = addresses(server.prepared).find((a) => a.text === shown);
+    if (address) writeAddress(address.hash);
+  }, [server, shown]);
+
+  useEffect(() => {
+    if (!STATIC || !server) return;
+    const open = () => {
+      const opened = addressed(server.prepared);
+      if (!opened) return;
+      writeAddress(opened.hash);
+      if (opened.text !== latest.current) submit(opened.text);
+    };
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, [server, submit]);
 
   const run = shown === null ? undefined : runs[shown];
   const claim = run?.answer?.claims?.[0];
@@ -159,12 +207,23 @@ export function Demo() {
       ? true
       : run.answer.dates.some((d) => covers(period, d));
 
+  // The timeline stands above the answers: in the static copy, where both are saved files,
+  // they appear together and the answers do not jump down.
+  const settled = !STATIC || !claim || focus !== null || down !== null;
+
   const health = server?.health;
   const shownVersion = version && version.version_id === period?.version_id ? version : null;
 
   return (
     <>
-      <header className="masthead">
+      <header className={STATIC ? "masthead compact" : "masthead"}>
+        {results && (
+          <p className="result">
+            On {results.n} questions about amounts that changed, Millésime is right for{" "}
+            {results.millesime}%, the same model on today&apos;s law for {results.current_text}%.{" "}
+            <a href="https://github.com/shoxtears/millesime">Code and full results on GitHub</a>
+          </p>
+        )}
         <h1>Millésime</h1>
         <p className="lede">
           French tax law as it stood on a date. The same question can have another right answer on
@@ -194,6 +253,9 @@ export function Demo() {
 
         {server && (
           <>
+            {STATIC && prepared && shown !== null && (
+              <InView question={prepared} shown={shown} onAsk={submit} />
+            )}
             <Ask
               draft={draft}
               onDraft={setDraft}
@@ -213,7 +275,7 @@ export function Demo() {
               />
             )}
 
-            {run && (
+            {run && settled && (
               <div className="answers">
                 <section aria-labelledby="answer-heading" className="dated">
                   <h2 id="answer-heading">

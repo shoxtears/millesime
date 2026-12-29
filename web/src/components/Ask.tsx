@@ -3,6 +3,38 @@ import type { Health, Prepared } from "@/api/client";
 import { STATIC } from "@/api/static";
 import { date } from "@/lib/format";
 
+/** The question the static copy answers below, with its other dates. */
+export function InView({
+  question,
+  shown,
+  onAsk,
+}: {
+  question: Prepared;
+  shown: string;
+  onAsk: (text: string) => void;
+}) {
+  return (
+    <section className="in-view" aria-label="Question in view">
+      <p lang="fr" className="law">
+        {shown}
+      </p>
+      <p className="english">In English: {question.english}</p>
+      <p className="choices">
+        {question.dates.map((d) => (
+          <button
+            type="button"
+            key={d.date}
+            aria-pressed={d.text === shown}
+            onClick={() => onAsk(d.text)}
+          >
+            {date(d.date)}
+          </button>
+        ))}
+      </p>
+    </section>
+  );
+}
+
 export function Ask({
   draft,
   onDraft,
@@ -18,8 +50,9 @@ export function Ask({
   shown: string | null;
   mode: Health["mode"];
 }) {
-  // Open until a question is asked, then out of the way of the answer.
-  const [open, setOpen] = useState(true);
+  // Open until a question is asked, then out of the way of the answer. The static copy opens
+  // with one answered.
+  const [open, setOpen] = useState(!STATIC);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!draft.trim()) return;
@@ -70,6 +103,7 @@ export function Ask({
                 <p lang="fr" className="law">
                   {question.text.replace("{date}", "[date]")}
                 </p>
+                <p className="english">In English: {question.english}</p>
                 <p className="choices">
                   {question.dates.map((d) => (
                     <button

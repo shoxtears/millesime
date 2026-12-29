@@ -163,7 +163,9 @@ def test_shipped_is_what_the_reports_say(tmp_path):
 
 
 def test_a_demo_question_is_asked_on_each_date_its_article_changes(connection):
-    question = DemoQuestion(id="g", question="Au {date} ?", article=Cited(number="900", code="CGI"))
+    question = DemoQuestion(
+        id="g", question="Au {date} ?", english="When?", article=Cited(number="900", code="CGI")
+    )
 
     asked = expand([question], Store(connection), TODAY)
 

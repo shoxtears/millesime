@@ -131,10 +131,12 @@ class PreparedDate(BaseModel, frozen=True):
 
 
 class Prepared(BaseModel, frozen=True):
-    """`text` holds `{date}`; `recorded` speaks of the shipped system and the corpus date."""
+    """`text` holds `{date}`; `english` says it in English, without a date. `recorded` speaks of
+    the shipped system and the corpus date."""
 
     id: str
     text: str
+    english: str
     dates: tuple[PreparedDate, ...]
 
 

@@ -52,7 +52,7 @@ export function CurrentPanel({
             </p>
           )}
           {comparable && dated?.action === "answer" && current.action !== "answer" && (
-            <p className="difference" data-differs="true">
+            <p className="difference unstated" data-differs="true">
               {current.action === "not_recorded"
                 ? "Nothing to compare."
                 : `Gives no amount where the answer for ${day} does.`}

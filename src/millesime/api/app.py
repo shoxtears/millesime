@@ -264,7 +264,9 @@ def create_app(
                 )
                 for asked in expand([item], law, corpus_date)
             )
-            prepared.append(Prepared(id=item.id, text=item.question, dates=dates))
+            prepared.append(
+                Prepared(id=item.id, text=item.question, english=item.english, dates=dates)
+            )
         return Questions(questions=tuple(prepared))
 
     @app.get("/health")

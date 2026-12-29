@@ -3,6 +3,7 @@
     {
       "id": "farm-deficits",
       "question": "D'après le texte en vigueur au {date}, à partir de quel montant de revenus nets provenant d'autres catégories un déficit agricole cesse-t-il d'être imputable sur le revenu global du foyer ?",
+      "english": "Above what other income can a farmer no longer deduct a farm loss?",
       "article": {
         "number": "156",
         "code": "CGI"
@@ -16,6 +17,7 @@
     {
       "id": "corporate-tax-rate",
       "question": "Au {date}, quel est le taux normal de l'impôt sur les sociétés ?",
+      "english": "What is the standard rate of corporate income tax?",
       "article": {
         "number": "219",
         "code": "CGI"
@@ -29,6 +31,7 @@
     {
       "id": "reduced-vat",
       "question": "Au {date}, quel est le taux réduit de la taxe sur la valeur ajoutée applicable aux produits destinés à l'alimentation humaine ?",
+      "english": "What is the reduced VAT rate on food for human consumption?",
       "article": {
         "number": "278-0 bis",
         "code": "CGI"
@@ -42,6 +45,7 @@
     {
       "id": "inheritance-allowance",
       "question": "Au {date}, quel est le montant de l'abattement applicable à la part de chaque enfant pour le calcul des droits de succession ?",
+      "english": "What is the tax-free allowance on each child's share of an inheritance?",
       "article": {
         "number": "779",
         "code": "CGI"
@@ -55,6 +59,7 @@
     {
       "id": "wealth-tax-threshold",
       "question": "Au {date}, au-delà de quelle valeur de ses biens une personne physique domiciliée en France est-elle soumise à l'impôt de solidarité sur la fortune ?",
+      "english": "Above what value of assets does a person living in France owe the wealth tax (ISF)?",
       "article": {
         "number": "885 A",
         "code": "CGI"
@@ -67,6 +72,7 @@
     {
       "id": "vat-exemption",
       "question": "Au {date}, quel chiffre d'affaires de l'année civile précédente un commerçant qui livre des biens ne doit-il pas dépasser pour bénéficier de la franchise en base de TVA ?",
+      "english": "What turnover in the previous calendar year must a seller of goods not exceed to be exempt from VAT?",
       "article": {
         "number": "293 B",
         "code": "CGI"
@@ -80,6 +86,7 @@
     {
       "id": "micro-business",
       "question": "Au {date}, quel chiffre d'affaires hors taxes une entreprise dont le commerce principal est la vente de marchandises ne doit-elle pas dépasser pour relever du régime des micro-entreprises ?",
+      "english": "What turnover before tax must a business that mainly sells goods not exceed to use the micro-business scheme?",
       "article": {
         "number": "50-0",
         "code": "CGI"
@@ -93,6 +100,7 @@
     {
       "id": "work-expenses-cap",
       "question": "D'après le texte en vigueur au {date}, à quel montant est limitée la déduction forfaitaire de 10 % pour frais professionnels des salariés ?",
+      "english": "At what amount is the 10% flat-rate deduction for employees' work expenses capped?",
       "article": {
         "number": "83",
         "code": "CGI"
@@ -106,6 +114,7 @@
     {
       "id": "corporate-donations",
       "question": "Au {date}, quel est le taux de la réduction d'impôt accordée aux entreprises pour leurs versements à des organismes d'intérêt général ?",
+      "english": "What is the rate of the tax reduction for companies that donate to organisations of general interest?",
       "article": {
         "number": "238 bis",
         "code": "CGI"
@@ -118,6 +127,7 @@
     {
       "id": "research-credit",
       "question": "Au {date}, comment se calcule le crédit d'impôt recherche, et à quels taux ?",
+      "english": "How is the research tax credit calculated, and at what rates?",
       "article": {
         "number": "244 quater B",
         "code": "CGI"
@@ -131,6 +141,7 @@
     {
       "id": "high-income-contribution",
       "question": "Au {date}, quels sont les taux de la contribution exceptionnelle sur les hauts revenus ?",
+      "english": "What are the rates of the exceptional contribution on high incomes?",
       "article": {
         "number": "223 sexies",
         "code": "CGI"
@@ -143,6 +154,7 @@
     {
       "id": "reassessment-period",
       "question": "Au {date}, jusqu'à la fin de quelle année l'administration peut-elle en règle générale exercer son droit de reprise pour l'impôt sur le revenu ?",
+      "english": "Until the end of which year can the tax office, as a general rule, reassess income tax?",
       "article": {
         "number": "L169",
         "code": "LPF"
