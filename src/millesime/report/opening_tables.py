@@ -2,6 +2,9 @@
 decisions. From `results.json` alone, in plain words."""
 
 from collections.abc import Callable, Sequence
+from html import escape
+
+from pydantic import JsonValue
 
 from millesime.report.comparison import (
     ARM_NAMES,
@@ -10,7 +13,9 @@ from millesime.report.comparison import (
     UNSCORED,
     WITH_AMOUNT,
 )
+from millesime.report.figure import Figure
 from millesime.report.results import Results
+from millesime.report.roles import RoleError
 from millesime.report.systems import winner
 from millesime.report.tables import NOT_RUN, block, percent, rate, table
 
@@ -28,6 +33,7 @@ _UNITS = (
 )
 _REFUSED = "A refusal counts as no answer, also when its explanation names an amount."
 _NO_AMOUNT = "no amount to give"
+_SINGLE = "Single search of the law on that date"
 _UNSCORED = (
     f"{ARM_NAMES[UNSCORED]} has no score of the protocol: its answers carry the day of its texts "
     "and not the date asked, which the score requires."
@@ -399,7 +405,183 @@ def _decisions(results: Results) -> str:
     return block(table(["What was compared", "What was chosen", "Figures"], rows))
 
 
+def _whole(figure: Figure) -> str:
+    """A share for prose, in whole percent, from the counts where there are some."""
+    assert figure.value is not None
+    share = figure.value if figure.count is None else figure.count / figure.n
+    return f"{100 * share:.0f}%"
+
+
+def _headline(results: Results) -> str:
+    right, today, wrong = (
+        results.figures.get(f"comparison.test.{key}")
+        for key in ("millesime.right", "current_text.right", "current_text.wrong")
+    )
+    if any(f is None or f.value is None for f in (right, today, wrong)):
+        return block(f"Headline: {NOT_RUN}.")
+    assert right is not None
+    assert today is not None
+    assert wrong is not None
+    return block(
+        f"On {right.n} questions about past dates, Millésime gives the right amount "
+        f"{_whole(right)} of the time. The same model searching only today's law gives it "
+        f"{_whole(today)} of the time, and a wrong amount in {_whole(wrong)}."
+    )
+
+
+def _agent_gain(results: Results, h2: dict[str, JsonValue]) -> str:
+    found = [
+        results.figures.get(f"comparison.test.{arm}.right")
+        for arm in ("millesime", "other", "current_text")
+    ]
+    counts = [f.count for f in found if f is not None and f.count is not None]
+    ratio = h2.get("cost_ratio")
+    if len(counts) != len(found) or found[0] is None or ratio is None:
+        return f"What the agent adds to a single dated search: {NOT_RUN}."
+    assert isinstance(ratio, int | float)
+    best, single, today = counts
+    seconds = [
+        _figure(results, f"latency.{system}.median_s", lambda v: f"{v:.0f} s")
+        for system in ("agent", "single_pass")
+    ]
+    price = (
+        f"{ratio:.2f} times the median cost per case and a median of {seconds[0]} against "
+        f"{seconds[1]}"
+    )
+    if 0 < best - single < single - today:
+        return (
+            "On this test most of the gain comes from storing and searching the law by date. The "
+            f"agent adds {best - single} right answers of {found[0].n}, at {price}."
+        )
+    return (
+        f"The single dated search gets {single} right and the agent {best} of {found[0].n}, at "
+        f"{price}."
+    )
+
+
+def _comparison_short(results: Results) -> str:
+    h2 = results.verdicts.get("h2")
+    agent = h2 if h2 is not None and winner(h2) == "agent" else None
+    arms = [(ARM_NAMES[a], a) for a in ARMS_SHOWN]
+    if agent is not None:
+        arms.insert(ARMS_SHOWN.index("millesime"), (_SINGLE, "other"))
+    rows = [[name, *_shares(results, f"comparison.test.{arm}")] for name, arm in arms]
+    return block(
+        table(["", *_HEAD], rows),
+        *([] if agent is None else [_agent_gain(results, agent)]),
+        "Exploratory: this comparison was added after the test set was opened.",
+    )
+
+
+def _hard_short(results: Results) -> str:
+    prefix = "comparison.challenge_eval"
+    found = [
+        results.figures.get(f"{prefix}.{key}")
+        for key in (
+            "millesime.right",
+            "millesime.wrong",
+            "current_text.right",
+            "current_text.wrong",
+            "other.right",
+            "millesime.kind.transitional.right",
+        )
+    ]
+    counts = [(f.count, f.n) for f in found if f is not None and f.count is not None]
+    if len(counts) != len(found):
+        return block(f"Hard questions: {NOT_RUN}.")
+    (right, n), (wrong, _), (ordinary, _), (ordinary_wrong, _), (single, _), hard = counts
+    kept, transitional = hard
+    amounts = "amount" if wrong == 1 else "amounts"
+    h2 = results.verdicts.get("h2")
+    dated = (
+        f" A single dated search gets {single} right."
+        if h2 is not None and winner(h2) == "agent"
+        else ""
+    )
+    return block(
+        f"I then added hard questions, too few for a rate. Of the {n} with an amount to give, "
+        f"Millésime gets {right} right and shows {wrong} wrong {amounts}; ordinary search gets "
+        f"{ordinary} right and shows {ordinary_wrong} wrong, because many of these amounts are "
+        f"still in force.{dated} The weak spot of Millésime is the transitional rule, which keeps "
+        f"the old amount for cases begun before a certain date: {kept} of {transitional} right."
+    )
+
+
+def _dates_short(results: Results) -> str:
+    found = results.figures.get("dates.right")
+    if found is None or found.count is None:
+        return block(f"Dates read on unseen questions: {NOT_RUN}.")
+    confident = _figure(results, "dates.wrong_with_confidence", lambda v: f"{v:.0f}")
+    return block(
+        f"The date was read correctly in {found.count} of {found.n} unseen questions; "
+        f"{confident} of the {found.n - found.count} misses were given with confidence."
+    )
+
+
+# What docs/media/hero-light.png and hero-dark.png print. The pictures are fixed: a result that
+# no longer equals one of these needs them drawn again.
+_HERO_SHOWN = {
+    "questions": "417",
+    "Millésime": "96%",
+    "today's law": "13%",
+    "example": (
+        "2000-12-31 350 000 F, ordinary wrong: 127 677 €",
+        "2009-01-01 101 300 €, ordinary wrong: 127 677 €",
+        "2024-08-08 125 419 €, ordinary wrong: 127 677 €",
+    ),
+}
+_HERO_ALT = (
+    "Above what other income can a farmer no longer deduct a farm loss? Millésime answers from "
+    "the law of the day: 350 000 F on 31 December 2000, 101 300 € on 1 January 2009, 125 419 € "
+    "on 8 August 2024. Ordinary AI search answers 127 677 € each time, which is wrong. Behind "
+    "them, a timeline of the versions of article 156 of the French tax code since 1990. On "
+    "{questions} questions about amounts that changed, Millésime is right for {millesime}, the "
+    "same model on today's law for {today}."
+)
+
+
+def _hero(results: Results) -> str:
+    right, today = (
+        results.figures.get(f"comparison.test.{arm}.right") for arm in ("millesime", "current_text")
+    )
+    if right is None or right.value is None or today is None or today.value is None:
+        return block(f"Hero picture: {NOT_RUN}.")
+    if not results.example:
+        return block(f"Hero picture: {NOT_RUN}.")
+    found = {
+        "questions": str(right.n),
+        "Millésime": _whole(right),
+        "today's law": _whole(today),
+        "example": tuple(f"{r.on} {r.millesime}, ordinary {r.ordinary}" for r in results.example),
+    }
+    if differing := [
+        f"{name}: the picture shows {shown}, the results give {found[name]}"
+        for name, shown in _HERO_SHOWN.items()
+        if found[name] != shown
+    ]:
+        raise RoleError(
+            f"the hero picture in docs/media is out of date ({'; '.join(differing)}); draw it "
+            "again and update _HERO_SHOWN and _HERO_ALT"
+        )
+    alt = _HERO_ALT.format(
+        questions=found["questions"],
+        millesime=found["Millésime"],
+        today=found["today's law"],
+    )
+    return block(
+        "<picture>\n"
+        '  <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-dark.png">\n'
+        f'  <img alt="{escape(alt)}" src="docs/media/hero-light.png">\n'
+        "</picture>"
+    )
+
+
 OPENING_RENDERERS: dict[str, Callable[[Results], str]] = {
+    "hero": _hero,
+    "headline": _headline,
+    "comparison-short": _comparison_short,
+    "hard-short": _hard_short,
+    "dates-short": _dates_short,
     "comparison": _comparison,
     "comparison-detail": _detail,
     "challenge": _challenge,

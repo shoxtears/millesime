@@ -28,7 +28,11 @@ Millésime. Same model, same search engine.
 |---|---|---|---|
 | Ordinary search | 54 (13%) | 102 (24%) | 261 (63%) |
 | Ordinary search, told its text is today's | 30 (7%) | 20 (5%) | 367 (88%) |
+| Single search of the law on that date | 394 (94%) | 6 (1%) | 17 (4%) |
 | Millésime | 400 (96%) | 3 (1%) | 14 (3%) |
+
+On this test most of the gain comes from storing and searching the law by date. The agent adds 6
+right answers to a single dated search.
 
 When ordinary search shows an amount, two times out of three it is wrong. Telling it the dates makes
 it careful and nearly silent. Millésime gives the right amount 83 points more often than the first
@@ -40,9 +44,11 @@ calls it exploratory. No lawyer reviewed the questions.
 
 I then added 30 hard questions: exceptions, transitional rules, amounts set in a second article,
 false premises. Of the 27 that have an amount to give, Millésime gets 24 right, shows 2 wrong ones
-and gives no answer once. Ordinary search gets 16 right and shows 1 wrong one, because many of these
-amounts have not changed since. The three misses of Millésime are all transitional rules, which keep
-the old amount for cases that began before a certain date. Thirty questions, read by a model and not
+and gives no answer once. A single dated search gets 20 right. Ordinary search gets 16 right and shows
+1 wrong one, because many of these amounts have not changed since. The three misses of Millésime are
+all transitional rules, which keep the old amount for cases that began before a certain date. Once
+the model had the paragraph and quoted the general rule, once the paragraph was not among the
+passages, and once the article was not found. I saw this after the runs and changed nothing. Thirty questions, read by a model and not
 by a lawyer, show where it breaks and not how often.
 
 ## What was built
@@ -62,7 +68,7 @@ the answers.
 
 ## Decisions that the measurements made
 
-The rules and the bar for each claim were committed before the questions existed.
+The rules and the bar for each claim were committed before the questions of this benchmark were written.
 
 **The agent stays.** It plans its searches, judges what it found and searches again if needed. On
 416 test cases it was fully right on 394; one well built search followed by one answer was right

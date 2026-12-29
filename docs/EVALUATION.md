@@ -10,6 +10,8 @@ Every number below is written by `make report` from the runs named in `reports/c
 
 ## How often the closed sets were opened
 
+Each reading is a program opening the file: retrieval runs, answer runs, second samples, scoring, and restarts after a pause.
+
 <!-- report:access -->
 | Closed set | Readings of the file | Entries from making and checking it |
 | --- | --- | --- |
@@ -519,3 +521,13 @@ The limits fixed in advance are in [section 8 of the protocol](PREREGISTRATION.m
 - All model arms are Claude models; the second vendor only checks questions.
 - No lawyer has audited the questions.
 - The comparisons between neighbouring retrieval arms use article recall at the cutoff of H3 on the test split; the protocol names the family and Holm's correction but not the metric.
+- The main test holds amounts, rates and periods that changed cleanly between two versions. Only a small share of the articles has such a change. Exceptions, transitional rules and answers that need a second article are covered only by the hard questions.
+- Claude models wrote and answered the questions, and one of the two that checked them was a Claude model too. The set leans towards what they understand.
+- The order of events (protocol first, then questions, then runs) can be seen in the commits and in `runs/test_access.log`. This is evidence of order and no proof against cheating, because the authors control the repository.
+- The faults that the date test found were fixed afterwards and not measured again on new questions.
+- In the injection test no draft obeyed a planted instruction, so the defences behind the model were not put to the test there; scripted obedient replies in the unit tests do that. A false amount in the stored law itself can be quoted and passes the check: the corpus has to be trusted.
+- The two samples of the safety layer share one reading of the date, so their agreement cannot reveal a wrong date. The code refuses a layer fitted for another model, prompt or retriever, and does not notice a changed index.
+- Nothing stands between the reader and a wrong answer that passes the check by program, because the safety layer is off.
+- The texts end on 2026-08-05 and leave out administrative doctrine and case law.
+- The API and the MCP server are for local use: they check no identity and have no limit per client.
+- By default a live question and its replies stay in memory until it is answered and are not written to disk. Live mode starts only in the configuration that was evaluated and with a complete index.

@@ -16,8 +16,11 @@ from millesime.agent.confirmatory import write_confirmatory
 from millesime.answer.verifier import Versions
 from millesime.demo.recordings import Recorded, Recordings, save_recordings
 from millesime.report import comparison
+from millesime.report.example import ExampleRow
+from millesime.report.figure import Figure
 from millesime.report.figures import Bar, Spec, figure_specs
 from millesime.report.gold import extract_test_gold
+from millesime.report.opening_tables import OPENING_RENDERERS
 from millesime.report.plot import svg
 from millesime.report.results import Results
 from millesime.report.roles import BenchItem, RoleError, load_roles
@@ -515,3 +518,94 @@ def test_a_hard_question_without_an_amount_reads_shown_or_not(root, monkeypatch)
     assert "| Millésime | 50.0% (2/4)" in written
     assert "6 cases, 4 of them with an amount to give." in written
     assert "about 25 points" in written
+
+
+SHORT_BLOCKS = ("headline", "comparison-short", "hard-short", "dates-short")
+
+
+def short(figures: dict[str, Figure], verdict: str = "supported") -> dict[str, str]:
+    h2 = {"verdict": verdict, "cost_ratio": 1.5}
+    results = Results(protocol_commit="c", figures=figures, verdicts={"h2": h2})
+    return {name: OPENING_RENDERERS[name](results) for name in SHORT_BLOCKS}
+
+
+def counted(count: int, n: int) -> Figure:
+    return Figure(value=round(count / n, 6), n=n, count=count, method="share")
+
+
+def test_the_short_blocks_carry_the_numbers_of_the_figures():
+    test = "comparison.test"
+    hard = "comparison.challenge_eval"
+    figures = {
+        f"{test}.millesime.right": counted(196, 205),
+        f"{test}.other.right": counted(191, 205),
+        f"{test}.current_text.right": counted(27, 205),
+        f"{test}.current_text.wrong": counted(50, 205),
+        f"{hard}.millesime.right": counted(21, 25),
+        f"{hard}.millesime.wrong": counted(3, 25),
+        f"{hard}.current_text.right": counted(14, 25),
+        f"{hard}.current_text.wrong": counted(2, 25),
+        f"{hard}.other.right": counted(18, 25),
+        f"{hard}.millesime.kind.transitional.right": counted(4, 7),
+        "dates.right": counted(37, 40),
+        "dates.wrong_with_confidence": Figure(value=2, n=40, method="count"),
+        "latency.agent.median_s": Figure(value=20.4, n=205, method="median"),
+        "latency.single_pass.median_s": Figure(value=9.6, n=205, method="median"),
+    }
+
+    written = short(figures)
+
+    assert "On 205 questions" in written["headline"]
+    assert "right amount 96% of the time" in written["headline"]
+    assert "gives it 13% of the time, and a wrong amount in 24%." in written["headline"]
+    table = written["comparison-short"]
+    single = "| Single search of the law on that date | 93.2% (191/205) |"
+    assert table.index(single) < table.index("| Millésime | 95.6% (196/205) |")
+    assert "adds 5 right answers of 205" in table
+    assert "at 1.50 times the median cost per case and a median of 20 s against 10 s." in table
+    assert "Of the 25 with an amount" in written["hard-short"]
+    assert "A single dated search gets 18 right." in written["hard-short"]
+    assert "gets 21 right and shows 3 wrong amounts" in written["hard-short"]
+    assert "gets 14 right and shows 2 wrong, because" in written["hard-short"]
+    assert "4 of 7 right" in written["hard-short"]
+    assert "in 37 of 40 unseen questions; 2 of the 3 misses" in written["dates-short"]
+
+    behind = short(figures | {f"{test}.millesime.right": counted(190, 205)})["comparison-short"]
+    assert "gets 191 right and the agent 190 of 205" in behind
+    assert "most of the gain" not in behind
+
+    lost = short(figures, "not_supported")["comparison-short"]
+    assert "Single search" not in lost
+    assert "The agent adds" not in lost
+    assert "added after the test set was opened" in lost
+
+
+def test_the_short_blocks_say_not_run_when_a_figure_is_missing():
+    for text in short({}).values():
+        assert "not run" in text
+
+
+def test_the_hero_alt_text_holds_the_results_and_stops_when_the_picture_differs():
+    figures = {
+        "comparison.test.millesime.right": counted(400, 417),
+        "comparison.test.current_text.right": counted(54, 417),
+    }
+    rows = tuple(
+        ExampleRow(on=on, law=law, millesime=law, ordinary="wrong: 127 677 €")
+        for on, law in (
+            ("2000-12-31", "350 000 F"),
+            ("2009-01-01", "101 300 €"),
+            ("2024-08-08", "125 419 €"),
+        )
+    )
+    results = Results(protocol_commit="c", figures=figures, verdicts={}, example=rows)
+
+    written = OPENING_RENDERERS["hero"](results)
+
+    assert "Millésime is right for 96%, the same model on today&#x27;s law for 13%." in written
+    assert 'src="docs/media/hero-light.png"' in written
+    changed = figures | {"comparison.test.current_text.right": counted(60, 417)}
+    with pytest.raises(RoleError, match="shows 13%, the results give 14%"):
+        OPENING_RENDERERS["hero"](results.model_copy(update={"figures": changed}))
+    for missing in ({"example": ()}, {"figures": {}}):
+        assert "not run" in OPENING_RENDERERS["hero"](results.model_copy(update=missing))
