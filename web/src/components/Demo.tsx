@@ -312,6 +312,9 @@ export function Demo({ results }: { results?: Results | undefined }) {
               </div>
             )}
 
+            {/* Below the answers, so that both amounts stay on the first screen in wider fonts too. */}
+            {STATIC && run && settled && prepared?.note && <p className="hint">{prepared.note}</p>}
+
             {shownVersion && <ArticleText version={shownVersion} marked={marked} claims={
               answersHere ? (run?.answer?.claims ?? []) : []
             } />}

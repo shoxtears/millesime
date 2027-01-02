@@ -19,7 +19,6 @@ export function InView({
         {shown}
       </p>
       <p className="english">In English: {question.english}</p>
-      {question.note && <p className="hint">{question.note}</p>}
       <p className="choices">
         {question.dates.map((d) => (
           <button
