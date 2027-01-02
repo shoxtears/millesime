@@ -227,8 +227,7 @@ def _unbacked(field: str, sources: Sequence[str], asked: Sequence[date]) -> list
     numbers = set[Fraction]().union(*(_numbers(source) for source in sources))
     # "en 1999" restates an asked date; a year backs no amount.
     numbers |= {Fraction(day.year) for day in asked}
-    # A table cell states a number whose unit is in the header.
-    bare = set[Fraction]().union(*(_numbers(_without_amounts(source)) for source in sources))
+    bare = set[Fraction]().union(*(bare_numbers(source) for source in sources))
 
     missing: list[str] = []
     covered: list[tuple[int, int]] = []
@@ -238,7 +237,7 @@ def _unbacked(field: str, sources: Sequence[str], asked: Sequence[date]) -> list
             missing.append(field[start:end])
     for amount in find_quantities(field):
         covered.append((amount.start, amount.end))
-        if not _backed(amount, quantities, bare):
+        if not backed(amount, quantities, bare):
             missing.append(amount.raw)
     for match in _DIGITS.finditer(field):
         if any(start <= match.start() < end for start, end in covered):
@@ -248,8 +247,14 @@ def _unbacked(field: str, sources: Sequence[str], asked: Sequence[date]) -> list
     return missing
 
 
-def _backed(amount: Quantity, quantities: Sequence[Quantity], bare: set[Fraction]) -> bool:
+def backed(amount: Quantity, quantities: Sequence[Quantity], bare: set[Fraction]) -> bool:
+    """Whether a text with these amounts and these numbers without a unit states `amount`."""
     return amount.value in bare or any(same_quantity(amount, q) for q in quantities)
+
+
+def bare_numbers(text: str) -> set[Fraction]:
+    """The numbers outside any amount: a table cell states one whose unit is in the header."""
+    return _numbers(_without_amounts(text))
 
 
 def _dates(text: str) -> dict[tuple[int, int], date]:

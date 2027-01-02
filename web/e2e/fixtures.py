@@ -75,7 +75,7 @@ def _differing(recorded: Recorded, store: Store, today: date) -> Recorded:
     current = store.in_force(version.cid, today)
     assert current is not None
     text = normalise(current.text)
-    was = find_quantities(normalise(old.quote))
+    was = find_quantities(normalise(version.text))
     found = next(
         q
         for q in find_quantities(text)

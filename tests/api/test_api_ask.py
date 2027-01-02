@@ -196,6 +196,13 @@ def test_static_answer_reads_the_current_text_only(make):
     assert body["dates"] == ["2026-08-05"]
     assert body["claims"][0]["version_id"] == "NEW900"
     assert "15 %" in body["message"]
+    # The question asks for 2012, whose version says 12 %.
+    (seen,) = body["claims"][0]["standing"]
+    assert (seen["date"], seen["result"], seen["version_id"]) == (
+        "2012-03-01",
+        "not_stated",
+        "OLD900",
+    )
     (request,) = served.transport.sent
     assert "Dates demandées" not in request.prompt
     assert "en_vigueur" not in request.prompt

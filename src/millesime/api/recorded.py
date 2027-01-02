@@ -5,14 +5,12 @@ from datetime import date
 
 import psycopg
 
-from millesime.api.backend import OnStep
+from millesime.api.backend import OnStep, asked_dates
 from millesime.api.models import Answered, Decision, PassageView
 from millesime.api.safety import present
 from millesime.api.settings import Mode
 from millesime.api.shipped import Shipped
 from millesime.data.corpus import CODE_NAMES
-from millesime.dates import past_horizon
-from millesime.dates.parser import parse
 from millesime.demo.recordings import Recorded, Recordings
 from millesime.retrieval.arms import build
 from millesime.retrieval.candidates import Connection
@@ -59,12 +57,26 @@ class RecordedBackend:
             found = self._find(question, today)
             if found is None:
                 return _unrecorded(connection, question, today, on=today)
-            return present(found.current_text, store=Store(connection), gate=None, recorded=True)
+            return present(
+                found.current_text,
+                store=Store(connection),
+                gate=None,
+                recorded=True,
+                asked=_date_of(found) or asked_dates(question, today),
+            )
 
     def _find(self, question: str, today: date) -> Recorded | None:
         if not self._replayable:
             return None
         return self._recordings.find(question, today)
+
+
+def _date_of(entry: Recorded) -> tuple[date, ...]:
+    """A prepared question was written for a date, which its id ends with."""
+    try:
+        return (date.fromisoformat(entry.id.rpartition("@")[2]),)
+    except ValueError:
+        return ()
 
 
 def _unrecorded(
@@ -75,7 +87,7 @@ def _unrecorded(
     on: date | None = None,
 ) -> Answered:
     """`on` replaces the dates of the question, for the current text."""
-    dates = (on,) if on else _dates(question, today)
+    dates = (on,) if on else asked_dates(question, today)
     search = build("bm25", connection)
     found = tuple(
         PassageView(
@@ -103,11 +115,3 @@ def _unrecorded(
         latency_ms=0,
         recorded=False,
     )
-
-
-def _dates(question: str, today: date) -> tuple[date, ...]:
-    """What the parser reads for certain; a date in the future has no known text."""
-    parsed = parse(question, today)
-    law = tuple(dict.fromkeys(c.date for c in parsed.candidates if c.role == "law"))
-    clear = not parsed.unresolved and (len(law) == 1 or parsed.comparison)
-    return law if clear and not any(past_horizon(day, today) for day in law) else ()

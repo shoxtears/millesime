@@ -73,7 +73,18 @@ def test_replays_the_steps_and_the_verified_answer(small_corpus, recorded):
     assert (final["action"], final["recorded"]) == ("answer", True)
     assert final["claims"][0]["version_id"] == "OLD900"
     current = TestClient(app).post("/static-answer", json={"question": QUESTION}).json()
+    matches(app, "Answered", current)
     assert current["claims"][0]["value"] == "15"
+    assert current["claims"][0]["standing"] == [
+        {
+            "date": "2012-03-01",
+            "result": "not_stated",
+            "version_id": "OLD900",
+            "valid_from": "2000-01-01",
+            "valid_to": "2015-01-01",
+        }
+    ]
+    assert final["claims"][0]["standing"] == []
 
 
 def test_a_recorded_quote_the_database_does_not_hold_is_not_shown(small_corpus, recorded):

@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from millesime.answer.standing import Stand
 from millesime.api.diff import Segment
 from millesime.api.law import Reason
 from millesime.api.settings import Mode
@@ -32,8 +33,20 @@ class StepEvent(BaseModel, frozen=True):
     replayed_calls: int = 0
 
 
+class StandingView(BaseModel, frozen=True):
+    """Whether the article as in force on a date asked states the amount of a claim. The last
+    three are None when it had no version that day."""
+
+    date: datetime.date
+    result: Stand
+    version_id: str | None
+    valid_from: datetime.date | None
+    valid_to: datetime.date | None
+
+
 class ClaimView(BaseModel, frozen=True):
-    """`quote_start` and `quote_end` are offsets into the text of the version."""
+    """`quote_start` and `quote_end` are offsets into the text of the version. `standing` is
+    filled for the current text only, one entry per date asked and read for certain."""
 
     on: date
     cid: str
@@ -49,6 +62,7 @@ class ClaimView(BaseModel, frozen=True):
     quote: str
     quote_start: int
     quote_end: int
+    standing: tuple[StandingView, ...] = ()
 
 
 class WarningView(BaseModel, frozen=True):

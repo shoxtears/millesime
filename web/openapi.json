@@ -210,7 +210,7 @@
         "type": "object"
       },
       "ClaimView": {
-        "description": "`quote_start` and `quote_end` are offsets into the text of the version.",
+        "description": "`quote_start` and `quote_end` are offsets into the text of the version. `standing` is\nfilled for the current text only, one entry per date asked and read for certain.",
         "properties": {
           "cid": {
             "title": "Cid",
@@ -244,6 +244,14 @@
           "quote_start": {
             "title": "Quote Start",
             "type": "integer"
+          },
+          "standing": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/StandingView"
+            },
+            "title": "Standing",
+            "type": "array"
           },
           "subject": {
             "title": "Subject",
@@ -722,6 +730,73 @@
           "end"
         ],
         "title": "Span",
+        "type": "object"
+      },
+      "Stand": {
+        "enum": [
+          "stated",
+          "not_stated",
+          "no_version",
+          "unreadable"
+        ],
+        "title": "Stand",
+        "type": "string"
+      },
+      "StandingView": {
+        "description": "Whether the article as in force on a date asked states the amount of a claim. The last\nthree are None when it had no version that day.",
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "result": {
+            "$ref": "#/components/schemas/Stand"
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Id"
+          }
+        },
+        "required": [
+          "date",
+          "result",
+          "version_id",
+          "valid_from",
+          "valid_to"
+        ],
+        "title": "StandingView",
         "type": "object"
       },
       "StepEvent": {

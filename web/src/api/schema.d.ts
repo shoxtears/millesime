@@ -222,7 +222,8 @@ export interface components {
         };
         /**
          * ClaimView
-         * @description `quote_start` and `quote_end` are offsets into the text of the version.
+         * @description `quote_start` and `quote_end` are offsets into the text of the version. `standing` is
+         *     filled for the current text only, one entry per date asked and read for certain.
          */
         ClaimView: {
             /** Cid */
@@ -244,6 +245,11 @@ export interface components {
             quote_end: number;
             /** Quote Start */
             quote_start: number;
+            /**
+             * Standing
+             * @default []
+             */
+            standing: components["schemas"]["StandingView"][];
             /** Subject */
             subject: string;
             /** Unit */
@@ -438,6 +444,30 @@ export interface components {
             end: number;
             /** Start */
             start: number;
+        };
+        /**
+         * Stand
+         * @enum {string}
+         */
+        Stand: "stated" | "not_stated" | "no_version" | "unreadable";
+        /**
+         * StandingView
+         * @description Whether the article as in force on a date asked states the amount of a claim. The last
+         *     three are None when it had no version that day.
+         */
+        StandingView: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            result: components["schemas"]["Stand"];
+            /** Valid From */
+            valid_from: string | null;
+            /** Valid To */
+            valid_to: string | null;
+            /** Version Id */
+            version_id: string | null;
         };
         /**
          * StepEvent

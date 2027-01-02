@@ -33,12 +33,70 @@ export function amount({ value, unit }: Pick<Claim, "value" | "unit">): string {
   return HAS_UNIT.test(value) ? value : `${value} ${unit}`;
 }
 
-/** Two writings of one amount compare equal: spaces of any width and unit spellings vary. */
-export function amountKey(claim: Pick<Claim, "value" | "unit">): string {
-  return amount(claim)
-    .normalize("NFKC")
-    .toLowerCase()
-    .replace(/\s/g, "")
-    .replace(/euros?/g, "€")
-    .replace(/pourcent|pour100/g, "%");
+type Judged = Pick<Claim, "value" | "unit" | "num" | "standing" | "valid_from" | "valid_to">;
+
+/** Only when every date asked gave this result: in doubt, nothing is said. */
+const all = (claim: Judged, result: Claim["standing"][number]["result"]) =>
+  claim.standing.length > 0 && claim.standing.every((s) => s.result === result);
+
+/** The article in force on no date asked states the amount. Nothing else is checked. */
+export const isWrong = (claim: Judged) => all(claim, "not_stated");
+
+const days = (claim: Judged) => claim.standing.map((s) => date(s.date)).join(" and ");
+const thatDay = (claim: Judged) => (claim.standing.length > 1 ? "those days" : "that day");
+
+/** One sentence for the claims that `key` puts together; each amount is named once. */
+function sentences(
+  claims: Judged[],
+  key: (claim: Judged) => string,
+  write: (first: Judged, amounts: string[]) => string,
+): string[] {
+  const groups = new Map<string, Judged[]>();
+  for (const claim of claims) groups.set(key(claim), [...(groups.get(key(claim)) ?? []), claim]);
+  return [...groups.values()].map((group) => write(group[0]!, [...new Set(group.map(amount))]));
+}
+
+/**
+ * What is said under the current text, from what the article in force on the date asked states.
+ * `ours` holds the claims of our answer, if it is one; it is named, never used to judge.
+ */
+export function judgement(claims: Judged[], ours: Pick<Claim, "value" | "unit">[] = []) {
+  const article = (claim: Judged) => `${claim.num}|${days(claim)}`;
+
+  const wrong = sentences(
+    claims.filter(isWrong),
+    (claim) => `${article(claim)}|${period(claim)}`,
+    (claim, amounts) =>
+      `Wrong for ${days(claim)}: article ${claim.num} in force on ${thatDay(claim)} does not ` +
+      `state ${amounts.join(" or ")}, which ${amounts.length > 1 ? "come" : "comes"} from the ` +
+      `text in force ${period(claim)}.`,
+  );
+  if (wrong.length && ours.length) {
+    wrong.push(`Millésime gives ${[...new Set(ours.map(amount))].join(" and ")}.`);
+  }
+
+  const stated = claims.filter((claim) => all(claim, "stated"));
+  const other = sentences(
+    stated,
+    article,
+    (claim, amounts) =>
+      `Article ${claim.num} in force on ${days(claim)} also states ${amounts.join(" and ")}.`,
+  );
+  if (stated.length) {
+    const several = new Set(stated.map(amount)).size > 1;
+    other.push(
+      `This check does not prove that ${several ? "they answer" : "it answers"} the question.`,
+    );
+  }
+  other.push(
+    ...sentences(
+      claims.filter((claim) => all(claim, "no_version")),
+      article,
+      (claim, amounts) =>
+        `The corpus holds no version of article ${claim.num} for ${days(claim)}, so ` +
+        `${amounts.length > 1 ? `${amounts.join(" and ")} were` : "this amount was"} not checked.`,
+    ),
+  );
+
+  return { wrong: wrong.join(" "), other: other.join(" ") };
 }

@@ -50,8 +50,9 @@ test("says in one sentence why the amount of the current text is wrong", async (
   await expect(difference).toHaveAttribute("data-differs", "true");
   await expect(difference).toContainText("Wrong for");
   await expect(difference).toContainText(`${now!.value}`);
-  await expect(difference).toContainText(`${was!.value}`);
+  await expect(difference).toContainText("in force on that day does not state");
   await expect(difference).toContainText("comes from the text in force from");
+  await expect(difference).toContainText(`Millésime gives ${was!.value}`);
 });
 
 test("shows a refusal with its reason", async ({ page }) => {

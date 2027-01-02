@@ -19,6 +19,8 @@ from millesime.api.models import Answered, Run
 from millesime.api.safety import present
 from millesime.api.settings import Mode
 from millesime.api.shipped import Shipped
+from millesime.dates import past_horizon
+from millesime.dates.parser import parse
 from millesime.llm import LLM
 from millesime.retrieval.hits import Hit, Retriever
 from millesime.store.query import Store
@@ -37,6 +39,14 @@ class Backend(Protocol):
     def current_text(
         self, question: str, today: date, *, cancelled: threading.Event
     ) -> Answered: ...
+
+
+def asked_dates(question: str, today: date) -> tuple[date, ...]:
+    """What the parser reads for certain; a date in the future has no known text."""
+    parsed = parse(question, today)
+    law = tuple(dict.fromkeys(c.date for c in parsed.candidates if c.role == "law"))
+    clear = not parsed.unresolved and (len(law) == 1 or parsed.comparison)
+    return law if clear and not any(past_horizon(day, today) for day in law) else ()
 
 
 class _Shared:
@@ -98,7 +108,8 @@ class LiveBackend:
             retriever = _Shared(self._retriever, self._lock, cancelled)
             with tracing_context(enabled=False):
                 outcome = CurrentText(retriever, store, llm, today=today).run(question)
-            return present(outcome, store=store, gate=None, replayed=llm.replayed)
+            asked = asked_dates(question, today)
+            return present(outcome, store=store, gate=None, replayed=llm.replayed, asked=asked)
 
     def _system(self, store: Store, today: date, llm: LLM, cancelled: threading.Event) -> System:
         retriever = _Shared(self._retriever, self._lock, cancelled)

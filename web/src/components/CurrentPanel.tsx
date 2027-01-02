@@ -1,4 +1,4 @@
-import { amount, amountKey, date, period } from "@/lib/format";
+import { amount, date, isWrong, judgement } from "@/lib/format";
 import type { Run } from "./Demo";
 
 /** What a system that only knows today's text says to the same question. */
@@ -14,10 +14,10 @@ export function CurrentPanel({
   const current = run.current;
   const dated = run.answer;
   const claims = current?.claims ?? [];
-  const stated = new Set((dated?.claims ?? []).map(amountKey));
-  const answered = dated?.action === "answer" && current?.action === "answer";
-  const differs = (claim: (typeof claims)[number]) =>
-    comparable && answered && !stated.has(amountKey(claim));
+  const said =
+    comparable && current?.action === "answer"
+      ? judgement(claims, dated?.action === "answer" ? dated.claims : [])
+      : null;
   const day = dated?.dates.length === 1 ? date(dated.dates[0]!) : "the date asked";
 
   return (
@@ -33,7 +33,7 @@ export function CurrentPanel({
           {current.action === "answer" ? (
             <ul className="claims">
               {claims.map((claim, index) => (
-                <li key={index} className={differs(claim) ? "claim differs" : "claim"}>
+                <li key={index} className={comparable && isWrong(claim) ? "claim differs" : "claim"}>
                   <p className="amount">{amount(claim)}</p>
                   <p lang="fr" className="condition">
                     {[claim.subject, claim.condition].filter(Boolean).join(", ")}
@@ -58,14 +58,14 @@ export function CurrentPanel({
                 : `Gives no amount where the answer for ${day} does.`}
             </p>
           )}
-          {comparable && answered && (
-            <p className="difference" data-differs={claims.some(differs)}>
-              {claims.some(differs)
-                ? `Wrong for ${day}: ${claims
-                    .filter(differs)
-                    .map((c) => `${amount(c)} comes from the text in force ${period(c)}`)
-                    .join(" and ")}; the answer for that date is ${(dated.claims ?? []).map(amount).join(" and ")}.`
-                : `Same amount as for ${day}.`}
+          {said?.wrong && (
+            <p className="difference" data-differs="true">
+              {said.wrong}
+            </p>
+          )}
+          {said?.other && (
+            <p className="difference" data-differs="false">
+              {said.other}
             </p>
           )}
         </>

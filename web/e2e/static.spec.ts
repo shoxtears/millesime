@@ -67,6 +67,26 @@ test("opens answered, with the right and the wrong amount on the first screen", 
   expect(wrong).toEqual([]);
 });
 
+test("calls wrong only what the article of that day does not state", async ({ page }) => {
+  const wrong = watch(page);
+  await page.goto("./#farm-deficits/2009-01-01");
+  await expect(today(page).locator(".difference")).toHaveText(
+    /^Wrong for 1 January 2009: article 156 in force on that day does not state 127\s677 €, which comes from the text in force from 21 February 2026, still in force\. Millésime gives 101\s300 €\.$/,
+  );
+  await expect(today(page).locator(".claim.differs")).toHaveCount(1);
+
+  // Our answer gives 60 % alone, and the article of that day states 40 % too.
+  await page.goto("./#corporate-donations/2021-03-01");
+  await expect(inView(page)).toContainText("1er mars 2021");
+  await expect(today(page).locator(".amount")).toHaveText([/60\s%/, /40\s%/]);
+  await expect(dated(page).locator(".amount").first()).toBeVisible();
+  await expect(today(page).locator(".difference")).toHaveText(
+    /^Article 238 bis in force on 1 March 2021 also states 60\s% and 40\s%\. This check does not prove that they answer the question\.$/,
+  );
+  await expect(today(page).locator(".claim.differs")).toHaveCount(0);
+  expect(wrong).toEqual([]);
+});
+
 test("opens what the address names, and the address follows the question", async ({ page }) => {
   const wrong = watch(page);
   await page.goto("./#farm-deficits/2000-12-31");

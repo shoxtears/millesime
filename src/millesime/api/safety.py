@@ -1,16 +1,21 @@
 """What of a finished run is shown: the verifier always, the gate when one is fitted."""
 
+from collections.abc import Sequence
+from datetime import date
+
 from millesime.abstain.features import features
 from millesime.abstain.gate import ABSTAIN_REASON, Gate, decide
 from millesime.agent.graph import UNVERIFIED_REASON
 from millesime.agent.outcome import Outcome
 from millesime.answer.rendering import render
+from millesime.answer.standing import standing
 from millesime.answer.verifier import Versions, Violation, verify, warnings
 from millesime.api.models import (
     Action,
     Answered,
     ClaimView,
     Decision,
+    StandingView,
     ViolationView,
     WarningView,
 )
@@ -31,8 +36,10 @@ def present(
     second: Outcome | None = None,
     recorded: bool = False,
     replayed: bool = False,
+    asked: Sequence[date] = (),
 ) -> Answered:
-    """`second` is the other sample of the same system; a gate shows nothing without it."""
+    """`second` is the other sample of the same system; a gate shows nothing without it. `asked`
+    is for the current text: each claim says whether its amount stood on those dates."""
     answer = outcome.answer
     message = ""
     violations: list[Violation] = []
@@ -73,7 +80,7 @@ def present(
         action=action,
         message=message,
         dates=outcome.as_of.dates,
-        claims=tuple(_claim(claim, store) for claim in claims),
+        claims=tuple(_claim(claim, store, asked) for claim in claims),
         warnings=tuple(
             WarningView(claim=n.claim, version_id=n.version_id, nota=n.nota)
             for n in (warnings(answer, store) if claims and answer else [])
@@ -93,7 +100,7 @@ def present(
     )
 
 
-def _claim(claim: Claim, store: Versions) -> ClaimView:
+def _claim(claim: Claim, store: Versions, asked: Sequence[date]) -> ClaimView:
     """Of a verified claim only: its version is the one in force on its date."""
     cited = store.version(claim.version_id)
     version = None if cited is None else store.in_force(cited.cid, claim.on)
@@ -115,6 +122,19 @@ def _claim(claim: Claim, store: Versions) -> ClaimView:
         quote=quote,
         quote_start=start,
         quote_end=start + len(quote),
+        standing=tuple(_standing(claim, version.cid, on, store) for on in asked),
+    )
+
+
+def _standing(claim: Claim, cid: str, on: date, store: Versions) -> StandingView:
+    found = standing(store, cid, on, claim.value, claim.unit)
+    version = found.version
+    return StandingView(
+        date=on,
+        result=found.result,
+        version_id=version.version_id if version else None,
+        valid_from=version.valid_from if version else None,
+        valid_to=version.valid_to if version else None,
     )
 
 
