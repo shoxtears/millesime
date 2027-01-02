@@ -18,6 +18,7 @@ from millesime.llm import (
     cost_nanousd,
     worst_case_input_tokens,
 )
+from millesime.llm.client import Cancelled as Cancelled
 from millesime.llm.sqlite import connect, create_database
 
 _SCHEMA = "CREATE TABLE IF NOT EXISTS spent (day TEXT PRIMARY KEY, nanousd INTEGER NOT NULL)"
@@ -28,10 +29,6 @@ class DailyLimit(RequestRejected):
 
     def __init__(self) -> None:
         super().__init__(429, "the daily limit of this server is reached")
-
-
-class Cancelled(Exception):
-    """The client went away."""
 
 
 def _today() -> date:
@@ -130,9 +127,10 @@ class GuardedLLM(LLM):
         """True when there were replies and every one of them came from the records."""
         return bool(self._replies) and all(self._replies)
 
-    def call(self, request: LLMRequest) -> LLMResponse:
+    def call(self, request: LLMRequest, *, cancelled: threading.Event | None = None) -> LLMResponse:
+        """The event given to the constructor is the one that counts."""
         if self._cancelled.is_set():
             raise Cancelled
-        response = self._inner.call(request)
+        response = self._inner.call(request, cancelled=self._cancelled)
         self._replies.append(response.replayed)
         return response

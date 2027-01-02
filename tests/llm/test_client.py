@@ -1,4 +1,6 @@
 import os
+import threading
+import time
 from pathlib import Path
 
 import httpx2
@@ -18,6 +20,7 @@ from millesime.llm import (
     cost_nanousd,
     worst_case_input_tokens,
 )
+from millesime.llm.client import Cancelled
 
 SECRET = "sk-ant-test-0123456789"
 
@@ -95,6 +98,48 @@ def test_retries_stop_after_four_attempts(ledger: SpendLedger, records: RecordSt
         live(transport, ledger, records).call(request())
 
     assert len(transport.sent) == 4
+    assert ledger.summary() == []
+
+
+@pytest.mark.parametrize(("asked", "waited"), [(60.0, 60.0), (2.5, 2.5), (-3.0, 0.0)])
+def test_retry_after_up_to_the_cap_is_waited_for(
+    monkeypatch: pytest.MonkeyPatch,
+    ledger: SpendLedger,
+    records: RecordStore,
+    asked: float,
+    waited: float,
+):
+    waits: list[float] = []
+    monkeypatch.setattr("millesime.llm.client.time.sleep", waits.append)
+    transport = FakeTransport(failures=[RetryableStatus(429, "slow down", retry_after=asked)])
+
+    live(transport, ledger, records).call(request())
+
+    assert (waits, len(transport.sent)) == ([waited], 2)
+
+
+def test_retry_after_above_the_cap_is_not_waited_for(ledger: SpendLedger, records: RecordStore):
+    transport = FakeTransport(failures=[RetryableStatus(429, "slow down", retry_after=61.0)])
+
+    with pytest.raises(RetryableStatus):
+        live(transport, ledger, records).call(request())
+
+    assert len(transport.sent) == 1
+    assert ledger.summary() == []
+
+
+def test_cancelling_ends_the_wait_and_sends_nothing_more(ledger: SpendLedger, records: RecordStore):
+    transport = FakeTransport(failures=[RetryableStatus(429, "slow down", retry_after=30.0)])
+    cancelled = threading.Event()
+    leaving = threading.Timer(0.05, cancelled.set)
+    started = time.monotonic()
+    leaving.start()
+
+    with pytest.raises(Cancelled):
+        live(transport, ledger, records).call(request(), cancelled=cancelled)
+
+    assert time.monotonic() - started < 5
+    assert len(transport.sent) == 1
     assert ledger.summary() == []
 
 

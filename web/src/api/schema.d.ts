@@ -309,7 +309,11 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
-        /** Health */
+        /**
+         * Health
+         * @description `unavailable` comes with status 503 and a `message`. `searches` is given in live mode
+         *     only: whether a search can run, which asks the same database.
+         */
         Health: {
             /**
              * Corpus Date
@@ -318,6 +322,8 @@ export interface components {
             corpus_date: string;
             /** Gate */
             gate: string;
+            /** Message */
+            message?: string | null;
             /**
              * Mode
              * @enum {string}
@@ -325,13 +331,15 @@ export interface components {
             mode: "live" | "recorded";
             /** Retriever */
             retriever: string;
+            /** Searches */
+            searches?: boolean | null;
             /** Shipped By */
             shipped_by: string;
             /**
              * Status
-             * @constant
+             * @enum {string}
              */
-            status: "ok";
+            status: "ok" | "unavailable";
             /** System */
             system: string;
             /** Threshold */
@@ -716,6 +724,15 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Health"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

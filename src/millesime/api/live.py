@@ -1,12 +1,16 @@
 """The live backend with the real models. Importing it is cheap; building it loads them."""
 
 import logging
+import threading
 from collections.abc import Callable
+from datetime import date
 
 import psycopg
 
-from millesime.api.backend import LiveBackend
+from millesime import tracing
+from millesime.api.backend import LiveBackend, OnStep
 from millesime.api.budget import BudgetedTransport, DailyBudget
+from millesime.api.models import Answered
 from millesime.api.records import Packs, QuestionRecords
 from millesime.api.settings import ApiSettings
 from millesime.api.shipped import Choice, Shipped
@@ -14,7 +18,9 @@ from millesime.config import Settings
 from millesime.index.spec import SPECS, EmbedderSpec
 from millesime.llm import LLM, AnthropicTransport, RecordStore, SpendLedger, Transport
 from millesime.retrieval.candidates import Connection, require_vectors
-from millesime.retrieval.hits import Retriever
+from millesime.retrieval.hits import Hit, Retriever
+from millesime.retrieval.rerank import CrossEncoderReranker
+from millesime.retrieval.traced import TracedReranker, trace_connection
 
 
 def paid_llm(settings: Settings, daily: DailyBudget | None = None) -> LLM:
@@ -53,9 +59,68 @@ def retriever(settings: Settings, choice: Choice) -> Retriever:
     from millesime.index.embed import load_embedder
     from millesime.retrieval.arms import build
 
-    connection = psycopg.connect(settings.database_url, autocommit=True)
     embedder = load_embedder(choice.embedder)
-    return build(choice.retriever, connection, embedder=embedder, today=settings.today)
+    reranker = None
+    if "rerank" in choice.retriever:
+        reranker = CrossEncoderReranker(settings.local_dir)
+        if tracing.enabled():
+            reranker = TracedReranker(reranker)
+
+    def over(connection: Connection) -> Retriever:
+        if tracing.enabled():
+            trace_connection(connection)
+        return build(
+            choice.retriever,
+            connection,
+            embedder=embedder,
+            reranker=reranker,
+            today=settings.today,
+        )
+
+    return _Reconnecting(settings.database_url, over)
+
+
+class _Reconnecting:
+    """The retriever's connection is kept for the life of the process, and a database restart
+    ends it: a search that finds it lost is run once more on a new one. The models are kept.
+    One search at a time, which the caller sees to."""
+
+    def __init__(self, database_url: str, over: Callable[[Connection], Retriever]) -> None:
+        self._database_url = database_url
+        self._over = over
+        self._connection, self._retriever = self._open()
+        self.name = self._retriever.name
+        self.requires_date = self._retriever.requires_date
+
+    def search(self, query: str, as_of: date | None, k: int) -> list[Hit]:
+        try:
+            return self._retriever.search(query, as_of, k)
+        except psycopg.OperationalError:
+            # A cancelled or failed query leaves the connection open: that is not retried.
+            if not self._connection.closed:
+                raise
+        lost = self._connection
+        self._connection, self._retriever = self._open()
+        lost.close()
+        return self._retriever.search(query, as_of, k)
+
+    def _open(self) -> tuple[Connection, Retriever]:
+        connection = psycopg.connect(self._database_url, autocommit=True)
+        return connection, self._over(connection)
+
+
+class _Backend(LiveBackend):
+    """Each question under a root span; without tracing the spans do nothing."""
+
+    def answer(
+        self, question: str, today: date, *, on_step: OnStep, cancelled: threading.Event
+    ) -> Answered:
+        with tracing.question(self.shipped.choice.system):
+            return super().answer(question, today, on_step=on_step, cancelled=cancelled)
+
+    def current_text(self, question: str, today: date, *, cancelled: threading.Event) -> Answered:
+        with tracing.question("current_text"):
+            return super().current_text(question, today, cancelled=cancelled)
 
 
 def live_backend(settings: Settings, api: ApiSettings, shipped: Shipped) -> LiveBackend:
@@ -64,8 +129,10 @@ def live_backend(settings: Settings, api: ApiSettings, shipped: Shipped) -> Live
         check_index(connection, shipped.choice.embedder)
     budget = DailyBudget(settings.local_dir / "api_spend.sqlite", api.daily_usd)
     clients = _clients(settings, budget, keep=api.keep_replies)
+    # Before the retriever, which is only traced when spans are exported.
+    tracing.configure()
     search = retriever(settings, shipped.choice)
-    return LiveBackend(settings.database_url, clients, search, shipped)
+    return _Backend(settings.database_url, clients, search, shipped)
 
 
 def _clients(settings: Settings, daily: DailyBudget, *, keep: bool) -> Callable[[], LLM]:

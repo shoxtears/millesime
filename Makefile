@@ -1,6 +1,6 @@
 -include Makefile.local
 
-.PHONY: setup data up down ingest index eligibility splits api mcp demo-record demo demo-down demo-gif web web-types lint types test test-db report check-report eval-gate ci static-demo static-serve static-test
+.PHONY: setup data up down ingest index eligibility splits api mcp demo-record demo demo-down demo-gif web web-types lint types test test-db trace report check-report eval-gate ci static-demo static-serve static-test
 
 setup:
 	uv sync
@@ -97,6 +97,14 @@ check-report:
 # Scores the stored answers of every run again with today's scorer.
 eval-gate:
 	uv run python -m millesime.report gate
+
+# Spans of one recorded demo question, shown at http://localhost:6106: stored replies, so no key,
+# no model call and no cost. Needs `make up ingest index` and the replies that `make demo-record`
+# stored here. Stop Phoenix with `docker compose stop phoenix`.
+# Phoenix runs without a password: for a local machine only.
+trace:
+	docker compose --profile observability up -d --wait phoenix
+	MILLESIME_OTLP_ENDPOINT=http://127.0.0.1:6106 HF_HUB_OFFLINE=1 uv run python -m millesime.tracing
 
 # Never pass -v here: the database volume survives `down`.
 down:

@@ -12,6 +12,7 @@ asked for and leaves the other entries of the report as they are.
 import argparse
 import hashlib
 import subprocess
+import threading
 from collections.abc import Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass, replace
@@ -412,7 +413,7 @@ class _Projector(LLM):
     def __init__(self) -> None:
         self.requests: list[LLMRequest] = []
 
-    def call(self, request: LLMRequest) -> LLMResponse:
+    def call(self, request: LLMRequest, *, cancelled: threading.Event | None = None) -> LLMResponse:
         self.requests.append(request)
         raise _NotSent
 

@@ -16,6 +16,7 @@ subject or condition is checked.
 import argparse
 import json
 import re
+import threading
 import unicodedata
 from collections.abc import Sequence
 from datetime import date
@@ -95,8 +96,8 @@ class _Heard(LLM):
         self._inner = inner
         self.drafted: list[LLMResponse] = []
 
-    def call(self, request: LLMRequest) -> LLMResponse:
-        response = self._inner.call(request)
+    def call(self, request: LLMRequest, *, cancelled: threading.Event | None = None) -> LLMResponse:
+        response = self._inner.call(request, cancelled=cancelled)
         if request.stage == "answer":
             self.drafted.append(response)
         return response

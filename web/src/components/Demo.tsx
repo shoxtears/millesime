@@ -112,7 +112,11 @@ export function Demo({ results }: { results?: Results | undefined }) {
 
   const connect = useCallback(async () => {
     try {
-      const [health, found] = await Promise.all([api.health(), api.questions()]);
+      const asked = api.questions();
+      // The health reply says what is wrong in plain words, so its failure is the one shown.
+      asked.catch(() => {});
+      const health = await api.health();
+      const found = await asked;
       setServer({ health, prepared: found.questions });
       setDown(null);
       // In the same render as the questions, so that no frame shows the page without one.

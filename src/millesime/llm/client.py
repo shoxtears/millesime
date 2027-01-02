@@ -24,6 +24,12 @@ from millesime.llm.transport import AnthropicTransport, RawReply, Transport
 _ATTEMPTS = 4
 _SEND_TIMEOUT_SECONDS = 600.0
 _MAX_BACKOFF_SECONDS = 30.0
+# A longer `retry-after` is not waited for, and sending earlier would only be refused again.
+_MAX_RETRY_AFTER_SECONDS = 60.0
+
+
+class Cancelled(Exception):
+    """The client went away."""
 
 
 class LLM:
@@ -42,13 +48,14 @@ class LLM:
         self._transport = transport
         self._transport_lock = threading.Lock()
 
-    def call(self, request: LLMRequest) -> LLMResponse:
+    def call(self, request: LLMRequest, *, cancelled: threading.Event | None = None) -> LLMResponse:
+        """Setting `cancelled` ends a wait between attempts and raises `Cancelled`."""
         recording = self._records.get(request.key())
         if recording is not None:
             return _response(recording, replayed=True)
         if self._live_ledger is None:
             raise RecordingMissing(request.stage, request.key())
-        return self._send(request, self._live_ledger)
+        return self._send(request, self._live_ledger, cancelled)
 
     def map(self, requests: Sequence[LLMRequest], *, workers: int = 8) -> list[LLMResponse]:
         unique = {request.key(): request for request in requests}
@@ -94,7 +101,10 @@ class LLM:
                 raise BatchItemsFailed(failures)
         return [responses[request.key()] for request in requests]
 
-    def _send(self, request: LLMRequest, ledger: SpendLedger) -> LLMResponse:
+    def _send(
+        self, request: LLMRequest, ledger: SpendLedger, cancelled: threading.Event | None
+    ) -> LLMResponse:
+        """The recorded latency is that of the successful attempt, without earlier ones or waits."""
         bound = cost_nanousd(request.model, worst_case_input_tokens(request), request.max_tokens)
         transport = self._connected()
         attempt = 0
@@ -107,9 +117,10 @@ class LLM:
                 break
             except RetryableStatus as error:
                 ledger.release(reservation)
-                if attempt == _ATTEMPTS:
+                asked = error.retry_after
+                if attempt == _ATTEMPTS or (asked or 0) > _MAX_RETRY_AFTER_SECONDS:
                     raise
-                delay = _backoff(attempt) if error.retry_after is None else error.retry_after
+                delay = _backoff(attempt) if asked is None else max(0.0, asked)
             except RequestRejected:
                 ledger.release(reservation)
                 raise
@@ -119,7 +130,10 @@ class LLM:
                 if not isinstance(error, OutcomeUnknown) or attempt == _ATTEMPTS:
                     raise
                 delay = _backoff(attempt)
-            time.sleep(delay)
+            if cancelled is None:
+                time.sleep(delay)
+            elif cancelled.wait(delay):
+                raise Cancelled
 
         latency_ms = round((time.monotonic() - started) * 1000)
         cost = cost_nanousd(request.model, reply.input_tokens, reply.output_tokens)

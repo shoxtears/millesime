@@ -78,6 +78,19 @@ services:
   phoenix:
     image: arizephoenix/phoenix:latest@sha256:73fa68ce4f8351c7dd51a94c0bae78ddad7ee9a8808c26041e7c6a8a3f489bfc
     profiles: ["observability"]
+    environment:
+      # No usage analytics to Arize, and nothing fetched from outside.
+      PHOENIX_TELEMETRY_ENABLED: "false"
+      PHOENIX_ALLOW_EXTERNAL_RESOURCES: "false"
+      # No password, so that `make trace` works without a key. For a local machine only: the port
+      # below is bound to 127.0.0.1, and any program there can read and change the traces.
+      PHOENIX_ENABLE_AUTH: "false"
+    healthcheck:
+      # The image has no shell.
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:6006/healthz')"]
+      start_period: 1m
+      start_interval: 1s
+      interval: 30s
     ports:
       # UI and OTLP over HTTP.
       - "127.0.0.1:6106:6006"

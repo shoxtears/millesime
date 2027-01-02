@@ -447,6 +447,7 @@
         "type": "object"
       },
       "Health": {
+        "description": "`unavailable` comes with status 503 and a `message`. `searches` is given in live mode\nonly: whether a search can run, which asks the same database.",
         "properties": {
           "corpus_date": {
             "format": "date",
@@ -456,6 +457,17 @@
           "gate": {
             "title": "Gate",
             "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
           },
           "mode": {
             "enum": [
@@ -469,12 +481,26 @@
             "title": "Retriever",
             "type": "string"
           },
+          "searches": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Searches"
+          },
           "shipped_by": {
             "title": "Shipped By",
             "type": "string"
           },
           "status": {
-            "const": "ok",
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
             "title": "Status",
             "type": "string"
           },
@@ -1239,6 +1265,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "summary": "Health"

@@ -126,7 +126,10 @@ class ErrorEvent(BaseModel, frozen=True):
 
 
 class Health(BaseModel, frozen=True):
-    status: Literal["ok"]
+    """`unavailable` comes with status 503 and a `message`. `searches` is given in live mode
+    only: whether a search can run, which asks the same database."""
+
+    status: Literal["ok", "unavailable"]
     mode: Mode
     corpus_date: date
     system: str
@@ -134,6 +137,8 @@ class Health(BaseModel, frozen=True):
     shipped_by: str
     gate: str
     threshold: float | None
+    message: str | None = None
+    searches: bool | None = None
 
 
 class PreparedDate(BaseModel, frozen=True):

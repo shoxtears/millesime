@@ -12,6 +12,7 @@ dependencies = [
     "langgraph>=1.3",
     "mcp>=2.4,<3",
     "numpy>=2.5.5",
+    "opentelemetry-api>=1.46",
     "pgvector>=0.5",
     "polars>=2.2,<3",
     "psycopg[binary]>=3.3,<3.4",
@@ -28,12 +29,18 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    { include-group = "tracing" },
     { include-group = "training" },
     "hypothesis>=6.179",
     "matplotlib>=3.11.2",
     "pyright[nodejs]>=1.1.414",
     "pytest>=9.2",
     "ruff>=0.17",
+]
+# Spans of the live server and of `make trace`; without it, tracing stays off.
+tracing = [
+    "opentelemetry-exporter-otlp-proto-http>=1.46.2",
+    "opentelemetry-sdk>=1.46.2",
 ]
 # Needed to train the embedder, not to serve answers: an install without dev leaves it out.
 training = [

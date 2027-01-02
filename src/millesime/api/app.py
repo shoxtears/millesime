@@ -9,7 +9,7 @@ from datetime import date
 from typing import Annotated, Any
 
 import psycopg
-from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.sse import EventSourceResponse, ServerSentEvent
@@ -55,6 +55,9 @@ _CROSS_SITE = "Requests from other web sites are refused."
 # How often a waiting request looks whether its client is still there.
 _POLL_SECONDS = 0.1
 _NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"model": ArticleError}}
+_NO_DATABASE = "The database is not answering, so the law cannot be read. Try again in a moment."
+# The shortest wait for a connection that libpq takes.
+_HEALTH_SECONDS = 2
 
 
 class _SameSiteOnly:
@@ -269,12 +272,20 @@ def create_app(
             )
         return Questions(questions=tuple(prepared))
 
-    @app.get("/health")
-    def health() -> Health:
+    # Unset fields are left out: the static copy saves this reply as it is.
+    @app.get("/health", response_model_exclude_unset=True, responses={503: {"model": Health}})
+    def health(response: Response) -> Health:
         shipped = backend.shipped
         gate = shipped.gate
+        up = _database_answers(database_url)
+        state: dict[str, Any] = {} if up else {"message": _NO_DATABASE}
+        if backend.mode == "live":
+            state["searches"] = up
+        if not up:
+            response.status_code = 503
         return Health(
-            status="ok",
+            **state,
+            status="ok" if up else "unavailable",
             mode=backend.mode,
             corpus_date=corpus_date,
             system=shipped.choice.system,
@@ -285,6 +296,20 @@ def create_app(
         )
 
     return app
+
+
+def _database_answers(database_url: str) -> bool:
+    """On a connection of its own, as the article routes do; no model is asked."""
+    try:
+        with psycopg.connect(
+            database_url, autocommit=True, connect_timeout=_HEALTH_SECONDS
+        ) as connection:
+            connection.execute("SELECT 1")
+    except psycopg.Error as error:
+        # Its text names the server: only the kind of error is logged or told.
+        _log.error("the database does not answer: %s", type(error).__name__)
+        return False
+    return True
 
 
 def _no_gate(shipped: Shipped) -> str:

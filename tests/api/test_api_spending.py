@@ -3,15 +3,22 @@
 import asyncio
 import json
 import threading
+import time
 
 import pytest
-from api_fakes import QUESTION, Scripted, answer, events, serve
+from api_fakes import QUESTION, Scripted, answer, events, scripted_llm, serve
 from fastapi.testclient import TestClient
 
-from millesime.api.budget import DailyBudget
+from millesime.api.budget import BudgetedTransport, Cancelled, DailyBudget, GuardedLLM
 from millesime.api.live import paid_llm
 from millesime.config import Settings
-from millesime.llm import LLMRequest, OutcomeUnknown, cost_nanousd, worst_case_input_tokens
+from millesime.llm import (
+    LLMRequest,
+    OutcomeUnknown,
+    RetryableStatus,
+    cost_nanousd,
+    worst_case_input_tokens,
+)
 
 pytestmark = pytest.mark.db
 
@@ -103,6 +110,26 @@ def test_the_live_client_is_charged_to_the_day(monkeypatch, tmp_path):
     reply = llm.call(request)
 
     assert budget.spent_nanousd() == reply.cost_nanousd > 0
+
+
+def test_a_client_that_leaves_during_a_wait_costs_nothing_more(tmp_path):
+    transport = Scripted({"answer": [RetryableStatus(429, "slow down", retry_after=30.0)]})
+    budget = DailyBudget(tmp_path / "api_spend.sqlite", 0.5)
+    cancelled = threading.Event()
+    llm = GuardedLLM(scripted_llm(BudgetedTransport(transport, budget), tmp_path), cancelled)
+    request = LLMRequest(
+        model="claude-haiku-5-5", system="", prompt="?", max_tokens=10, stage="answer"
+    )
+    leaving = threading.Timer(0.05, cancelled.set)
+    started = time.monotonic()
+    leaving.start()
+
+    with pytest.raises(Cancelled):
+        llm.call(request)
+
+    assert time.monotonic() - started < 5
+    assert len(transport.sent) == 1
+    assert budget.spent_nanousd() == 0
 
 
 async def _leave(app, path, incoming, asked):
