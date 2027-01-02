@@ -460,7 +460,7 @@ Replayed from stored runs, without a model call: the single dated search answers
 | Agent | 95.9% (400/417) | 0.7% (3/417) | 3.4% (14/417) | 94.7% (394/416) | 2.2% (9/416) | 19.39 s | 47.65 s | 27.18 s | 0.00181 USD |
 | Route | 96.6% (403/417) | 1.0% (4/417) | 2.4% (10/417) | 94.0% (391/416) | 3.4% (14/416) | 8.96 s | 40.87 s | 14.64 s | 0.00107 USD |
 
-98 of 536 questions went on to the agent: 89 where the single search refused, 0 where it gave no answer, 9 where its answer failed the program check. Of 416 cases, 6 are fully right with the route and not with the agent alone, and 9 the other way round. An error is in 9 cases only with the route, in 4 only with the agent and in 5 with both (exact McNemar p = 0.27). The errors only the route makes, a case may have several: 7 a condition that the text contradicts, 2 a wrong version or quote, 7 a claim the quoted text does not support. Exploratory: this set was already opened.
+98 of 536 questions went on to the agent: 89 where the single search refused, 0 where it gave no answer, 9 where its answer failed the program check. Of 416 cases, 6 are fully right with the route and not with the agent alone, and 9 the other way round. An error is in 9 cases only with the route, in 4 only with the agent and in 5 with both (exact McNemar p = 0.27). The errors only the route makes, a case may have several: 7 a condition of another case or against the text, 2 a wrong version or quote, 7 a claim the quoted text does not support. Exploratory: this set was already opened.
 
 | Hard questions | Right | Wrong | No answer | Cases fully right | Cases with an error | Median per question | p95 per question | Median per case | Median cost per question |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -468,7 +468,7 @@ Replayed from stored runs, without a model call: the single dated search answers
 | Agent | 88.9% (24/27) | 7.4% (2/27) | 3.7% (1/27) | 83.3% (25/30) | 6.7% (2/30) | 21.10 s | 32.64 s | 21.10 s | 0.00230 USD |
 | Route | 85.2% (23/27) | 11.1% (3/27) | 3.7% (1/27) | 80.0% (24/30) | 13.3% (4/30) | 9.43 s | 36.32 s | 9.43 s | 0.00134 USD |
 
-8 of 30 questions went on to the agent: 8 where the single search refused, 0 where it gave no answer, 0 where its answer failed the program check. Of 30 cases, 1 are fully right with the route and not with the agent alone, and 2 the other way round. An error is in 2 cases only with the route, in 0 only with the agent and in 2 with both (exact McNemar p = 0.50). The errors only the route makes, a case may have several: 1 a condition that the text contradicts, 1 a wrong or unreadable amount, 1 a claim the quoted text does not support. Exploratory: this set was already opened.
+8 of 30 questions went on to the agent: 8 where the single search refused, 0 where it gave no answer, 0 where its answer failed the program check. Of 30 cases, 1 are fully right with the route and not with the agent alone, and 2 the other way round. An error is in 2 cases only with the route, in 0 only with the agent and in 2 with both (exact McNemar p = 0.50). The errors only the route makes, a case may have several: 1 a condition of another case or against the text, 1 a wrong or unreadable amount, 1 a claim the quoted text does not support. Exploratory: this set was already opened.
 <!-- /report -->
 
 ## Checking the claim of another assistant

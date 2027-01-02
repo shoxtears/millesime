@@ -20,7 +20,8 @@ and both can be seen without knowing the right answer.
 4. When it refuses, gives no usable reply, or fails the check, the agent runs, and what the agent
    returns is final.
 
-There is no threshold to tune and no other rule was tried.
+There is no threshold to tune and no other rule was tried. The second sample of each run was looked
+at too; its figures are not published here, and nothing rests on it.
 
 ## How it is measured
 
@@ -87,11 +88,10 @@ Who errs, in cases:
 | Hard, 30 cases | 2 | 0 | 2 | 0.50 |
 
 A difference of this size can be chance. None of the 9 test cases where only the route errs is about
-the amount. In 7 the condition given contradicts the one of the right answer, in 7 the article does
-not support a claim, and in 2 the version or the quote is wrong; one case may have several. The
+the amount. In 7 the condition is the one of another case or goes against the text, in 7 the article
+does not support a claim, and in 2 the version or the quote is wrong; one case may have several. The
 program check compares version, date, quote and amount, so it cannot see a wrong condition behind a
-true quote. Of the 17 test questions where the single search showed an error, 14 passed the check
-and never reached the agent.
+true quote.
 
 ## Decision
 

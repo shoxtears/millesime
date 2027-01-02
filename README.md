@@ -34,7 +34,7 @@ Share of 417 questions. Exploratory: added after the test set was opened.
 
 ## Results
 
-Every row uses the same model and search engine. Only Millésime checks and repairs its answers.
+Every row uses the same model and, where it searches, the same search engine. Only Millésime checks and repairs its answers.
 
 <!-- report:comparison-short -->
 |  | Right amount | Wrong amount shown | No answer |
@@ -51,7 +51,7 @@ Exploratory: added after the test set was opened.
 <!-- /report -->
 
 <!-- report:errors-short -->
-The table compares amounts only. The registered measure also checks version, quote and conditions: Millésime is fully right on 394 of 416 cases (94.7%); 9 of the 288 cases where it showed an answer hold an error (3.1%, one-sided 95% upper bound 5.4%), above the registered limit of 5%.
+The table compares amounts only. The registered measure also checks version, quote and conditions: Millésime is fully right on 394 of 416 cases (94.7%). It answered 288 of the 297 cases that have an answer (97.0%), and 9 of the 288 it showed hold an error (3.1%, one-sided 95% upper bound 5.4%), above the registered limit of 5%.
 <!-- /report -->
 
 <!-- report:hard-short -->
@@ -150,6 +150,8 @@ fails if one differs.
   nothing else catches that.
 - An editor's note (NOTA) often says from when a version applies. The model does not see it yet; for
   transitional rules it is the next thing to try.
+- It answers for the text in force on a day. Amounts indexed every year enter the Code months after
+  the finance law, so the amount for the income of a year can stand in a version of the next year.
 - The texts end on 2026-08-05 and leave out the tax administration's guidance and court decisions.
 - The servers are for local use: they check no identity.
 

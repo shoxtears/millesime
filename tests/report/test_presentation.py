@@ -192,6 +192,7 @@ def _scored(bound: float) -> Results:
         "system.test.agent.error_share": Figure(
             value=0.03125, n=288, count=9, interval=(None, bound), method="fixture"
         ),
+        "system.test.agent.coverage": Figure(value=0.97, n=297, count=288, method="fixture"),
     }
     return Results(
         protocol_commit="c",
@@ -203,7 +204,8 @@ def _scored(bound: float) -> Results:
 def test_the_registered_measure_says_whether_the_bound_met_the_bar() -> None:
     text = OPENING_RENDERERS["errors-short"](_scored(0.053898)).strip()
     assert "fully right on 394 of 416 cases (94.7%)" in text
-    assert "9 of the 288 cases where it showed an answer" in text
+    # The protocol: coverage stands in the same sentence as the error rate, always.
+    assert "answered 288 of the 297 cases that have an answer (97.0%), and 9 of the 288" in text
     assert "(3.1%, one-sided 95% upper bound 5.4%)" in text
     assert "above the registered limit of 5%" in text
     assert "within the registered limit" in OPENING_RENDERERS["errors-short"](_scored(0.049))

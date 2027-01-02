@@ -2,20 +2,24 @@
 
 ## Problem
 
-In 2026 the tax office can still correct the income tax of 2023: it usually has three years (article
-L169 of the Livre des procédures fiscales). The adviser needs the amounts of 2023. French tax law
-changes every year, and an ordinary AI search holds only today's text. It often finds nothing. When
-it does answer, it can quote a real article and give the wrong amount. The quote is real, so the
-mistake is hard to see.
+In 2026 the tax office can still correct the VAT of 2024: it usually has three years (article L176 of
+the Livre des procédures fiscales). Take a shop that sold goods for 88 000 € in 2023 and charged no
+VAT in 2024. The law of 2024 exempted a small seller up to 91 900 € of sales in the year before
+(article 293 B of the tax code). Today's text says 85 000 €, so read today the shop looks wrong.
 
-Which date to ask about follows from the tax. Income tax uses the law in force on 31 December of the
-income year, so "income of 2023" is read as 31 December 2023. On that day a farmer with more than
-119 675 € of other income could not deduct a farm loss from it. Today's text says 127 677 €.
+An ordinary AI search holds only today's text. It often finds nothing. When it does answer, it can
+quote a real article and give the wrong amount. The quote is real, so the mistake is hard to see.
 
-The recorded example asks the same question on three other dates and was chosen because it shows the
-problem clearly. The law said 350 000 F at the end of 2000, 101 300 € at the start of 2009 and
-125 419 € in August 2024. The ordinary search answered 127 677 €, today's amount, all three times.
-Millésime gave the three right ones, each with its quote.
+The recorded example is another one, chosen because it shows the problem clearly: above how much
+other income can a farmer no longer deduct a farm loss? The text in force said 350 000 F at the end
+of 2000, 101 300 € at the start of 2009 and 125 419 € in August 2024. The ordinary search answered
+127 677 €, today's amount, all three times. Millésime gave the three right ones, each with its quote.
+
+Which day to ask about is the adviser's part. Amounts indexed every year, like this one, enter the
+Code months after the finance law that sets them, so the amount for the income of a year can stand
+in a version of the next year. Millésime answers for the text in force on a day and does not make
+that link. A question about "income of 2023" is read as 31 December 2023, which for such an amount
+gives the one of the year before.
 
 ## Who has it
 
@@ -98,8 +102,9 @@ behind it the difference is zero. The public model stays.
 
 **The safety layer goes.** With it the agent answered 5 of the 297 questions it could have
 answered. It had 13 errors to learn from, too few: of five signals only one was kept, and it pointed
-the wrong way. Without the layer 9 of the agent's 288 answers had an error. Most of them left out or
-misread a condition, which the check by program cannot see.
+the wrong way. Without the layer 9 of the agent's 288 answers had an error. In 6 of them the
+article did not support a claim and in 4 a condition was wrong, sometimes both. The check by program
+cannot see either.
 
 A larger model in place of the small one was planned and has not been run.
 

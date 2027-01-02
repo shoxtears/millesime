@@ -809,7 +809,7 @@ def _route_sentence(results: Results, split: str) -> str:
 
 
 _KIND_NAMES = {
-    "condition": "a condition that the text contradicts",
+    "condition": "a condition of another case or against the text",
     "amount": "a wrong or unreadable amount",
     "source": "a wrong version or quote",
     "unsupported": "a claim the quoted text does not support",

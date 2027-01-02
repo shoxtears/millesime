@@ -4,7 +4,7 @@
       "id": "farm-deficits",
       "question": "D'après le texte en vigueur au {date}, à partir de quel montant de revenus nets provenant d'autres catégories un déficit agricole cesse-t-il d'être imputable sur le revenu global du foyer ?",
       "english": "Above what other income can a farmer no longer deduct a farm loss?",
-      "note": "Income tax follows the law of 31 December of the income year, so for 2008 income ask about 31 December 2008. The version of 1 January 2009 applies from 2009 income.",
+      "note": "The answer is the text in force on the chosen day. This amount is indexed every year and enters the Code months later, so the amount for the income of a year can stand in a version of the next year.",
       "article": {
         "number": "156",
         "code": "CGI"

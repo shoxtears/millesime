@@ -662,21 +662,25 @@ def _errors_short(results: Results) -> str:
     if h2 is None or h4 is None:
         return missing
     prefix = f"system.test.{winner(h2)}"
-    right, errors = (results.figures.get(f"{prefix}.{m}") for m in ("grounded", "error_share"))
+    right, errors, coverage = (
+        results.figures.get(f"{prefix}.{m}") for m in ("grounded", "error_share", "coverage")
+    )
     bar = h4["max_share"]
     assert isinstance(bar, int | float)
     if right is None or errors is None or errors.count is None or errors.interval is None:
         return missing
     bound = errors.interval[1]
-    if right.count is None or bound is None:
+    if right.count is None or bound is None or coverage is None or coverage.count is None:
         return missing
     outcome = "within" if bound <= bar else "above"
     # "Shown" is every case with an answer shown, also one that should have had none.
     return block(
         "The table compares amounts only. The registered measure also checks version, quote and "
         f"conditions: Millésime is fully right on {right.count} of {right.n} "
-        f"cases ({percent(right.count / right.n)}); {errors.count} of the {errors.n} "
-        f"cases where it showed an answer hold an error ({percent(errors.count / errors.n)}, "
+        f"cases ({percent(right.count / right.n)}). It answered {coverage.count} of the "
+        f"{coverage.n} cases that have an answer ({percent(coverage.count / coverage.n)}), and "
+        f"{errors.count} of the {errors.n} it showed hold an error "
+        f"({percent(errors.count / errors.n)}, "
         f"one-sided 95% upper bound {percent(bound)}), {outcome} the registered limit of "
         f"{100 * bar:g}%."
     )
