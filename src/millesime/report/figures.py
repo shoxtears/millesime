@@ -6,7 +6,7 @@ from pydantic import BaseModel
 
 from millesime.abstain.gate import load_gate
 from millesime.abstain.threshold import Point
-from millesime.report.comparison import ARM_NAMES, ARMS_SHOWN, WITH_AMOUNT
+from millesime.report.comparison import WITH_AMOUNT, arm_rows
 from millesime.report.figure import Figure
 from millesime.report.palette import STYLES
 from millesime.report.results import Results
@@ -264,7 +264,8 @@ def _cost(results: Results) -> Spec:
 def _comparison(results: Results) -> Spec:
     bars: list[Bar] = []
     size = 0
-    for position, arm in enumerate(ARMS_SHOWN):
+    rows = arm_rows(results.verdicts.get("h2"))
+    for position, (_, arm) in enumerate(rows):
         parts: list[tuple[str, float]] = []
         for measure in WITH_AMOUNT:
             figure = results.figures.get(f"comparison.test.{arm}.{measure}")
@@ -279,7 +280,7 @@ def _comparison(results: Results) -> Spec:
         caption=(f"Share of {size} questions. " if size else "Not run. ")
         + "Exploratory: added after the test set was opened.",
         x_label="",
-        rows=tuple(ARM_NAMES[arm] for arm in ARMS_SHOWN) if bars else (),
+        rows=tuple(name for name, _ in rows) if bars else (),
         bars=tuple(bars),
     )
 

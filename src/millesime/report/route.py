@@ -7,39 +7,29 @@ whatever it is, and the question costs both, less the agent's reading of the dat
 systems read it the same way and the route reads it once.
 
 `python -m millesime.report route --split S` writes the section of S into `reports/route.json`.
-The test split and the hard questions are replayed once, with a reason.
+The test split and the hard questions are replayed once, with a reason. `--again` replays one of
+them on purpose.
 """
 
-import json
-import subprocess
 from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import Literal, get_args
 
 import numpy as np
-from pydantic import BaseModel, TypeAdapter
 
 from millesime.abstain.features import checked
-from millesime.agent.common import MODEL
 from millesime.agent.outcome import Outcome
 from millesime.evals import amounts
-from millesime.evals.cases import QuestionScore
-from millesime.evals.runs import record_access
+from millesime.evals.cases import QuestionScore, ReasonCode
+from millesime.evals.stats import mcnemar_exact
+from millesime.report import sections
 from millesime.report.corpus import Corpus
 from millesime.report.figure import Figure, rounded
-from millesime.report.gold import load_gold
-from millesime.report.roles import (
-    EXTRACT_PATH,
-    BenchItem,
-    RoleError,
-    load_roles,
-    one_challenge_run_each,
-    read_items,
-    read_manifest,
-    system_directories,
-)
+from millesime.report.roles import BenchItem, RoleError, load_roles, one_challenge_run_each
+from millesime.report.sections import Replay, Section
 
 ROUTE_PATH = Path("reports/route.json")
 Split = Literal["dev", "calibration", "test", "challenge_eval"]
@@ -49,19 +39,17 @@ ONCE_ONLY: tuple[Split, ...] = ("test", "challenge_eval")
 PATHS = ("single_pass", "agent", "route")
 Why = Literal["refuse", "no_answer", "violation"]
 WHY: tuple[Why, ...] = get_args(Why)
-
-
-class Replay(BaseModel, frozen=True):
-    runs: dict[str, str]
-    figures: dict[str, Figure]
-    """Keyed `<path>.<measure>`."""
-
-
-class Section(Replay, frozen=True):
-    """One split of `reports/route.json`."""
-
-    commit: str
-    reason: str | None = None
+ERROR_KINDS: dict[str, frozenset[ReasonCode]] = {
+    "condition": frozenset({ReasonCode.CONDITION_CONTRADICTS}),
+    "amount": frozenset(
+        {ReasonCode.WRONG_QUANTITY, ReasonCode.WRONG_UNIT, ReasonCode.UNREADABLE_AMOUNT}
+    ),
+    "source": frozenset({ReasonCode.WRONG_VERSION, ReasonCode.QUOTE_NOT_IN_VERSION}),
+    "unsupported": frozenset({ReasonCode.UNSUPPORTED}),
+}
+OTHER_KIND = "other"
+"""An answer shown where none was due, which has no reason of the kinds above."""
+_KIND_METHOD = "cases with an error of this kind; a case may count under several kinds"
 
 
 @dataclass(frozen=True)
@@ -97,19 +85,15 @@ def escalation(outcome: Outcome, store: Corpus) -> Why | None:
 def replay(split: Split, *, root: Path, corpus: Corpus) -> Replay:
     """Single pass, agent and route over the stored sample 0 of `split`."""
     runs = _runs(root, split)
-    gold = load_gold(split, root)
-    if gold is None:
-        raise RoleError(f"there is no gold for {split}")
+    gold = sections.gold_of(split, root)
     cases = {case.case_id: case for case in gold.cases}
-    items: dict[str, dict[str, BenchItem]] = {}
-    for system, run_id in runs.items():
-        directory = system_directories(root, [run_id], system=system, split=split, model=MODEL)[0]
-        if read_manifest(directory).dataset_sha256.get(f"{split}.jsonl") != gold.sha256:
-            raise RoleError(f"{run_id} ran on other data than {split} holds now")
-        found = read_items(directory, BenchItem)
-        if sorted(i.case_id for i in found) != sorted(cases):
-            raise RoleError(f"{run_id} does not hold every case of {split} once")
-        items[system] = {i.case_id: i for i in found}
+    items: dict[str, dict[str, BenchItem]] = {
+        system: {
+            item.case_id: item
+            for item in sections.stored_items(root, run_id, system=system, split=split, gold=gold)
+        }
+        for system, run_id in runs.items()
+    }
 
     taken: dict[str, dict[str, dict[str, _Taken]]] = {path: {} for path in PATHS}
     why: Counter[Why] = Counter()
@@ -169,7 +153,54 @@ def replay(split: Split, *, root: Path, corpus: Corpus) -> Replay:
         figures[f"route.{name}"] = _part(
             count, len(cases), "cases fully right on one side only", both
         )
+    _errors(figures, taken, both)
     return Replay(runs=runs, figures=figures)
+
+
+def _errors(
+    figures: dict[str, Figure],
+    taken: Mapping[str, Mapping[str, Mapping[str, _Taken]]],
+    runs: tuple[str, ...],
+) -> None:
+    """How the cases with an error differ between the route and the agent, and what they are."""
+    failed = {
+        path: {c: any(t.score.error for t in of.values()) for c, of in taken[path].items()}
+        for path in ("route", "agent")
+    }
+    route, agent = failed["route"], failed["agent"]
+    n = len(route)
+    only_route = {c for c in route if route[c] and not agent[c]}
+    only_agent = {c for c in route if agent[c] and not route[c]}
+    for name, count in (
+        ("only_route_error", len(only_route)),
+        ("only_agent_error", len(only_agent)),
+        ("both_error", sum(route[c] and agent[c] for c in route)),
+    ):
+        figures[f"route.{name}"] = _part(count, n, "cases with an error, by who errs", runs)
+    figures["route.error_mcnemar_p"] = Figure(
+        value=rounded(mcnemar_exact(list(route.values()), [agent[c] for c in route])),
+        n=n,
+        method="exact two-sided McNemar on the cases with an error, route against agent",
+        runs=runs,
+    )
+    kinds = {
+        path: {
+            c: {kind for t in of.values() if t.score.error for kind in _kinds(t.score)}
+            for c, of in taken[path].items()
+        }
+        for path in ("route", "agent")
+    }
+    for kind in (*ERROR_KINDS, OTHER_KIND):
+        for path in ("route", "agent"):
+            count = sum(kind in found for found in kinds[path].values())
+            figures[f"{path}.error_kind.{kind}"] = _part(count, n, _KIND_METHOD, runs)
+        count = sum(kind in kinds["route"][c] for c in only_route)
+        figures[f"route.only_route_error.kind.{kind}"] = _part(count, n, _KIND_METHOD, runs)
+
+
+def _kinds(score: QuestionScore) -> set[str]:
+    codes = {reason.code for reason in score.reasons}
+    return {kind for kind, of in ERROR_KINDS.items() if codes & of} or {OTHER_KIND}
 
 
 def _runs(root: Path, split: Split) -> dict[str, str]:
@@ -262,63 +293,29 @@ def _spend(
     )
 
 
-def load_sections(root: Path) -> dict[str, Section]:
-    path = root / ROUTE_PATH
-    if not path.is_file():
-        return {}
-    return TypeAdapter(dict[str, Section]).validate_json(path.read_bytes())
-
-
 def route_figures(root: Path) -> dict[str, Figure]:
     """The committed sections as `route.<split>.<path>.<measure>`."""
-    return {
-        f"route.{split}.{key}": figure
-        for split, section in load_sections(root).items()
-        for key, figure in section.figures.items()
-    }
+    return sections.section_figures(root, ROUTE_PATH, "route")
 
 
 def route_problems(root: Path, *, corpus: Corpus) -> list[str]:
-    """Each committed section replayed from the stored runs. Nothing goes to the access log."""
-    problems: list[str] = []
-    for name, section in load_sections(root).items():
-        if name not in SPLITS:
-            problems.append(f"{ROUTE_PATH}: unknown split {name}")
-            continue
-        now = replay(name, root=root, corpus=corpus)
-        if (now.runs, now.figures) != (section.runs, section.figures):
-            problems.append(f"{ROUTE_PATH}: the {name} section differs from what the runs give")
-    return problems
+    replays = {split: partial(replay, split, root=root, corpus=corpus) for split in SPLITS}
+    return sections.section_problems(root, ROUTE_PATH, replays)
 
 
-def write_section(split: Split, reason: str | None, *, root: Path, corpus: Corpus) -> Section:
-    """Replay `split` and keep its section. A test replay is logged before anything is read."""
-    sections = load_sections(root)
-    if split in ONCE_ONLY:
-        if not (reason or "").strip():
-            raise RoleError(f"{split} was already opened: give --reason")
-        if split in sections:
-            raise RoleError(f"{ROUTE_PATH} holds {split} already: it is replayed once")
-    if split == "test":
-        # What is missing is found before an entry says that the set was read.
-        _runs(root, split)
-        extract = root / EXTRACT_PATH
-        if not extract.is_file():
-            raise RoleError(f"there is no gold for {split}")
-        record_access(reason or "", "test", extract.read_bytes(), root=root)
-    found = replay(split, root=root, corpus=corpus)
-    section = Section(
-        runs=found.runs,
-        figures=found.figures,
-        commit=_head(root),
-        reason=reason if split in ONCE_ONLY else None,
+def write_section(
+    split: Split, reason: str | None, *, root: Path, corpus: Corpus, again: bool = False
+) -> Section:
+    return sections.write_section(
+        root,
+        ROUTE_PATH,
+        split,
+        reason,
+        closed=split in ONCE_ONLY,
+        again=again,
+        runs=lambda: _runs(root, split),
+        replayed=lambda: replay(split, root=root, corpus=corpus),
     )
-    sections[split] = section
-    path = root / ROUTE_PATH
-    path.parent.mkdir(parents=True, exist_ok=True)
-    dumped = {name: s.model_dump(mode="json") for name, s in sections.items()}
-    path.write_text(json.dumps(dumped, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
-    return section
 
 
 def counts_text(split: Split, section: Replay) -> str:
@@ -328,8 +325,3 @@ def counts_text(split: Split, section: Replay) -> str:
         for key, figure in section.figures.items()
         if figure.count is not None
     )
-
-
-def _head(root: Path) -> str:
-    command = ["git", "-C", str(root), "rev-parse", "HEAD"]
-    return subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()

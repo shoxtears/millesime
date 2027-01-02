@@ -1,11 +1,12 @@
 """`python -m millesime.report build | check | gate | gold --reason "..." | list-gate --system S |
-route --split S [--reason "..."] | claims --split S [--reason "..."]`.
+route --split S [--reason "..." [--again]] | claims --split S [--reason "..." [--again]]`.
 
 `build` writes results, figures and generated blocks; `check` fails when one of them differs;
 `gate` scores every stored run again; `gold` reads the test split once, logged, after the
 confirmatory run; `list-gate` adds a fitted gate to `data/confirmatory.json`, to be committed
 before the test run; `route` replays the route from stored runs into `reports/route.json`;
-`claims` runs the claim check over stored answers into `reports/claims.json`.
+`claims` runs the claim check over stored answers into `reports/claims.json`. A closed split is
+replayed once; `--again` with `--reason` replaces its section and keeps what it replaced.
 No command calls a model or needs the database.
 """
 
@@ -29,7 +30,12 @@ def main() -> None:
     parser.add_argument("--reason", help="why the test split is read; goes to the access log")
     parser.add_argument("--system", choices=("single_pass", "agent"), help="for list-gate")
     parser.add_argument("--split", choices=SPLITS, help="for route and claims")
+    parser.add_argument(
+        "--again", action="store_true", help="replay a closed split once more, with --reason"
+    )
     arguments = parser.parse_args()
+    if arguments.again and not (arguments.reason or "").strip():
+        parser.error("--again needs --reason")
     root = Path(".")
     if arguments.command == "list-gate":
         if arguments.system is None:
@@ -44,13 +50,17 @@ def main() -> None:
     if arguments.command == "route":
         if arguments.split is None:
             parser.error("route needs --split")
-        section = write_section(arguments.split, arguments.reason, root=root, corpus=corpus)
+        section = write_section(
+            arguments.split, arguments.reason, root=root, corpus=corpus, again=arguments.again
+        )
         print(counts_text(arguments.split, section))
         return
     if arguments.command == "claims":
         if arguments.split not in claims.SPLITS:
             parser.error(f"claims needs --split {' or '.join(claims.SPLITS)}")
-        checked = claims.write_section(arguments.split, arguments.reason, root=root, corpus=corpus)
+        checked = claims.write_section(
+            arguments.split, arguments.reason, root=root, corpus=corpus, again=arguments.again
+        )
         print(claims.counts_text(arguments.split, checked))
         return
     if arguments.command == "build":

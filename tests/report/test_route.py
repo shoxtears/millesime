@@ -10,10 +10,12 @@ from agent_fakes import Articles
 from report_fakes import CASES, bench_run, case_id, commit, project, roles
 
 from millesime.agent.outcome import Step
+from millesime.evals.cases import Reason, ReasonCode
 from millesime.report import route
 from millesime.report.gold import extract_test_gold
 from millesime.report.results import Results
 from millesime.report.roles import BenchItem, RoleError
+from millesime.report.sections import Earlier, load_sections
 from millesime.report.tables import RENDERERS
 from millesime.schema import Answer, BenchCase
 
@@ -213,13 +215,66 @@ def test_the_test_split_is_replayed_once_and_logged_before(
     assert _log(tmp_path)[-1]["reason"] == "one look"
     assert _log(tmp_path)[-1]["sha256"]
     assert section.runs.keys() == {"single_pass", "agent"}
-    with pytest.raises(RoleError, match="replayed once"):
+    with pytest.raises(RoleError, match="--again"):
         route.write_section("test", "again", root=tmp_path, corpus=STORE)
+    with pytest.raises(RoleError, match="--reason"):
+        route.write_section("test", None, root=tmp_path, corpus=STORE, again=True)
     assert len(_log(tmp_path)) == before + 1
+
+    second = route.write_section("test", "two", root=tmp_path, corpus=STORE, again=True)
+    third = route.write_section("test", "three", root=tmp_path, corpus=STORE, again=True)
+
+    assert [e["reason"] for e in _log(tmp_path)[before:]] == ["one look", "two", "three"]
+    assert second.earlier == (Earlier(commit=section.commit, reason="one look"),)
+    assert [e.reason for e in third.earlier] == ["one look", "two"]
+    assert load_sections(tmp_path, route.ROUTE_PATH)["test"] == third
 
     monkeypatch.setattr(route, "replay", real)
     assert route.route_problems(tmp_path, corpus=STORE) == []
-    assert len(_log(tmp_path)) == before + 1
+    assert len(_log(tmp_path)) == before + 3
+
+
+def test_the_errors_are_counted_by_who_makes_them_and_by_kind(tmp_path: Path) -> None:
+    single, agent = _runs(tmp_path)
+
+    def failed(*codes: ReasonCode) -> Edit:
+        def change(item: BenchItem) -> BenchItem:
+            reasons = tuple(Reason(code=code) for code in codes)
+            questions = tuple(
+                q.model_copy(update={"error": True, "grounded": False, "reasons": reasons})
+                for q in item.score.questions
+            )
+            return item.model_copy(
+                update={"score": item.score.model_copy(update={"questions": questions})}
+            )
+
+        return change
+
+    # Case 0 fails on the route only, in two kinds; case 1 on both; cases 2 and 3 on the agent.
+    _edit(tmp_path, single, 0, failed(ReasonCode.WRONG_UNIT, ReasonCode.UNSUPPORTED))
+    _edit(tmp_path, single, 1, failed(ReasonCode.CONDITION_CONTRADICTS))
+    # An answer where none was due carries no kind of its own.
+    _edit(tmp_path, single, 4, failed(ReasonCode.WRONG_ACTION))
+    for number in (1, 2, 3):
+        _edit(tmp_path, agent, number, failed(ReasonCode.WRONG_VERSION))
+
+    found = _replay(tmp_path)
+
+    assert _count(found, "route.only_route_error") == 2
+    assert _count(found, "route.only_agent_error") == 2
+    assert _count(found, "route.both_error") == 1
+    assert found.figures["route.error_mcnemar_p"].value == 1.0
+    assert found.figures["route.error_mcnemar_p"].n == CASES
+    for kind, route_count, agent_count, only in (
+        ("condition", 1, 0, 0),
+        ("amount", 1, 0, 1),
+        ("source", 0, 3, 0),
+        ("unsupported", 1, 0, 1),
+        ("other", 1, 0, 1),
+    ):
+        assert _count(found, f"route.error_kind.{kind}") == route_count
+        assert _count(found, f"agent.error_kind.{kind}") == agent_count
+        assert _count(found, f"route.only_route_error.kind.{kind}") == only
 
 
 def test_check_notices_a_changed_section_and_the_block_reads_it(tmp_path: Path) -> None:

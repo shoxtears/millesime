@@ -549,8 +549,8 @@ def test_the_short_blocks_carry_the_numbers_of_the_figures():
         f"{hard}.millesime.kind.transitional.right": counted(4, 7),
         "dates.right": counted(37, 40),
         "dates.wrong_with_confidence": Figure(value=2, n=40, method="count"),
-        "latency.agent.median_s": Figure(value=20.4, n=205, method="median"),
-        "latency.single_pass.median_s": Figure(value=9.6, n=205, method="median"),
+        "latency.agent.question_median_s": Figure(value=20.4, n=205, method="median"),
+        "latency.single_pass.question_median_s": Figure(value=9.6, n=205, method="median"),
     }
 
     written = short(figures)
@@ -562,7 +562,10 @@ def test_the_short_blocks_carry_the_numbers_of_the_figures():
     single = "| Single search of the law on that date | 93.2% (191/205) |"
     assert table.index(single) < table.index("| Millésime | 95.6% (196/205) |")
     assert "adds 5 right answers of 205" in table
-    assert "at 1.50 times the median cost per case and a median of 20 s against 10 s." in table
+    assert (
+        "at 1.50 times the median cost per case and a median per question of 20 s against 10 s."
+        in table
+    )
     assert "Of the 25 with an amount" in written["hard-short"]
     assert "A single dated search gets 18 right." in written["hard-short"]
     assert "gets 21 right and shows 3 wrong amounts" in written["hard-short"]

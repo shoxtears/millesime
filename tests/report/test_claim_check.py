@@ -77,6 +77,9 @@ def test_counts_what_is_rejected_caught_and_falsely_alarmed(tmp_path: Path) -> N
     assert _count(found, "rejected") == (2, CASES)
     assert _count(found, "caught") == (1, 2)
     assert _count(found, "false_alarm") == (1, CASES - 2)
+    # The faithful quote of another article is rejected or stands by the article it cites alone.
+    assert _count(found, "not_confirmed_wrong") == (1, 2)
+    assert _count(found, "not_confirmed_right") == (1, CASES - 2)
     assert _count(found, "caught.one_date") == (1, 2)
     assert _count(found, "false_alarm.one_date") == (1, CASES - 2)
     assert _count(found, "caught.several_dates") == (0, 0)
@@ -113,6 +116,19 @@ def test_a_claim_is_checked_on_the_date_of_the_gold_amount_it_states() -> None:
     assert claims.check_stored(unknown, gold, STORE).version is None
 
 
+def test_a_claim_that_cannot_be_judged_is_not_confirmed_and_not_caught(tmp_path: Path) -> None:
+    run_id = _runs(tmp_path)
+    # The amount is right and in the article, but the quote is too short to show it.
+    _edit(tmp_path, run_id, 0, quote="12")
+
+    found = claims.replay("dev", root=tmp_path, corpus=STORE)
+
+    assert _count(found, "cannot_judge") == (1, CASES)
+    assert _count(found, "false_alarm") == (0, CASES - 2)
+    assert _count(found, "not_confirmed_right") == (1, CASES - 2)
+    assert _count(found, "not_confirmed_right.one_date") == (1, CASES - 2)
+
+
 def _log(root: Path) -> list[dict[str, str]]:
     return [json.loads(x) for x in (root / "runs/test_access.log").read_text().splitlines()]
 
@@ -141,9 +157,12 @@ def test_the_test_split_needs_all_systems_a_reason_and_runs_once(
 
     assert seen == [before + 1]
     assert _log(tmp_path)[-1]["reason"] == "one look"
-    with pytest.raises(RoleError, match="replayed once"):
+    with pytest.raises(RoleError, match="--again"):
         claims.write_section("test", "again", root=tmp_path, corpus=STORE)
     assert len(_log(tmp_path)) == before + 1
+    section = claims.write_section("test", "two", root=tmp_path, corpus=STORE, again=True)
+    assert _log(tmp_path)[-1]["reason"] == "two"
+    assert [e.reason for e in section.earlier] == ["one look"]
 
 
 def test_check_notices_a_changed_section_and_the_block_reads_it(tmp_path: Path) -> None:
@@ -158,6 +177,8 @@ def test_check_notices_a_changed_section_and_the_block_reads_it(tmp_path: Path) 
     assert "| Single dated search (control) |" in text
     assert "50.0% (1/2)" in text
     assert "Not judged" in text
+    assert "only if the quote itself states the amount" in text
+    assert "Wrong answers with a claim not confirmed" in text
     assert "an amount of one date given for another passes" in text
     assert "with one date, caught 50.0% (1/2)" in text
     assert "with several dates, caught no case (0/0)" in text

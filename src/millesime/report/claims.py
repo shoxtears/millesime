@@ -19,45 +19,39 @@ The rule of a claim, fixed before the figures were seen:
 
 What follows from the rule: on a question about several dates, an amount that is the gold one of
 one date passes when given for another. Caught and false alarms are therefore also given apart
-for questions with one date and with several. An amount that stands in the text only as a bare
-number, as in a table, cannot be judged.
+for questions with one date and with several.
+
+The verdict is that of `millesime.api.law.judge_claim`. A claim stands only if its quote stands
+in the article, is long enough or a whole line, and itself states the amount. It cannot be judged
+when the quote is too short, when the amount stands elsewhere in the article, when the quote or
+the amount comes from the editor's note only, or when the amount cannot be read for certain, as
+a bare number in a table.
 
 A claim rejected for both its quote and its amount counts under both. Per question with a gold
 amount, by `millesime.evals.amounts.measure`: of those shown wrong, how many have a rejected
-claim (caught); of those shown right, how many have one (false alarm).
+claim (caught); of those shown right, how many have one (false alarm). The same two again for a
+claim that does not stand, rejected or not judged.
 
 `python -m millesime.report claims --split S` writes the section of S into `reports/claims.json`.
-The test split is replayed once, with a reason.
+The test split is replayed once, with a reason; `--again` replays it on purpose.
 """
 
-import json
-import subprocess
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from datetime import date
+from functools import partial
 from pathlib import Path
 from typing import Literal, get_args
 
-from pydantic import BaseModel, TypeAdapter
-
-from millesime.agent.common import MODEL
 from millesime.answer.standing import Stand
 from millesime.api.law import ClaimCheck, judge_claim
 from millesime.evals import amounts
-from millesime.evals.runs import record_access
 from millesime.quantities import parse_quantity, same_quantity
+from millesime.report import sections
 from millesime.report.corpus import Corpus
 from millesime.report.figure import Figure, rounded
-from millesime.report.gold import load_gold
-from millesime.report.roles import (
-    EXTRACT_PATH,
-    BenchItem,
-    RoleError,
-    load_roles,
-    read_items,
-    read_manifest,
-    system_directories,
-)
+from millesime.report.roles import BenchItem, RoleError, load_roles
+from millesime.report.sections import Replay, Section
 from millesime.schema import BenchCase, Claim, GoldProposition
 
 CLAIMS_PATH = Path("reports/claims.json")
@@ -65,19 +59,6 @@ Split = Literal["dev", "test"]
 SPLITS: tuple[Split, ...] = get_args(Split)
 SYSTEMS = ("current_text", "current_text_told", "single_pass")
 _CHECKED = "share of the claims of shown answers that have a gold date"
-
-
-class Replay(BaseModel, frozen=True):
-    runs: dict[str, str]
-    figures: dict[str, Figure]
-    """Keyed `<system>.<measure>`."""
-
-
-class Section(Replay, frozen=True):
-    """One split of `reports/claims.json`."""
-
-    commit: str
-    reason: str | None = None
 
 
 def check_stored(claim: Claim, gold: Sequence[GoldProposition], corpus: Corpus) -> ClaimCheck:
@@ -107,27 +88,23 @@ def _dates(claim: Claim, gold: Sequence[GoldProposition]) -> list[date]:
 
 def _distance(check: ClaimCheck) -> tuple[int, int]:
     order = ("stands", "cannot_judge", "rejected")
-    failures = (
-        3 if check.version is None else (not check.quote_found) + (check.amount is Stand.NOT_STATED)
-    )
+    failures = 3 if check.version is None else _absent(check) + (check.amount is Stand.NOT_STATED)
     return order.index(check.verdict), failures
+
+
+def _absent(check: ClaimCheck) -> bool:
+    """The quote is neither in the article nor in the editor's note."""
+    return not (check.quote_found or check.quote_in_nota)
 
 
 def replay(split: Split, *, root: Path, corpus: Corpus) -> Replay:
     """The claims of the stored sample 0 of each system of `split`, checked."""
     runs = _runs(root, split)
-    gold = load_gold(split, root)
-    if gold is None:
-        raise RoleError(f"there is no gold for {split}")
+    gold = sections.gold_of(split, root)
     cases = {case.case_id: case for case in gold.cases}
     figures: dict[str, Figure] = {}
     for system, run_id in runs.items():
-        directory = system_directories(root, [run_id], system=system, split=split, model=MODEL)[0]
-        if read_manifest(directory).dataset_sha256.get(f"{split}.jsonl") != gold.sha256:
-            raise RoleError(f"{run_id} ran on other data than {split} holds now")
-        items = read_items(directory, BenchItem)
-        if sorted(i.case_id for i in items) != sorted(cases):
-            raise RoleError(f"{run_id} does not hold every case of {split} once")
+        items = sections.stored_items(root, run_id, system=system, split=split, gold=gold)
         _measure(figures, system, items, cases, corpus, (run_id,))
     return Replay(runs=runs, figures=figures)
 
@@ -158,14 +135,16 @@ def _measure(
                 if check.version is None:
                     found["no_version"] += 1
                     continue
-                found["quote_absent"] += not check.quote_found
+                found["quote_absent"] += _absent(check)
                 found["not_stated"] += check.amount is Stand.NOT_STATED
             rejected = any(check.verdict == "rejected" for check in checks)
+            unconfirmed = any(check.verdict != "stands" for check in checks)
             if measured in ("wrong", "right"):
                 dates = "several_dates" if len({p.on for p in gold}) > 1 else "one_date"
                 for group in (measured, f"{measured}.{dates}"):
                     found[group] += 1
                     found[f"{group}.rejected"] += rejected
+                    found[f"{group}.not_confirmed"] += unconfirmed
 
     def part(name: str, count: str, of: str, method: str) -> None:
         n = found[of]
@@ -181,10 +160,14 @@ def _measure(
     part("no_gold_date", "no_gold_date", "claims", "claims left out, without a gold date")
     for name in ("rejected", "quote_absent", "not_stated", "no_version", "cannot_judge"):
         part(name, name, "checked", "share of the claims checked")
-    for name, of in (("caught", "wrong"), ("false_alarm", "right")):
-        method = f"{of} questions with a rejected claim"
+    for name, of, verdict, words in (
+        ("caught", "wrong", "rejected", "with a rejected claim"),
+        ("false_alarm", "right", "rejected", "with a rejected claim"),
+        ("not_confirmed_wrong", "wrong", "not_confirmed", "with a claim that does not stand"),
+        ("not_confirmed_right", "right", "not_confirmed", "with a claim that does not stand"),
+    ):
         for dates in ("", ".one_date", ".several_dates"):
-            part(name + dates, f"{of}{dates}.rejected", of + dates, method)
+            part(name + dates, f"{of}{dates}.{verdict}", of + dates, f"{of} questions {words}")
 
 
 def _runs(root: Path, split: Split) -> dict[str, str]:
@@ -198,62 +181,29 @@ def _runs(root: Path, split: Split) -> dict[str, str]:
     return {s: listed[s] for s in SYSTEMS if s in listed}
 
 
-def load_sections(root: Path) -> dict[str, Section]:
-    path = root / CLAIMS_PATH
-    if not path.is_file():
-        return {}
-    return TypeAdapter(dict[str, Section]).validate_json(path.read_bytes())
-
-
 def claims_figures(root: Path) -> dict[str, Figure]:
     """The committed sections as `claims.<split>.<system>.<measure>`."""
-    return {
-        f"claims.{split}.{key}": figure
-        for split, section in load_sections(root).items()
-        for key, figure in section.figures.items()
-    }
+    return sections.section_figures(root, CLAIMS_PATH, "claims")
 
 
 def claims_problems(root: Path, *, corpus: Corpus) -> list[str]:
-    """Each committed section checked again from the stored runs. Nothing is logged."""
-    problems: list[str] = []
-    for name, section in load_sections(root).items():
-        if name not in SPLITS:
-            problems.append(f"{CLAIMS_PATH}: unknown split {name}")
-            continue
-        now = replay(name, root=root, corpus=corpus)
-        if (now.runs, now.figures) != (section.runs, section.figures):
-            problems.append(f"{CLAIMS_PATH}: the {name} section differs from what the runs give")
-    return problems
+    replays = {split: partial(replay, split, root=root, corpus=corpus) for split in SPLITS}
+    return sections.section_problems(root, CLAIMS_PATH, replays)
 
 
-def write_section(split: Split, reason: str | None, *, root: Path, corpus: Corpus) -> Section:
-    """Check `split` and keep its section. A test replay is logged before anything is read."""
-    sections = load_sections(root)
-    if split == "test":
-        if not (reason or "").strip():
-            raise RoleError(f"{split} was already opened: give --reason")
-        if split in sections:
-            raise RoleError(f"{CLAIMS_PATH} holds {split} already: it is replayed once")
-        # What is missing is found before an entry says that the set was read.
-        _runs(root, split)
-        extract = root / EXTRACT_PATH
-        if not extract.is_file():
-            raise RoleError(f"there is no gold for {split}")
-        record_access(reason or "", "test", extract.read_bytes(), root=root)
-    found = replay(split, root=root, corpus=corpus)
-    section = Section(
-        runs=found.runs,
-        figures=found.figures,
-        commit=_head(root),
-        reason=reason if split == "test" else None,
+def write_section(
+    split: Split, reason: str | None, *, root: Path, corpus: Corpus, again: bool = False
+) -> Section:
+    return sections.write_section(
+        root,
+        CLAIMS_PATH,
+        split,
+        reason,
+        closed=split == "test",
+        again=again,
+        runs=lambda: _runs(root, split),
+        replayed=lambda: replay(split, root=root, corpus=corpus),
     )
-    sections[split] = section
-    path = root / CLAIMS_PATH
-    path.parent.mkdir(parents=True, exist_ok=True)
-    dumped = {name: s.model_dump(mode="json") for name, s in sections.items()}
-    path.write_text(json.dumps(dumped, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
-    return section
 
 
 def counts_text(split: Split, section: Replay) -> str:
@@ -261,8 +211,3 @@ def counts_text(split: Split, section: Replay) -> str:
     return "\n".join(
         f"{split} {key}: {figure.count}/{figure.n}" for key, figure in section.figures.items()
     )
-
-
-def _head(root: Path) -> str:
-    command = ["git", "-C", str(root), "rev-parse", "HEAD"]
-    return subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()

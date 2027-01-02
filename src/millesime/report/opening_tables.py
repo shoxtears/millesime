@@ -12,6 +12,7 @@ from millesime.report.comparison import (
     ORDINARY,
     UNSCORED,
     WITH_AMOUNT,
+    arm_rows,
 )
 from millesime.report.figure import Figure
 from millesime.report.results import Results
@@ -33,7 +34,6 @@ _UNITS = (
 )
 _REFUSED = "A refusal counts as no answer, also when its explanation names an amount."
 _NO_AMOUNT = "no amount to give"
-_SINGLE = "Single search of the law on that date"
 _UNSCORED = (
     f"{ARM_NAMES[UNSCORED]} has no score of the protocol: its answers carry the day of its texts "
     "and not the date asked, which the score requires."
@@ -62,12 +62,12 @@ def _shares(results: Results, prefix: str, *, interval: bool = False) -> list[st
 
 
 def _arm_table(
-    results: Results, split: str, *, interval: bool = False, extra: Sequence[tuple[str, str]] = ()
+    results: Results, split: str, arms: Sequence[tuple[str, str]], *, interval: bool = False
 ) -> str:
-    """A row for each arm, then for each (name, key) of `extra`."""
+    """A row for each (name, key) of `arms`."""
     rows = [
         [name, *_shares(results, f"comparison.{split}.{arm}", interval=interval)]
-        for name, arm in (*((ARM_NAMES[a], a) for a in ARMS_SHOWN), *extra)
+        for name, arm in arms
     ]
     return table(["", *_HEAD], rows)
 
@@ -100,7 +100,7 @@ def _difference(results: Results, arm: str, measure: str, word: str) -> str:
 def _comparison(results: Results) -> str:
     n = _asked(results, "test")
     return block(
-        _arm_table(results, "test"),
+        _arm_table(results, "test", arm_rows(results.verdicts.get("h2"))),
         _UNITS,
         f"{n} questions that have an amount to give." if n else f"Number of questions: {NOT_RUN}.",
         "Each difference is Millésime's share less the other's, in points.",
@@ -298,7 +298,9 @@ def _challenge(results: Results) -> str:
     agent_left = h2 is not None and winner(h2) == "single_pass"
     other = [("Agent (not served)" if agent_left else "Single search (not served)", "other")]
     return block(
-        _arm_table(results, split, interval=True, extra=other),
+        _arm_table(
+            results, split, [*((ARM_NAMES[a], a) for a in ARMS_SHOWN), *other], interval=True
+        ),
         _by_kind(results, f"comparison.{split}.millesime"),
         *_without_amount(results, split, other),
         f"{_size(results, split)} The expected answers were read by a model, not by a lawyer. "
@@ -441,12 +443,12 @@ def _agent_gain(results: Results, h2: dict[str, JsonValue]) -> str:
     assert isinstance(ratio, int | float)
     best, single, today = counts
     seconds = [
-        _figure(results, f"latency.{system}.median_s", lambda v: f"{v:.0f} s")
+        _figure(results, f"latency.{system}.question_median_s", lambda v: f"{v:.0f} s")
         for system in ("agent", "single_pass")
     ]
     price = (
-        f"{ratio:.2f} times the median cost per case and a median of {seconds[0]} against "
-        f"{seconds[1]}"
+        f"{ratio:.2f} times the median cost per case and a median per question of {seconds[0]} "
+        f"against {seconds[1]}"
     )
     if 0 < best - single < single - today:
         return (
@@ -462,12 +464,8 @@ def _agent_gain(results: Results, h2: dict[str, JsonValue]) -> str:
 def _comparison_short(results: Results) -> str:
     h2 = results.verdicts.get("h2")
     agent = h2 if h2 is not None and winner(h2) == "agent" else None
-    arms = [(ARM_NAMES[a], a) for a in ARMS_SHOWN]
-    if agent is not None:
-        arms.insert(ARMS_SHOWN.index("millesime"), (_SINGLE, "other"))
-    rows = [[name, *_shares(results, f"comparison.test.{arm}")] for name, arm in arms]
     return block(
-        table(["", *_HEAD], rows),
+        _arm_table(results, "test", arm_rows(h2)),
         *([] if agent is None else [_agent_gain(results, agent)]),
         "Exploratory: this comparison was added after the test set was opened.",
     )
@@ -580,12 +578,11 @@ def _vectors_point(results: Results) -> str:
     keys = ("hnsw.relaxed_order.recall", "hnsw.off.recall", "hnsw.exact_extra_s")
     if any(key not in results.figures for key in keys):
         return f"- **Vector search:** {NOT_RUN}."
-    kept, without, extra = (results.figures[key].value or 0 for key in keys)
+    kept, default, extra = (results.figures[key].value or 0 for key in keys)
     return (
-        "- **Exact vector search, no HNSW index.** With the date filter, HNSW at its default "
-        f"`ef_search` keeps {100 * kept:.0f}% of the exact top 50 with `relaxed_order`, "
-        f"{100 * without:.0f}% without iterative scan. Exact search costs about "
-        f"{round(1000 * extra, -1):.0f} ms more. "
+        "- **Exact search beats an index here.** The common index (HNSW) with a date filter "
+        f"misses {100 * (1 - kept):.0f}% of the best passages, or {100 * (1 - default):.0f}% at "
+        f"the default setting; searching every vector costs {extra:.2f} s more. "
         "[Record](docs/adr/0001-exact-vector-search.md)."
     )
 
@@ -595,28 +592,31 @@ def _search_point(results: Results) -> str:
         "steps.test.agent.search",
         "search.dev.with_rerank.p50_s",
         "search.dev.without_rerank.p50_s",
-        "rerank.dev.depth8.rank1",
-        "rerank.dev.depth40.rank1",
     )
     if any(key not in results.figures for key in keys):
         return f"- **Search time:** {NOT_RUN}."
-    taken, with_it, without, eight, forty = (results.figures[key] for key in keys)
-    depth = (
-        "There 8 passages rank the right version first as often as 40, but answers were only "
-        "measured with 40."
-        if (eight.count, eight.n) == (forty.count, forty.n)
-        else f"There 8 passages keep {eight.count} right versions first, 40 keep {forty.count}."
-    )
+    taken, with_it, without = (results.figures[key].value or 0 for key in keys)
+    # The reranker is "nearly all" of a search, and search "most" of the time, only as measured.
+    mostly = taken > 0.5 and with_it > 0 and 1 - without / with_it >= 0.9
+    lead = "Most of the waiting is one model." if mostly else "Search time."
+    rest = ", nearly all of it the model that reorders the passages" if mostly else ""
     return (
-        f"- **Search is {100 * (taken.value or 0):.0f}% of the agent's time on test.** "
-        f"On development questions a median search takes {with_it.value:.1f} s with the reranker, "
-        f"{without.value:.2f} s without. {depth} "
+        f"- **{lead}** Search takes {100 * taken:.0f}% of the agent's time on test{rest}. "
         "[Record](docs/adr/0007-how-many-passages-to-rerank.md)."
     )
 
 
+def _chance(results: Results) -> str:
+    found = results.figures.get("route.test.route.error_mcnemar_p")
+    if found is None or found.value is None:
+        return f"Whether that difference is chance: {NOT_RUN}."
+    p = "p < 0.01" if found.value < 0.01 else f"p = {found.value:.2f}"
+    words = "is unlikely to be" if found.value < 0.05 else "could be"
+    return f"That difference {words} chance ({p})."
+
+
 def _route_point(results: Results) -> str:
-    measures = ("right", "wrong", "cases_error", "cases_right", "question_median_s", "total_usd")
+    measures = ("cases_error", "cases_right", "question_median_s")
     keys = {(path, m): f"route.test.{path}.{m}" for path in ("route", "agent") for m in measures}
     if any(key not in results.figures for key in keys.values()):
         return f"- **Single search first:** {NOT_RUN}."
@@ -638,29 +638,66 @@ def _route_point(results: Results) -> str:
         count("route", "cases_right") >= count("agent", "cases_right") - 4,
         value("route", "question_median_s") <= value("agent", "question_median_s") * 2 / 3,
     )
-    failed = held.count(False)
-    lead = "The agent stays." if failed else "Single search first."
-    verdict = (
-        f"Of the 3 conditions written beforehand, {failed} failed"
-        if failed
-        else "All 3 conditions written beforehand held"
-    )
+    lead = "Single search first." if all(held) else "The agent stays, for now."
     return (
-        f"- **{lead}** The alternative was a single search first, and the agent only when that "
-        f"fails. On test it had {count('route', 'cases_error')} cases with an error against "
-        f"{count('agent', 'cases_error')}, of {found['route', 'cases_error'].n}. It gave "
-        f"{count('route', 'right')} right amounts against {count('agent', 'right')} and "
-        f"{count('route', 'wrong')} wrong against {count('agent', 'wrong')}, at a median of "
-        f"{value('route', 'question_median_s'):.1f} s per question against "
-        f"{value('agent', 'question_median_s'):.1f} s and {value('route', 'total_usd'):.2f} USD in "
-        f"all against {value('agent', 'total_usd'):.2f}. {verdict}; this test set had already been "
-        "opened. [Record](docs/adr/0008-single-search-first.md)."
+        f"- **{lead}** Calling the agent only when a single search fails took a median of "
+        f"{value('route', 'question_median_s'):.1f} s per question instead of "
+        f"{value('agent', 'question_median_s'):.1f} s, with {count('route', 'cases_error')} cases "
+        f"with an error against {count('agent', 'cases_error')} of "
+        f"{found['route', 'cases_error'].n}. {_chance(results)} The trial came after the test set "
+        "was opened, so it does not replace the result registered beforehand. "
+        "[Record](docs/adr/0008-single-search-first.md)."
     )
 
 
 def _decisions_short(results: Results) -> str:
     points = (build(results) for build in (_vectors_point, _search_point, _route_point))
     return block("\n".join(points))
+
+
+def _errors_short(results: Results) -> str:
+    """The protocol's own score of the system H2 picks, against the bar of H4."""
+    missing = block(f"The registered measure: {NOT_RUN}.")
+    h2, h4 = results.verdicts.get("h2"), results.verdicts.get("h4")
+    if h2 is None or h4 is None:
+        return missing
+    prefix = f"system.test.{winner(h2)}"
+    right, errors = (results.figures.get(f"{prefix}.{m}") for m in ("grounded", "error_share"))
+    bar = h4["max_share"]
+    assert isinstance(bar, int | float)
+    if right is None or errors is None or errors.count is None or errors.interval is None:
+        return missing
+    bound = errors.interval[1]
+    if right.count is None or bound is None:
+        return missing
+    outcome = "within" if bound <= bar else "above"
+    # "Shown" is every case with an answer shown, also one that should have had none.
+    return block(
+        "These shares compare amounts only. By the stricter registered measure, which also "
+        f"checks version, quote and conditions, Millésime is fully right on {right.count} of "
+        f"{right.n} cases ({percent(right.count / right.n)}); {errors.count} of the {errors.n} "
+        f"cases where it showed an answer hold an error ({percent(errors.count / errors.n)}, "
+        f"one-sided 95% upper bound {percent(bound)}), {outcome} the registered limit of "
+        f"{100 * bar:g}%."
+    )
+
+
+def _claims_short(results: Results) -> str:
+    prefix = "claims.test.current_text."
+    found = [
+        results.figures.get(prefix + name)
+        for name in ("caught", "not_confirmed_wrong", "false_alarm", "not_confirmed_right")
+    ]
+    counts = [(f.count, f.n) for f in found if f is not None and f.count is not None]
+    if len(counts) != len(found):
+        return block(f"The claim check on ordinary search's answers: {NOT_RUN}.")
+    (caught, wrong), (open_wrong, _), (alarms, right), (open_right, _) = counts
+    return block(
+        f"Given ordinary search's answers on test, `check_claim` rejected {caught} of {wrong} "
+        f"questions with a wrong amount and could not confirm {open_wrong - caught} more; of "
+        f"{right} with a right amount it rejected {alarms} and could not confirm "
+        f"{open_right - alarms} more. It does not know whether the amount answers the question."
+    )
 
 
 def _injection_short(results: Results) -> str:
@@ -676,7 +713,8 @@ def _injection_short(results: Results) -> str:
     unclear = figures.get("injection.unclear")
     undecided = f", {unclear.value:.0f} undecided" if unclear and unclear.value else ""
     return block(
-        f"Of {obeyed.n} runs on made-up law texts with a planted instruction, {obeyed.value:.0f} "
+        f"{refused.n} made-up law texts with a planted instruction, each given to both systems: "
+        f"of {obeyed.n} runs, {obeyed.value:.0f} "
         f"obeyed it and {reached.value:.0f} reached the user{undecided}; the agent refused "
         f"without need in {refused.value:.0f} of {refused.n}. Not tested: instructions in the "
         "user's question, attacks that adapt to the system, "
@@ -697,4 +735,6 @@ OPENING_RENDERERS: dict[str, Callable[[Results], str]] = {
     "decisions": _decisions,
     "decisions-short": _decisions_short,
     "injection-short": _injection_short,
+    "errors-short": _errors_short,
+    "claims-short": _claims_short,
 }

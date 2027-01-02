@@ -17,7 +17,7 @@ from millesime.report.results import (
     KAPPA_BY,
     Results,
 )
-from millesime.report.route import PATHS, SPLITS, WHY
+from millesime.report.route import OTHER_KIND, PATHS, SPLITS, WHY
 from millesime.report.systems import SONNET, SONNET_CASES
 from millesime.retrieval.arms import ARMS
 
@@ -802,8 +802,42 @@ def _route_sentence(results: Results, split: str) -> str:
         f"{route.count} are fully right with the route and not with the agent alone, and "
         f"{agent.count} the other way round."
     )
+    text += _route_errors(results, prefix)
     if split in ("test", "challenge_eval"):
         text += " Exploratory: this set was already opened."
+    return text
+
+
+_KIND_NAMES = {
+    "condition": "a condition that the text contradicts",
+    "amount": "a wrong or unreadable amount",
+    "source": "a wrong version or quote",
+    "unsupported": "a claim the quoted text does not support",
+    OTHER_KIND: "an answer where none was due",
+}
+
+
+def _route_errors(results: Results, prefix: str) -> str:
+    figures = results.figures
+    sides = [figures.get(f"{prefix}{name}") for name in ("only_route_error", "only_agent_error")]
+    both, p = figures.get(f"{prefix}both_error"), figures.get(f"{prefix}error_mcnemar_p")
+    if None in (*sides, both, p):
+        return ""
+    route, agent = (side.count for side in sides if side is not None)
+    assert both is not None
+    assert p is not None
+    assert p.value is not None
+    kinds = ", ".join(
+        f"{found.count} {name}"
+        for kind, name in _KIND_NAMES.items()
+        if (found := figures.get(f"{prefix}only_route_error.kind.{kind}")) and found.count
+    )
+    text = (
+        f" An error is in {route} cases only with the route, in {agent} only with the agent and in "
+        f"{both.count} with both (exact McNemar p = {p.value:.2f})."
+    )
+    if kinds:
+        text += f" The errors only the route makes, a case may have several: {kinds}."
     return text
 
 
@@ -832,14 +866,19 @@ _CLAIM_COLUMNS = {
     "cannot_judge": "Cannot judge",
     "caught": "Wrong answers caught",
     "false_alarm": "False alarms on right answers",
+    "not_confirmed_wrong": "Wrong answers with a claim not confirmed",
+    "not_confirmed_right": "Right answers with a claim not confirmed",
 }
 _CLAIM_RULE = (
     "The claim check run over the claims of stored answers, without a model call, each on the "
     "date the gold asks about. A claim rejected for its quote and its amount is counted under "
     "both. Caught and false alarms are over questions with a gold amount. A claim is checked on "
     "the date whose gold amount it states, otherwise on any date asked, so on a question about "
-    "several dates an amount of one date given for another passes. An amount that stands in the "
-    "text only as a bare number cannot be judged."
+    "several dates an amount of one date given for another passes. A claim stands only if the "
+    "quote itself states the amount. It cannot be judged when the quote is too short, when the "
+    "amount stands elsewhere in the article, when the quote or the amount is only in the "
+    "editor's note, or when the amount cannot be read for certain, as a bare number in a "
+    "table. Not confirmed means rejected or not judged."
 )
 _CLAIM_DATES = {"one_date": "one date", "several_dates": "several dates"}
 
@@ -862,7 +901,9 @@ def _claims(results: Results) -> str:
         for system in CLAIM_SYSTEMS:
             prefix = f"claims.{split}.{system}."
             if prefix + "checked" in results.figures:
-                cells = (rate(results.figures[prefix + m], interval=False) for m in _CLAIM_COLUMNS)
+                cells = (
+                    rate(results.figures.get(prefix + m), interval=False) for m in _CLAIM_COLUMNS
+                )
                 rows.append([_CLAIM_NAMES[system], *cells])
                 by_dates.append(_claim_dates(results, prefix, _CLAIM_NAMES[system]))
         if not rows:

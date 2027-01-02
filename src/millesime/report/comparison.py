@@ -45,6 +45,7 @@ ARMS_SHOWN = tuple(ARM_NAMES)
 WITH_AMOUNT: tuple[amounts.Measure, ...] = ("right", "wrong", "none")
 WITHOUT_AMOUNT: tuple[amounts.Measure, ...] = ("shown", "not_shown")
 ORDINARY = ("current_text", "current_text_told")
+SINGLE = "Single search of the law on that date"
 # Every claim of this arm is stamped with the day of its texts, and the protocol's score asks
 # for the date of the question: it would count right answers as wrong.
 UNSCORED = "current_text"
@@ -71,6 +72,15 @@ class _Outcome:
 class _Gated:
     case_id: str
     outcomes: dict[str, _Outcome]
+
+
+def arm_rows(h2: dict[str, JsonValue] | None) -> list[tuple[str, str]]:
+    """(name, key) of each row of the comparison. The single dated search has its own only when
+    Millésime is the agent."""
+    rows = [(ARM_NAMES[arm], arm) for arm in ARMS_SHOWN]
+    if h2 is not None and winner(h2) == "agent":
+        rows.insert(ARMS_SHOWN.index("millesime"), (SINGLE, "other"))
+    return rows
 
 
 def comparison_figures(

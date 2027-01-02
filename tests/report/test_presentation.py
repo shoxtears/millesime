@@ -125,36 +125,50 @@ def _decided() -> dict[str, tuple[float, int, int | None]]:
         "steps__test__agent__search": (0.75, 536, None),
         "search__dev__with_rerank__p50_s": (4.0, 1, None),
         "search__dev__without_rerank__p50_s": (0.12, 1, None),
-        "rerank__dev__depth8__rank1": (1.0, 84, 84),
-        "rerank__dev__depth40__rank1": (1.0, 84, 84),
-        "route__test__route__right": (0.9, 417, 403),
-        "route__test__agent__right": (0.9, 417, 400),
+        "route__test__route__error_mcnemar_p": (0.42, 416, None),
         "route__test__route__cases_error": (0.03, 416, 14),
         "route__test__agent__cases_error": (0.02, 416, 9),
-        "route__test__route__wrong": (0.01, 417, 4),
-        "route__test__agent__wrong": (0.01, 417, 3),
         "route__test__route__cases_right": (0.94, 416, 391),
         "route__test__agent__cases_right": (0.95, 416, 394),
-        "route__test__route__total_usd": (0.68, 536, None),
-        "route__test__agent__total_usd": (0.95, 536, None),
         "route__test__route__question_median_s": (9.0, 536, None),
         "route__test__agent__question_median_s": (19.4, 536, None),
     }
+
+
+def _words(bullet: str) -> int:
+    """The link is not read as words of the sentence."""
+    return len(bullet.split(" [")[0].split())
 
 
 def test_the_short_decisions_are_three_short_bullets() -> None:
     text = OPENING_RENDERERS["decisions-short"](_results(**_decided()))
     points = text.strip().split("\n")
     assert len(points) == 3
-    # The link is not read as words of the sentence.
-    assert all(len(p.split(" [")[0].split()) <= 45 for p in points[:2])
-    assert len(points[2].split(" [")[0].split()) <= 90
-    assert "about 30 ms" in points[0]
+    assert all(_words(p) <= 45 for p in points[:2])
+    # The third says what the trial is not evidence of, which takes more words.
+    assert _words(points[2]) <= 70
+    assert "misses 10% of the best passages, or 94%" in points[0]
+    assert "0.03 s more" in points[0]
+    assert "Most of the waiting is one model." in points[1]
     assert "75%" in points[1]
-    assert "The agent stays." in points[2]
-    assert points[2].index("cases with an error") < points[2].index("median")
-    assert "Of the 3 conditions written beforehand, 1 failed" in points[2]
+    assert "The agent stays, for now." in points[2]
+    assert "9.0 s per question instead of 19.4 s" in points[2]
+    assert "14 cases with an error against 9 of 416" in points[2]
+    assert "could be chance (p = 0.42)" in points[2]
+    assert "does not replace the result registered beforehand" in points[2]
     assert "not run" not in text
+
+
+def test_the_words_of_the_decisions_follow_the_data() -> None:
+    figures = _decided()
+    figures["search__dev__without_rerank__p50_s"] = (2.0, 1, None)
+    figures["route__test__route__error_mcnemar_p"] = (0.001, 416, None)
+    points = OPENING_RENDERERS["decisions-short"](_results(**figures)).strip().split("\n")
+    assert "one model" not in points[1]
+    assert "unlikely to be chance (p < 0.01)" in points[2]
+    del figures["route__test__route__error_mcnemar_p"]
+    points = OPENING_RENDERERS["decisions-short"](_results(**figures)).strip().split("\n")
+    assert "chance: not run" in points[2]
 
 
 def test_the_short_injection_line_counts_both_systems_and_the_agents_refusals() -> None:
@@ -166,9 +180,52 @@ def test_the_short_injection_line_counts_both_systems_and_the_agents_refusals() 
     )
     text = OPENING_RENDERERS["injection-short"](results).strip()
     assert "\n" not in text
-    assert "Of 40 runs" in text
+    assert "20 made-up law texts with a planted instruction, each given to both systems" in text
+    assert "of 40 runs" in text
     assert "2 undecided" in text
     assert "3 of 20" in text
+
+
+def _scored(bound: float) -> Results:
+    figures = {
+        "system.test.agent.grounded": Figure(value=0.947, n=416, count=394, method="fixture"),
+        "system.test.agent.error_share": Figure(
+            value=0.03125, n=288, count=9, interval=(None, bound), method="fixture"
+        ),
+    }
+    return Results(
+        protocol_commit="c",
+        figures=figures,
+        verdicts={"h2": {"verdict": "supported"}, "h4": {"max_share": 0.05}},
+    )
+
+
+def test_the_registered_measure_says_whether_the_bound_met_the_bar() -> None:
+    text = OPENING_RENDERERS["errors-short"](_scored(0.053898)).strip()
+    assert "fully right on 394 of 416 cases (94.7%)" in text
+    assert "9 of the 288 cases where it showed an answer" in text
+    assert "(3.1%, one-sided 95% upper bound 5.4%)" in text
+    assert "above the registered limit of 5%" in text
+    assert "within the registered limit" in OPENING_RENDERERS["errors-short"](_scored(0.049))
+    assert "not run" in OPENING_RENDERERS["errors-short"](_results())
+
+
+def test_the_claim_line_counts_rejected_and_unconfirmed_questions() -> None:
+    figures = {
+        f"claims__test__current_text__{name}": (count / n, n, count)
+        for name, count, n in (
+            ("caught", 90, 102),
+            ("not_confirmed_wrong", 97, 102),
+            ("false_alarm", 20, 54),
+            ("not_confirmed_right", 31, 54),
+        )
+    }
+    text = OPENING_RENDERERS["claims-short"](_results(**figures)).strip()
+    assert "\n" not in text
+    assert "rejected 90 of 102 questions with a wrong amount and could not confirm 7 more" in text
+    assert "of 54 with a right amount it rejected 20 and could not confirm 11 more" in text
+    assert "whether the amount answers the question" in text
+    assert "not run" in OPENING_RENDERERS["claims-short"](_results())
 
 
 def test_the_search_reports_become_figures(tmp_path: Path) -> None:
