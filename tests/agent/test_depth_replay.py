@@ -72,6 +72,30 @@ def test_a_control_that_does_not_come_back_is_left_out(tmp_path):
     assert untouched.sent == []
 
 
+def test_another_prompt_with_a_stored_reply_and_the_same_answer_is_counted_apart(tmp_path):
+    articles, outcome, llm, _ = stored_run(tmp_path)
+    transport = Scripted(
+        {
+            "plan": [plan("taxe jardins")],
+            "evidence": [evidence(True, "P2")],
+            "answer": [answer(("P2", "2012-03-01", "OLD900"))],
+        }
+    )
+    # Another run left the replies to the reordered prompts in the same store.
+    other = agent(Reordered(articles), articles, scripted_llm(transport, tmp_path)).run(QUESTION)
+    assert other.answer == outcome.answer
+
+    found = replay_question(systems(articles, llm, at_8=Reordered), llm, outcome)
+
+    assert found == {16: "same", 8: "other_prompt_same_answer"}
+    assert (
+        verdict([Replayed("dev", "agent", str(n), True, 1, found) for n in range(5)], 8)[
+            "fully_right_cases_with_a_changed_question"
+        ]
+        == 0
+    )
+
+
 def cases(changed: int, failed: int = 0) -> list[Replayed]:
     def case(number: int, result: str | None) -> Replayed:
         depths = None if result is None else {16: result, 8: result}

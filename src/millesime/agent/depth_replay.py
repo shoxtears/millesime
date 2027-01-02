@@ -52,13 +52,16 @@ RUNS_PATH = Path("reports/confirmatory.json")
 TIMES_PATH = Path("reports/adaptive_rerank.json")
 RULE = (
     "A smaller depth passes if at most 2 of the 240 cases of dev and calibration are fully right "
-    "today in the agent's stored run and hold a question whose prompts or final answer changed; "
+    "today in the agent's stored run and hold a changed question, one whose replay meets a "
+    "prompt without a stored reply or ends in another answer; "
     "otherwise it is undecided, and 40 stays served whatever the count."
 )
 NOTE = (
     "Stored replies only, first sample. A question that does not come back with 40 passages is "
     "left out of every count and counted as control_failed. The passages of a changed question "
-    "are compared in the first prompt that has no stored reply. The cost is what the agent's "
+    "are compared in the first prompt that differs. A question that met another prompt with a "
+    "stored reply and ends in the same answer is not changed and is counted apart. The cost is "
+    "what the agent's "
     "stored run paid for the changed questions, without the judge."
 )
 SHALLOW = (16, 8)
@@ -69,6 +72,9 @@ _ALLOWED_LOSS = 2
 _PROGRESS = 25
 # What a changed question shows at its first difference.
 _CHANGES = ("other_passages", "same_passages_other_order_or_text", "not_compared")
+# Another prompt was met, but its reply was stored too and the answer is the same.
+_SAME_ANSWER = "other_prompt_same_answer"
+_UNCHANGED = ("same", _SAME_ANSWER)
 _PASSAGE = re.compile(r'<passage label="[^"]*" ([^>]*)>')
 _SCHEMA = "CREATE TABLE IF NOT EXISTS scores (key TEXT PRIMARY KEY, score REAL NOT NULL)"
 
@@ -144,7 +150,7 @@ class Replayed:
     """Whether the whole case is fully right in the stored run."""
     cost_nanousd: int
     depths: Mapping[int, str] | None
-    """`same` or one of the changes per shallow depth; None when the control failed."""
+    """One of `_UNCHANGED` or of the changes per shallow depth; None when the control failed."""
 
 
 class _Score(BaseModel):
@@ -167,7 +173,12 @@ def replay_question(
     found: dict[int, str] = {}
     for depth in SHALLOW:
         same, requests = _again(systems[depth], llm, stored)
-        found[depth] = "same" if same else _change(control, requests)
+        if not same:
+            found[depth] = _change(control, requests)
+        elif [r.key() for r in requests] == [r.key() for r in control]:
+            found[depth] = "same"
+        else:
+            found[depth] = _SAME_ANSWER
     return found
 
 
@@ -203,10 +214,12 @@ def counts(results: Sequence[Replayed], *, cost: bool) -> dict[str, JsonValue]:
     failed = [r for r in results if r.depths is None]
     depths: dict[str, JsonValue] = {}
     for depth in SHALLOW:
-        changed = [r for r in counted if r.depths is not None and r.depths[depth] != "same"]
+        changed = [r for r in counted if r.depths and r.depths[depth] not in _UNCHANGED]
+        other = sum(r.depths is not None and r.depths[depth] == _SAME_ANSWER for r in counted)
         cases = {(r.split, r.case_id): r.right for r in changed}
         entry: dict[str, JsonValue] = {
-            "same": len(counted) - len(changed),
+            "same": len(counted) - len(changed) - other,
+            _SAME_ANSWER: other,
             "changed": len(changed),
             "cases_with_a_changed_question": len(cases),
             "of_these_fully_right_today": sum(cases.values()),
@@ -238,7 +251,7 @@ def verdict(results: Sequence[Replayed], depth: int) -> dict[str, JsonValue]:
     lost = {
         (r.split, r.case_id)
         for r in results
-        if r.right and r.depths is not None and r.depths[depth] != "same"
+        if r.right and r.depths is not None and r.depths[depth] not in _UNCHANGED
     }
     unknown = {(r.split, r.case_id) for r in results if r.right and r.depths is None} - lost
     return {
