@@ -1,6 +1,6 @@
 {
  "calibration": {
-  "commit": "8f20755fb1c888f59386fce40e7cd2ec81760272",
+  "commit": "f95b34e9f34618c28adcf391958441af6aeece02",
   "figures": {
    "agent.case_median_s": {
     "count": null,
@@ -67,6 +67,66 @@
     ],
     "source": null,
     "value": 0.607143
+   },
+   "agent.error_kind.amount": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 140,
+    "runs": [
+     "agent-20261227T151658-calibration-single_pass",
+     "agent-20261227T154603-calibration-agent"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "agent.error_kind.condition": {
+    "count": 1,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 140,
+    "runs": [
+     "agent-20261227T151658-calibration-single_pass",
+     "agent-20261227T154603-calibration-agent"
+    ],
+    "source": null,
+    "value": 0.007143
+   },
+   "agent.error_kind.other": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 140,
+    "runs": [
+     "agent-20261227T151658-calibration-single_pass",
+     "agent-20261227T154603-calibration-agent"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "agent.error_kind.source": {
+    "count": 2,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 140,
+    "runs": [
+     "agent-20261227T151658-calibration-single_pass",
+     "agent-20261227T154603-calibration-agent"
+    ],
+    "source": null,
+    "value": 0.014286
+   },
+   "agent.error_kind.unsupported": {
+    "count": 1,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 140,
+    "runs": [
+     "agent-20261227T151658-calibration-single_pass",
+     "agent-20261227T154603-calibration-agent"
+    ],
+    "source": null,
+    "value": 0.007143
    },
    "agent.none": {
     "count": 8,
@@ -145,6 +205,18 @@
     "source": null,
     "value": 0.015873
    },
+   "route.both_error": {
+    "count": 3,
+    "interval": null,
+    "method": "cases with an error, by who errs",
+    "n": 140,
+    "runs": [
+     "agent-20261227T151658-calibration-single_pass",
+     "agent-20261227T154603-calibration-agent"
+    ],
+    "source": null,
+    "value": 0.021429
+   },
    "route.case_median_s": {
     "count": null,
     "interval": null,
@@ -217,6 +289,78 @@
     "source": null,
     "value": 0.614286
    },
+   "route.error_kind.amount": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 140,
+    "runs": [
+     "agent-20261227T151658-calibration-single_pass",
+     "agent-20261227T154603-calibration-agent"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.error_kind.condition": {
+    "count": 1,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 140,
+    "runs": [
+     "agent-20261227T151658-calibration-single_pass",
+     "agent-20261227T154603-calibration-agent"
+    ],
+    "source": null,
+    "value": 0.007143
+   },
+   "route.error_kind.other": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 140,
+    "runs": [
+     "agent-20261227T151658-calibration-single_pass",
+     "agent-20261227T154603-calibration-agent"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.error_kind.source": {
+    "count": 3,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 140,
+    "runs": [
+     "agent-20261227T151658-calibration-single_pass",
+     "agent-20261227T154603-calibration-agent"
+    ],
+    "source": null,
+    "value": 0.021429
+   },
+   "route.error_kind.unsupported": {
+    "count": 1,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 140,
+    "runs": [
+     "agent-20261227T151658-calibration-single_pass",
+     "agent-20261227T154603-calibration-agent"
+    ],
+    "source": null,
+    "value": 0.007143
+   },
+   "route.error_mcnemar_p": {
+    "count": null,
+    "interval": null,
+    "method": "exact two-sided McNemar on the cases with an error, route against agent",
+    "n": 140,
+    "runs": [
+     "agent-20261227T151658-calibration-single_pass",
+     "agent-20261227T154603-calibration-agent"
+    ],
+    "source": null,
+    "value": 1.0
+   },
    "route.escalated": {
     "count": 36,
     "interval": null,
@@ -277,6 +421,18 @@
     "source": null,
     "value": 0.031746
    },
+   "route.only_agent_error": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error, by who errs",
+    "n": 140,
+    "runs": [
+     "agent-20261227T151658-calibration-single_pass",
+     "agent-20261227T154603-calibration-agent"
+    ],
+    "source": null,
+    "value": 0.0
+   },
    "route.only_agent_right": {
     "count": 1,
     "interval": null,
@@ -288,6 +444,78 @@
     ],
     "source": null,
     "value": 0.007143
+   },
+   "route.only_route_error": {
+    "count": 1,
+    "interval": null,
+    "method": "cases with an error, by who errs",
+    "n": 140,
+    "runs": [
+     "agent-20261227T151658-calibration-single_pass",
+     "agent-20261227T154603-calibration-agent"
+    ],
+    "source": null,
+    "value": 0.007143
+   },
+   "route.only_route_error.kind.amount": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 140,
+    "runs": [
+     "agent-20261227T151658-calibration-single_pass",
+     "agent-20261227T154603-calibration-agent"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.only_route_error.kind.condition": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 140,
+    "runs": [
+     "agent-20261227T151658-calibration-single_pass",
+     "agent-20261227T154603-calibration-agent"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.only_route_error.kind.other": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 140,
+    "runs": [
+     "agent-20261227T151658-calibration-single_pass",
+     "agent-20261227T154603-calibration-agent"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.only_route_error.kind.source": {
+    "count": 1,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 140,
+    "runs": [
+     "agent-20261227T151658-calibration-single_pass",
+     "agent-20261227T154603-calibration-agent"
+    ],
+    "source": null,
+    "value": 0.007143
+   },
+   "route.only_route_error.kind.unsupported": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 140,
+    "runs": [
+     "agent-20261227T151658-calibration-single_pass",
+     "agent-20261227T154603-calibration-agent"
+    ],
+    "source": null,
+    "value": 0.0
    },
    "route.only_route_right": {
     "count": 3,
@@ -524,7 +752,13 @@
   }
  },
  "challenge_eval": {
-  "commit": "8f20755fb1c888f59386fce40e7cd2ec81760272",
+  "commit": "f95b34e9f34618c28adcf391958441af6aeece02",
+  "earlier": [
+   {
+    "commit": "8f20755fb1c888f59386fce40e7cd2ec81760272",
+    "reason": "Exploratory replay of the route of ADR 8 on the hard questions, once"
+   }
+  ],
   "figures": {
    "agent.case_median_s": {
     "count": null,
@@ -591,6 +825,66 @@
     ],
     "source": null,
     "value": 0.866667
+   },
+   "agent.error_kind.amount": {
+    "count": 2,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 30,
+    "runs": [
+     "agent-20261228T203640-challenge_eval-single_pass-s0",
+     "agent-20261228T204219-challenge_eval-agent-s0"
+    ],
+    "source": null,
+    "value": 0.066667
+   },
+   "agent.error_kind.condition": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 30,
+    "runs": [
+     "agent-20261228T203640-challenge_eval-single_pass-s0",
+     "agent-20261228T204219-challenge_eval-agent-s0"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "agent.error_kind.other": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 30,
+    "runs": [
+     "agent-20261228T203640-challenge_eval-single_pass-s0",
+     "agent-20261228T204219-challenge_eval-agent-s0"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "agent.error_kind.source": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 30,
+    "runs": [
+     "agent-20261228T203640-challenge_eval-single_pass-s0",
+     "agent-20261228T204219-challenge_eval-agent-s0"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "agent.error_kind.unsupported": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 30,
+    "runs": [
+     "agent-20261228T203640-challenge_eval-single_pass-s0",
+     "agent-20261228T204219-challenge_eval-agent-s0"
+    ],
+    "source": null,
+    "value": 0.0
    },
    "agent.none": {
     "count": 1,
@@ -669,6 +963,18 @@
     "source": null,
     "value": 0.074074
    },
+   "route.both_error": {
+    "count": 2,
+    "interval": null,
+    "method": "cases with an error, by who errs",
+    "n": 30,
+    "runs": [
+     "agent-20261228T203640-challenge_eval-single_pass-s0",
+     "agent-20261228T204219-challenge_eval-agent-s0"
+    ],
+    "source": null,
+    "value": 0.066667
+   },
    "route.case_median_s": {
     "count": null,
     "interval": null,
@@ -741,6 +1047,78 @@
     "source": null,
     "value": 0.866667
    },
+   "route.error_kind.amount": {
+    "count": 3,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 30,
+    "runs": [
+     "agent-20261228T203640-challenge_eval-single_pass-s0",
+     "agent-20261228T204219-challenge_eval-agent-s0"
+    ],
+    "source": null,
+    "value": 0.1
+   },
+   "route.error_kind.condition": {
+    "count": 1,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 30,
+    "runs": [
+     "agent-20261228T203640-challenge_eval-single_pass-s0",
+     "agent-20261228T204219-challenge_eval-agent-s0"
+    ],
+    "source": null,
+    "value": 0.033333
+   },
+   "route.error_kind.other": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 30,
+    "runs": [
+     "agent-20261228T203640-challenge_eval-single_pass-s0",
+     "agent-20261228T204219-challenge_eval-agent-s0"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.error_kind.source": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 30,
+    "runs": [
+     "agent-20261228T203640-challenge_eval-single_pass-s0",
+     "agent-20261228T204219-challenge_eval-agent-s0"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.error_kind.unsupported": {
+    "count": 1,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 30,
+    "runs": [
+     "agent-20261228T203640-challenge_eval-single_pass-s0",
+     "agent-20261228T204219-challenge_eval-agent-s0"
+    ],
+    "source": null,
+    "value": 0.033333
+   },
+   "route.error_mcnemar_p": {
+    "count": null,
+    "interval": null,
+    "method": "exact two-sided McNemar on the cases with an error, route against agent",
+    "n": 30,
+    "runs": [
+     "agent-20261228T203640-challenge_eval-single_pass-s0",
+     "agent-20261228T204219-challenge_eval-agent-s0"
+    ],
+    "source": null,
+    "value": 0.5
+   },
    "route.escalated": {
     "count": 8,
     "interval": null,
@@ -801,6 +1179,18 @@
     "source": null,
     "value": 0.037037
    },
+   "route.only_agent_error": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error, by who errs",
+    "n": 30,
+    "runs": [
+     "agent-20261228T203640-challenge_eval-single_pass-s0",
+     "agent-20261228T204219-challenge_eval-agent-s0"
+    ],
+    "source": null,
+    "value": 0.0
+   },
    "route.only_agent_right": {
     "count": 2,
     "interval": null,
@@ -812,6 +1202,78 @@
     ],
     "source": null,
     "value": 0.066667
+   },
+   "route.only_route_error": {
+    "count": 2,
+    "interval": null,
+    "method": "cases with an error, by who errs",
+    "n": 30,
+    "runs": [
+     "agent-20261228T203640-challenge_eval-single_pass-s0",
+     "agent-20261228T204219-challenge_eval-agent-s0"
+    ],
+    "source": null,
+    "value": 0.066667
+   },
+   "route.only_route_error.kind.amount": {
+    "count": 1,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 30,
+    "runs": [
+     "agent-20261228T203640-challenge_eval-single_pass-s0",
+     "agent-20261228T204219-challenge_eval-agent-s0"
+    ],
+    "source": null,
+    "value": 0.033333
+   },
+   "route.only_route_error.kind.condition": {
+    "count": 1,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 30,
+    "runs": [
+     "agent-20261228T203640-challenge_eval-single_pass-s0",
+     "agent-20261228T204219-challenge_eval-agent-s0"
+    ],
+    "source": null,
+    "value": 0.033333
+   },
+   "route.only_route_error.kind.other": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 30,
+    "runs": [
+     "agent-20261228T203640-challenge_eval-single_pass-s0",
+     "agent-20261228T204219-challenge_eval-agent-s0"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.only_route_error.kind.source": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 30,
+    "runs": [
+     "agent-20261228T203640-challenge_eval-single_pass-s0",
+     "agent-20261228T204219-challenge_eval-agent-s0"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.only_route_error.kind.unsupported": {
+    "count": 1,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 30,
+    "runs": [
+     "agent-20261228T203640-challenge_eval-single_pass-s0",
+     "agent-20261228T204219-challenge_eval-agent-s0"
+    ],
+    "source": null,
+    "value": 0.033333
    },
    "route.only_route_right": {
     "count": 1,
@@ -1041,14 +1503,14 @@
     "value": 0.074074
    }
   },
-  "reason": "Exploratory replay of the route of ADR 8 on the hard questions, once",
+  "reason": "Exploratory: the same route replayed once more, to count who errs and how",
   "runs": {
    "agent": "agent-20261228T204219-challenge_eval-agent-s0",
    "single_pass": "agent-20261228T203640-challenge_eval-single_pass-s0"
   }
  },
  "dev": {
-  "commit": "8f20755fb1c888f59386fce40e7cd2ec81760272",
+  "commit": "f95b34e9f34618c28adcf391958441af6aeece02",
   "figures": {
    "agent.case_median_s": {
     "count": null,
@@ -1115,6 +1577,66 @@
     ],
     "source": null,
     "value": 0.59
+   },
+   "agent.error_kind.amount": {
+    "count": 1,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 100,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass",
+     "agent-20261227T144556-dev-agent"
+    ],
+    "source": null,
+    "value": 0.01
+   },
+   "agent.error_kind.condition": {
+    "count": 1,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 100,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass",
+     "agent-20261227T144556-dev-agent"
+    ],
+    "source": null,
+    "value": 0.01
+   },
+   "agent.error_kind.other": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 100,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass",
+     "agent-20261227T144556-dev-agent"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "agent.error_kind.source": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 100,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass",
+     "agent-20261227T144556-dev-agent"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "agent.error_kind.unsupported": {
+    "count": 2,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 100,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass",
+     "agent-20261227T144556-dev-agent"
+    ],
+    "source": null,
+    "value": 0.02
    },
    "agent.none": {
     "count": 2,
@@ -1193,6 +1715,18 @@
     "source": null,
     "value": 0.02381
    },
+   "route.both_error": {
+    "count": 1,
+    "interval": null,
+    "method": "cases with an error, by who errs",
+    "n": 100,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass",
+     "agent-20261227T144556-dev-agent"
+    ],
+    "source": null,
+    "value": 0.01
+   },
    "route.case_median_s": {
     "count": null,
     "interval": null,
@@ -1265,6 +1799,78 @@
     "source": null,
     "value": 0.59
    },
+   "route.error_kind.amount": {
+    "count": 1,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 100,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass",
+     "agent-20261227T144556-dev-agent"
+    ],
+    "source": null,
+    "value": 0.01
+   },
+   "route.error_kind.condition": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 100,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass",
+     "agent-20261227T144556-dev-agent"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.error_kind.other": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 100,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass",
+     "agent-20261227T144556-dev-agent"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.error_kind.source": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 100,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass",
+     "agent-20261227T144556-dev-agent"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.error_kind.unsupported": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 100,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass",
+     "agent-20261227T144556-dev-agent"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.error_mcnemar_p": {
+    "count": null,
+    "interval": null,
+    "method": "exact two-sided McNemar on the cases with an error, route against agent",
+    "n": 100,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass",
+     "agent-20261227T144556-dev-agent"
+    ],
+    "source": null,
+    "value": 0.5
+   },
    "route.escalated": {
     "count": 28,
     "interval": null,
@@ -1325,10 +1931,94 @@
     "source": null,
     "value": 0.02381
    },
+   "route.only_agent_error": {
+    "count": 2,
+    "interval": null,
+    "method": "cases with an error, by who errs",
+    "n": 100,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass",
+     "agent-20261227T144556-dev-agent"
+    ],
+    "source": null,
+    "value": 0.02
+   },
    "route.only_agent_right": {
     "count": 0,
     "interval": null,
     "method": "cases fully right on one side only",
+    "n": 100,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass",
+     "agent-20261227T144556-dev-agent"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.only_route_error": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error, by who errs",
+    "n": 100,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass",
+     "agent-20261227T144556-dev-agent"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.only_route_error.kind.amount": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 100,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass",
+     "agent-20261227T144556-dev-agent"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.only_route_error.kind.condition": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 100,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass",
+     "agent-20261227T144556-dev-agent"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.only_route_error.kind.other": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 100,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass",
+     "agent-20261227T144556-dev-agent"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.only_route_error.kind.source": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 100,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass",
+     "agent-20261227T144556-dev-agent"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.only_route_error.kind.unsupported": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
     "n": 100,
     "runs": [
      "agent-20261227T143902-dev-single_pass",
@@ -1572,7 +2262,13 @@
   }
  },
  "test": {
-  "commit": "8f20755fb1c888f59386fce40e7cd2ec81760272",
+  "commit": "f95b34e9f34618c28adcf391958441af6aeece02",
+  "earlier": [
+   {
+    "commit": "8f20755fb1c888f59386fce40e7cd2ec81760272",
+    "reason": "Exploratory replay of the route of ADR 8 (single search first) from stored runs, once"
+   }
+  ],
   "figures": {
    "agent.case_median_s": {
     "count": null,
@@ -1639,6 +2335,66 @@
     ],
     "source": null,
     "value": 0.692308
+   },
+   "agent.error_kind.amount": {
+    "count": 2,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 416,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+     "agent-20261227T235100-test-agent-e8db14c0b40f"
+    ],
+    "source": null,
+    "value": 0.004808
+   },
+   "agent.error_kind.condition": {
+    "count": 4,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 416,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+     "agent-20261227T235100-test-agent-e8db14c0b40f"
+    ],
+    "source": null,
+    "value": 0.009615
+   },
+   "agent.error_kind.other": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 416,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+     "agent-20261227T235100-test-agent-e8db14c0b40f"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "agent.error_kind.source": {
+    "count": 1,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 416,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+     "agent-20261227T235100-test-agent-e8db14c0b40f"
+    ],
+    "source": null,
+    "value": 0.002404
+   },
+   "agent.error_kind.unsupported": {
+    "count": 6,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 416,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+     "agent-20261227T235100-test-agent-e8db14c0b40f"
+    ],
+    "source": null,
+    "value": 0.014423
    },
    "agent.none": {
     "count": 14,
@@ -1717,6 +2473,18 @@
     "source": null,
     "value": 0.007194
    },
+   "route.both_error": {
+    "count": 5,
+    "interval": null,
+    "method": "cases with an error, by who errs",
+    "n": 416,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+     "agent-20261227T235100-test-agent-e8db14c0b40f"
+    ],
+    "source": null,
+    "value": 0.012019
+   },
    "route.case_median_s": {
     "count": null,
     "interval": null,
@@ -1789,6 +2557,78 @@
     "source": null,
     "value": 0.694712
    },
+   "route.error_kind.amount": {
+    "count": 2,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 416,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+     "agent-20261227T235100-test-agent-e8db14c0b40f"
+    ],
+    "source": null,
+    "value": 0.004808
+   },
+   "route.error_kind.condition": {
+    "count": 9,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 416,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+     "agent-20261227T235100-test-agent-e8db14c0b40f"
+    ],
+    "source": null,
+    "value": 0.021635
+   },
+   "route.error_kind.other": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 416,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+     "agent-20261227T235100-test-agent-e8db14c0b40f"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.error_kind.source": {
+    "count": 3,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 416,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+     "agent-20261227T235100-test-agent-e8db14c0b40f"
+    ],
+    "source": null,
+    "value": 0.007212
+   },
+   "route.error_kind.unsupported": {
+    "count": 10,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 416,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+     "agent-20261227T235100-test-agent-e8db14c0b40f"
+    ],
+    "source": null,
+    "value": 0.024038
+   },
+   "route.error_mcnemar_p": {
+    "count": null,
+    "interval": null,
+    "method": "exact two-sided McNemar on the cases with an error, route against agent",
+    "n": 416,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+     "agent-20261227T235100-test-agent-e8db14c0b40f"
+    ],
+    "source": null,
+    "value": 0.266846
+   },
    "route.escalated": {
     "count": 98,
     "interval": null,
@@ -1849,6 +2689,18 @@
     "source": null,
     "value": 0.023981
    },
+   "route.only_agent_error": {
+    "count": 4,
+    "interval": null,
+    "method": "cases with an error, by who errs",
+    "n": 416,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+     "agent-20261227T235100-test-agent-e8db14c0b40f"
+    ],
+    "source": null,
+    "value": 0.009615
+   },
    "route.only_agent_right": {
     "count": 9,
     "interval": null,
@@ -1860,6 +2712,78 @@
     ],
     "source": null,
     "value": 0.021635
+   },
+   "route.only_route_error": {
+    "count": 9,
+    "interval": null,
+    "method": "cases with an error, by who errs",
+    "n": 416,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+     "agent-20261227T235100-test-agent-e8db14c0b40f"
+    ],
+    "source": null,
+    "value": 0.021635
+   },
+   "route.only_route_error.kind.amount": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 416,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+     "agent-20261227T235100-test-agent-e8db14c0b40f"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.only_route_error.kind.condition": {
+    "count": 7,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 416,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+     "agent-20261227T235100-test-agent-e8db14c0b40f"
+    ],
+    "source": null,
+    "value": 0.016827
+   },
+   "route.only_route_error.kind.other": {
+    "count": 0,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 416,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+     "agent-20261227T235100-test-agent-e8db14c0b40f"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "route.only_route_error.kind.source": {
+    "count": 2,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 416,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+     "agent-20261227T235100-test-agent-e8db14c0b40f"
+    ],
+    "source": null,
+    "value": 0.004808
+   },
+   "route.only_route_error.kind.unsupported": {
+    "count": 7,
+    "interval": null,
+    "method": "cases with an error of this kind; a case may count under several kinds",
+    "n": 416,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+     "agent-20261227T235100-test-agent-e8db14c0b40f"
+    ],
+    "source": null,
+    "value": 0.016827
    },
    "route.only_route_right": {
     "count": 6,
@@ -2089,7 +3013,7 @@
     "value": 0.014388
    }
   },
-  "reason": "Exploratory replay of the route of ADR 8 (single search first) from stored runs, once",
+  "reason": "Exploratory: the same route replayed once more, to count who errs and how",
   "runs": {
    "agent": "agent-20261227T235100-test-agent-e8db14c0b40f",
    "single_pass": "agent-20261227T221225-test-single_pass-25c7e1384f2a"

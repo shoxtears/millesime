@@ -2,13 +2,18 @@
 
 ## Problem
 
-An audit in 2026 is about a declaration from 2009. The adviser needs the amount that applied
-then. French tax law changes every year, and an ordinary AI search holds only today's text. It
-often finds nothing. When it does answer, it can quote a real article and give the wrong amount.
-The quote is real, so the mistake is hard to see.
+In 2026 the tax office can still correct the income tax of 2023: it usually has three years (article
+L169 of the Livre des procédures fiscales). The adviser needs the amounts of 2023. French tax law
+changes every year, and an ordinary AI search holds only today's text. It often finds nothing. When
+it does answer, it can quote a real article and give the wrong amount. The quote is real, so the
+mistake is hard to see.
 
-One example, chosen because it shows this clearly. A farmer makes a loss: how much other income can
-they have before the loss can no longer be deducted from it? The law said 350 000 F at the end of
+Which date to ask about follows from the tax. Income tax uses the law in force on 31 December of the
+income year, so "income of 2023" is read as 31 December 2023. On that day a farmer with more than
+119 675 € of other income could not deduct a farm loss from it. Today's text says 127 677 €.
+
+The recorded example asks the same question on three other dates and was chosen because it shows the
+problem clearly. The law said 350 000 F at the end of
 2000, 101 300 € at the start of 2009 and 125 419 € in August 2024. The ordinary search answered
 127 677 €, today's amount, all three times. Millésime gave the three right ones, each with its
 quote.

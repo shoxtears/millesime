@@ -1,9 +1,9 @@
 {
  "dev": {
-  "commit": "b0f9f4c434d534740b46989a502db64c0d47cfa0",
+  "commit": "f95b34e9f34618c28adcf391958441af6aeece02",
   "figures": {
    "single_pass.cannot_judge": {
-    "count": 0,
+    "count": 1,
     "interval": null,
     "method": "share of the claims checked",
     "n": 97,
@@ -11,7 +11,7 @@
      "agent-20261227T143902-dev-single_pass"
     ],
     "source": null,
-    "value": 0.0
+    "value": 0.010309
    },
    "single_pass.caught": {
     "count": 0,
@@ -112,6 +112,72 @@
     "source": null,
     "value": 0.0
    },
+   "single_pass.not_confirmed_right": {
+    "count": 1,
+    "interval": null,
+    "method": "right questions with a claim that does not stand",
+    "n": 81,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass"
+    ],
+    "source": null,
+    "value": 0.012346
+   },
+   "single_pass.not_confirmed_right.one_date": {
+    "count": 1,
+    "interval": null,
+    "method": "right questions with a claim that does not stand",
+    "n": 67,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass"
+    ],
+    "source": null,
+    "value": 0.014925
+   },
+   "single_pass.not_confirmed_right.several_dates": {
+    "count": 0,
+    "interval": null,
+    "method": "right questions with a claim that does not stand",
+    "n": 14,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "single_pass.not_confirmed_wrong": {
+    "count": 1,
+    "interval": null,
+    "method": "wrong questions with a claim that does not stand",
+    "n": 2,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass"
+    ],
+    "source": null,
+    "value": 0.5
+   },
+   "single_pass.not_confirmed_wrong.one_date": {
+    "count": 1,
+    "interval": null,
+    "method": "wrong questions with a claim that does not stand",
+    "n": 2,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass"
+    ],
+    "source": null,
+    "value": 0.5
+   },
+   "single_pass.not_confirmed_wrong.several_dates": {
+    "count": 0,
+    "interval": null,
+    "method": "wrong questions with a claim that does not stand",
+    "n": 0,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass"
+    ],
+    "source": null,
+    "value": null
+   },
    "single_pass.not_stated": {
     "count": 0,
     "interval": null,
@@ -152,10 +218,16 @@
   }
  },
  "test": {
-  "commit": "b0f9f4c434d534740b46989a502db64c0d47cfa0",
+  "commit": "f95b34e9f34618c28adcf391958441af6aeece02",
+  "earlier": [
+   {
+    "commit": "b0f9f4c434d534740b46989a502db64c0d47cfa0",
+    "reason": "Exploratory: the check of the MCP tool check_claim over stored claims of ordinary search, once"
+   }
+  ],
   "figures": {
    "current_text.cannot_judge": {
-    "count": 0,
+    "count": 1,
     "interval": null,
     "method": "share of the claims checked",
     "n": 157,
@@ -163,7 +235,7 @@
      "agent-20261228T202135-test-current_text-2aff8365949f"
     ],
     "source": null,
-    "value": 0.0
+    "value": 0.006369
    },
    "current_text.caught": {
     "count": 96,
@@ -264,6 +336,72 @@
     "source": null,
     "value": 0.063694
    },
+   "current_text.not_confirmed_right": {
+    "count": 23,
+    "interval": null,
+    "method": "right questions with a claim that does not stand",
+    "n": 54,
+    "runs": [
+     "agent-20261228T202135-test-current_text-2aff8365949f"
+    ],
+    "source": null,
+    "value": 0.425926
+   },
+   "current_text.not_confirmed_right.one_date": {
+    "count": 23,
+    "interval": null,
+    "method": "right questions with a claim that does not stand",
+    "n": 54,
+    "runs": [
+     "agent-20261228T202135-test-current_text-2aff8365949f"
+    ],
+    "source": null,
+    "value": 0.425926
+   },
+   "current_text.not_confirmed_right.several_dates": {
+    "count": 0,
+    "interval": null,
+    "method": "right questions with a claim that does not stand",
+    "n": 0,
+    "runs": [
+     "agent-20261228T202135-test-current_text-2aff8365949f"
+    ],
+    "source": null,
+    "value": null
+   },
+   "current_text.not_confirmed_wrong": {
+    "count": 96,
+    "interval": null,
+    "method": "wrong questions with a claim that does not stand",
+    "n": 102,
+    "runs": [
+     "agent-20261228T202135-test-current_text-2aff8365949f"
+    ],
+    "source": null,
+    "value": 0.941176
+   },
+   "current_text.not_confirmed_wrong.one_date": {
+    "count": 91,
+    "interval": null,
+    "method": "wrong questions with a claim that does not stand",
+    "n": 92,
+    "runs": [
+     "agent-20261228T202135-test-current_text-2aff8365949f"
+    ],
+    "source": null,
+    "value": 0.98913
+   },
+   "current_text.not_confirmed_wrong.several_dates": {
+    "count": 5,
+    "interval": null,
+    "method": "wrong questions with a claim that does not stand",
+    "n": 10,
+    "runs": [
+     "agent-20261228T202135-test-current_text-2aff8365949f"
+    ],
+    "source": null,
+    "value": 0.5
+   },
    "current_text.not_stated": {
     "count": 76,
     "interval": null,
@@ -298,7 +436,7 @@
     "value": 0.757962
    },
    "current_text_told.cannot_judge": {
-    "count": 0,
+    "count": 1,
     "interval": null,
     "method": "share of the claims checked",
     "n": 55,
@@ -306,7 +444,7 @@
      "agent-20261228T202603-test-current_text_told-09c6804754d7"
     ],
     "source": null,
-    "value": 0.0
+    "value": 0.018182
    },
    "current_text_told.caught": {
     "count": 10,
@@ -407,6 +545,72 @@
     "source": null,
     "value": 0.0
    },
+   "current_text_told.not_confirmed_right": {
+    "count": 6,
+    "interval": null,
+    "method": "right questions with a claim that does not stand",
+    "n": 30,
+    "runs": [
+     "agent-20261228T202603-test-current_text_told-09c6804754d7"
+    ],
+    "source": null,
+    "value": 0.2
+   },
+   "current_text_told.not_confirmed_right.one_date": {
+    "count": 6,
+    "interval": null,
+    "method": "right questions with a claim that does not stand",
+    "n": 30,
+    "runs": [
+     "agent-20261228T202603-test-current_text_told-09c6804754d7"
+    ],
+    "source": null,
+    "value": 0.2
+   },
+   "current_text_told.not_confirmed_right.several_dates": {
+    "count": 0,
+    "interval": null,
+    "method": "right questions with a claim that does not stand",
+    "n": 0,
+    "runs": [
+     "agent-20261228T202603-test-current_text_told-09c6804754d7"
+    ],
+    "source": null,
+    "value": null
+   },
+   "current_text_told.not_confirmed_wrong": {
+    "count": 10,
+    "interval": null,
+    "method": "wrong questions with a claim that does not stand",
+    "n": 20,
+    "runs": [
+     "agent-20261228T202603-test-current_text_told-09c6804754d7"
+    ],
+    "source": null,
+    "value": 0.5
+   },
+   "current_text_told.not_confirmed_wrong.one_date": {
+    "count": 10,
+    "interval": null,
+    "method": "wrong questions with a claim that does not stand",
+    "n": 11,
+    "runs": [
+     "agent-20261228T202603-test-current_text_told-09c6804754d7"
+    ],
+    "source": null,
+    "value": 0.909091
+   },
+   "current_text_told.not_confirmed_wrong.several_dates": {
+    "count": 0,
+    "interval": null,
+    "method": "wrong questions with a claim that does not stand",
+    "n": 9,
+    "runs": [
+     "agent-20261228T202603-test-current_text_told-09c6804754d7"
+    ],
+    "source": null,
+    "value": 0.0
+   },
    "current_text_told.not_stated": {
     "count": 10,
     "interval": null,
@@ -441,7 +645,7 @@
     "value": 0.272727
    },
    "single_pass.cannot_judge": {
-    "count": 2,
+    "count": 8,
     "interval": null,
     "method": "share of the claims checked",
     "n": 469,
@@ -449,7 +653,7 @@
      "agent-20261227T221225-test-single_pass-25c7e1384f2a"
     ],
     "source": null,
-    "value": 0.004264
+    "value": 0.017058
    },
    "single_pass.caught": {
     "count": 1,
@@ -550,6 +754,72 @@
     "source": null,
     "value": 0.0
    },
+   "single_pass.not_confirmed_right": {
+    "count": 6,
+    "interval": null,
+    "method": "right questions with a claim that does not stand",
+    "n": 394,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+    ],
+    "source": null,
+    "value": 0.015228
+   },
+   "single_pass.not_confirmed_right.one_date": {
+    "count": 6,
+    "interval": null,
+    "method": "right questions with a claim that does not stand",
+    "n": 329,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+    ],
+    "source": null,
+    "value": 0.018237
+   },
+   "single_pass.not_confirmed_right.several_dates": {
+    "count": 0,
+    "interval": null,
+    "method": "right questions with a claim that does not stand",
+    "n": 65,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "single_pass.not_confirmed_wrong": {
+    "count": 3,
+    "interval": null,
+    "method": "wrong questions with a claim that does not stand",
+    "n": 6,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+    ],
+    "source": null,
+    "value": 0.5
+   },
+   "single_pass.not_confirmed_wrong.one_date": {
+    "count": 3,
+    "interval": null,
+    "method": "wrong questions with a claim that does not stand",
+    "n": 5,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+    ],
+    "source": null,
+    "value": 0.6
+   },
+   "single_pass.not_confirmed_wrong.several_dates": {
+    "count": 0,
+    "interval": null,
+    "method": "wrong questions with a claim that does not stand",
+    "n": 1,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+    ],
+    "source": null,
+    "value": 0.0
+   },
    "single_pass.not_stated": {
     "count": 1,
     "interval": null,
@@ -584,7 +854,7 @@
     "value": 0.002132
    }
   },
-  "reason": "Exploratory: the check of the MCP tool check_claim over stored claims of ordinary search, once",
+  "reason": "Exploratory: check_claim replayed once more after its rule became stricter, the quote itself has to state the amount",
   "runs": {
    "current_text": "agent-20261228T202135-test-current_text-2aff8365949f",
    "current_text_told": "agent-20261228T202603-test-current_text_told-09c6804754d7",
