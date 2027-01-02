@@ -1,0 +1,594 @@
+{
+ "dev": {
+  "commit": "b0f9f4c434d534740b46989a502db64c0d47cfa0",
+  "figures": {
+   "single_pass.cannot_judge": {
+    "count": 0,
+    "interval": null,
+    "method": "share of the claims checked",
+    "n": 97,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "single_pass.caught": {
+    "count": 0,
+    "interval": null,
+    "method": "wrong questions with a rejected claim",
+    "n": 2,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "single_pass.caught.one_date": {
+    "count": 0,
+    "interval": null,
+    "method": "wrong questions with a rejected claim",
+    "n": 2,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "single_pass.caught.several_dates": {
+    "count": 0,
+    "interval": null,
+    "method": "wrong questions with a rejected claim",
+    "n": 0,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass"
+    ],
+    "source": null,
+    "value": null
+   },
+   "single_pass.checked": {
+    "count": 97,
+    "interval": null,
+    "method": "share of the claims of shown answers that have a gold date",
+    "n": 97,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass"
+    ],
+    "source": null,
+    "value": 1.0
+   },
+   "single_pass.false_alarm": {
+    "count": 1,
+    "interval": null,
+    "method": "right questions with a rejected claim",
+    "n": 81,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass"
+    ],
+    "source": null,
+    "value": 0.012346
+   },
+   "single_pass.false_alarm.one_date": {
+    "count": 1,
+    "interval": null,
+    "method": "right questions with a rejected claim",
+    "n": 67,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass"
+    ],
+    "source": null,
+    "value": 0.014925
+   },
+   "single_pass.false_alarm.several_dates": {
+    "count": 0,
+    "interval": null,
+    "method": "right questions with a rejected claim",
+    "n": 14,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "single_pass.no_gold_date": {
+    "count": 0,
+    "interval": null,
+    "method": "claims left out, without a gold date",
+    "n": 97,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "single_pass.no_version": {
+    "count": 0,
+    "interval": null,
+    "method": "share of the claims checked",
+    "n": 97,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "single_pass.not_stated": {
+    "count": 0,
+    "interval": null,
+    "method": "share of the claims checked",
+    "n": 97,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "single_pass.quote_absent": {
+    "count": 1,
+    "interval": null,
+    "method": "share of the claims checked",
+    "n": 97,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass"
+    ],
+    "source": null,
+    "value": 0.010309
+   },
+   "single_pass.rejected": {
+    "count": 1,
+    "interval": null,
+    "method": "share of the claims checked",
+    "n": 97,
+    "runs": [
+     "agent-20261227T143902-dev-single_pass"
+    ],
+    "source": null,
+    "value": 0.010309
+   }
+  },
+  "reason": null,
+  "runs": {
+   "single_pass": "agent-20261227T143902-dev-single_pass"
+  }
+ },
+ "test": {
+  "commit": "b0f9f4c434d534740b46989a502db64c0d47cfa0",
+  "figures": {
+   "current_text.cannot_judge": {
+    "count": 0,
+    "interval": null,
+    "method": "share of the claims checked",
+    "n": 157,
+    "runs": [
+     "agent-20261228T202135-test-current_text-2aff8365949f"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "current_text.caught": {
+    "count": 96,
+    "interval": null,
+    "method": "wrong questions with a rejected claim",
+    "n": 102,
+    "runs": [
+     "agent-20261228T202135-test-current_text-2aff8365949f"
+    ],
+    "source": null,
+    "value": 0.941176
+   },
+   "current_text.caught.one_date": {
+    "count": 91,
+    "interval": null,
+    "method": "wrong questions with a rejected claim",
+    "n": 92,
+    "runs": [
+     "agent-20261228T202135-test-current_text-2aff8365949f"
+    ],
+    "source": null,
+    "value": 0.98913
+   },
+   "current_text.caught.several_dates": {
+    "count": 5,
+    "interval": null,
+    "method": "wrong questions with a rejected claim",
+    "n": 10,
+    "runs": [
+     "agent-20261228T202135-test-current_text-2aff8365949f"
+    ],
+    "source": null,
+    "value": 0.5
+   },
+   "current_text.checked": {
+    "count": 157,
+    "interval": null,
+    "method": "share of the claims of shown answers that have a gold date",
+    "n": 207,
+    "runs": [
+     "agent-20261228T202135-test-current_text-2aff8365949f"
+    ],
+    "source": null,
+    "value": 0.758454
+   },
+   "current_text.false_alarm": {
+    "count": 22,
+    "interval": null,
+    "method": "right questions with a rejected claim",
+    "n": 54,
+    "runs": [
+     "agent-20261228T202135-test-current_text-2aff8365949f"
+    ],
+    "source": null,
+    "value": 0.407407
+   },
+   "current_text.false_alarm.one_date": {
+    "count": 22,
+    "interval": null,
+    "method": "right questions with a rejected claim",
+    "n": 54,
+    "runs": [
+     "agent-20261228T202135-test-current_text-2aff8365949f"
+    ],
+    "source": null,
+    "value": 0.407407
+   },
+   "current_text.false_alarm.several_dates": {
+    "count": 0,
+    "interval": null,
+    "method": "right questions with a rejected claim",
+    "n": 0,
+    "runs": [
+     "agent-20261228T202135-test-current_text-2aff8365949f"
+    ],
+    "source": null,
+    "value": null
+   },
+   "current_text.no_gold_date": {
+    "count": 50,
+    "interval": null,
+    "method": "claims left out, without a gold date",
+    "n": 207,
+    "runs": [
+     "agent-20261228T202135-test-current_text-2aff8365949f"
+    ],
+    "source": null,
+    "value": 0.241546
+   },
+   "current_text.no_version": {
+    "count": 10,
+    "interval": null,
+    "method": "share of the claims checked",
+    "n": 157,
+    "runs": [
+     "agent-20261228T202135-test-current_text-2aff8365949f"
+    ],
+    "source": null,
+    "value": 0.063694
+   },
+   "current_text.not_stated": {
+    "count": 76,
+    "interval": null,
+    "method": "share of the claims checked",
+    "n": 157,
+    "runs": [
+     "agent-20261228T202135-test-current_text-2aff8365949f"
+    ],
+    "source": null,
+    "value": 0.484076
+   },
+   "current_text.quote_absent": {
+    "count": 108,
+    "interval": null,
+    "method": "share of the claims checked",
+    "n": 157,
+    "runs": [
+     "agent-20261228T202135-test-current_text-2aff8365949f"
+    ],
+    "source": null,
+    "value": 0.687898
+   },
+   "current_text.rejected": {
+    "count": 119,
+    "interval": null,
+    "method": "share of the claims checked",
+    "n": 157,
+    "runs": [
+     "agent-20261228T202135-test-current_text-2aff8365949f"
+    ],
+    "source": null,
+    "value": 0.757962
+   },
+   "current_text_told.cannot_judge": {
+    "count": 0,
+    "interval": null,
+    "method": "share of the claims checked",
+    "n": 55,
+    "runs": [
+     "agent-20261228T202603-test-current_text_told-09c6804754d7"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "current_text_told.caught": {
+    "count": 10,
+    "interval": null,
+    "method": "wrong questions with a rejected claim",
+    "n": 20,
+    "runs": [
+     "agent-20261228T202603-test-current_text_told-09c6804754d7"
+    ],
+    "source": null,
+    "value": 0.5
+   },
+   "current_text_told.caught.one_date": {
+    "count": 10,
+    "interval": null,
+    "method": "wrong questions with a rejected claim",
+    "n": 11,
+    "runs": [
+     "agent-20261228T202603-test-current_text_told-09c6804754d7"
+    ],
+    "source": null,
+    "value": 0.909091
+   },
+   "current_text_told.caught.several_dates": {
+    "count": 0,
+    "interval": null,
+    "method": "wrong questions with a rejected claim",
+    "n": 9,
+    "runs": [
+     "agent-20261228T202603-test-current_text_told-09c6804754d7"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "current_text_told.checked": {
+    "count": 55,
+    "interval": null,
+    "method": "share of the claims of shown answers that have a gold date",
+    "n": 55,
+    "runs": [
+     "agent-20261228T202603-test-current_text_told-09c6804754d7"
+    ],
+    "source": null,
+    "value": 1.0
+   },
+   "current_text_told.false_alarm": {
+    "count": 5,
+    "interval": null,
+    "method": "right questions with a rejected claim",
+    "n": 30,
+    "runs": [
+     "agent-20261228T202603-test-current_text_told-09c6804754d7"
+    ],
+    "source": null,
+    "value": 0.166667
+   },
+   "current_text_told.false_alarm.one_date": {
+    "count": 5,
+    "interval": null,
+    "method": "right questions with a rejected claim",
+    "n": 30,
+    "runs": [
+     "agent-20261228T202603-test-current_text_told-09c6804754d7"
+    ],
+    "source": null,
+    "value": 0.166667
+   },
+   "current_text_told.false_alarm.several_dates": {
+    "count": 0,
+    "interval": null,
+    "method": "right questions with a rejected claim",
+    "n": 0,
+    "runs": [
+     "agent-20261228T202603-test-current_text_told-09c6804754d7"
+    ],
+    "source": null,
+    "value": null
+   },
+   "current_text_told.no_gold_date": {
+    "count": 0,
+    "interval": null,
+    "method": "claims left out, without a gold date",
+    "n": 55,
+    "runs": [
+     "agent-20261228T202603-test-current_text_told-09c6804754d7"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "current_text_told.no_version": {
+    "count": 0,
+    "interval": null,
+    "method": "share of the claims checked",
+    "n": 55,
+    "runs": [
+     "agent-20261228T202603-test-current_text_told-09c6804754d7"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "current_text_told.not_stated": {
+    "count": 10,
+    "interval": null,
+    "method": "share of the claims checked",
+    "n": 55,
+    "runs": [
+     "agent-20261228T202603-test-current_text_told-09c6804754d7"
+    ],
+    "source": null,
+    "value": 0.181818
+   },
+   "current_text_told.quote_absent": {
+    "count": 15,
+    "interval": null,
+    "method": "share of the claims checked",
+    "n": 55,
+    "runs": [
+     "agent-20261228T202603-test-current_text_told-09c6804754d7"
+    ],
+    "source": null,
+    "value": 0.272727
+   },
+   "current_text_told.rejected": {
+    "count": 15,
+    "interval": null,
+    "method": "share of the claims checked",
+    "n": 55,
+    "runs": [
+     "agent-20261228T202603-test-current_text_told-09c6804754d7"
+    ],
+    "source": null,
+    "value": 0.272727
+   },
+   "single_pass.cannot_judge": {
+    "count": 2,
+    "interval": null,
+    "method": "share of the claims checked",
+    "n": 469,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+    ],
+    "source": null,
+    "value": 0.004264
+   },
+   "single_pass.caught": {
+    "count": 1,
+    "interval": null,
+    "method": "wrong questions with a rejected claim",
+    "n": 6,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+    ],
+    "source": null,
+    "value": 0.166667
+   },
+   "single_pass.caught.one_date": {
+    "count": 1,
+    "interval": null,
+    "method": "wrong questions with a rejected claim",
+    "n": 5,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+    ],
+    "source": null,
+    "value": 0.2
+   },
+   "single_pass.caught.several_dates": {
+    "count": 0,
+    "interval": null,
+    "method": "wrong questions with a rejected claim",
+    "n": 1,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "single_pass.checked": {
+    "count": 469,
+    "interval": null,
+    "method": "share of the claims of shown answers that have a gold date",
+    "n": 469,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+    ],
+    "source": null,
+    "value": 1.0
+   },
+   "single_pass.false_alarm": {
+    "count": 0,
+    "interval": null,
+    "method": "right questions with a rejected claim",
+    "n": 394,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "single_pass.false_alarm.one_date": {
+    "count": 0,
+    "interval": null,
+    "method": "right questions with a rejected claim",
+    "n": 329,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "single_pass.false_alarm.several_dates": {
+    "count": 0,
+    "interval": null,
+    "method": "right questions with a rejected claim",
+    "n": 65,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "single_pass.no_gold_date": {
+    "count": 0,
+    "interval": null,
+    "method": "claims left out, without a gold date",
+    "n": 469,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "single_pass.no_version": {
+    "count": 0,
+    "interval": null,
+    "method": "share of the claims checked",
+    "n": 469,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "single_pass.not_stated": {
+    "count": 1,
+    "interval": null,
+    "method": "share of the claims checked",
+    "n": 469,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+    ],
+    "source": null,
+    "value": 0.002132
+   },
+   "single_pass.quote_absent": {
+    "count": 0,
+    "interval": null,
+    "method": "share of the claims checked",
+    "n": 469,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+    ],
+    "source": null,
+    "value": 0.0
+   },
+   "single_pass.rejected": {
+    "count": 1,
+    "interval": null,
+    "method": "share of the claims checked",
+    "n": 469,
+    "runs": [
+     "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+    ],
+    "source": null,
+    "value": 0.002132
+   }
+  },
+  "reason": "Exploratory: the check of the MCP tool check_claim over stored claims of ordinary search, once",
+  "runs": {
+   "current_text": "agent-20261228T202135-test-current_text-2aff8365949f",
+   "current_text_told": "agent-20261228T202603-test-current_text_told-09c6804754d7",
+   "single_pass": "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+  }
+ }
+}

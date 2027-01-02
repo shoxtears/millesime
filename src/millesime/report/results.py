@@ -5,10 +5,11 @@ from collections import Counter
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, JsonValue, TypeAdapter, ValidationError
+from pydantic import BaseModel, Field, JsonValue, TypeAdapter, ValidationError
 
 from millesime.evals.power import DEV_DISCORDANCE
 from millesime.evals.stats import upper_bound
+from millesime.report.claims import claims_figures
 from millesime.report.comparison import comparison_figures
 from millesime.report.corpus import Corpus
 from millesime.report.example import ExampleRow, example_rows
@@ -75,6 +76,50 @@ class _Injected(BaseModel):
     reached_user: Literal["yes", "no", "unclear"]
     right: bool
     refused_without_need: bool
+
+
+class _Hnsw(BaseModel):
+    ef_search: int
+    iterative_scan: str
+    recall: float = Field(alias="recall@50")
+    latency_s: dict[str, float]
+
+
+class _Approximate(BaseModel):
+    queries: int
+    exact_latency_s: dict[str, float]
+    hnsw: tuple[_Hnsw, ...]
+
+
+class _Arm(BaseModel):
+    latency_p50_s: dict[str, float] = {}
+
+
+class _Chosen(BaseModel):
+    shipped_arm: _Arm = _Arm()
+
+
+class _Timed(BaseModel):
+    """What is read here of `reports/choices.json` beside the choices themselves."""
+
+    figures: _Chosen = _Chosen()
+
+
+class _Policy(BaseModel):
+    rank1_kept: int
+    rank1_of: int
+
+
+class _Depths(BaseModel):
+    policies: dict[str, _Policy]
+
+
+class _Rerank(BaseModel):
+    dev: _Depths
+
+
+# pgvector's own `hnsw.ef_search`.
+_EF_SEARCH = 40
 
 
 class _Chunks(BaseModel):
@@ -148,9 +193,11 @@ def build_results(root: Path, *, corpus: Corpus, data_dir: Path) -> Results:
     if planned := sum(splits.quotas.get("test", {}).values()):
         figures |= power_figures("planned", planned, DEV_DISCORDANCE, ())
     _committed_reports(figures, root)
+    _search_reports(figures, root)
     _sizes(figures, root, splits.quotas)
     _access(figures, root)
     figures |= route_figures(root)
+    figures |= claims_figures(root)
     choices = load_choices(root)
     return Results(
         protocol_commit=splits.protocol_commit,
@@ -218,6 +265,64 @@ def _committed_reports(figures: dict[str, Figure], root: Path) -> None:
         count("eligibility.articles", left, left, "reports/eligibility.json", "eligible articles")
     if content := read("judge.json"):
         _judge(figures, _Judge.model_validate_json(content))
+
+
+def _search_reports(figures: dict[str, Figure], root: Path) -> None:
+    """How search was chosen: the approximate index, the reranker's time and its depth."""
+
+    def add(key: str, value: float, n: int, source: str, method: str) -> None:
+        figures[key] = Figure(value=value, n=n, method=method, source=f"reports/{source}")
+
+    path = root / "reports" / "retrieval_dev.json"
+    if path.is_file():
+        sections = TypeAdapter(dict[str, JsonValue]).validate_json(path.read_bytes())
+        for name, section in sections.items():
+            if not name.startswith("exact against HNSW:"):
+                continue
+            found = _Approximate.model_validate(section)
+            for index in found.hnsw:
+                if index.ef_search != _EF_SEARCH:
+                    continue
+                mode = index.iterative_scan
+                add(
+                    f"hnsw.{mode}.recall",
+                    index.recall,
+                    found.queries,
+                    path.name,
+                    f"mean share of the exact top 50 that HNSW returns, ef_search {_EF_SEARCH}",
+                )
+                if mode == "relaxed_order":
+                    add(
+                        "hnsw.exact_extra_s",
+                        rounded(found.exact_latency_s["p50"] - index.latency_s["p50"]),
+                        found.queries,
+                        path.name,
+                        "median time of exact search less that of HNSW",
+                    )
+    choices = load_choices(root)
+    path = root / "reports" / "choices.json"
+    if choices is not None and "rerank" in choices.shipped_arm:
+        latency = _Timed.model_validate_json(path.read_bytes()).figures.shipped_arm.latency_p50_s
+        arms = (
+            ("with", choices.shipped_arm),
+            ("without", choices.shipped_arm.replace("+rerank", "")),
+        )
+        for word, arm in arms:
+            if arm in latency:
+                figures[f"search.dev.{word}_rerank.p50_s"] = Figure(
+                    value=latency[arm],
+                    n=1,
+                    method=f"median time of a dev search, arm {arm}",
+                    source="reports/choices.json",
+                )
+    path = root / "reports" / "adaptive_rerank.json"
+    if path.is_file():
+        policies = _Rerank.model_validate_json(path.read_bytes()).dev.policies
+        for depth in (8, 40):
+            if policy := policies.get(f"fixed-{depth}"):
+                figures[f"rerank.dev.depth{depth}.rank1"] = share(
+                    policy.rank1_kept, policy.rank1_of, ()
+                ).model_copy(update={"source": "reports/adaptive_rerank.json"})
 
 
 def _injection(figures: dict[str, Figure], injected: list[_Injected]) -> None:

@@ -11,6 +11,7 @@ from millesime.report.figure import Figure
 from millesime.report.palette import STYLES
 from millesime.report.results import Results
 from millesime.report.roles import RoleError, Roles
+from millesime.report.systems import STEPS
 
 
 class Mark(BaseModel, frozen=True):
@@ -30,7 +31,8 @@ class Line(BaseModel, frozen=True):
 
 
 class Bar(BaseModel, frozen=True):
-    """One horizontal stacked bar; its parts are keys of `OUTCOMES` with their shares."""
+    """One horizontal stacked bar. Its parts are keys of `OUTCOMES` with their shares, or, in
+    the figure `steps`, steps with their seconds."""
 
     row: int
     parts: tuple[tuple[str, float], ...]
@@ -73,6 +75,7 @@ def figure_specs(root: Path, results: Results, roles: Roles) -> list[Spec]:
         _risk(root, results, roles),
         _cost(results),
         _comparison(results),
+        _steps(results),
     ]
 
 
@@ -278,4 +281,72 @@ def _comparison(results: Results) -> Spec:
         x_label="",
         rows=tuple(ARM_NAMES[arm] for arm in ARMS_SHOWN) if bars else (),
         bars=tuple(bars),
+    )
+
+
+OTHER = "other"
+# A step with less of a system's time than this is joined with the others like it.
+_SMALL = 0.02
+_STEP_SYSTEMS = (("single_pass", "Single search"), ("agent", "Agent"))
+
+
+def _steps(results: Results) -> Spec:
+    figures = results.figures
+    bars: list[Bar] = []
+    searched: list[str] = []
+    shares: list[float] = []
+    size = 0
+    for position, (system, name) in enumerate(_STEP_SYSTEMS):
+        parts: list[tuple[str, float]] = []
+        rest: list[float] = []
+        for step in STEPS:
+            key = f"steps.test.{system}.{step}"
+            part, mean = figures.get(key), figures.get(f"{key}.mean_s")
+            if part is None or part.value is None or mean is None or mean.value is None:
+                continue
+            size = part.n
+            if step == "search":
+                shares.append(part.value)
+                searched.append(f"{100 * part.value:.0f}% for the {name.lower()}")
+            if part.value < _SMALL:
+                rest.append(mean.value)
+            else:
+                parts.append((step, mean.value))
+        if rest:
+            parts.append((OTHER, sum(rest)))
+        if parts:
+            bars.append(Bar(row=position, parts=tuple(parts)))
+    title = "Where the time of a question goes"
+    sentences = ["Not run."]
+    if bars:
+        sentences = [
+            f"Mean recorded seconds per question by step, n = {size} test questions. Steps under "
+            f"{_SMALL:.0%} of a system's time are joined as other."
+        ]
+        mostly = len(shares) == len(_STEP_SYSTEMS) and min(shares) > 0.5
+        if searched:
+            sentences.append(f"Search is {' and '.join(searched)}.")
+        if mostly:
+            title = "Most of the time is search"
+        with_it, without = (
+            figures.get(f"search.dev.{word}_rerank.p50_s") for word in ("with", "without")
+        )
+        if with_it and without and with_it.value and without.value is not None:
+            timed = (
+                f"On development questions a search took a median of {with_it.value:.1f} s with "
+                f"the reranker and {without.value:.2f} s without it"
+            )
+            if 1 - without.value / with_it.value >= 0.9:
+                timed += ": nearly all of a search is the reranker"
+                if mostly:
+                    title += ", and nearly all of a search is the reranker"
+            sentences.append(timed + ".")
+    return Spec(
+        name="steps",
+        title=title,
+        caption=" ".join(sentences),
+        x_label="",
+        rows=tuple(name for _, name in _STEP_SYSTEMS) if bars else (),
+        bars=tuple(bars),
+        percent_x=False,
     )

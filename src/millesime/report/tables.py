@@ -6,7 +6,10 @@ from collections.abc import Callable, Mapping, Sequence
 from pydantic import JsonValue
 
 from millesime.agent.common import MODEL
+from millesime.api.law import DOES_NOT_JUDGE
 from millesime.evals.power import DEV_DISCORDANCE
+from millesime.report.claims import SPLITS as CLAIM_SPLITS
+from millesime.report.claims import SYSTEMS as CLAIM_SYSTEMS
 from millesime.report.figure import Figure
 from millesime.report.results import (
     ALTERED_BY,
@@ -231,6 +234,12 @@ def _systems(results: Results) -> str:
     return block(table(head, rows))
 
 
+_LATENCY = (
+    "A case with two questions counts both in its latency per case. Recorded latency is that of "
+    "the successful model call only, without retries and waits, so a live answer can take longer."
+)
+
+
 def _cost(results: Results) -> str:
     names = [(s, s) for s in _SYSTEMS]
     names += [(f"{s}.final", f"{s} with safety layer (two samples)") for s in _GATED]
@@ -248,6 +257,12 @@ def _cost(results: Results) -> str:
             _value(results, f"cost.{key}.median_usd", _usd),
             _value(results, f"latency.{key}.median_s", _seconds),
             _value(results, f"latency.{key}.p95_s", _seconds),
+            *(
+                _value(results, f"latency.{key}.question_{name}_s", _seconds)
+                if key in _SYSTEMS
+                else "-"
+                for name in ("median", "p95")
+            ),
             str(results.figures[f"cost.{key}.median_usd"].n)
             if f"cost.{key}.median_usd" in results.figures
             else NOT_RUN,
@@ -264,10 +279,12 @@ def _cost(results: Results) -> str:
         "Median cost per case",
         "Median latency per case",
         "p95 latency per case",
+        "Median latency per question",
+        "p95 latency per question",
         "Cases",
     ]
     dates = f"The dates of the question are read by {MODEL} in both."
-    return block(table(head, rows), dates, *sonnet)
+    return block(table(head, rows), dates, *sonnet, _LATENCY)
 
 
 def _recall_rows(results: Results, name: str) -> list[list[str]]:
@@ -801,7 +818,66 @@ def _route(results: Results) -> str:
     return block(_ROUTE_RULE, *parts) if parts else block(f"The route: {NOT_RUN}.")
 
 
+_CLAIM_NAMES = {
+    "current_text": "Ordinary RAG (today's text)",
+    "current_text_told": "Ordinary RAG, told its text is today's",
+    "single_pass": "Single dated search (control)",
+}
+_CLAIM_COLUMNS = {
+    "checked": "Claims checked",
+    "rejected": "Rejected",
+    "quote_absent": "Quote absent",
+    "not_stated": "Amount not stated",
+    "no_version": "No version that day",
+    "cannot_judge": "Cannot judge",
+    "caught": "Wrong answers caught",
+    "false_alarm": "False alarms on right answers",
+}
+_CLAIM_RULE = (
+    "The claim check run over the claims of stored answers, without a model call, each on the "
+    "date the gold asks about. A claim rejected for its quote and its amount is counted under "
+    "both. Caught and false alarms are over questions with a gold amount. A claim is checked on "
+    "the date whose gold amount it states, otherwise on any date asked, so on a question about "
+    "several dates an amount of one date given for another passes. An amount that stands in the "
+    "text only as a bare number cannot be judged."
+)
+_CLAIM_DATES = {"one_date": "one date", "several_dates": "several dates"}
+
+
+def _claim_dates(results: Results, prefix: str, name: str) -> str:
+    groups = [
+        f"with {words}, caught "
+        f"{rate(results.figures.get(f'{prefix}caught.{key}'), interval=False)} and false alarms "
+        f"{rate(results.figures.get(f'{prefix}false_alarm.{key}'), interval=False)}"
+        for key, words in _CLAIM_DATES.items()
+    ]
+    return f"{name}, on questions {'; on questions '.join(groups)}."
+
+
+def _claims(results: Results) -> str:
+    parts: list[str] = []
+    for split in CLAIM_SPLITS:
+        rows: list[list[str]] = []
+        by_dates: list[str] = []
+        for system in CLAIM_SYSTEMS:
+            prefix = f"claims.{split}.{system}."
+            if prefix + "checked" in results.figures:
+                cells = (rate(results.figures[prefix + m], interval=False) for m in _CLAIM_COLUMNS)
+                rows.append([_CLAIM_NAMES[system], *cells])
+                by_dates.append(_claim_dates(results, prefix, _CLAIM_NAMES[system]))
+        if not rows:
+            continue
+        parts.append(table([_ROUTE_TITLES[split], *_CLAIM_COLUMNS.values()], rows))
+        parts.append(" ".join(by_dates))
+        text = DOES_NOT_JUDGE
+        if split == "test":
+            text += " Exploratory: this set was already opened."
+        parts.append(text)
+    return block(_CLAIM_RULE, *parts) if parts else block(f"The claim check: {NOT_RUN}.")
+
+
 RENDERERS: dict[str, Callable[[Results], str]] = {
+    "claims": _claims,
     "route": _route,
     "protocol": _protocol,
     "access": _access,

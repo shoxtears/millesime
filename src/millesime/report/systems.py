@@ -38,6 +38,8 @@ from millesime.schema import BenchCase
 SONNET = "claude-sonnet-5-6"
 SONNET_CASES = 150
 _GATED = ("single_pass", "agent")
+STEPS = ("resolve_date", "plan", "search", "judge_evidence", "answer", "repair", "verify")
+"""The nodes of a run, in the order they first happen."""
 # What may differ between the winner's configuration and the run with the larger model.
 _SONNET_APART = {"model", "cost_limit_usd", "first_cases", "sample", "gate"}
 _METRICS = (
@@ -90,6 +92,9 @@ def system_report(
         _measure(report, f"system.test.{system}", _scores(run.scored), gold, run.ids[:1])
         _strata(report, system, _scores(run.scored), gold, run.ids[:1])
         _spend(report, system, run.samples[:1], run.ids[:1])
+        _per_question(report, system, run.scored, run.ids[:1])
+        if system in _GATED:
+            _step_times(report, system, run.scored, run.ids[:1])
     _h2(report, root, test, protocol_commit)
     _safety(report, root, roles, test, gold, corpus)
     if (system := _sonnet_system(roles, report.h2)) is not None:
@@ -255,6 +260,51 @@ def _spend(
         method="95th percentile of latency per case",
         runs=runs,
     )
+
+
+def _per_question(
+    report: Systems, system: str, items: Sequence[BenchItem], runs: tuple[str, ...]
+) -> None:
+    """Latency of one sample per question, beside the figures per case."""
+    latency = [outcome.latency_ms for item in items for outcome in item.outcomes.values()]
+    if not latency:
+        return
+    for name, value, method in (
+        ("question_median_s", np.median(latency), "median latency per question"),
+        ("question_p95_s", np.percentile(latency, 95), "95th percentile of latency per question"),
+    ):
+        report.figures[f"latency.{system}.{name}"] = Figure(
+            value=rounded(float(value) / 1000), n=len(latency), method=method, runs=runs
+        )
+
+
+def _step_times(
+    report: Systems, system: str, items: Sequence[BenchItem], runs: tuple[str, ...]
+) -> None:
+    """The recorded time of each step: its share of the total, and its mean over all questions,
+    those that never took the step included."""
+    outcomes = [outcome for item in items for outcome in item.outcomes.values()]
+    spent: dict[str, int] = {}
+    for outcome in outcomes:
+        for step in outcome.steps:
+            spent[step.node] = spent.get(step.node, 0) + step.latency_ms
+    total = sum(spent.values())
+    if not total:
+        return
+    for node, latency in spent.items():
+        key = f"steps.test.{system}.{node}"
+        report.figures[key] = Figure(
+            value=rounded(latency / total),
+            n=len(outcomes),
+            method="share of the recorded time of all steps",
+            runs=runs,
+        )
+        report.figures[f"{key}.mean_s"] = Figure(
+            value=rounded(latency / len(outcomes) / 1000),
+            n=len(outcomes),
+            method="mean recorded seconds per question",
+            runs=runs,
+        )
 
 
 def _h2(report: Systems, root: Path, test: dict[str, _Run], commit: str) -> None:

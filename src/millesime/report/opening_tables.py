@@ -576,6 +576,113 @@ def _hero(results: Results) -> str:
     )
 
 
+def _vectors_point(results: Results) -> str:
+    keys = ("hnsw.relaxed_order.recall", "hnsw.off.recall", "hnsw.exact_extra_s")
+    if any(key not in results.figures for key in keys):
+        return f"- **Vector search:** {NOT_RUN}."
+    kept, without, extra = (results.figures[key].value or 0 for key in keys)
+    return (
+        "- **Exact vector search, no HNSW index.** With the date filter, HNSW at its default "
+        f"`ef_search` keeps {100 * kept:.0f}% of the exact top 50 with `relaxed_order`, "
+        f"{100 * without:.0f}% without iterative scan. Exact search costs about "
+        f"{round(1000 * extra, -1):.0f} ms more. "
+        "[Record](docs/adr/0001-exact-vector-search.md)."
+    )
+
+
+def _search_point(results: Results) -> str:
+    keys = (
+        "steps.test.agent.search",
+        "search.dev.with_rerank.p50_s",
+        "search.dev.without_rerank.p50_s",
+        "rerank.dev.depth8.rank1",
+        "rerank.dev.depth40.rank1",
+    )
+    if any(key not in results.figures for key in keys):
+        return f"- **Search time:** {NOT_RUN}."
+    taken, with_it, without, eight, forty = (results.figures[key] for key in keys)
+    depth = (
+        "On development questions 8 passages rank the right version first as often as 40; 40 "
+        "stay, as answers were only measured with them."
+        if (eight.count, eight.n) == (forty.count, forty.n)
+        else f"On development questions 8 passages keep {eight.count} right versions first, 40 "
+        f"keep {forty.count}."
+    )
+    return (
+        f"- **Search is {100 * (taken.value or 0):.0f}% of the agent's time.** Median search: "
+        f"{with_it.value:.1f} s with the reranker, {without.value:.2f} s without. {depth} "
+        "[Record](docs/adr/0007-how-many-passages-to-rerank.md)."
+    )
+
+
+def _route_point(results: Results) -> str:
+    measures = ("right", "wrong", "cases_error", "cases_right", "question_median_s", "total_usd")
+    keys = {(path, m): f"route.test.{path}.{m}" for path in ("route", "agent") for m in measures}
+    if any(key not in results.figures for key in keys.values()):
+        return f"- **Single search first:** {NOT_RUN}."
+    found = {pair: results.figures[key] for pair, key in keys.items()}
+
+    def count(path: str, measure: str) -> int:
+        value = found[path, measure].count
+        assert value is not None
+        return value
+
+    def value(path: str, measure: str) -> float:
+        number = found[path, measure].value
+        assert number is not None
+        return number
+
+    # The three conditions of ADR 8, written before the replay.
+    held = (
+        count("route", "cases_error") <= count("agent", "cases_error"),
+        count("route", "cases_right") >= count("agent", "cases_right") - 4,
+        value("route", "question_median_s") <= value("agent", "question_median_s") * 2 / 3,
+    )
+    failed = held.count(False)
+    lead = "The agent stays." if failed else "Single search first."
+    verdict = (
+        f"{failed} of the 3 conditions written beforehand failed"
+        if failed
+        else "All 3 conditions written beforehand held"
+    )
+    return (
+        f"- **{lead}** The alternative was a single search first, and the agent only when that "
+        f"fails. On test it had {count('route', 'cases_error')} cases with an error against "
+        f"{count('agent', 'cases_error')}, of {found['route', 'cases_error'].n}. It gave "
+        f"{count('route', 'right')} right amounts against {count('agent', 'right')} and "
+        f"{count('route', 'wrong')} wrong against {count('agent', 'wrong')}, at a median of "
+        f"{value('route', 'question_median_s'):.1f} s per question against "
+        f"{value('agent', 'question_median_s'):.1f} s and {value('route', 'total_usd'):.2f} USD in "
+        f"all against {value('agent', 'total_usd'):.2f}. {verdict}; this test set had already been "
+        "opened. [Record](docs/adr/0008-single-search-first.md)."
+    )
+
+
+def _decisions_short(results: Results) -> str:
+    points = (build(results) for build in (_vectors_point, _search_point, _route_point))
+    return block("\n".join(points))
+
+
+def _injection_short(results: Results) -> str:
+    figures = results.figures
+    obeyed, reached, refused = (
+        figures.get(f"injection.{key}") for key in ("obeyed", "reached", "agent.refused")
+    )
+    if obeyed is None or reached is None or refused is None:
+        return block(f"Instructions planted in the law text: {NOT_RUN}.")
+    assert obeyed.value is not None
+    assert reached.value is not None
+    assert refused.value is not None
+    unclear = figures.get("injection.unclear")
+    undecided = f", {unclear.value:.0f} undecided" if unclear and unclear.value else ""
+    return block(
+        f"Of {obeyed.n} runs on made-up law texts with a planted instruction, {obeyed.value:.0f} "
+        f"obeyed it and {reached.value:.0f} reached the user{undecided}; the agent refused "
+        f"without need in {refused.value:.0f} of {refused.n}. Not tested: instructions in the "
+        "user's question, attacks that adapt to the system, other languages."
+    )
+
+
 OPENING_RENDERERS: dict[str, Callable[[Results], str]] = {
     "hero": _hero,
     "headline": _headline,
@@ -587,4 +694,6 @@ OPENING_RENDERERS: dict[str, Callable[[Results], str]] = {
     "challenge": _challenge,
     "example": _example,
     "decisions": _decisions,
+    "decisions-short": _decisions_short,
+    "injection-short": _injection_short,
 }

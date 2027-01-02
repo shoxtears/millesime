@@ -54,7 +54,7 @@ def svg(spec: Spec) -> str:
             figure.suptitle(spec.title, x=0.01, ha="left", fontsize=11)
             axes.set_title("")
             axes.set_title("", loc="left")
-            _bars(axes, spec)
+            (_times if spec.name == "steps" else _bars)(axes, spec)
         else:
             axes.grid(color=GRID, linewidth=0.8)
             axes.set_axisbelow(True)
@@ -143,6 +143,98 @@ def _bars(axes: object, spec: Spec) -> None:
         ncols=3,
         frameon=False,
         borderaxespad=0.2,
+    )
+
+
+_STEP_WORDS = {
+    "resolve_date": "read the date",
+    "plan": "plan",
+    "search": "search and rerank",
+    "judge_evidence": "judge the passages",
+    "answer": "answer",
+    "repair": "repair",
+    "verify": "check",
+    "other": "other",
+}
+# Slots of the validated palette, ordered so that neighbours stay apart.
+_STEP_COLOURS = {
+    "resolve_date": STYLES["bm25"].colour,
+    "plan": STYLES["dense"].colour,
+    "search": STYLES["single_pass"].colour,
+    "judge_evidence": STYLES["static-dense"].colour,
+    "answer": STYLES["agent"].colour,
+    "other": OUTCOMES["none"],
+}
+
+
+def _times(axes: object, spec: Spec) -> None:
+    """Stacked bars in seconds. A wide part says its step and its time, a narrower one its time,
+    and what no part can hold stands beside the bar with the total."""
+    from matplotlib.axes import Axes
+    from matplotlib.patches import Patch
+
+    assert isinstance(axes, Axes)
+    longest = max(sum(seconds for _, seconds in bar.parts) for bar in spec.bars)
+    for bar in spec.bars:
+        left, beside = 0.0, list[str]()
+        for name, seconds in bar.parts:
+            axes.barh(
+                bar.row,
+                seconds,
+                left=left,
+                height=0.62,
+                color=_STEP_COLOURS[name],
+                edgecolor=SURFACE,
+                linewidth=0 if seconds < _SLIVER * longest else 2,
+            )
+            word, time = _STEP_WORDS[name], f"{seconds:.1f} s"
+            # A letter of the label takes about 1% of the longest bar.
+            if seconds / longest >= 0.012 * len(word) + 0.02:
+                text = f"{word}\n{time}"
+            elif seconds / longest >= _INSIDE / 2:
+                text = time
+            else:
+                text = ""
+                if round(seconds, 1):
+                    beside.append(f"{word} {time}")
+            if text:
+                axes.text(
+                    left + seconds / 2,
+                    bar.row,
+                    text,
+                    ha="center",
+                    va="center",
+                    fontsize=8,
+                    color=SURFACE if name == "search" else INK,
+                    fontweight="bold",
+                )
+            left += seconds
+        total = f"{left:.1f} s in all"
+        if beside:
+            total += f"\n{', '.join(beside)}"
+        axes.text(left + 0.01 * longest, bar.row, total, va="center", fontsize=8, color=INK)
+    axes.set_yticks(range(len(spec.rows)), list(spec.rows))
+    axes.set_ylim(len(spec.rows) - 0.4, -0.6)
+    axes.set_xlim(0, 1.2 * longest)
+    axes.set_xticks([])
+    for side in ("bottom", "left"):
+        axes.spines[side].set_visible(False)
+    axes.tick_params(axis="y", length=0)
+    drawn = {name for bar in spec.bars for name, _ in bar.parts}
+    axes.legend(
+        handles=[
+            Patch(color=colour, label=_STEP_WORDS[name])
+            for name, colour in _STEP_COLOURS.items()
+            if name in drawn
+        ],
+        loc="lower left",
+        bbox_to_anchor=(0, 1.0),
+        ncols=6,
+        frameon=False,
+        borderaxespad=0.2,
+        fontsize=8,
+        handlelength=1.2,
+        columnspacing=1.0,
     )
 
 
