@@ -1,16 +1,29 @@
-"""An article on a date, and the reason when there is none."""
+"""An article on a date, the reason when there is none, and whether a claim about it stands."""
 
+import re
 from collections.abc import Sequence
+from dataclasses import dataclass, replace
 from datetime import date
-from typing import Literal
+from typing import Literal, Protocol
 
 from pydantic import BaseModel
 
+from millesime.answer.standing import Stand, standing
+from millesime.answer.verifier import Versions
 from millesime.data.corpus import CODE_NAMES
 from millesime.dates import past_horizon
+from millesime.quantities import Unit, normalise, parse_quantity
 from millesime.store.query import ArticleVersion, Store
 
 Reason = Literal["unknown_article", "not_yet_created", "ended", "gap_in_corpus"]
+Verdict = Literal["stands", "rejected", "cannot_judge"]
+_FIRST_WORDS = 25
+# "101,300" and "101.300": a hundred thousand and some to one reader, a decimal to another.
+_TWO_READINGS = re.compile(r"([1-9]\d{0,2})([.,])(\d{3})(?![.,]?\d)")
+DOES_NOT_JUDGE = (
+    "Not judged: whether the amount answers the question, whether the article is the right one, "
+    "and its conditions, exceptions and transitional rules."
+)
 
 
 class NoArticle(Exception):
@@ -112,13 +125,159 @@ def _period(version: ArticleVersion, horizon: date) -> Period:
     )
 
 
-def numbered(store: Store, number: str, code_id: str, on: date, horizon: date) -> ArticleVersion:
-    """The article that carries `number` in one code on a date."""
-    found = store.find(number, on=on, code_id=code_id)
-    if found:
-        return found[0]
-    periods = store.find(number, code_id=code_id)
-    raise absence(sorted(periods, key=lambda v: v.valid_from), on, horizon)
+class Numbered(Protocol):
+    """What `numbered` reads of `millesime.store.query.Store`."""
+
+    def find(
+        self, num: str, on: date | None = None, code_id: str | None = None
+    ) -> list[ArticleVersion]: ...
+
+
+@dataclass(frozen=True, slots=True)
+class Candidate:
+    """One of the articles that carry the same number on a date."""
+
+    cid: str
+    version_id: str
+    section_path: str
+    valid_from: date
+    valid_to: date | None
+    first_words: str
+
+
+class Ambiguous(Exception):
+    """A number that means articles with different texts on the date asked."""
+
+    def __init__(self, on: date, found: Sequence[ArticleVersion]) -> None:
+        self.on = on
+        self.candidates = tuple(
+            Candidate(
+                cid=v.cid,
+                version_id=v.version_id,
+                section_path=v.section_path,
+                valid_from=v.valid_from,
+                valid_to=v.valid_to,
+                first_words=" ".join(v.text.split()[:_FIRST_WORDS]),
+            )
+            for v in found
+        )
+        self.message = (
+            f"{len(found)} articles with different texts carry this number on {on}: "
+            "choose one by its article id"
+        )
+        super().__init__(self.message)
+
+
+def numbered(
+    store: Numbered,
+    number: str,
+    code_id: str,
+    on: date,
+    horizon: date,
+    cid: str | None = None,
+) -> ArticleVersion:
+    """The article that carries `number` in one code on a date; `cid` chooses among several.
+
+    Several ids with one and the same text are one answer. Different texts raise `Ambiguous`.
+    """
+
+    def chosen(versions: list[ArticleVersion]) -> list[ArticleVersion]:
+        return versions if cid is None else [v for v in versions if v.cid == cid]
+
+    found = chosen(store.find(number, on=on, code_id=code_id))
+    if not found:
+        periods = chosen(store.find(number, code_id=code_id))
+        raise absence(sorted(periods, key=lambda v: v.valid_from), on, horizon)
+    if len({version.text for version in found}) > 1:
+        raise Ambiguous(on, found)
+    return found[0]
+
+
+@dataclass(frozen=True, slots=True)
+class ClaimCheck:
+    """`version` is the one looked at: None when the article has none that day."""
+
+    quote_found: bool
+    amount: Stand
+    version: ArticleVersion | None
+    doubt: str = ""
+    """Why the amount as written cannot be read, when more can be said than that."""
+
+    @property
+    def verdict(self) -> Verdict:
+        if self.version is None or not self.quote_found or self.amount is Stand.NOT_STATED:
+            return "rejected"
+        return "cannot_judge" if self.amount is Stand.UNREADABLE else "stands"
+
+    @property
+    def reason(self) -> str:
+        """Why the claim does not stand; "" when it does."""
+        if self.version is None:
+            return "the article has no version in force that day"
+        found: list[str] = []
+        if not self.quote_found:
+            found.append("the quote does not stand word for word in the version looked at")
+        if self.amount is Stand.NOT_STATED:
+            found.append("the amount is not stated in the version looked at")
+        if self.amount is Stand.UNREADABLE:
+            found.append(
+                self.doubt
+                or "the amount, or its counterpart in the text, cannot be read for certain"
+            )
+        return "; ".join(found)
+
+
+def judge_claim(
+    store: Versions, cid: str, on: date, quote: str, value: str, unit: str
+) -> ClaimCheck:
+    """Whether the quote and the amount stand in the version of the article in force on `on`.
+
+    The quote is compared as the verifier compares it. The amount is looked for in the whole
+    version, not in the quote alone.
+    """
+    found = standing(store, cid, on, value, unit)
+    if found.version is None:
+        return ClaimCheck(False, found.result, None)
+    wanted = normalise(quote)
+    return ClaimCheck(bool(wanted) and wanted in found.version.text, found.result, found.version)
+
+
+def split_amount(amount: str) -> tuple[str, str]:
+    """An amount written as one string, as the value and unit `judge_claim` takes.
+
+    The unit is "" when no single one is written, or the number can be read two ways, which
+    `judge_claim` reports as unreadable.
+    """
+    unit = _unit_written(amount)
+    if unit is None or _two_readings(amount, unit):
+        return amount, ""
+    return amount, unit.value
+
+
+def _unit_written(amount: str) -> Unit | None:
+    """The one unit the string writes after its number."""
+    units = [unit for unit in Unit if parse_quantity(amount, unit) is not None]
+    return units[0] if len(units) == 1 else None
+
+
+def judge_written_claim(store: Versions, cid: str, on: date, quote: str, amount: str) -> ClaimCheck:
+    """`judge_claim` for an amount written as one string."""
+    value, unit = split_amount(amount)
+    found = judge_claim(store, cid, on, quote, value, unit)
+    written = _TWO_READINGS.match(normalise(amount))
+    if unit or written is None:
+        return found
+    whole, mark, last = written.groups()
+    doubt = f"{written[0]} can be read two ways: for thousands write {whole} {last}"
+    if mark == "." and _unit_written(amount) is Unit.PERCENT:
+        doubt += f", for a decimal rate write {whole},{last}"
+    return replace(found, doubt=doubt)
+
+
+def _two_readings(amount: str, unit: Unit) -> bool:
+    written = _TWO_READINGS.match(normalise(amount))
+    # A rate has no thousands: "1,125 %" is a decimal. With a point it would be read as 1125.
+    return written is not None and not (unit is Unit.PERCENT and written[2] == ",")
 
 
 def absence(periods: Sequence[ArticleVersion], on: date, horizon: date) -> NoArticle:

@@ -43,7 +43,12 @@ def test_an_mcp_client_lists_the_tools_and_calls_one(url):
 
     tools, article = asyncio.run(session())
 
-    assert {tool.name for tool in tools} == {"search_law", "get_article", "compare_versions"}
+    assert {tool.name for tool in tools} == {
+        "search_law",
+        "get_article",
+        "compare_versions",
+        "check_claim",
+    }
     assert not article.is_error
     assert article.structured_content["version_id"] == "OLD900"
 

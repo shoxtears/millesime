@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from millesime.report.blocks import fill, hand_typed
+from millesime.report.claims import claims_problems
 from millesime.report.corpus import Corpus
 from millesime.report.figures import Spec, figure_specs
 from millesime.report.opening_tables import OPENING_RENDERERS
@@ -52,6 +53,7 @@ def check(root: Path, *, corpus: Corpus, data_dir: Path) -> list[str]:
     problems = _results_differ(root, report.results)
     problems += _figures_differ(root, report.specs)
     problems += route_problems(root, corpus=corpus)
+    problems += claims_problems(root, corpus=corpus)
     for path, text in report.documents.items():
         if (root / path).read_text() != text:
             problems.append(f"{path}: a generated block differs; run `make report`")

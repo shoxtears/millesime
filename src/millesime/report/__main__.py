@@ -1,10 +1,11 @@
 """`python -m millesime.report build | check | gate | gold --reason "..." | list-gate --system S |
-route --split S [--reason "..."]`.
+route --split S [--reason "..."] | claims --split S [--reason "..."]`.
 
 `build` writes results, figures and generated blocks; `check` fails when one of them differs;
 `gate` scores every stored run again; `gold` reads the test split once, logged, after the
 confirmatory run; `list-gate` adds a fitted gate to `data/confirmatory.json`, to be committed
-before the test run; `route` replays the route from stored runs into `reports/route.json`.
+before the test run; `route` replays the route from stored runs into `reports/route.json`;
+`claims` runs the claim check over stored answers into `reports/claims.json`.
 No command calls a model or needs the database.
 """
 
@@ -12,6 +13,7 @@ import argparse
 from pathlib import Path
 
 from millesime.config import Settings
+from millesime.report import claims
 from millesime.report.build import build, check, eval_gate
 from millesime.report.corpus import CorpusStore
 from millesime.report.gate_list import list_gate
@@ -21,10 +23,12 @@ from millesime.report.route import SPLITS, counts_text, write_section
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("build", "check", "gate", "gold", "list-gate", "route"))
+    parser.add_argument(
+        "command", choices=("build", "check", "gate", "gold", "list-gate", "route", "claims")
+    )
     parser.add_argument("--reason", help="why the test split is read; goes to the access log")
     parser.add_argument("--system", choices=("single_pass", "agent"), help="for list-gate")
-    parser.add_argument("--split", choices=SPLITS, help="for route")
+    parser.add_argument("--split", choices=SPLITS, help="for route and claims")
     arguments = parser.parse_args()
     root = Path(".")
     if arguments.command == "list-gate":
@@ -42,6 +46,12 @@ def main() -> None:
             parser.error("route needs --split")
         section = write_section(arguments.split, arguments.reason, root=root, corpus=corpus)
         print(counts_text(arguments.split, section))
+        return
+    if arguments.command == "claims":
+        if arguments.split not in claims.SPLITS:
+            parser.error(f"claims needs --split {' or '.join(claims.SPLITS)}")
+        checked = claims.write_section(arguments.split, arguments.reason, root=root, corpus=corpus)
+        print(claims.counts_text(arguments.split, checked))
         return
     if arguments.command == "build":
         build(root, corpus=corpus, data_dir=data_dir)

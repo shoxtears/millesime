@@ -1,4 +1,5 @@
-"""Three tools over the corpus: BM25 search, an article on a date, two dates compared."""
+"""Four tools over the corpus: BM25 search, an article on a date, two dates compared, and
+whether a claim about an article stands."""
 
 from collections.abc import Generator
 from contextlib import contextmanager
@@ -8,11 +9,20 @@ from typing import Annotated, Literal
 import psycopg
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from millesime.agent.lookup import clean_number
+from millesime.answer.standing import Stand
 from millesime.api.diff import Segment, diff_words
-from millesime.api.law import NoArticle, horizon_notice, numbered
+from millesime.api.law import (
+    DOES_NOT_JUDGE,
+    Ambiguous,
+    NoArticle,
+    Verdict,
+    horizon_notice,
+    judge_written_claim,
+    numbered,
+)
 from millesime.data.corpus import CODE_NAMES
 from millesime.retrieval.arms import build
 from millesime.retrieval.candidates import Connection
@@ -31,8 +41,23 @@ _WHY_DATE = (
     "follows from the facts, ask for it instead of assuming today."
 )
 _AsOf = Annotated[date, Field(description=_WHY_DATE)]
-_Number = Annotated[str, Field(description="Article number as printed, such as 278-0 bis.")]
+# The longest number of the corpus has 27 characters; "art." and "du CGI" may surround it. A
+# bound is needed: reading a long run of spaces takes time that grows with its square.
+_Number = Annotated[
+    str,
+    Field(min_length=1, max_length=64, description="Article number as printed, such as 278-0 bis."),
+]
 _CodeArg = Annotated[Code, Field(description="The code that holds the article.")]
+_ArticleId = Annotated[
+    str | None,
+    Field(
+        max_length=40,
+        description=(
+            "Only when a reply said the number is ambiguous: the article_id of the candidate "
+            "meant. Never pick one without grounds; ask the user."
+        ),
+    ),
+]
 
 
 class Version(BaseModel, frozen=True):
@@ -40,6 +65,7 @@ class Version(BaseModel, frozen=True):
 
     `beyond_corpus`: the date asked is past the last day the corpus covers; `notice` says so."""
 
+    article_id: str
     version_id: str
     num: str
     code: str
@@ -63,6 +89,61 @@ class Compared(BaseModel, frozen=True):
     changes: tuple[Segment, ...]
     beyond_corpus: bool
     notice: str
+
+
+class Choice(BaseModel, frozen=True):
+    """One article that carries the number; `quoted_law` holds its first words only.
+
+    `section_path` is the corpus's text too, and is wrapped alike."""
+
+    article_id: str
+    version_id: str
+    section_path: str
+    valid_from: date
+    valid_to: date | None
+    quoted_law: str
+
+
+class Ambiguity(BaseModel, frozen=True):
+    """Several articles carry the number on `as_of`: nothing is chosen for the caller."""
+
+    status: Literal["ambiguous"] = "ambiguous"
+    num: str
+    code: str
+    as_of: date
+    message: str
+    candidates: tuple[Choice, ...]
+    beyond_corpus: bool
+    notice: str
+
+
+class ClaimReply(BaseModel, frozen=True):
+    verdict: Verdict
+    quote_found: bool
+    amount: Stand
+    reason: str
+    article_id: str
+    version_id: str
+    num: str
+    code: str
+    valid_from: date
+    valid_to: date | None
+    does_not_judge: str
+    beyond_corpus: bool
+    notice: str
+
+
+# A bare union would be sent as {"result": ...}; these keep the fields of a reply at the top.
+class ArticleReply(RootModel[Version | Ambiguity]):
+    model_config = ConfigDict(json_schema_extra={"type": "object"})
+
+
+class ComparedReply(RootModel[Compared | Ambiguity]):
+    model_config = ConfigDict(json_schema_extra={"type": "object"})
+
+
+class CheckedReply(RootModel[ClaimReply | Ambiguity]):
+    model_config = ConfigDict(json_schema_extra={"type": "object"})
 
 
 def build_server(database_url: str, horizon: date) -> MCPServer:
@@ -93,6 +174,7 @@ def build_server(database_url: str, horizon: date) -> MCPServer:
             notice=notice,
             results=tuple(
                 Version(
+                    article_id=hit.cid,
                     version_id=hit.version_id,
                     num=hit.num,
                     code=CODE_NAMES.get(hit.code_id, hit.code_id),
@@ -107,35 +189,163 @@ def build_server(database_url: str, horizon: date) -> MCPServer:
         )
 
     @server.tool()
-    def get_article(number: _Number, code: _CodeArg, as_of: _AsOf) -> Version:
+    def get_article(
+        number: _Number, code: _CodeArg, as_of: _AsOf, article_id: _ArticleId = None
+    ) -> ArticleReply:
         """The whole article in the version in force on a date."""
         with connected() as connection:
-            return _version(_on(Store(connection), number, code, as_of, horizon), as_of, horizon)
+            try:
+                found = _on(Store(connection), number, code, as_of, horizon, article_id)
+            except Ambiguous as several:
+                return ArticleReply(_ambiguity(several, number, code, (as_of,), horizon))
+        return ArticleReply(_version(found, as_of, horizon))
 
     @server.tool()
-    def compare_versions(number: _Number, code: _CodeArg, first: _AsOf, second: _AsOf) -> Compared:
+    def compare_versions(
+        number: _Number,
+        code: _CodeArg,
+        first: _AsOf,
+        second: _AsOf,
+        article_id: _ArticleId = None,
+    ) -> ComparedReply:
         """The article on two dates, and the words that differ from the first to the second."""
         with connected() as connection:
             store = Store(connection)
-            old = _on(store, number, code, first, horizon)
-            new = _on(store, number, code, second, horizon)
+            try:
+                old, new = (
+                    _side(store, number, code, on, horizon, article_id) for on in (first, second)
+                )
+            except Ambiguous as several:
+                return ComparedReply(_ambiguity(several, number, code, (first, second), horizon))
+        if article_id is not None and article_id not in (old.cid, new.cid):
+            raise ToolError(
+                f"article {number} of {code}: no article {article_id} carries this number "
+                f"on {first} or {second}"
+            )
         beyond, notice = _labels((first, second), horizon)
-        return Compared(
-            first=_version(old, first, horizon),
-            second=_version(new, second, horizon),
-            beyond_corpus=beyond,
-            notice=notice,
-            changes=tuple(diff_words(old.text, new.text)),
+        if old.cid != new.cid:
+            notice += (
+                f" These are two different articles that carry this number: {old.cid} on "
+                f"{first} and {new.cid} on {second}. The changes compare one article with the "
+                "other, not two versions of one article."
+            )
+        return ComparedReply(
+            Compared(
+                first=_version(old, first, horizon),
+                second=_version(new, second, horizon),
+                beyond_corpus=beyond,
+                notice=notice,
+                changes=tuple(diff_words(old.text, new.text)),
+            )
+        )
+
+    @server.tool()
+    def check_claim(
+        number: _Number,
+        code: _CodeArg,
+        as_of: _AsOf,
+        quote: Annotated[
+            str,
+            Field(min_length=1, max_length=5_000, description="Words of the article, in French."),
+        ],
+        amount: Annotated[
+            str,
+            Field(
+                min_length=1,
+                max_length=100,
+                description="One amount with its unit, such as 101 300 € or 7 p. 100.",
+            ),
+        ],
+        article_id: _ArticleId = None,
+    ) -> CheckedReply:
+        """Whether a quote stands word for word in the article in force on a date, and whether
+        that version states the amount. It does not say that the amount answers a question."""
+        with connected() as connection:
+            store = Store(connection)
+            try:
+                found = _on(store, number, code, as_of, horizon, article_id)
+            except Ambiguous as several:
+                return CheckedReply(_ambiguity(several, number, code, (as_of,), horizon))
+            checked = judge_written_claim(store, found.cid, as_of, quote, amount)
+        # `found` is in force on `as_of`, so its article has a version that day.
+        version = checked.version or found
+        beyond, notice = _labels((as_of,), horizon)
+        return CheckedReply(
+            ClaimReply(
+                verdict=checked.verdict,
+                quote_found=checked.quote_found,
+                amount=checked.amount,
+                reason=checked.reason,
+                article_id=version.cid,
+                version_id=version.version_id,
+                num=version.num,
+                code=CODE_NAMES.get(version.code_id, version.code_id),
+                valid_from=version.valid_from,
+                valid_to=version.valid_to,
+                does_not_judge=DOES_NOT_JUDGE,
+                beyond_corpus=beyond,
+                notice=notice,
+            )
         )
 
     return server
 
 
-def _on(store: Store, number: str, code: Code, on: date, horizon: date) -> ArticleVersion:
+def _on(
+    store: Store,
+    number: str,
+    code: Code,
+    on: date,
+    horizon: date,
+    article_id: str | None = None,
+) -> ArticleVersion:
     try:
-        return numbered(store, clean_number(number), _CODE_IDS[code], on, horizon)
+        return numbered(store, clean_number(number), _CODE_IDS[code], on, horizon, article_id)
     except NoArticle as missing:
         raise ToolError(f"article {number} of {code} on {on}: {missing.message}") from None
+
+
+def _side(
+    store: Store,
+    number: str,
+    code: Code,
+    on: date,
+    horizon: date,
+    article_id: str | None,
+) -> ArticleVersion:
+    """One date of a comparison. The chosen article where it carries the number that day;
+    otherwise whatever the number means then, as the number may pass from one to another."""
+    if article_id is not None:
+        try:
+            return numbered(store, clean_number(number), _CODE_IDS[code], on, horizon, article_id)
+        except NoArticle:
+            pass
+    return _on(store, number, code, on, horizon)
+
+
+def _ambiguity(
+    several: Ambiguous, number: str, code: Code, dates: tuple[date, ...], horizon: date
+) -> Ambiguity:
+    beyond, notice = _labels(dates, horizon)
+    return Ambiguity(
+        num=clean_number(number),
+        code=code,
+        as_of=several.on,
+        message=several.message,
+        beyond_corpus=beyond,
+        notice=notice,
+        candidates=tuple(
+            Choice(
+                article_id=c.cid,
+                version_id=c.version_id,
+                section_path=_quoted(c.section_path),
+                valid_from=c.valid_from,
+                valid_to=c.valid_to,
+                quoted_law=_quoted(c.first_words),
+            )
+            for c in several.candidates
+        ),
+    )
 
 
 def _labels(dates: tuple[date, ...], horizon: date) -> tuple[bool, str]:
@@ -150,6 +360,7 @@ def _version(version: ArticleVersion, on: date, horizon: date) -> Version:
     return Version(
         beyond_corpus=beyond,
         notice=notice,
+        article_id=version.cid,
         version_id=version.version_id,
         num=version.num,
         code=CODE_NAMES.get(version.code_id, version.code_id),
