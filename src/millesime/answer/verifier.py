@@ -122,10 +122,10 @@ def _check(
     if text is not None and (not quote or quote not in text):
         detail = f"la citation « {quote} » ne figure pas mot pour mot dans le passage"
         found.append((ViolationCode.QUOTE_NOT_VERBATIM, detail))
-    if len(quote) < _MIN_QUOTE and (version is None or quote not in _lines(version)):
+    if not quote_long_enough(quote, version):
         detail = f"la citation « {quote} » est trop courte et n'est pas une ligne entière"
         found.append((ViolationCode.QUOTE_TOO_SHORT, detail))
-    if not _states_amount(claim, quote, text):
+    if not states_amount(claim.value, claim.unit, quote, text):
         detail = f"la citation « {quote} » ne contient pas le montant {claim.value} {claim.unit}"
         found.append((ViolationCode.AMOUNT_NOT_IN_QUOTE, detail))
     if version is not None:
@@ -143,17 +143,23 @@ def _check(
     return found
 
 
+def quote_long_enough(quote: str, version: ArticleVersion | None) -> bool:
+    """A short quote shows something only when it is a whole line of the article."""
+    return len(quote) >= _MIN_QUOTE or (version is not None and quote in _lines(version))
+
+
 def _lines(version: ArticleVersion) -> set[str]:
     text = version.text
     return {text[start:end] for start, end in article_lines(version.body_html, version.body_text)}
 
 
-def _states_amount(claim: Claim, quote: str, text: str | None) -> bool:
-    """Read the quote where it stands in the article when it is there.
+def states_amount(value: str, unit: str, quote: str, text: str | None) -> bool:
+    """Whether the quote itself states the amount.
 
-    Read alone, a quote cut inside a number ("500 €" out of "1 500 €") would prove its tail.
+    It is read where it stands in the article when it is there. Read alone, a quote cut inside a
+    number ("500 €" out of "1 500 €") would prove its tail.
     """
-    stated = parse_quantity(claim.value, claim.unit)
+    stated = parse_quantity(value, unit)
     if stated is None:
         return False
     if text is None or not quote or quote not in text:

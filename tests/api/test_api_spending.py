@@ -6,8 +6,7 @@ import threading
 import time
 
 import pytest
-from api_fakes import QUESTION, Scripted, answer, events, scripted_llm, serve
-from fastapi.testclient import TestClient
+from api_fakes import QUESTION, Scripted, answer, events, local_client, scripted_llm, serve
 
 from millesime.api.budget import BudgetedTransport, Cancelled, DailyBudget, GuardedLLM
 from millesime.api.live import paid_llm
@@ -38,7 +37,7 @@ def no_backoff(monkeypatch):
 
 def test_another_page_cannot_start_a_paid_call(make):
     served = make()
-    client = TestClient(served.app)
+    client = local_client(served.app)
     body = json.dumps({"question": QUESTION})
 
     # What an image tag, a link or a form of another site can send.
@@ -57,7 +56,7 @@ def test_another_page_cannot_start_a_paid_call(make):
 def test_the_page_itself_is_served(make, site):
     served = make({"answer": [answer()]})
 
-    response = TestClient(served.app).post(
+    response = local_client(served.app).post(
         "/static-answer", json={"question": QUESTION}, headers={"sec-fetch-site": site}
     )
 
@@ -67,7 +66,7 @@ def test_the_page_itself_is_served(make, site):
 def test_every_attempt_that_may_be_billed_counts_against_the_day(make):
     served = make({"answer": [OutcomeUnknown("timeout"), answer()]})
 
-    final = events(TestClient(served.app).post("/ask", json={"question": QUESTION}))[-1][1]
+    final = events(local_client(served.app).post("/ask", json={"question": QUESTION}))[-1][1]
 
     assert final["action"] == "answer"
     first, _ = served.transport.sent
@@ -79,7 +78,7 @@ def test_the_day_can_end_between_two_attempts(make):
     # Room for one worst case, not for two.
     served = make({"answer": [OutcomeUnknown("timeout"), answer()]}, daily_usd=0.003)
 
-    stream = events(TestClient(served.app).post("/ask", json={"question": QUESTION}))
+    stream = events(local_client(served.app).post("/ask", json={"question": QUESTION}))
 
     assert "daily" in stream[-1][1]["message"]
     assert len(served.transport.sent) == 1
@@ -87,7 +86,7 @@ def test_the_day_can_end_between_two_attempts(make):
 
 def test_a_stored_reply_is_not_passed_off_as_a_new_run(make):
     served = make({"answer": [answer()]})
-    client = TestClient(served.app)
+    client = local_client(served.app)
 
     first = events(client.post("/ask", json={"question": QUESTION}))[-1][1]
     again = events(client.post("/ask", json={"question": QUESTION}))[-1][1]

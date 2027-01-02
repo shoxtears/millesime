@@ -81,7 +81,7 @@ def test_the_article_id_chooses_and_equal_texts_are_one_answer() -> None:
 
 @pytest.mark.parametrize("amount", ["101 300 F", "101300 francs", "101 300 francs par an"])
 def test_equal_writings_of_an_amount_stand(amount: str) -> None:
-    found = judge_claim(Store(FIRST), "CID-A", ON, "fixée à 101 300 F", *split_amount(amount))
+    found = judge_claim(Store(FIRST), "CID-A", ON, LINE, *split_amount(amount))
 
     assert (found.verdict, found.quote_found, found.amount) == ("stands", True, Stand.STATED)
     assert found.reason == ""
@@ -110,6 +110,53 @@ def test_a_day_without_a_version_is_rejected() -> None:
     assert (found.verdict, found.version) == ("rejected", None)
 
 
+THRESHOLD = (
+    "La déduction est exclue lorsque le total des revenus nets d'autres sources excède "
+    "101 300 euros."
+)
+EDITED = replace(
+    FIRST,
+    body_text=(
+        f"{THRESHOLD}\nLe plafond est fixé à 10 700 euros.\nL'âge est de 75 ans.\n"
+        "Le taux est de 10 % du prix."
+    ),
+    nota="Conformément à la loi, le taux de 7 % s'applique aux opérations antérieures.",
+)
+NOTED = "le taux de 7 % s'applique aux opérations"
+
+
+@pytest.mark.parametrize(
+    ("quote", "amount", "verdict", "reason"),
+    [
+        (THRESHOLD, "101 300 €", "stands", ""),
+        ("a", "101 300 €", "cannot_judge", "too short"),
+        (THRESHOLD, "10 700 €", "cannot_judge", "not in the quote"),
+        (THRESHOLD, "75 ans", "cannot_judge", "not in the quote"),
+        ("Le taux est de 10 % du prix.", "7 %", "cannot_judge", "editor's note (NOTA) does"),
+        (NOTED, "7 %", "cannot_judge", "quote comes from the editor's note"),
+        # Rejection wins over any doubt.
+        ("a", "99 000 €", "rejected", "amount is not stated"),
+        (NOTED, "99 %", "rejected", "amount is not stated"),
+    ],
+)
+def test_the_quote_has_to_carry_the_amount(
+    quote: str, amount: str, verdict: str, reason: str
+) -> None:
+    found = judge_written_claim(Store(EDITED), "CID-A", ON, quote, amount)
+
+    assert found.verdict == verdict
+    assert reason in found.reason
+    assert bool(found.reason) == (verdict != "stands")
+
+
+def test_a_short_quote_that_is_a_whole_line_stands() -> None:
+    short = replace(FIRST, body_text="Taux : 12 %.", body_html="")
+
+    found = judge_written_claim(Store(short), "CID-A", ON, "Taux : 12 %.", "12 %")
+
+    assert found.verdict == "stands"
+
+
 @pytest.mark.parametrize("amount", ["101,300 F", "101.300 F"])
 def test_a_number_that_reads_two_ways_is_not_judged(amount: str) -> None:
     found = judge_written_claim(Store(FIRST), "CID-A", ON, "fixée à 101 300 F", amount)
@@ -122,7 +169,7 @@ def test_three_decimals_of_a_rate_are_decimals() -> None:
     rates = replace(FIRST, body_text="Le taux est de 0,125 % puis de 1,125 % du prix.")
 
     for amount in ("0,125 %", "1,125 %"):
-        found = judge_written_claim(Store(rates), "CID-A", ON, "Le taux est", amount)
+        found = judge_written_claim(Store(rates), "CID-A", ON, rates.body_text, amount)
         assert found.verdict == "stands", amount
     # With a point the reader would take thousands.
     assert judge_written_claim(Store(rates), "CID-A", ON, "Le taux", "1.125 %").doubt

@@ -9,7 +9,7 @@ from typing import Literal, Protocol
 from pydantic import BaseModel
 
 from millesime.answer.standing import Stand, standing
-from millesime.answer.verifier import Versions
+from millesime.answer.verifier import Versions, quote_long_enough, states_amount
 from millesime.data.corpus import CODE_NAMES
 from millesime.dates import past_horizon
 from millesime.quantities import Unit, normalise, parse_quantity
@@ -195,51 +195,101 @@ def numbered(
 
 @dataclass(frozen=True, slots=True)
 class ClaimCheck:
-    """`version` is the one looked at: None when the article has none that day."""
+    """`version` is the one looked at: None when the article has none that day.
+
+    `amount` says whether the version states it, its editor's note (NOTA) included.
+    """
 
     quote_found: bool
     amount: Stand
     version: ArticleVersion | None
     doubt: str = ""
     """Why the amount as written cannot be read, when more can be said than that."""
+    amount_in_quote: bool = False
+    quote_long_enough: bool = False
+    """20 characters or more, or a whole line of the article."""
+    quote_in_nota: bool = False
+    """The quote is not in the article but stands word for word in its NOTA."""
+    amount_in_article: bool = False
+    """The text of the article states it, without the help of the NOTA."""
 
     @property
     def verdict(self) -> Verdict:
-        if self.version is None or not self.quote_found or self.amount is Stand.NOT_STATED:
+        if self._rejected():
             return "rejected"
-        return "cannot_judge" if self.amount is Stand.UNREADABLE else "stands"
+        return "cannot_judge" if self._doubts() else "stands"
 
     @property
     def reason(self) -> str:
         """Why the claim does not stand; "" when it does."""
         if self.version is None:
             return "the article has no version in force that day"
+        if not self._rejected():
+            return "; ".join(self._doubts())
         found: list[str] = []
-        if not self.quote_found:
+        if not (self.quote_found or self.quote_in_nota):
             found.append("the quote does not stand word for word in the version looked at")
         if self.amount is Stand.NOT_STATED:
             found.append("the amount is not stated in the version looked at")
         if self.amount is Stand.UNREADABLE:
-            found.append(
-                self.doubt
-                or "the amount, or its counterpart in the text, cannot be read for certain"
-            )
+            found.append(self._unreadable())
         return "; ".join(found)
+
+    def _rejected(self) -> bool:
+        return (
+            self.version is None
+            or not (self.quote_found or self.quote_in_nota)
+            or self.amount is Stand.NOT_STATED
+        )
+
+    def _doubts(self) -> list[str]:
+        """What keeps a claim that is not rejected from standing."""
+        found: list[str] = []
+        if self.quote_in_nota:
+            found.append("the quote comes from the editor's note (NOTA), not from the article")
+        elif not self.quote_long_enough:
+            found.append("the quote is too short to show anything and is not a whole line")
+        if self.amount is Stand.UNREADABLE:
+            found.append(self._unreadable())
+        elif not self.amount_in_article:
+            found.append(
+                "the article does not state the amount with its unit; the editor's note (NOTA) does"
+            )
+        elif not self.amount_in_quote:
+            found.append("the amount stands in the article but not in the quote")
+        return found
+
+    def _unreadable(self) -> str:
+        return (
+            self.doubt or "the amount, or its counterpart in the text, cannot be read for certain"
+        )
 
 
 def judge_claim(
     store: Versions, cid: str, on: date, quote: str, value: str, unit: str
 ) -> ClaimCheck:
-    """Whether the quote and the amount stand in the version of the article in force on `on`.
+    """Whether the quote stands in the version of the article in force on `on` and states the
+    amount.
 
-    The quote is compared as the verifier compares it. The amount is looked for in the whole
-    version, not in the quote alone.
+    The quote, its length and the amount in it are judged as the verifier judges them.
     """
     found = standing(store, cid, on, value, unit)
-    if found.version is None:
+    version = found.version
+    if version is None:
         return ClaimCheck(False, found.result, None)
     wanted = normalise(quote)
-    return ClaimCheck(bool(wanted) and wanted in found.version.text, found.result, found.version)
+    text, nota = version.text, normalise(version.nota)
+    quote_found = bool(wanted) and wanted in text
+    quote_in_nota = bool(wanted) and not quote_found and wanted in nota
+    return ClaimCheck(
+        quote_found,
+        found.result,
+        version,
+        amount_in_quote=states_amount(value, unit, wanted, nota if quote_in_nota else text),
+        quote_long_enough=quote_long_enough(wanted, version),
+        quote_in_nota=quote_in_nota,
+        amount_in_article=states_amount(value, unit, text, text),
+    )
 
 
 def split_amount(amount: str) -> tuple[str, str]:

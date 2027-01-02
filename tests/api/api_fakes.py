@@ -10,6 +10,7 @@ from decimal import Decimal
 import jsonschema
 import numpy as np
 from fastapi import FastAPI
+from fastapi.testclient import TestClient
 
 from millesime.api.app import create_app
 from millesime.api.backend import LiveBackend
@@ -186,6 +187,11 @@ class _Watched:
     def search(self, query, as_of, k):
         self._before_search()
         return self._inner.search(query, as_of, k)
+
+
+def local_client(app) -> TestClient:
+    """A client under a name the server answers to."""
+    return TestClient(app, base_url="http://127.0.0.1")
 
 
 def events(response) -> list[tuple[str, dict]]:

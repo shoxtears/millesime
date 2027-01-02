@@ -4,8 +4,18 @@ import subprocess
 import sys
 
 import pytest
-from api_fakes import NEW, QUESTION, TODAY, Scripted, answer, claim, events, matches, scripted_llm
-from fastapi.testclient import TestClient
+from api_fakes import (
+    NEW,
+    QUESTION,
+    TODAY,
+    Scripted,
+    answer,
+    claim,
+    events,
+    local_client,
+    matches,
+    scripted_llm,
+)
 
 from millesime.api.app import create_app
 from millesime.api.recorded import RecordedBackend
@@ -54,7 +64,7 @@ def serve(small_corpus, path, shipped=SHIPPED):
 
 
 def ask(app, question=QUESTION):
-    return events(TestClient(app).post("/ask", json={"question": question}))
+    return events(local_client(app).post("/ask", json={"question": question}))
 
 
 def test_replays_the_steps_and_the_verified_answer(small_corpus, recorded):
@@ -72,7 +82,7 @@ def test_replays_the_steps_and_the_verified_answer(small_corpus, recorded):
     matches(app, "Answered", final)
     assert (final["action"], final["recorded"]) == ("answer", True)
     assert final["claims"][0]["version_id"] == "OLD900"
-    current = TestClient(app).post("/static-answer", json={"question": QUESTION}).json()
+    current = local_client(app).post("/static-answer", json={"question": QUESTION}).json()
     matches(app, "Answered", current)
     assert current["claims"][0]["value"] == "15"
     assert current["claims"][0]["standing"] == [
@@ -122,7 +132,7 @@ def test_without_a_recording_the_law_of_the_date_is_shown(small_corpus, tmp_path
     assert final["dates"] == ["2012-03-01"]
     assert "OLD900" in [p["version_id"] for p in final["passages"]]
     assert "NEW900" not in [p["version_id"] for p in final["passages"]]
-    current = TestClient(app).post("/static-answer", json={"question": QUESTION}).json()
+    current = local_client(app).post("/static-answer", json={"question": QUESTION}).json()
     assert "NEW900" in [p["version_id"] for p in current["passages"]]
 
 
@@ -143,7 +153,7 @@ from millesime.api.settings import ApiSettings
 from millesime.config import Settings
 
 app = build_app(Settings.load(), ApiSettings.load())
-client = TestClient(app)
+client = TestClient(app, base_url="http://127.0.0.1")
 assert client.get("/health").json()["mode"] == "recorded"
 for question in (sys.argv[1], "Quel taux au 1er mars 2012 ?"):
     assert "event: answer" in client.post("/ask", json={"question": question}).text

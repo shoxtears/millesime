@@ -2,8 +2,7 @@
 
 import psycopg
 import pytest
-from api_fakes import TODAY, declared, matches, serve
-from fastapi.testclient import TestClient
+from api_fakes import TODAY, declared, local_client, matches, serve
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
 from millesime.api.app import create_app
@@ -17,7 +16,7 @@ def test_a_database_that_is_down_is_503_without_its_address(small_corpus, tmp_pa
     down = make_conninfo(small_corpus, host="127.0.0.1", port=1, password="s3cret-word")
     app = create_app(backend, database_url=down, corpus_date=TODAY, settings=ApiSettings())
 
-    response = TestClient(app).get("/health")
+    response = local_client(app).get("/health")
 
     assert response.status_code == 503
     body = response.json()
@@ -33,7 +32,7 @@ def test_a_database_that_is_down_is_503_without_its_address(small_corpus, tmp_pa
 def test_health_is_ok_again_when_the_database_is_back(
     small_corpus, tmp_path, connection, monkeypatch
 ):
-    client = TestClient(serve(small_corpus, tmp_path, connection=connection).app)
+    client = local_client(serve(small_corpus, tmp_path, connection=connection).app)
 
     def refused(*args, **kwargs):
         raise psycopg.OperationalError("connection refused")

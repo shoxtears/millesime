@@ -6,6 +6,7 @@
                     "dates": ["2009-01-01", "2014-05-30"]}]}
 
 `english` says what the question asks, without its date; the page shows it under the French.
+An optional `note`, in English, is one line about which date to ask; the page shows it too.
 `{date}` is replaced by the French form of each date. Without `dates`, the question is asked
 on every date on which the cited article changes, which for some articles is dozens.
 """
@@ -55,6 +56,7 @@ class DemoQuestion(BaseModel, frozen=True):
     english: str
     article: Cited
     dates: tuple[date, ...] = Field(default=())
+    note: str = ""
 
     @field_validator("question")
     @classmethod

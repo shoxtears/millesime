@@ -157,6 +157,8 @@ class Prepared(BaseModel, frozen=True):
     text: str
     english: str
     dates: tuple[PreparedDate, ...]
+    # One line a reader needs to choose a date; "" for most questions.
+    note: str = ""
 
 
 class Questions(BaseModel, frozen=True):

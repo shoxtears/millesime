@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
-from fastapi.testclient import TestClient
+from api_fakes import local_client
 
 from millesime.abstain.gate import Gate, calibrated_for, save_gate, stamp
 from millesime.agent.evaluate import configuration, parse_arguments
@@ -206,7 +206,7 @@ def live(monkeypatch):
 
 
 def health(api):
-    return TestClient(build_app(Settings(), api)).get("/health").json()
+    return local_client(build_app(Settings(), api)).get("/health").json()
 
 
 def test_live_mode_without_a_decision_has_to_be_asked_for(tmp_path, live):

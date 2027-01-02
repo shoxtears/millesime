@@ -1,8 +1,7 @@
 import json
 
 import pytest
-from api_fakes import TODAY, declared, matches, serve
-from fastapi.testclient import TestClient
+from api_fakes import TODAY, declared, local_client, matches, serve
 
 from millesime.agent.outcome import Outcome
 from millesime.api.shipped import Choice, Shipped
@@ -32,6 +31,7 @@ def write_questions(path):
         "id": "garden",
         "question": "Quel taux au {date} ?",
         "english": "What rate?",
+        "note": "Ask about the income year.",
         "article": {"number": "900", "code": "CGI"},
         "dates": ["2012-03-01", "2016-03-01"],
     }
@@ -66,7 +66,7 @@ def test_lists_the_prepared_questions_and_which_are_recorded(
         recordings=tmp_path / "recorded.json",
     )
 
-    response = TestClient(served.app).get("/questions")
+    response = local_client(served.app).get("/questions")
 
     matches(served.app, declared(served.app, "/questions")[0], response.json())
     assert response.json() == {
@@ -75,6 +75,7 @@ def test_lists_the_prepared_questions_and_which_are_recorded(
                 "id": "garden",
                 "text": "Quel taux au {date} ?",
                 "english": "What rate?",
+                "note": "Ask about the income year.",
                 "dates": [
                     {
                         "date": "2012-03-01",
@@ -97,4 +98,4 @@ def test_no_question_file_means_no_question(small_corpus, connection, tmp_path):
         small_corpus, tmp_path, connection=connection, questions=tmp_path / "absent.json"
     )
 
-    assert TestClient(served.app).get("/questions").json() == {"questions": []}
+    assert local_client(served.app).get("/questions").json() == {"questions": []}

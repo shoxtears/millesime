@@ -1,6 +1,5 @@
 import pytest
-from api_fakes import NEW, OLD, declared, matches, serve
-from fastapi.testclient import TestClient
+from api_fakes import NEW, OLD, declared, local_client, matches, serve
 
 pytestmark = pytest.mark.db
 
@@ -11,7 +10,7 @@ def served(small_corpus, connection, tmp_path):
 
 
 def get(served, path, **params):
-    return TestClient(served.app).get(path, params=params)
+    return local_client(served.app).get(path, params=params)
 
 
 def test_article_in_force_on_a_date(served):

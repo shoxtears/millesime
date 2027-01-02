@@ -11,6 +11,7 @@ from typing import Annotated, Any
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from starlette.types import ASGIApp, Receive, Scope, Send
@@ -52,6 +53,9 @@ _log = logging.getLogger("millesime.api")
 
 _BUSY = "The server is answering as many questions as it can. Try again in a moment."
 _CROSS_SITE = "Requests from other web sites are refused."
+# The names the server is asked under: "api" is the page's container in compose.yaml. Any other
+# is refused, or a site that points its own name at 127.0.0.1 could read the replies.
+_HOSTS = ["localhost", "127.0.0.1", "api"]
 # How often a waiting request looks whether its client is still there.
 _POLL_SECONDS = 0.1
 _NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"model": ArticleError}}
@@ -103,6 +107,8 @@ def create_app(
         allow_methods=["GET", "POST"],
         allow_headers=["content-type"],
     )
+    # Added last, so that it looks first.
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=_HOSTS)
     slots = threading.BoundedSemaphore(settings.max_runs)
 
     def checked_question(question: str) -> str:
@@ -268,7 +274,13 @@ def create_app(
                 for asked in expand([item], law, corpus_date)
             )
             prepared.append(
-                Prepared(id=item.id, text=item.question, english=item.english, dates=dates)
+                Prepared(
+                    id=item.id,
+                    text=item.question,
+                    english=item.english,
+                    note=item.note,
+                    dates=dates,
+                )
             )
         return Questions(questions=tuple(prepared))
 

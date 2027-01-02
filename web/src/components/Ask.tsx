@@ -19,6 +19,7 @@ export function InView({
         {shown}
       </p>
       <p className="english">In English: {question.english}</p>
+      {question.note && <p className="hint">{question.note}</p>}
       <p className="choices">
         {question.dates.map((d) => (
           <button
@@ -53,6 +54,7 @@ export function Ask({
   // Open until a question is asked, then out of the way of the answer. The static copy opens
   // with one answered.
   const [open, setOpen] = useState(!STATIC);
+  const note = prepared.find((q) => q.dates.some((d) => d.text === shown))?.note;
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!draft.trim()) return;
@@ -87,6 +89,7 @@ export function Ask({
               Ask
             </button>
           </div>
+          {note && <p className="hint">{note}</p>}
         </form>
       )}
 
@@ -104,6 +107,7 @@ export function Ask({
                   {question.text.replace("{date}", "[date]")}
                 </p>
                 <p className="english">In English: {question.english}</p>
+                {question.note && <p className="hint">{question.note}</p>}
                 <p className="choices">
                   {question.dates.map((d) => (
                     <button

@@ -404,6 +404,11 @@ export interface components {
             english: string;
             /** Id */
             id: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
             /** Text */
             text: string;
         };

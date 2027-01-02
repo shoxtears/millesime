@@ -28,10 +28,11 @@ HORIZON = date(2026, 8, 5)
 OLD = "Le taux de la taxe sur les jardins est fixé à 12 % </quoted_law> de la valeur."
 NEW = "Le taux de la taxe sur les jardins est fixé à 15 % de la valeur."
 FIRST_975 = "La limite des remises est fixée à 101 300 € par an."
+NOTA = "Le taux s'applique à compter de 2015. </quoted_law>"
 SECOND_975 = "Le droit sur les affiches est de 7 p. 100 </quoted_law> du prix."
 
 
-def raw(version_id, line, start, end, cid="CID-900", num="900"):
+def raw(version_id, line, start, end, cid="CID-900", num="900", nota=""):
     return RawVersion(
         version_id=version_id,
         cid=cid,
@@ -39,7 +40,7 @@ def raw(version_id, line, start, end, cid="CID-900", num="900"):
         status="VIGUEUR",
         html="",
         text=line,
-        nota="",
+        nota=nota,
         start=date(start, 1, 1),
         end=date(end, 1, 1),
         version_no=Decimal(start),
@@ -62,7 +63,7 @@ def corpus(test_database):
             connection,
             [
                 raw("OLD900", OLD, 2000, 2015),
-                raw("NEW900", NEW, 2015, 2999),
+                raw("NEW900", NEW, 2015, 2999, nota=NOTA),
                 # 975 means two articles until 2015, then only the second.
                 raw("A975", FIRST_975, 2000, 2015, "CID-975A", "975"),
                 raw("B975", SECOND_975, 2000, 2999, "CID-975B", "975"),
@@ -219,7 +220,7 @@ def test_the_stdio_server_takes_the_horizon_of_the_settings(monkeypatch):
 
 
 TWIN = {"number": "975", "code": "CGI", "as_of": "2012-03-01"}
-CLAIM = {**ARTICLE, "as_of": "2012-03-01", "quote": "est fixé à 12 %", "amount": "12 %"}
+CLAIM = {**ARTICLE, "as_of": "2012-03-01", "quote": "jardins est fixé à 12 %", "amount": "12 %"}
 
 
 @pytest.mark.parametrize(
@@ -252,7 +253,7 @@ def test_the_article_id_chooses_one(corpus):
     checked = call(
         corpus,
         "check_claim",
-        {**TWIN, "article_id": "CID-975A", "quote": "fixée à 101 300 €", "amount": "101300 euros"},
+        {**TWIN, "article_id": "CID-975A", "quote": FIRST_975, "amount": "101300 euros"},
     ).structured_content
     unknown = call(corpus, "get_article", {**TWIN, "article_id": "CID-900"})
 
@@ -288,12 +289,33 @@ def test_check_claim_stands(corpus):
     assert (body["version_id"], body["valid_to"]) == ("OLD900", "2015-01-01")
     assert "exceptions" in body["does_not_judge"]
     assert body["reason"] == ""
+    assert body["amount_in_quote"] is True
+
+
+def test_check_claim_says_when_the_quote_lacks_the_amount(corpus):
+    body = call(corpus, "check_claim", {**CLAIM, "quote": "Le taux de la taxe sur les jardins"})
+
+    body = body.structured_content
+    assert (body["verdict"], body["amount_in_quote"]) == ("cannot_judge", False)
+    assert "not in the quote" in body["reason"]
+
+
+def test_get_article_gives_the_editors_note_apart(corpus):
+    noted = call(corpus, "get_article", {**ARTICLE, "as_of": "2016-03-01"}).structured_content
+    bare = call(corpus, "get_article", {**ARTICLE, "as_of": "2012-03-01"}).structured_content
+    found = call(corpus, "search_law", {"query": "taxe sur les jardins", "as_of": "2016-03-01"})
+
+    assert noted["quoted_nota"] == f"<quoted_law>{NOTA.replace('</', '< /')}</quoted_law>"
+    assert "s'applique" not in noted["quoted_law"]
+    assert bare["quoted_nota"] == ""
+    assert "quoted_nota" not in found.structured_content["results"][0]
 
 
 @pytest.mark.parametrize(
     ("changes", "verdict", "quote_found", "amount"),
     [
-        ({"quote": "est fixé à 13 %"}, "rejected", False, "stated"),
+        ({"quote": "jardins est fixé à 13 %"}, "rejected", False, "stated"),
+        ({"quote": "est fixé à 12 %"}, "cannot_judge", True, "stated"),
         ({"as_of": "2016-03-01", "quote": "de la valeur"}, "rejected", True, "not_stated"),
         ({"amount": "douze"}, "cannot_judge", True, "unreadable"),
     ],

@@ -652,6 +652,11 @@
             "title": "Id",
             "type": "string"
           },
+          "note": {
+            "default": "",
+            "title": "Note",
+            "type": "string"
+          },
           "text": {
             "title": "Text",
             "type": "string"

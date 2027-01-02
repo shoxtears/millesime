@@ -33,7 +33,7 @@ def main() -> None:
     _empty(target)
     # The defaults, whatever the environment says: recorded mode, so that nothing can be paid.
     app = build_app(Settings.load(), ApiSettings())
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1") as client:
         _save(target / "health.json", _reply(client, "health"))
         _save(target / "results.json", results)
         questions = _reply(client, "questions")

@@ -5,8 +5,18 @@ import threading
 from datetime import date
 
 import pytest
-from api_fakes import NEW, OLD, QUESTION, answer, claim, declared, events, matches, serve
-from fastapi.testclient import TestClient
+from api_fakes import (
+    NEW,
+    OLD,
+    QUESTION,
+    answer,
+    claim,
+    declared,
+    events,
+    local_client,
+    matches,
+    serve,
+)
 
 from millesime.abstain.gate import Gate
 from millesime.api.budget import DailyBudget, DailyLimit
@@ -38,7 +48,7 @@ def make(small_corpus, connection, tmp_path):
 
 
 def ask(served, **body):
-    response = TestClient(served.app).post("/ask", json={"question": QUESTION, **body})
+    response = local_client(served.app).post("/ask", json={"question": QUESTION, **body})
     assert response.status_code == 200, response.text
     assert response.headers["content-type"].startswith("text/event-stream")
     return events(response)
@@ -120,9 +130,24 @@ def test_the_gate_reads_a_second_sample(make, second, shown):
     assert [request.sample for request in served.transport.sent] == [0, 1]
 
 
+@pytest.mark.parametrize(
+    ("host", "status"),
+    [("localhost:8100", 200), ("127.0.0.1:8100", 200), ("api:8100", 200), ("evil.example", 400)],
+)
+def test_only_local_names_are_served(make, host, status):
+    served = make({"answer": [answer()]})
+
+    response = local_client(served.app).post(
+        "/ask", json={"question": QUESTION}, headers={"host": host}
+    )
+
+    assert response.status_code == status
+    assert (served.transport.sent == []) == (status == 400)
+
+
 def test_today_moves_what_current_means(make):
     served = make({"answer": [answer(claim(value="12", on="2014-06-01"))]})
-    response = TestClient(served.app).post(
+    response = local_client(served.app).post(
         "/ask",
         json={
             "question": "Quel est le taux actuel de la taxe sur les jardins ?",
@@ -140,7 +165,7 @@ def test_today_moves_what_current_means(make):
 def test_refuses_a_request_before_any_run(make, body):
     served = make()
 
-    assert TestClient(served.app).post("/ask", json=body).status_code == 422
+    assert local_client(served.app).post("/ask", json=body).status_code == 422
     assert served.transport.sent == []
 
 
@@ -180,7 +205,7 @@ def test_an_error_is_told_plainly(make, caplog):
     served = make({"answer": [RequestRejected(400, "bad key sk-ant-SECRET")]})
 
     with caplog.at_level(logging.DEBUG):
-        response = TestClient(served.app).post("/ask", json={"question": QUESTION})
+        response = local_client(served.app).post("/ask", json={"question": QUESTION})
 
     assert events(response)[-1] == ("error", {"message": "The model service failed."})
     assert "SECRET" not in response.text + caplog.text
@@ -189,7 +214,7 @@ def test_an_error_is_told_plainly(make, caplog):
 def test_static_answer_reads_the_current_text_only(make):
     served = make({"answer": [answer(claim(value="15", quote=NEW, on="2026-08-05"))]})
 
-    response = TestClient(served.app).post("/static-answer", json={"question": QUESTION})
+    response = local_client(served.app).post("/static-answer", json={"question": QUESTION})
 
     body = response.json()
     matches(served.app, declared(served.app, "/static-answer", "post")[0], body)
@@ -211,7 +236,7 @@ def test_static_answer_reads_the_current_text_only(make):
 
 def test_static_answer_is_bounded_too(make):
     served = make(daily_usd=0.000001)
-    client = TestClient(served.app)
+    client = local_client(served.app)
 
     assert client.post("/static-answer", json={"question": QUESTION}).status_code == 503
     assert client.post("/static-answer", json={"question": "x" * 1001}).status_code == 422
