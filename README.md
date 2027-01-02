@@ -1,7 +1,7 @@
 # Millésime: French tax answers from the law of the right year
 
-Ask an AI assistant what a tax threshold was in 2009 and it may quote today's law, with a real
-citation and the wrong amount. Millésime finds the version in force on the date, quotes it, and has
+Ask an AI assistant about a tax threshold of three years ago and it may quote today's law: a real
+citation with the wrong amount. Millésime finds the version in force on the date, quotes it, and has
 a program check the quote and the amount.
 
 <!-- report:headline -->
@@ -10,8 +10,8 @@ On 417 questions about past dates, Millésime gives the right amount 96% of the 
 
 The questions come from articles whose amount changed, so this is not an everyday error rate.
 
-**[Open the demo](https://shoxtears.github.io/millesime/)**: it replays recorded answers in the
-browser. The example in the picture was chosen because it shows the problem clearly.
+**[Open the demo](https://shoxtears.github.io/millesime/)** (recorded answers). The example below was
+chosen because it shows the problem clearly.
 
 <!-- report:hero -->
 <picture>
@@ -20,10 +20,9 @@ browser. The example in the picture was chosen because it shows the problem clea
 </picture>
 <!-- /report -->
 
-**Who it is for:** a tax adviser or a company checking a past year. Today they open the article on
-Légifrance, pick the version for the date and read it against the question. Two steps are plain code
-here, because a model must not guess them: a database query keeps only the law of the date, and a
-program checks the quote and the amount.
+**Who it is for:** a tax adviser or a company checking a past year, who today picks the
+right version on Légifrance by hand. Here a database query keeps only the law of the date and a
+program checks the result: no model decides either.
 
 <!-- report:figure-comparison -->
 ![Asked for an amount on a past date, what did each one show?](reports/figures/comparison.svg)
@@ -35,8 +34,7 @@ Share of 417 questions. Exploratory: added after the test set was opened.
 
 ## Results
 
-Every row uses the same model and, where it searches, the same search engine. The second ordinary
-RAG is told on which dates its passages apply. Only Millésime checks and repairs its answers.
+Every row uses the same model and search engine. Only Millésime checks and repairs its answers.
 
 <!-- report:comparison-short -->
 |  | Right amount | Wrong amount shown | No answer |
@@ -47,34 +45,36 @@ RAG is told on which dates its passages apply. Only Millésime checks and repair
 | Single search of the law on that date | 94.5% (394/417) | 1.4% (6/417) | 4.1% (17/417) |
 | Millésime | 95.9% (400/417) | 0.7% (3/417) | 3.4% (14/417) |
 
-On this test most of the gain comes from storing and searching the law by date. The agent adds 6 right answers of 417, at 1.86 times the median cost per case and a median of 27 s against 11 s.
+Most of the gain comes from storing and searching the law by date. The agent adds 6 right answers of 417, at 1.86 times the median cost per case and a median per question of 19 s against 8 s.
 
-Exploratory: this comparison was added after the test set was opened.
+Exploratory: added after the test set was opened.
+<!-- /report -->
+
+<!-- report:errors-short -->
+The table compares amounts only. The registered measure also checks version, quote and conditions: Millésime is fully right on 394 of 416 cases (94.7%); 9 of the 288 cases where it showed an answer hold an error (3.1%, one-sided 95% upper bound 5.4%), above the registered limit of 5%.
 <!-- /report -->
 
 <!-- report:hard-short -->
-I then added hard questions, too few for a rate. Of the 27 with an amount to give, Millésime gets 24 right and shows 2 wrong amounts; ordinary search gets 16 right and shows 1 wrong, because many of these amounts are still in force. A single dated search gets 20 right. The weak spot of Millésime is the transitional rule, which keeps the old amount for cases begun before a certain date: 3 of 6 right.
+On 27 hard questions, too few for a rate, Millésime gets 24 right and shows 2 wrong amounts; ordinary search gets 16 right and shows 1 wrong, as many of these amounts are still in force. A single dated search gets 20 right. The weak spot is the transitional rule, which keeps the old amount for cases begun before a certain date: 3 of 6 right.
 <!-- /report -->
 
 <!-- report:dates-short -->
 The date was read correctly in 44 of 50 unseen questions; 3 of the 6 misses were given with confidence.
 <!-- /report -->
 
-## Three decisions the numbers made
+## Three choices and the numbers behind them
 
 <!-- report:decisions-short -->
-- **Exact vector search, no HNSW index.** With the date filter, HNSW at its default `ef_search` keeps 90% of the exact top 50 with `relaxed_order`, 5% without iterative scan. Exact search costs about 30 ms more. [Record](docs/adr/0001-exact-vector-search.md).
-- **Search is 74% of the agent's time on test.** On development questions a median search takes 4.1 s with the reranker, 0.12 s without. There 8 passages rank the right version first as often as 40, but answers were only measured with 40. [Record](docs/adr/0007-how-many-passages-to-rerank.md).
-- **The agent stays.** The alternative was a single search first, and the agent only when that fails. On test it had 14 cases with an error against 9, of 416. It gave 403 right amounts against 400 and 4 wrong against 3, at a median of 9.0 s per question against 19.4 s and 0.68 USD in all against 0.95. Of the 3 conditions written beforehand, 1 failed; this test set had already been opened. [Record](docs/adr/0008-single-search-first.md).
+- **Exact search beats an index here.** The common index (HNSW) with a date filter misses 10% of the best passages, or 95% at the default setting; searching every vector costs 0.03 s more. [Record](docs/adr/0001-exact-vector-search.md).
+- **Most of the waiting is one model.** Search takes 74% of the agent's time on test, nearly all of it the model that reorders the passages. [Record](docs/adr/0007-how-many-passages-to-rerank.md).
+- **The agent stays, for now.** Calling the agent only when a single search fails took a median of 9.0 s per question instead of 19.4 s, with 14 cases with an error against 9 of 416. That difference could be chance (p = 0.27). The trial came after the test set was opened, so the registered result stands. [Record](docs/adr/0008-single-search-first.md).
 <!-- /report -->
 
 ![Mean seconds per question, by step](reports/figures/steps.svg)
 
-A fine-tuned search model and a safety layer were also [measured and dropped](docs/EVALUATION.md#decisions).
-Their pass marks and the agent's were [committed](docs/PREREGISTRATION.md) before this benchmark's
-questions were written. Programs opened
-the test file <!-- report:test-readings -->22<!-- /report --> times and the second closed
-set <!-- report:masked-readings -->9<!-- /report --> times; [each reading is logged](docs/EVALUATION.md#how-often-the-closed-sets-were-opened).
+A fine-tuned search model and a safety layer were [measured and dropped](docs/EVALUATION.md#decisions).
+Their rules were [committed](docs/PREREGISTRATION.md) before the questions were written, and
+[every reading of the test file is logged](docs/EVALUATION.md#how-often-the-closed-sets-were-opened).
 
 ## How it works
 
@@ -92,20 +92,22 @@ flowchart LR
     V --> O["Quoted answer"]
 ```
 
-- **Store and search:** PostgreSQL holds word search (BM25) and vectors (pgvector), and its
-  [key](docs/adr/0002-temporal-primary-key.md) forbids two versions of an article on one day. A second
-  model reorders what was found.
-- **Agent:** LangGraph and Claude Haiku. Calls, searches and cost are bounded, and one question can
-  be [traced step by step](docs/tracing.md).
+- **Store and search:** PostgreSQL with word search (BM25) and vectors (pgvector). Its
+  [key](docs/adr/0002-temporal-primary-key.md) forbids two versions of an article on one day.
+- **Agent:** LangGraph and Claude Haiku, with limits on calls, searches and cost.
 - **Check:** [a program, not a model](docs/adr/0003-verifier-without-a-model.md), compares version,
   date, quote and amount with the database.
 
 Around it: a FastAPI server, a Next.js page, and an MCP server that searches, gives one article on a
-date, compares two dates, and [checks a claim](docs/EVALUATION.md#checking-the-claim-of-another-assistant)
-that another assistant made.
+date, compares two dates, and [checks the claim](docs/EVALUATION.md#checking-the-claim-of-another-assistant)
+of another assistant.
+
+<!-- report:claims-short -->
+Given ordinary search's answers on test, `check_claim` rejected 96 of 102 questions with a wrong amount; of 54 with a right amount it rejected 22 and could not confirm 1 more, since a quote that the law of the date does not contain is enough. It does not know whether the amount answers the question.
+<!-- /report -->
 
 <!-- report:injection-short -->
-Of 40 runs on made-up law texts with a planted instruction, 0 obeyed it and 0 reached the user; the agent refused without need in 3 of 20. Not tested: instructions in the user's question, attacks that adapt to the system, languages other than French and English.
+20 made-up law texts with a planted instruction, each given to both systems: of 40 runs, 0 obeyed it and 0 reached the user; the agent refused without need in 3 of 20. Not tested: instructions in the question and attacks that adapt.
 <!-- /report -->
 
 ## Try it
@@ -116,7 +118,7 @@ With Docker, without an API key; the answers are recorded:
 make demo
 ```
 
-The first start takes a few minutes. The page is at http://localhost:3100; `make demo-down` stops it.
+The page is at http://localhost:3100 after a few minutes; `make demo-down` stops it.
 
 To work on the code (Python 3.13, `uv`, Docker):
 
@@ -129,6 +131,8 @@ make web    # the page, port 3100, in a second terminal
 
 `make mcp` starts the MCP server. Live questions need an Anthropic key, `MILLESIME_API_MODE=live` and
 `make index`, which takes hours on a laptop. Each call is checked against a spending limit first.
+`make trace` shows [one question step by step](docs/tracing.md); it needs stored replies that are not
+in the repository.
 
 ## How it was built
 
@@ -144,6 +148,8 @@ fails if one differs.
   computed the right amounts of the main test.
 - The check by program does not see meaning: a right quote for the wrong taxpayer passes it, and
   nothing else catches that.
+- An editor's note (NOTA) often says from when a version applies. The model does not see it yet; for
+  transitional rules it is the next thing to try.
 - The texts end on 2026-08-05 and leave out the tax administration's guidance and court decisions.
 - The servers are for local use: they check no identity.
 

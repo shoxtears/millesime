@@ -1,8 +1,8 @@
 # 8. Single search first, the agent when it is needed
 
 Date: 2027-01-02. Status: measured, not served. The rule was fixed on development and calibration
-questions and committed before the replay on the test questions and on the hard questions, which
-was made once.
+questions and committed before the replay on the test questions and on the hard questions. Both were
+replayed a second time to count who errs and how; the first figures did not change.
 
 ## Context
 
@@ -20,8 +20,7 @@ and both can be seen without knowing the right answer.
 4. When it refuses, gives no usable reply, or fails the check, the agent runs, and what the agent
    returns is final.
 
-There is no threshold to tune and no other rule was tried. The second sample of each run was looked
-at too, and gave the same picture.
+There is no threshold to tune and no other rule was tried.
 
 ## How it is measured
 
@@ -78,15 +77,32 @@ questions is kept in `reports/route.json`.
 
 On the test questions 98 of 536 went on to the agent: 89 refusals and 9 failed checks. Two of the
 three conditions hold: 3 cases fully right fewer than the agent, and a median time 54% lower. The
-first does not: 14 cases with an error against 9. The blind spot is the cause. The program check
-sees whether a quote and an amount stand in the law of the day. Of the 17 test questions where the
-single search showed an error, 14 passed it.
+first does not: 14 cases with an error against 9.
+
+Who errs, in cases:
+
+| | Only the route | Only the agent | Both | Exact McNemar p |
+| --- | --- | --- | --- | --- |
+| Test, 416 cases | 9 | 4 | 5 | 0.27 |
+| Hard, 30 cases | 2 | 0 | 2 | 0.50 |
+
+A difference of this size can be chance. None of the 9 test cases where only the route errs is about
+the amount. In 7 the condition given contradicts the one of the right answer, in 7 the article does
+not support a claim, and in 2 the version or the quote is wrong; one case may have several. The
+program check compares version, date, quote and amount, so it cannot see a wrong condition behind a
+true quote. Of the 17 test questions where the single search showed an error, 14 passed the check
+and never reached the agent.
 
 ## Decision
 
-The agent stays. The route saves about ten seconds at the median and a quarter of the cost, and
-pays with 5 more cases in 416 that show an error. In tax law a wrong amount shown costs more than
-a wait. The route would fit where a person reads every answer against the quoted article.
+The agent stays. It was compared with the single search in a test whose rule was registered before
+the questions were written, and it won ([record 4](0004-agent-or-single-pass.md)). The route was
+tried afterwards on a test set that was already open, and it failed one of the conditions written
+for it. That is too little evidence to replace the registered winner.
 
-To be reconsidered with a check that also asks whether the quoted passage answers the question,
-measured on new questions.
+It is no proof that the route is worse. It gives slightly more right amounts on the test, takes ten
+seconds less at the median and costs a quarter less. For a reader who checks every quote and its
+conditions against the article, it may be the better choice.
+
+To settle it, both have to run on new questions under a rule registered first. A check that also
+asks whether the conditions follow from the quoted passage would address the errors seen here.

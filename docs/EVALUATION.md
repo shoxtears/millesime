@@ -15,7 +15,7 @@ Each reading is a program opening the file: retrieval runs, answer runs, second 
 <!-- report:access -->
 | Closed set | Readings of the file | Entries from making and checking it |
 | --- | --- | --- |
-| test split | 22 | 6 |
+| test split | 25 | 6 |
 | FiscalQA-masked | 9 | 1 |
 
 Source: `runs/test_access.log`.
@@ -34,6 +34,7 @@ each system show? Ordinary RAG searches only the text in force today.
 | The model without the law | 3.1% (13/417) | 1.9% (8/417) | 95.0% (396/417) |
 | Ordinary RAG (today's text) | 12.9% (54/417) | 24.5% (102/417) | 62.6% (261/417) |
 | Ordinary RAG, told its text is today's | 7.2% (30/417) | 4.8% (20/417) | 88.0% (367/417) |
+| Single search of the law on that date | 94.5% (394/417) | 1.4% (6/417) | 4.1% (17/417) |
 | Millésime | 95.9% (400/417) | 0.7% (3/417) | 3.4% (14/417) |
 
 Amounts are compared by value and unit, so an amount given in another unit counts as wrong, for every arm alike: the same duration in other units, or francs converted to euros.
@@ -443,7 +444,7 @@ Replayed from stored runs, without a model call: the single dated search answers
 | Agent | 95.2% (80/84) | 2.4% (2/84) | 2.4% (2/84) | 95.0% (95/100) | 3.0% (3/100) | 19.84 s | 34.15 s | 23.57 s | 0.00177 USD |
 | Route | 95.2% (80/84) | 2.4% (2/84) | 2.4% (2/84) | 97.0% (97/100) | 1.0% (1/100) | 8.75 s | 31.51 s | 12.99 s | 0.00100 USD |
 
-28 of 124 questions went on to the agent: 25 where the single search refused, 0 where it gave no answer, 3 where its answer failed the program check. Of 100 cases, 2 are fully right with the route and not with the agent alone, and 0 the other way round.
+28 of 124 questions went on to the agent: 25 where the single search refused, 0 where it gave no answer, 3 where its answer failed the program check. Of 100 cases, 2 are fully right with the route and not with the agent alone, and 0 the other way round. An error is in 0 cases only with the route, in 2 only with the agent and in 1 with both (exact McNemar p = 0.50).
 
 | Calibration split | Right | Wrong | No answer | Cases fully right | Cases with an error | Median per question | p95 per question | Median per case | Median cost per question |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -451,7 +452,7 @@ Replayed from stored runs, without a model call: the single dated search answers
 | Agent | 92.1% (116/126) | 1.6% (2/126) | 6.3% (8/126) | 92.1% (129/140) | 2.1% (3/140) | 16.36 s | 28.61 s | 20.20 s | 0.00168 USD |
 | Route | 95.2% (120/126) | 1.6% (2/126) | 3.2% (4/126) | 93.6% (131/140) | 2.9% (4/140) | 7.66 s | 25.10 s | 11.13 s | 0.00103 USD |
 
-36 of 176 questions went on to the agent: 33 where the single search refused, 0 where it gave no answer, 3 where its answer failed the program check. Of 140 cases, 3 are fully right with the route and not with the agent alone, and 1 the other way round.
+36 of 176 questions went on to the agent: 33 where the single search refused, 0 where it gave no answer, 3 where its answer failed the program check. Of 140 cases, 3 are fully right with the route and not with the agent alone, and 1 the other way round. An error is in 1 cases only with the route, in 0 only with the agent and in 3 with both (exact McNemar p = 1.00). The errors only the route makes, a case may have several: 1 a wrong version or quote.
 
 | Test split | Right | Wrong | No answer | Cases fully right | Cases with an error | Median per question | p95 per question | Median per case | Median cost per question |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -459,7 +460,7 @@ Replayed from stored runs, without a model call: the single dated search answers
 | Agent | 95.9% (400/417) | 0.7% (3/417) | 3.4% (14/417) | 94.7% (394/416) | 2.2% (9/416) | 19.39 s | 47.65 s | 27.18 s | 0.00181 USD |
 | Route | 96.6% (403/417) | 1.0% (4/417) | 2.4% (10/417) | 94.0% (391/416) | 3.4% (14/416) | 8.96 s | 40.87 s | 14.64 s | 0.00107 USD |
 
-98 of 536 questions went on to the agent: 89 where the single search refused, 0 where it gave no answer, 9 where its answer failed the program check. Of 416 cases, 6 are fully right with the route and not with the agent alone, and 9 the other way round. Exploratory: this set was already opened.
+98 of 536 questions went on to the agent: 89 where the single search refused, 0 where it gave no answer, 9 where its answer failed the program check. Of 416 cases, 6 are fully right with the route and not with the agent alone, and 9 the other way round. An error is in 9 cases only with the route, in 4 only with the agent and in 5 with both (exact McNemar p = 0.27). The errors only the route makes, a case may have several: 7 a condition that the text contradicts, 2 a wrong version or quote, 7 a claim the quoted text does not support. Exploratory: this set was already opened.
 
 | Hard questions | Right | Wrong | No answer | Cases fully right | Cases with an error | Median per question | p95 per question | Median per case | Median cost per question |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -467,7 +468,7 @@ Replayed from stored runs, without a model call: the single dated search answers
 | Agent | 88.9% (24/27) | 7.4% (2/27) | 3.7% (1/27) | 83.3% (25/30) | 6.7% (2/30) | 21.10 s | 32.64 s | 21.10 s | 0.00230 USD |
 | Route | 85.2% (23/27) | 11.1% (3/27) | 3.7% (1/27) | 80.0% (24/30) | 13.3% (4/30) | 9.43 s | 36.32 s | 9.43 s | 0.00134 USD |
 
-8 of 30 questions went on to the agent: 8 where the single search refused, 0 where it gave no answer, 0 where its answer failed the program check. Of 30 cases, 1 are fully right with the route and not with the agent alone, and 2 the other way round. Exploratory: this set was already opened.
+8 of 30 questions went on to the agent: 8 where the single search refused, 0 where it gave no answer, 0 where its answer failed the program check. Of 30 cases, 1 are fully right with the route and not with the agent alone, and 2 the other way round. An error is in 2 cases only with the route, in 0 only with the agent and in 2 with both (exact McNemar p = 0.50). The errors only the route makes, a case may have several: 1 a condition that the text contradicts, 1 a wrong or unreadable amount, 1 a claim the quoted text does not support. Exploratory: this set was already opened.
 <!-- /report -->
 
 ## Checking the claim of another assistant
@@ -476,21 +477,21 @@ Exploratory. The MCP tool `check_claim` compares an article, a date, a quote and
 text in force that day. Here it reads the stored claims of ordinary search.
 
 <!-- report:claims -->
-The claim check run over the claims of stored answers, without a model call, each on the date the gold asks about. A claim rejected for its quote and its amount is counted under both. Caught and false alarms are over questions with a gold amount. A claim is checked on the date whose gold amount it states, otherwise on any date asked, so on a question about several dates an amount of one date given for another passes. An amount that stands in the text only as a bare number cannot be judged.
+The claim check run over the claims of stored answers, without a model call, each on the date the gold asks about. A claim rejected for its quote and its amount is counted under both. Caught and false alarms are over questions with a gold amount. A claim is checked on the date whose gold amount it states, otherwise on any date asked, so on a question about several dates an amount of one date given for another passes. A claim stands only if the quote itself states the amount. It cannot be judged when the quote is too short, when the amount stands elsewhere in the article, when the quote or the amount is only in the editor's note, or when the amount cannot be read for certain, as a bare number in a table. Not confirmed means rejected or not judged.
 
-| Development split | Claims checked | Rejected | Quote absent | Amount not stated | No version that day | Cannot judge | Wrong answers caught | False alarms on right answers |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Single dated search (control) | 100.0% (97/97) | 1.0% (1/97) | 1.0% (1/97) | 0.0% (0/97) | 0.0% (0/97) | 0.0% (0/97) | 0.0% (0/2) | 1.2% (1/81) |
+| Development split | Claims checked | Rejected | Quote absent | Amount not stated | No version that day | Cannot judge | Wrong answers caught | False alarms on right answers | Wrong answers with a claim not confirmed | Right answers with a claim not confirmed |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Single dated search (control) | 100.0% (97/97) | 1.0% (1/97) | 1.0% (1/97) | 0.0% (0/97) | 0.0% (0/97) | 1.0% (1/97) | 0.0% (0/2) | 1.2% (1/81) | 50.0% (1/2) | 1.2% (1/81) |
 
 Single dated search (control), on questions with one date, caught 0.0% (0/2) and false alarms 1.5% (1/67); on questions with several dates, caught no case (0/0) and false alarms 0.0% (0/14).
 
 Not judged: whether the amount answers the question, whether the article is the right one, and its conditions, exceptions and transitional rules.
 
-| Test split | Claims checked | Rejected | Quote absent | Amount not stated | No version that day | Cannot judge | Wrong answers caught | False alarms on right answers |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ordinary RAG (today's text) | 75.8% (157/207) | 75.8% (119/157) | 68.8% (108/157) | 48.4% (76/157) | 6.4% (10/157) | 0.0% (0/157) | 94.1% (96/102) | 40.7% (22/54) |
-| Ordinary RAG, told its text is today's | 100.0% (55/55) | 27.3% (15/55) | 27.3% (15/55) | 18.2% (10/55) | 0.0% (0/55) | 0.0% (0/55) | 50.0% (10/20) | 16.7% (5/30) |
-| Single dated search (control) | 100.0% (469/469) | 0.2% (1/469) | 0.0% (0/469) | 0.2% (1/469) | 0.0% (0/469) | 0.4% (2/469) | 16.7% (1/6) | 0.0% (0/394) |
+| Test split | Claims checked | Rejected | Quote absent | Amount not stated | No version that day | Cannot judge | Wrong answers caught | False alarms on right answers | Wrong answers with a claim not confirmed | Right answers with a claim not confirmed |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ordinary RAG (today's text) | 75.8% (157/207) | 75.8% (119/157) | 68.8% (108/157) | 48.4% (76/157) | 6.4% (10/157) | 0.6% (1/157) | 94.1% (96/102) | 40.7% (22/54) | 94.1% (96/102) | 42.6% (23/54) |
+| Ordinary RAG, told its text is today's | 100.0% (55/55) | 27.3% (15/55) | 27.3% (15/55) | 18.2% (10/55) | 0.0% (0/55) | 1.8% (1/55) | 50.0% (10/20) | 16.7% (5/30) | 50.0% (10/20) | 20.0% (6/30) |
+| Single dated search (control) | 100.0% (469/469) | 0.2% (1/469) | 0.0% (0/469) | 0.2% (1/469) | 0.0% (0/469) | 1.7% (8/469) | 16.7% (1/6) | 0.0% (0/394) | 50.0% (3/6) | 1.5% (6/394) |
 
 Ordinary RAG (today's text), on questions with one date, caught 98.9% (91/92) and false alarms 40.7% (22/54); on questions with several dates, caught 50.0% (5/10) and false alarms no case (0/0). Ordinary RAG, told its text is today's, on questions with one date, caught 90.9% (10/11) and false alarms 16.7% (5/30); on questions with several dates, caught 0.0% (0/9) and false alarms no case (0/0). Single dated search (control), on questions with one date, caught 20.0% (1/5) and false alarms 0.0% (0/329); on questions with several dates, caught 0.0% (0/1) and false alarms 0.0% (0/65).
 

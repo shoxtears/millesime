@@ -155,7 +155,7 @@ def test_the_short_decisions_are_three_short_bullets() -> None:
     assert "9.0 s per question instead of 19.4 s" in points[2]
     assert "14 cases with an error against 9 of 416" in points[2]
     assert "could be chance (p = 0.42)" in points[2]
-    assert "does not replace the result registered beforehand" in points[2]
+    assert "so the registered result stands" in points[2]
     assert "not run" not in text
 
 

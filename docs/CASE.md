@@ -13,10 +13,9 @@ income year, so "income of 2023" is read as 31 December 2023. On that day a farm
 119 675 € of other income could not deduct a farm loss from it. Today's text says 127 677 €.
 
 The recorded example asks the same question on three other dates and was chosen because it shows the
-problem clearly. The law said 350 000 F at the end of
-2000, 101 300 € at the start of 2009 and 125 419 € in August 2024. The ordinary search answered
-127 677 €, today's amount, all three times. Millésime gave the three right ones, each with its
-quote.
+problem clearly. The law said 350 000 F at the end of 2000, 101 300 € at the start of 2009 and
+125 419 € in August 2024. The ordinary search answered 127 677 €, today's amount, all three times.
+Millésime gave the three right ones, each with its quote.
 
 ## Who has it
 
@@ -70,9 +69,10 @@ by a lawyer, show where it breaks and not how often.
 
 It runs behind an API and a web page. An MCP server offers the search in the law of a date, without
 the answers. Its tool `check_claim` takes an article, a date, a quote and an amount from another
-assistant and says whether they stand in the law of that day. It cannot say whether the amount
-answers the question. The [evaluation](EVALUATION.md#checking-the-claim-of-another-assistant) counts
-what it caught and where it raised a false alarm.
+assistant. The claim stands only if the quote is in the law of that day and itself states the amount.
+It cannot say whether the amount answers the question. The
+[evaluation](EVALUATION.md#checking-the-claim-of-another-assistant) counts what it caught and where
+it raised a false alarm.
 
 ## Decisions that the measurements made
 
@@ -82,16 +82,15 @@ questions of this benchmark were written.
 **The agent stays.** It plans its searches, judges what it found and searches again if needed. On
 416 test cases it was fully right on 394; one well built search followed by one answer was right
 on 380. It costs 1.86 times as much per test case and was allowed up to four times. It is also
-slower: 27 seconds at the median for a case against 11, on a laptop.
+slower: 19 seconds at the median for a question against 8, on a laptop.
 
-**A cheaper route was tried and refused.** It sends every question through the single search and
-calls the agent only when that refuses or fails the check. Replayed on the stored test runs, it was
-faster and cheaper than the agent and gave slightly more right amounts, but it let more cases with an
-error through. That broke one of its three conditions. They were written before the replay, but the test
-set had been opened by then and the results of both systems were known, so this is exploratory. The
-program check cannot
-see a right quote that answers another question, so the agent never got those cases. The figures are
-in [decision record 8](adr/0008-single-search-first.md).
+**A cheaper route was tried and is not served yet.** It sends every question through the single
+search and calls the agent only when that refuses or fails the check. Replayed on the stored test
+runs, it was faster and cheaper than the agent and gave slightly more right amounts. It also showed
+more cases with an error, mostly wrong conditions behind true quotes, which the program check cannot
+see. The difference could be chance. But the agent had won a registered test, while the route was
+tried on a set that was already open and failed one of its own conditions. So the agent stays until
+new questions decide. The figures are in [decision record 8](adr/0008-single-search-first.md).
 
 **The fine-tuned search model goes.** Trained on 2,571 questions written from the law, it found the
 right article first one point more often, which the data cannot tell from chance. With the reranker
@@ -108,11 +107,13 @@ A larger model in place of the small one was planned and has not been run.
 
 1. A daily feed from Légifrance in place of the frozen collection, with an alert when a new
    version overlaps an old one.
-2. Administrative doctrine beside the code, since advisers rely on both.
-3. A sample of answers reviewed by tax lawyers each month.
-4. Monitoring of refusals, and a new calibration of the safety layer after any change of model,
+2. The editor's note of an article (NOTA) shown to the model as well. It often says from when a
+   version applies, so it is the next thing to try for transitional rules. It has not been tested.
+3. Administrative doctrine beside the code, since advisers rely on both.
+4. A sample of answers reviewed by tax lawyers each month.
+5. Monitoring of refusals, and a new calibration of the safety layer after any change of model,
    prompt or index.
-5. Access control and a record of who asked what. Client facts appear in questions.
+6. Access control and a record of who asked what. Client facts appear in questions.
 
 First deployment, as I would do it: one team, one tax, the articles they cite most, answers shown
 beside the text of the version, and a button that says "wrong". Four weeks of that say more than

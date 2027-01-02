@@ -566,10 +566,10 @@ def test_the_short_blocks_carry_the_numbers_of_the_figures():
         "at 1.50 times the median cost per case and a median per question of 20 s against 10 s."
         in table
     )
-    assert "Of the 25 with an amount" in written["hard-short"]
+    assert "On 25 hard questions, too few for a rate" in written["hard-short"]
     assert "A single dated search gets 18 right." in written["hard-short"]
     assert "gets 21 right and shows 3 wrong amounts" in written["hard-short"]
-    assert "gets 14 right and shows 2 wrong, because" in written["hard-short"]
+    assert "gets 14 right and shows 2 wrong, as many" in written["hard-short"]
     assert "4 of 7 right" in written["hard-short"]
     assert "in 37 of 40 unseen questions; 2 of the 3 misses" in written["dates-short"]
 

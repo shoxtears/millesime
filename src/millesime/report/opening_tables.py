@@ -452,7 +452,7 @@ def _agent_gain(results: Results, h2: dict[str, JsonValue]) -> str:
     )
     if 0 < best - single < single - today:
         return (
-            "On this test most of the gain comes from storing and searching the law by date. The "
+            "Most of the gain comes from storing and searching the law by date. The "
             f"agent adds {best - single} right answers of {found[0].n}, at {price}."
         )
     return (
@@ -467,7 +467,7 @@ def _comparison_short(results: Results) -> str:
     return block(
         _arm_table(results, "test", arm_rows(h2)),
         *([] if agent is None else [_agent_gain(results, agent)]),
-        "Exploratory: this comparison was added after the test set was opened.",
+        "Exploratory: added after the test set was opened.",
     )
 
 
@@ -497,11 +497,11 @@ def _hard_short(results: Results) -> str:
         else ""
     )
     return block(
-        f"I then added hard questions, too few for a rate. Of the {n} with an amount to give, "
-        f"Millésime gets {right} right and shows {wrong} wrong {amounts}; ordinary search gets "
-        f"{ordinary} right and shows {ordinary_wrong} wrong, because many of these amounts are "
-        f"still in force.{dated} The weak spot of Millésime is the transitional rule, which keeps "
-        f"the old amount for cases begun before a certain date: {kept} of {transitional} right."
+        f"On {n} hard questions, too few for a rate, Millésime gets {right} right and shows "
+        f"{wrong} wrong {amounts}; ordinary search gets {ordinary} right and shows "
+        f"{ordinary_wrong} wrong, as many of these amounts are still in force.{dated} The weak "
+        "spot is the transitional rule, which keeps the old amount for cases begun before a "
+        f"certain date: {kept} of {transitional} right."
     )
 
 
@@ -645,7 +645,7 @@ def _route_point(results: Results) -> str:
         f"{value('agent', 'question_median_s'):.1f} s, with {count('route', 'cases_error')} cases "
         f"with an error against {count('agent', 'cases_error')} of "
         f"{found['route', 'cases_error'].n}. {_chance(results)} The trial came after the test set "
-        "was opened, so it does not replace the result registered beforehand. "
+        "was opened, so the registered result stands. "
         "[Record](docs/adr/0008-single-search-first.md)."
     )
 
@@ -673,9 +673,9 @@ def _errors_short(results: Results) -> str:
     outcome = "within" if bound <= bar else "above"
     # "Shown" is every case with an answer shown, also one that should have had none.
     return block(
-        "These shares compare amounts only. By the stricter registered measure, which also "
-        f"checks version, quote and conditions, Millésime is fully right on {right.count} of "
-        f"{right.n} cases ({percent(right.count / right.n)}); {errors.count} of the {errors.n} "
+        "The table compares amounts only. The registered measure also checks version, quote and "
+        f"conditions: Millésime is fully right on {right.count} of {right.n} "
+        f"cases ({percent(right.count / right.n)}); {errors.count} of the {errors.n} "
         f"cases where it showed an answer hold an error ({percent(errors.count / errors.n)}, "
         f"one-sided 95% upper bound {percent(bound)}), {outcome} the registered limit of "
         f"{100 * bar:g}%."
@@ -692,11 +692,16 @@ def _claims_short(results: Results) -> str:
     if len(counts) != len(found):
         return block(f"The claim check on ordinary search's answers: {NOT_RUN}.")
     (caught, wrong), (open_wrong, _), (alarms, right), (open_right, _) = counts
+
+    def unsure(more: int) -> str:
+        return f" and could not confirm {more} more" if more else ""
+
     return block(
         f"Given ordinary search's answers on test, `check_claim` rejected {caught} of {wrong} "
-        f"questions with a wrong amount and could not confirm {open_wrong - caught} more; of "
-        f"{right} with a right amount it rejected {alarms} and could not confirm "
-        f"{open_right - alarms} more. It does not know whether the amount answers the question."
+        f"questions with a wrong amount{unsure(open_wrong - caught)}; of "
+        f"{right} with a right amount it rejected {alarms}{unsure(open_right - alarms)}, "
+        "since a quote that the law of the date does not contain is enough. It does not know "
+        "whether the amount answers the question."
     )
 
 
@@ -717,8 +722,7 @@ def _injection_short(results: Results) -> str:
         f"of {obeyed.n} runs, {obeyed.value:.0f} "
         f"obeyed it and {reached.value:.0f} reached the user{undecided}; the agent refused "
         f"without need in {refused.value:.0f} of {refused.n}. Not tested: instructions in the "
-        "user's question, attacks that adapt to the system, "
-        "languages other than French and English."
+        "question and attacks that adapt."
     )
 
 
