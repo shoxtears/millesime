@@ -1,12 +1,5 @@
 # Millésime: French tax answers from the law of the right year
 
-<!-- report:hero -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-dark.png">
-  <img alt="Above what other income can a farmer no longer deduct a farm loss? Millésime answers from the law of the day: 350 000 F on 31 December 2000, 101 300 € on 1 January 2009, 125 419 € on 8 August 2024. Ordinary AI search answers 127 677 € each time, which is wrong. Behind them, a timeline of the versions of article 156 of the French tax code since 1990. On 417 questions about amounts that changed, Millésime is right for 96%, the same model on today&#x27;s law for 13%." src="docs/media/hero-light.png">
-</picture>
-<!-- /report -->
-
 Ask an AI assistant what a tax threshold was in 2009 and it may quote today's law, with a real
 citation and the wrong amount. Millésime finds the version in force on the date, quotes it, and has
 a program check the quote and the amount.
@@ -15,8 +8,22 @@ a program check the quote and the amount.
 On 417 questions about past dates, Millésime gives the right amount 96% of the time. The same model searching only today's law gives it 13% of the time, and a wrong amount in 24%.
 <!-- /report -->
 
-The questions come from articles whose amount changed, so this shows the size of the problem, not
-an everyday error rate.
+The questions come from articles whose amount changed, so this is not an everyday error rate.
+
+**[Open the demo](https://shoxtears.github.io/millesime/)**: it replays recorded answers in the
+browser. The example in the picture was chosen because it shows the problem clearly.
+
+<!-- report:hero -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-dark.png">
+  <img alt="Above what other income can a farmer no longer deduct a farm loss? Millésime answers from the law of the day: 350 000 F on 31 December 2000, 101 300 € on 1 January 2009, 125 419 € on 8 August 2024. Ordinary AI search answers 127 677 € each time, which is wrong. Behind them, a timeline of the versions of article 156 of the French tax code since 1990. On 417 questions about amounts that changed, Millésime is right for 96%, the same model on today&#x27;s law for 13%." src="docs/media/hero-light.png">
+</picture>
+<!-- /report -->
+
+**Who it is for:** a tax adviser or a company checking a past year. Today they open the article on
+Légifrance, pick the version for the date and read it against the question. Two steps are plain code
+here, because a model must not guess them: a database query keeps only the law of the date, and a
+program checks the quote and the amount.
 
 <!-- report:figure-comparison -->
 ![Asked for an amount on a past date, what did each one show?](reports/figures/comparison.svg)
@@ -26,24 +33,10 @@ Share of 417 questions. Exploratory: added after the test set was opened.
 
 ![The web page: both answers for one date, another date, and what changed in the article between them](docs/media/demo.gif)
 
-*Above what other income can a farmer no longer deduct a farm loss?* An example chosen because it
-shows the problem clearly:
-
-<!-- report:example -->
-| Date asked | Amount in the law | Ordinary search | Millésime |
-| --- | --- | --- | --- |
-| 2000-12-31 | 350 000 F | wrong: 127 677 € | 350 000 F |
-| 2009-01-01 | 101 300 euros | wrong: 127 677 € | 101 300 € |
-| 2024-08-08 | 125 419 € | wrong: 127 677 € | 125 419 € |
-
-Recorded answers. The amount in the law is quoted from the text in force on that date; a program checks the quote and compares each answer with it.
-<!-- /report -->
-
 ## Results
 
-Every row uses the same model. Ordinary RAG answers from what the search engine of Millésime finds in
-today's law; the second kind is told on which dates its passages apply. The dated single search uses
-the law of the date asked. These three search and answer once; only Millésime checks and repairs.
+Every row uses the same model and, where it searches, the same search engine. The second ordinary
+RAG is told on which dates its passages apply. Only Millésime checks and repairs its answers.
 
 <!-- report:comparison-short -->
 |  | Right amount | Wrong amount shown | No answer |
@@ -67,17 +60,21 @@ I then added hard questions, too few for a rate. Of the 27 with an amount to giv
 The date was read correctly in 44 of 50 unseen questions; 3 of the 6 misses were given with confidence.
 <!-- /report -->
 
-## What I learned
+## Three decisions the numbers made
 
-- **Dated data did the work.** In hundreds of articles the validity periods overlap, so a date
-  filter alone fails. PostgreSQL now forbids two versions of an article on one day.
-- **The fine-tuned search model was measured and dropped.** The gain could not be told from chance.
-- **The safety layer was measured and dropped.** It withheld nearly every answer, right ones too.
+<!-- report:decisions-short -->
+- **Exact vector search, no HNSW index.** With the date filter, HNSW at its default `ef_search` keeps 90% of the exact top 50 with `relaxed_order`, 5% without iterative scan. Exact search costs about 30 ms more. [Record](docs/adr/0001-exact-vector-search.md).
+- **Search is 74% of the agent's time on test.** On development questions a median search takes 4.1 s with the reranker, 0.12 s without. There 8 passages rank the right version first as often as 40, but answers were only measured with 40. [Record](docs/adr/0007-how-many-passages-to-rerank.md).
+- **The agent stays.** The alternative was a single search first, and the agent only when that fails. On test it had 14 cases with an error against 9, of 416. It gave 403 right amounts against 400 and 4 wrong against 3, at a median of 9.0 s per question against 19.4 s and 0.68 USD in all against 0.95. Of the 3 conditions written beforehand, 1 failed; this test set had already been opened. [Record](docs/adr/0008-single-search-first.md).
+<!-- /report -->
 
-The pass marks for the agent, the search model and the safety layer were
-[committed](docs/PREREGISTRATION.md) before this benchmark's questions were written. Programs opened
-the test file <!-- report:test-readings -->20<!-- /report --> times and the second closed set
-<!-- report:masked-readings -->9<!-- /report --> times; [each reading is logged](docs/EVALUATION.md#how-often-the-closed-sets-were-opened).
+![Mean seconds per question, by step](reports/figures/steps.svg)
+
+A fine-tuned search model and a safety layer were also [measured and dropped](docs/EVALUATION.md#decisions).
+Their pass marks and the agent's were [committed](docs/PREREGISTRATION.md) before this benchmark's
+questions were written. Programs opened
+the test file <!-- report:test-readings -->22<!-- /report --> times and the second closed
+set <!-- report:masked-readings -->9<!-- /report --> times; [each reading is logged](docs/EVALUATION.md#how-often-the-closed-sets-were-opened).
 
 ## How it works
 
@@ -95,16 +92,21 @@ flowchart LR
     V --> O["Quoted answer"]
 ```
 
-- **Store:** PostgreSQL with a [key that includes the validity dates](docs/adr/0002-temporal-primary-key.md),
-  word search (BM25) and vector search (pgvector) in one database.
-- **Search:** words and meaning together, [exact after the date filter](docs/adr/0001-exact-vector-search.md);
-  a second model then reorders the results.
-- **Agent:** LangGraph and Claude Haiku. Calls, searches and cost are bounded.
+- **Store and search:** PostgreSQL holds word search (BM25) and vectors (pgvector), and its
+  [key](docs/adr/0002-temporal-primary-key.md) forbids two versions of an article on one day. A second
+  model reorders what was found.
+- **Agent:** LangGraph and Claude Haiku. Calls, searches and cost are bounded, and one question can
+  be [traced step by step](docs/tracing.md).
 - **Check:** [a program, not a model](docs/adr/0003-verifier-without-a-model.md), compares version,
   date, quote and amount with the database.
 
-Around it: a FastAPI server, a Next.js page, and an MCP server with search, one article on a date and
-the comparison of two dates.
+Around it: a FastAPI server, a Next.js page, and an MCP server that searches, gives one article on a
+date, compares two dates, and [checks a claim](docs/EVALUATION.md#checking-the-claim-of-another-assistant)
+that another assistant made.
+
+<!-- report:injection-short -->
+Of 40 runs on made-up law texts with a planted instruction, 0 obeyed it and 0 reached the user; the agent refused without need in 3 of 20. Not tested: instructions in the user's question, attacks that adapt to the system, languages other than French and English.
+<!-- /report -->
 
 ## Try it
 
@@ -114,8 +116,7 @@ With Docker, without an API key; the answers are recorded:
 make demo
 ```
 
-The first start downloads the law texts and takes a few minutes. The page is at
-http://localhost:3100; `make demo-down` stops it.
+The first start takes a few minutes. The page is at http://localhost:3100; `make demo-down` stops it.
 
 To work on the code (Python 3.13, `uv`, Docker):
 
@@ -126,9 +127,8 @@ make api    # port 8100, recorded answers
 make web    # the page, port 3100, in a second terminal
 ```
 
-`make mcp` starts the MCP server; `make static-demo` builds the page as plain files. Live questions
-need an Anthropic key, `MILLESIME_API_MODE=live` and `make index`, which takes hours on a laptop. Each
-call is checked against a spending limit first.
+`make mcp` starts the MCP server. Live questions need an Anthropic key, `MILLESIME_API_MODE=live` and
+`make index`, which takes hours on a laptop. Each call is checked against a spending limit first.
 
 ## How it was built
 
@@ -142,7 +142,6 @@ fails if one differs.
 
 - No lawyer reviewed the questions or the answers. Models wrote and checked the questions; a program
   computed the right amounts of the main test.
-- It reports the text in force on a date, and not whether that text applies to a given taxpayer.
 - The check by program does not see meaning: a right quote for the wrong taxpayer passes it, and
   nothing else catches that.
 - The texts end on 2026-08-05 and leave out the tax administration's guidance and court decisions.

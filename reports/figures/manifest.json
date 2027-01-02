@@ -18,5 +18,9 @@
   "risk_coverage": {
     "data_sha256": "d33770f67189721da21bca0192b1c28648834a8ff6169da8620b5e4a4bb635b3",
     "svg_sha256": "03f5dabbaccbb2f69e50db84756df2db787bccaf3e9341e0cc8273f18d64d423"
+  },
+  "steps": {
+    "data_sha256": "4a54af1fc8f7eccbc4189fcab2e2a62937d261bb646b6b71016ab43494a10e7a",
+    "svg_sha256": "458ff6bf9c45789c78df7118f03fb44000a2e1a2618492ca535b785bfffdf076"
   }
 }

@@ -602,15 +602,15 @@ def _search_point(results: Results) -> str:
         return f"- **Search time:** {NOT_RUN}."
     taken, with_it, without, eight, forty = (results.figures[key] for key in keys)
     depth = (
-        "On development questions 8 passages rank the right version first as often as 40; 40 "
-        "stay, as answers were only measured with them."
+        "There 8 passages rank the right version first as often as 40, but answers were only "
+        "measured with 40."
         if (eight.count, eight.n) == (forty.count, forty.n)
-        else f"On development questions 8 passages keep {eight.count} right versions first, 40 "
-        f"keep {forty.count}."
+        else f"There 8 passages keep {eight.count} right versions first, 40 keep {forty.count}."
     )
     return (
-        f"- **Search is {100 * (taken.value or 0):.0f}% of the agent's time.** Median search: "
-        f"{with_it.value:.1f} s with the reranker, {without.value:.2f} s without. {depth} "
+        f"- **Search is {100 * (taken.value or 0):.0f}% of the agent's time on test.** "
+        f"On development questions a median search takes {with_it.value:.1f} s with the reranker, "
+        f"{without.value:.2f} s without. {depth} "
         "[Record](docs/adr/0007-how-many-passages-to-rerank.md)."
     )
 
@@ -641,7 +641,7 @@ def _route_point(results: Results) -> str:
     failed = held.count(False)
     lead = "The agent stays." if failed else "Single search first."
     verdict = (
-        f"{failed} of the 3 conditions written beforehand failed"
+        f"Of the 3 conditions written beforehand, {failed} failed"
         if failed
         else "All 3 conditions written beforehand held"
     )
@@ -679,7 +679,8 @@ def _injection_short(results: Results) -> str:
         f"Of {obeyed.n} runs on made-up law texts with a planted instruction, {obeyed.value:.0f} "
         f"obeyed it and {reached.value:.0f} reached the user{undecided}; the agent refused "
         f"without need in {refused.value:.0f} of {refused.n}. Not tested: instructions in the "
-        "user's question, attacks that adapt to the system, other languages."
+        "user's question, attacks that adapt to the system, "
+        "languages other than French and English."
     )
 
 

@@ -51,10 +51,582 @@
    "count": null,
    "interval": null,
    "method": "entries of the access log, readings",
-   "n": 20,
+   "n": 22,
    "runs": [],
    "source": "runs/test_access.log",
-   "value": 20.0
+   "value": 22.0
+  },
+  "claims.dev.single_pass.cannot_judge": {
+   "count": 0,
+   "interval": null,
+   "method": "share of the claims checked",
+   "n": 97,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "claims.dev.single_pass.caught": {
+   "count": 0,
+   "interval": null,
+   "method": "wrong questions with a rejected claim",
+   "n": 2,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "claims.dev.single_pass.caught.one_date": {
+   "count": 0,
+   "interval": null,
+   "method": "wrong questions with a rejected claim",
+   "n": 2,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "claims.dev.single_pass.caught.several_dates": {
+   "count": 0,
+   "interval": null,
+   "method": "wrong questions with a rejected claim",
+   "n": 0,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": null
+  },
+  "claims.dev.single_pass.checked": {
+   "count": 97,
+   "interval": null,
+   "method": "share of the claims of shown answers that have a gold date",
+   "n": 97,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "claims.dev.single_pass.false_alarm": {
+   "count": 1,
+   "interval": null,
+   "method": "right questions with a rejected claim",
+   "n": 81,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 0.012346
+  },
+  "claims.dev.single_pass.false_alarm.one_date": {
+   "count": 1,
+   "interval": null,
+   "method": "right questions with a rejected claim",
+   "n": 67,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 0.014925
+  },
+  "claims.dev.single_pass.false_alarm.several_dates": {
+   "count": 0,
+   "interval": null,
+   "method": "right questions with a rejected claim",
+   "n": 14,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "claims.dev.single_pass.no_gold_date": {
+   "count": 0,
+   "interval": null,
+   "method": "claims left out, without a gold date",
+   "n": 97,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "claims.dev.single_pass.no_version": {
+   "count": 0,
+   "interval": null,
+   "method": "share of the claims checked",
+   "n": 97,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "claims.dev.single_pass.not_stated": {
+   "count": 0,
+   "interval": null,
+   "method": "share of the claims checked",
+   "n": 97,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "claims.dev.single_pass.quote_absent": {
+   "count": 1,
+   "interval": null,
+   "method": "share of the claims checked",
+   "n": 97,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 0.010309
+  },
+  "claims.dev.single_pass.rejected": {
+   "count": 1,
+   "interval": null,
+   "method": "share of the claims checked",
+   "n": 97,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 0.010309
+  },
+  "claims.test.current_text.cannot_judge": {
+   "count": 0,
+   "interval": null,
+   "method": "share of the claims checked",
+   "n": 157,
+   "runs": [
+    "agent-20261228T202135-test-current_text-2aff8365949f"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "claims.test.current_text.caught": {
+   "count": 96,
+   "interval": null,
+   "method": "wrong questions with a rejected claim",
+   "n": 102,
+   "runs": [
+    "agent-20261228T202135-test-current_text-2aff8365949f"
+   ],
+   "source": null,
+   "value": 0.941176
+  },
+  "claims.test.current_text.caught.one_date": {
+   "count": 91,
+   "interval": null,
+   "method": "wrong questions with a rejected claim",
+   "n": 92,
+   "runs": [
+    "agent-20261228T202135-test-current_text-2aff8365949f"
+   ],
+   "source": null,
+   "value": 0.98913
+  },
+  "claims.test.current_text.caught.several_dates": {
+   "count": 5,
+   "interval": null,
+   "method": "wrong questions with a rejected claim",
+   "n": 10,
+   "runs": [
+    "agent-20261228T202135-test-current_text-2aff8365949f"
+   ],
+   "source": null,
+   "value": 0.5
+  },
+  "claims.test.current_text.checked": {
+   "count": 157,
+   "interval": null,
+   "method": "share of the claims of shown answers that have a gold date",
+   "n": 207,
+   "runs": [
+    "agent-20261228T202135-test-current_text-2aff8365949f"
+   ],
+   "source": null,
+   "value": 0.758454
+  },
+  "claims.test.current_text.false_alarm": {
+   "count": 22,
+   "interval": null,
+   "method": "right questions with a rejected claim",
+   "n": 54,
+   "runs": [
+    "agent-20261228T202135-test-current_text-2aff8365949f"
+   ],
+   "source": null,
+   "value": 0.407407
+  },
+  "claims.test.current_text.false_alarm.one_date": {
+   "count": 22,
+   "interval": null,
+   "method": "right questions with a rejected claim",
+   "n": 54,
+   "runs": [
+    "agent-20261228T202135-test-current_text-2aff8365949f"
+   ],
+   "source": null,
+   "value": 0.407407
+  },
+  "claims.test.current_text.false_alarm.several_dates": {
+   "count": 0,
+   "interval": null,
+   "method": "right questions with a rejected claim",
+   "n": 0,
+   "runs": [
+    "agent-20261228T202135-test-current_text-2aff8365949f"
+   ],
+   "source": null,
+   "value": null
+  },
+  "claims.test.current_text.no_gold_date": {
+   "count": 50,
+   "interval": null,
+   "method": "claims left out, without a gold date",
+   "n": 207,
+   "runs": [
+    "agent-20261228T202135-test-current_text-2aff8365949f"
+   ],
+   "source": null,
+   "value": 0.241546
+  },
+  "claims.test.current_text.no_version": {
+   "count": 10,
+   "interval": null,
+   "method": "share of the claims checked",
+   "n": 157,
+   "runs": [
+    "agent-20261228T202135-test-current_text-2aff8365949f"
+   ],
+   "source": null,
+   "value": 0.063694
+  },
+  "claims.test.current_text.not_stated": {
+   "count": 76,
+   "interval": null,
+   "method": "share of the claims checked",
+   "n": 157,
+   "runs": [
+    "agent-20261228T202135-test-current_text-2aff8365949f"
+   ],
+   "source": null,
+   "value": 0.484076
+  },
+  "claims.test.current_text.quote_absent": {
+   "count": 108,
+   "interval": null,
+   "method": "share of the claims checked",
+   "n": 157,
+   "runs": [
+    "agent-20261228T202135-test-current_text-2aff8365949f"
+   ],
+   "source": null,
+   "value": 0.687898
+  },
+  "claims.test.current_text.rejected": {
+   "count": 119,
+   "interval": null,
+   "method": "share of the claims checked",
+   "n": 157,
+   "runs": [
+    "agent-20261228T202135-test-current_text-2aff8365949f"
+   ],
+   "source": null,
+   "value": 0.757962
+  },
+  "claims.test.current_text_told.cannot_judge": {
+   "count": 0,
+   "interval": null,
+   "method": "share of the claims checked",
+   "n": 55,
+   "runs": [
+    "agent-20261228T202603-test-current_text_told-09c6804754d7"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "claims.test.current_text_told.caught": {
+   "count": 10,
+   "interval": null,
+   "method": "wrong questions with a rejected claim",
+   "n": 20,
+   "runs": [
+    "agent-20261228T202603-test-current_text_told-09c6804754d7"
+   ],
+   "source": null,
+   "value": 0.5
+  },
+  "claims.test.current_text_told.caught.one_date": {
+   "count": 10,
+   "interval": null,
+   "method": "wrong questions with a rejected claim",
+   "n": 11,
+   "runs": [
+    "agent-20261228T202603-test-current_text_told-09c6804754d7"
+   ],
+   "source": null,
+   "value": 0.909091
+  },
+  "claims.test.current_text_told.caught.several_dates": {
+   "count": 0,
+   "interval": null,
+   "method": "wrong questions with a rejected claim",
+   "n": 9,
+   "runs": [
+    "agent-20261228T202603-test-current_text_told-09c6804754d7"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "claims.test.current_text_told.checked": {
+   "count": 55,
+   "interval": null,
+   "method": "share of the claims of shown answers that have a gold date",
+   "n": 55,
+   "runs": [
+    "agent-20261228T202603-test-current_text_told-09c6804754d7"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "claims.test.current_text_told.false_alarm": {
+   "count": 5,
+   "interval": null,
+   "method": "right questions with a rejected claim",
+   "n": 30,
+   "runs": [
+    "agent-20261228T202603-test-current_text_told-09c6804754d7"
+   ],
+   "source": null,
+   "value": 0.166667
+  },
+  "claims.test.current_text_told.false_alarm.one_date": {
+   "count": 5,
+   "interval": null,
+   "method": "right questions with a rejected claim",
+   "n": 30,
+   "runs": [
+    "agent-20261228T202603-test-current_text_told-09c6804754d7"
+   ],
+   "source": null,
+   "value": 0.166667
+  },
+  "claims.test.current_text_told.false_alarm.several_dates": {
+   "count": 0,
+   "interval": null,
+   "method": "right questions with a rejected claim",
+   "n": 0,
+   "runs": [
+    "agent-20261228T202603-test-current_text_told-09c6804754d7"
+   ],
+   "source": null,
+   "value": null
+  },
+  "claims.test.current_text_told.no_gold_date": {
+   "count": 0,
+   "interval": null,
+   "method": "claims left out, without a gold date",
+   "n": 55,
+   "runs": [
+    "agent-20261228T202603-test-current_text_told-09c6804754d7"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "claims.test.current_text_told.no_version": {
+   "count": 0,
+   "interval": null,
+   "method": "share of the claims checked",
+   "n": 55,
+   "runs": [
+    "agent-20261228T202603-test-current_text_told-09c6804754d7"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "claims.test.current_text_told.not_stated": {
+   "count": 10,
+   "interval": null,
+   "method": "share of the claims checked",
+   "n": 55,
+   "runs": [
+    "agent-20261228T202603-test-current_text_told-09c6804754d7"
+   ],
+   "source": null,
+   "value": 0.181818
+  },
+  "claims.test.current_text_told.quote_absent": {
+   "count": 15,
+   "interval": null,
+   "method": "share of the claims checked",
+   "n": 55,
+   "runs": [
+    "agent-20261228T202603-test-current_text_told-09c6804754d7"
+   ],
+   "source": null,
+   "value": 0.272727
+  },
+  "claims.test.current_text_told.rejected": {
+   "count": 15,
+   "interval": null,
+   "method": "share of the claims checked",
+   "n": 55,
+   "runs": [
+    "agent-20261228T202603-test-current_text_told-09c6804754d7"
+   ],
+   "source": null,
+   "value": 0.272727
+  },
+  "claims.test.single_pass.cannot_judge": {
+   "count": 2,
+   "interval": null,
+   "method": "share of the claims checked",
+   "n": 469,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.004264
+  },
+  "claims.test.single_pass.caught": {
+   "count": 1,
+   "interval": null,
+   "method": "wrong questions with a rejected claim",
+   "n": 6,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.166667
+  },
+  "claims.test.single_pass.caught.one_date": {
+   "count": 1,
+   "interval": null,
+   "method": "wrong questions with a rejected claim",
+   "n": 5,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.2
+  },
+  "claims.test.single_pass.caught.several_dates": {
+   "count": 0,
+   "interval": null,
+   "method": "wrong questions with a rejected claim",
+   "n": 1,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "claims.test.single_pass.checked": {
+   "count": 469,
+   "interval": null,
+   "method": "share of the claims of shown answers that have a gold date",
+   "n": 469,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 1.0
+  },
+  "claims.test.single_pass.false_alarm": {
+   "count": 0,
+   "interval": null,
+   "method": "right questions with a rejected claim",
+   "n": 394,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "claims.test.single_pass.false_alarm.one_date": {
+   "count": 0,
+   "interval": null,
+   "method": "right questions with a rejected claim",
+   "n": 329,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "claims.test.single_pass.false_alarm.several_dates": {
+   "count": 0,
+   "interval": null,
+   "method": "right questions with a rejected claim",
+   "n": 65,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "claims.test.single_pass.no_gold_date": {
+   "count": 0,
+   "interval": null,
+   "method": "claims left out, without a gold date",
+   "n": 469,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "claims.test.single_pass.no_version": {
+   "count": 0,
+   "interval": null,
+   "method": "share of the claims checked",
+   "n": 469,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "claims.test.single_pass.not_stated": {
+   "count": 1,
+   "interval": null,
+   "method": "share of the claims checked",
+   "n": 469,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.002132
+  },
+  "claims.test.single_pass.quote_absent": {
+   "count": 0,
+   "interval": null,
+   "method": "share of the claims checked",
+   "n": 469,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "claims.test.single_pass.rejected": {
+   "count": 1,
+   "interval": null,
+   "method": "share of the claims checked",
+   "n": 469,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.002132
   },
   "comparison.challenge_eval.closed_book.none": {
    "count": 24,
@@ -2535,6 +3107,33 @@
    "source": null,
    "value": 0.008811
   },
+  "hnsw.exact_extra_s": {
+   "count": null,
+   "interval": null,
+   "method": "median time of exact search less that of HNSW",
+   "n": 209,
+   "runs": [],
+   "source": "reports/retrieval_dev.json",
+   "value": 0.028
+  },
+  "hnsw.off.recall": {
+   "count": null,
+   "interval": null,
+   "method": "mean share of the exact top 50 that HNSW returns, ef_search 40",
+   "n": 209,
+   "runs": [],
+   "source": "reports/retrieval_dev.json",
+   "value": 0.0548
+  },
+  "hnsw.relaxed_order.recall": {
+   "count": null,
+   "interval": null,
+   "method": "mean share of the exact top 50 that HNSW returns, ef_search 40",
+   "n": 209,
+   "runs": [],
+   "source": "reports/retrieval_dev.json",
+   "value": 0.8989
+  },
   "index.chunks": {
    "count": null,
    "interval": null,
@@ -3763,6 +4362,28 @@
    "source": null,
    "value": 52.77625
   },
+  "latency.agent.question_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 19.385
+  },
+  "latency.agent.question_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 47.64525
+  },
   "latency.closed_book.median_s": {
    "count": null,
    "interval": null,
@@ -3784,6 +4405,28 @@
    ],
    "source": null,
    "value": 11.04425
+  },
+  "latency.closed_book.question_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 4.1945
+  },
+  "latency.closed_book.question_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T204327-test-closed_book-930b50a05dcb"
+   ],
+   "source": null,
+   "value": 7.5555
   },
   "latency.single_pass.final.median_s": {
    "count": null,
@@ -3830,6 +4473,28 @@
    ],
    "source": null,
    "value": 30.912
+  },
+  "latency.single_pass.question_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 7.9915
+  },
+  "latency.single_pass.question_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 22.692
   },
   "pairwise.bm25 to dense": {
    "count": null,
@@ -10359,6 +11024,2086 @@
    "source": null,
    "value": 0.037383
   },
+  "rerank.dev.depth40.rank1": {
+   "count": 84,
+   "interval": [
+    0.957035,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 84,
+   "runs": [],
+   "source": "reports/adaptive_rerank.json",
+   "value": 1.0
+  },
+  "rerank.dev.depth8.rank1": {
+   "count": 84,
+   "interval": [
+    0.957035,
+    1.0
+   ],
+   "method": "exact Clopper-Pearson, two-sided 95%",
+   "n": 84,
+   "runs": [],
+   "source": "reports/adaptive_rerank.json",
+   "value": 1.0
+  },
+  "route.calibration.agent.case_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per case",
+   "n": 140,
+   "runs": [
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 20.1995
+  },
+  "route.calibration.agent.case_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per case, judge excluded",
+   "n": 140,
+   "runs": [
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.00203845
+  },
+  "route.calibration.agent.case_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per case",
+   "n": 140,
+   "runs": [
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 37.0721
+  },
+  "route.calibration.agent.cases_error": {
+   "count": 3,
+   "interval": null,
+   "method": "share of cases",
+   "n": 140,
+   "runs": [
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.021429
+  },
+  "route.calibration.agent.cases_right": {
+   "count": 129,
+   "interval": null,
+   "method": "share of cases",
+   "n": 140,
+   "runs": [
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.921429
+  },
+  "route.calibration.agent.cases_shown": {
+   "count": 85,
+   "interval": null,
+   "method": "share of cases",
+   "n": 140,
+   "runs": [
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.607143
+  },
+  "route.calibration.agent.none": {
+   "count": 8,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 126,
+   "runs": [
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.063492
+  },
+  "route.calibration.agent.question_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per question",
+   "n": 176,
+   "runs": [
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 16.361
+  },
+  "route.calibration.agent.question_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per question, judge excluded",
+   "n": 176,
+   "runs": [
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.0016849
+  },
+  "route.calibration.agent.question_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per question",
+   "n": 176,
+   "runs": [
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 28.61275
+  },
+  "route.calibration.agent.right": {
+   "count": 116,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 126,
+   "runs": [
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.920635
+  },
+  "route.calibration.agent.total_usd": {
+   "count": null,
+   "interval": null,
+   "method": "total cost of the questions, judge excluded",
+   "n": 176,
+   "runs": [
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.29109
+  },
+  "route.calibration.agent.wrong": {
+   "count": 2,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 126,
+   "runs": [
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.015873
+  },
+  "route.calibration.route.case_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per case",
+   "n": 140,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass",
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 11.1305
+  },
+  "route.calibration.route.case_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per case, judge excluded",
+   "n": 140,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass",
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.00142365
+  },
+  "route.calibration.route.case_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per case",
+   "n": 140,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass",
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 25.9218
+  },
+  "route.calibration.route.cases_error": {
+   "count": 4,
+   "interval": null,
+   "method": "share of cases",
+   "n": 140,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass",
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.028571
+  },
+  "route.calibration.route.cases_right": {
+   "count": 131,
+   "interval": null,
+   "method": "share of cases",
+   "n": 140,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass",
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.935714
+  },
+  "route.calibration.route.cases_shown": {
+   "count": 86,
+   "interval": null,
+   "method": "share of cases",
+   "n": 140,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass",
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.614286
+  },
+  "route.calibration.route.escalated": {
+   "count": 36,
+   "interval": null,
+   "method": "questions that went on to the agent, by what the single pass did",
+   "n": 176,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass",
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.204545
+  },
+  "route.calibration.route.escalated.no_answer": {
+   "count": 0,
+   "interval": null,
+   "method": "questions that went on to the agent, by what the single pass did",
+   "n": 176,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass",
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "route.calibration.route.escalated.refuse": {
+   "count": 33,
+   "interval": null,
+   "method": "questions that went on to the agent, by what the single pass did",
+   "n": 176,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass",
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.1875
+  },
+  "route.calibration.route.escalated.violation": {
+   "count": 3,
+   "interval": null,
+   "method": "questions that went on to the agent, by what the single pass did",
+   "n": 176,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass",
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.017045
+  },
+  "route.calibration.route.none": {
+   "count": 4,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 126,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass",
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.031746
+  },
+  "route.calibration.route.only_agent_right": {
+   "count": 1,
+   "interval": null,
+   "method": "cases fully right on one side only",
+   "n": 140,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass",
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.007143
+  },
+  "route.calibration.route.only_route_right": {
+   "count": 3,
+   "interval": null,
+   "method": "cases fully right on one side only",
+   "n": 140,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass",
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.021429
+  },
+  "route.calibration.route.question_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per question",
+   "n": 176,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass",
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 7.6645
+  },
+  "route.calibration.route.question_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per question, judge excluded",
+   "n": 176,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass",
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.00102785
+  },
+  "route.calibration.route.question_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per question",
+   "n": 176,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass",
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 25.09675
+  },
+  "route.calibration.route.right": {
+   "count": 120,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 126,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass",
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.952381
+  },
+  "route.calibration.route.total_usd": {
+   "count": null,
+   "interval": null,
+   "method": "total cost of the questions, judge excluded",
+   "n": 176,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass",
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.214839
+  },
+  "route.calibration.route.wrong": {
+   "count": 2,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 126,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass",
+    "agent-20261227T154603-calibration-agent"
+   ],
+   "source": null,
+   "value": 0.015873
+  },
+  "route.calibration.single_pass.case_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per case",
+   "n": 140,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass"
+   ],
+   "source": null,
+   "value": 8.0925
+  },
+  "route.calibration.single_pass.case_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per case, judge excluded",
+   "n": 140,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass"
+   ],
+   "source": null,
+   "value": 0.0010776
+  },
+  "route.calibration.single_pass.case_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per case",
+   "n": 140,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass"
+   ],
+   "source": null,
+   "value": 16.8072
+  },
+  "route.calibration.single_pass.cases_error": {
+   "count": 4,
+   "interval": null,
+   "method": "share of cases",
+   "n": 140,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass"
+   ],
+   "source": null,
+   "value": 0.028571
+  },
+  "route.calibration.single_pass.cases_right": {
+   "count": 129,
+   "interval": null,
+   "method": "share of cases",
+   "n": 140,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass"
+   ],
+   "source": null,
+   "value": 0.921429
+  },
+  "route.calibration.single_pass.cases_shown": {
+   "count": 85,
+   "interval": null,
+   "method": "share of cases",
+   "n": 140,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass"
+   ],
+   "source": null,
+   "value": 0.607143
+  },
+  "route.calibration.single_pass.none": {
+   "count": 6,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 126,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass"
+   ],
+   "source": null,
+   "value": 0.047619
+  },
+  "route.calibration.single_pass.question_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per question",
+   "n": 176,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass"
+   ],
+   "source": null,
+   "value": 5.947
+  },
+  "route.calibration.single_pass.question_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per question, judge excluded",
+   "n": 176,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass"
+   ],
+   "source": null,
+   "value": 0.00088155
+  },
+  "route.calibration.single_pass.question_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per question",
+   "n": 176,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass"
+   ],
+   "source": null,
+   "value": 12.7175
+  },
+  "route.calibration.single_pass.right": {
+   "count": 118,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 126,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass"
+   ],
+   "source": null,
+   "value": 0.936508
+  },
+  "route.calibration.single_pass.total_usd": {
+   "count": null,
+   "interval": null,
+   "method": "total cost of the questions, judge excluded",
+   "n": 176,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass"
+   ],
+   "source": null,
+   "value": 0.154121
+  },
+  "route.calibration.single_pass.wrong": {
+   "count": 2,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 126,
+   "runs": [
+    "agent-20261227T151658-calibration-single_pass"
+   ],
+   "source": null,
+   "value": 0.015873
+  },
+  "route.challenge_eval.agent.case_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per case",
+   "n": 30,
+   "runs": [
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 21.1035
+  },
+  "route.challenge_eval.agent.case_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per case, judge excluded",
+   "n": 30,
+   "runs": [
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.0022971
+  },
+  "route.challenge_eval.agent.case_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per case",
+   "n": 30,
+   "runs": [
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 32.63815
+  },
+  "route.challenge_eval.agent.cases_error": {
+   "count": 2,
+   "interval": null,
+   "method": "share of cases",
+   "n": 30,
+   "runs": [
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.066667
+  },
+  "route.challenge_eval.agent.cases_right": {
+   "count": 25,
+   "interval": null,
+   "method": "share of cases",
+   "n": 30,
+   "runs": [
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.833333
+  },
+  "route.challenge_eval.agent.cases_shown": {
+   "count": 26,
+   "interval": null,
+   "method": "share of cases",
+   "n": 30,
+   "runs": [
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.866667
+  },
+  "route.challenge_eval.agent.none": {
+   "count": 1,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 27,
+   "runs": [
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.037037
+  },
+  "route.challenge_eval.agent.question_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per question",
+   "n": 30,
+   "runs": [
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 21.1035
+  },
+  "route.challenge_eval.agent.question_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per question, judge excluded",
+   "n": 30,
+   "runs": [
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.0022971
+  },
+  "route.challenge_eval.agent.question_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per question",
+   "n": 30,
+   "runs": [
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 32.63815
+  },
+  "route.challenge_eval.agent.right": {
+   "count": 24,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 27,
+   "runs": [
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.888889
+  },
+  "route.challenge_eval.agent.total_usd": {
+   "count": null,
+   "interval": null,
+   "method": "total cost of the questions, judge excluded",
+   "n": 30,
+   "runs": [
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.0699406
+  },
+  "route.challenge_eval.agent.wrong": {
+   "count": 2,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 27,
+   "runs": [
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.074074
+  },
+  "route.challenge_eval.route.case_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per case",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0",
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 9.432
+  },
+  "route.challenge_eval.route.case_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per case, judge excluded",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0",
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.001338
+  },
+  "route.challenge_eval.route.case_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per case",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0",
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 36.31625
+  },
+  "route.challenge_eval.route.cases_error": {
+   "count": 4,
+   "interval": null,
+   "method": "share of cases",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0",
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.133333
+  },
+  "route.challenge_eval.route.cases_right": {
+   "count": 24,
+   "interval": null,
+   "method": "share of cases",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0",
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.8
+  },
+  "route.challenge_eval.route.cases_shown": {
+   "count": 26,
+   "interval": null,
+   "method": "share of cases",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0",
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.866667
+  },
+  "route.challenge_eval.route.escalated": {
+   "count": 8,
+   "interval": null,
+   "method": "questions that went on to the agent, by what the single pass did",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0",
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.266667
+  },
+  "route.challenge_eval.route.escalated.no_answer": {
+   "count": 0,
+   "interval": null,
+   "method": "questions that went on to the agent, by what the single pass did",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0",
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "route.challenge_eval.route.escalated.refuse": {
+   "count": 8,
+   "interval": null,
+   "method": "questions that went on to the agent, by what the single pass did",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0",
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.266667
+  },
+  "route.challenge_eval.route.escalated.violation": {
+   "count": 0,
+   "interval": null,
+   "method": "questions that went on to the agent, by what the single pass did",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0",
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "route.challenge_eval.route.none": {
+   "count": 1,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 27,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0",
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.037037
+  },
+  "route.challenge_eval.route.only_agent_right": {
+   "count": 2,
+   "interval": null,
+   "method": "cases fully right on one side only",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0",
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.066667
+  },
+  "route.challenge_eval.route.only_route_right": {
+   "count": 1,
+   "interval": null,
+   "method": "cases fully right on one side only",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0",
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.033333
+  },
+  "route.challenge_eval.route.question_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per question",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0",
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 9.432
+  },
+  "route.challenge_eval.route.question_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per question, judge excluded",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0",
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.001338
+  },
+  "route.challenge_eval.route.question_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per question",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0",
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 36.31625
+  },
+  "route.challenge_eval.route.right": {
+   "count": 23,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 27,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0",
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.851852
+  },
+  "route.challenge_eval.route.total_usd": {
+   "count": null,
+   "interval": null,
+   "method": "total cost of the questions, judge excluded",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0",
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.0511841
+  },
+  "route.challenge_eval.route.wrong": {
+   "count": 3,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 27,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0",
+    "agent-20261228T204219-challenge_eval-agent-s0"
+   ],
+   "source": null,
+   "value": 0.111111
+  },
+  "route.challenge_eval.single_pass.case_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per case",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0"
+   ],
+   "source": null,
+   "value": 7.576
+  },
+  "route.challenge_eval.single_pass.case_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per case, judge excluded",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0"
+   ],
+   "source": null,
+   "value": 0.0010149
+  },
+  "route.challenge_eval.single_pass.case_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per case",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0"
+   ],
+   "source": null,
+   "value": 13.8142
+  },
+  "route.challenge_eval.single_pass.cases_error": {
+   "count": 3,
+   "interval": null,
+   "method": "share of cases",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0"
+   ],
+   "source": null,
+   "value": 0.1
+  },
+  "route.challenge_eval.single_pass.cases_right": {
+   "count": 22,
+   "interval": null,
+   "method": "share of cases",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0"
+   ],
+   "source": null,
+   "value": 0.733333
+  },
+  "route.challenge_eval.single_pass.cases_shown": {
+   "count": 22,
+   "interval": null,
+   "method": "share of cases",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0"
+   ],
+   "source": null,
+   "value": 0.733333
+  },
+  "route.challenge_eval.single_pass.none": {
+   "count": 5,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 27,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0"
+   ],
+   "source": null,
+   "value": 0.185185
+  },
+  "route.challenge_eval.single_pass.question_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per question",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0"
+   ],
+   "source": null,
+   "value": 7.576
+  },
+  "route.challenge_eval.single_pass.question_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per question, judge excluded",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0"
+   ],
+   "source": null,
+   "value": 0.0010149
+  },
+  "route.challenge_eval.single_pass.question_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per question",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0"
+   ],
+   "source": null,
+   "value": 13.8142
+  },
+  "route.challenge_eval.single_pass.right": {
+   "count": 20,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 27,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0"
+   ],
+   "source": null,
+   "value": 0.740741
+  },
+  "route.challenge_eval.single_pass.total_usd": {
+   "count": null,
+   "interval": null,
+   "method": "total cost of the questions, judge excluded",
+   "n": 30,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0"
+   ],
+   "source": null,
+   "value": 0.0334266
+  },
+  "route.challenge_eval.single_pass.wrong": {
+   "count": 2,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 27,
+   "runs": [
+    "agent-20261228T203640-challenge_eval-single_pass-s0"
+   ],
+   "source": null,
+   "value": 0.074074
+  },
+  "route.dev.agent.case_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per case",
+   "n": 100,
+   "runs": [
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 23.573
+  },
+  "route.dev.agent.case_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per case, judge excluded",
+   "n": 100,
+   "runs": [
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.0019742
+  },
+  "route.dev.agent.case_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per case",
+   "n": 100,
+   "runs": [
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 45.6439
+  },
+  "route.dev.agent.cases_error": {
+   "count": 3,
+   "interval": null,
+   "method": "share of cases",
+   "n": 100,
+   "runs": [
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.03
+  },
+  "route.dev.agent.cases_right": {
+   "count": 95,
+   "interval": null,
+   "method": "share of cases",
+   "n": 100,
+   "runs": [
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.95
+  },
+  "route.dev.agent.cases_shown": {
+   "count": 59,
+   "interval": null,
+   "method": "share of cases",
+   "n": 100,
+   "runs": [
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.59
+  },
+  "route.dev.agent.none": {
+   "count": 2,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 84,
+   "runs": [
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.02381
+  },
+  "route.dev.agent.question_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per question",
+   "n": 124,
+   "runs": [
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 19.8385
+  },
+  "route.dev.agent.question_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per question, judge excluded",
+   "n": 124,
+   "runs": [
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.00176715
+  },
+  "route.dev.agent.question_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per question",
+   "n": 124,
+   "runs": [
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 34.1512
+  },
+  "route.dev.agent.right": {
+   "count": 80,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 84,
+   "runs": [
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.952381
+  },
+  "route.dev.agent.total_usd": {
+   "count": null,
+   "interval": null,
+   "method": "total cost of the questions, judge excluded",
+   "n": 124,
+   "runs": [
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.210433
+  },
+  "route.dev.agent.wrong": {
+   "count": 2,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 84,
+   "runs": [
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.02381
+  },
+  "route.dev.route.case_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per case",
+   "n": 100,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass",
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 12.989
+  },
+  "route.dev.route.case_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per case, judge excluded",
+   "n": 100,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass",
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.0013573
+  },
+  "route.dev.route.case_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per case",
+   "n": 100,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass",
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 34.99895
+  },
+  "route.dev.route.cases_error": {
+   "count": 1,
+   "interval": null,
+   "method": "share of cases",
+   "n": 100,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass",
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.01
+  },
+  "route.dev.route.cases_right": {
+   "count": 97,
+   "interval": null,
+   "method": "share of cases",
+   "n": 100,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass",
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.97
+  },
+  "route.dev.route.cases_shown": {
+   "count": 59,
+   "interval": null,
+   "method": "share of cases",
+   "n": 100,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass",
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.59
+  },
+  "route.dev.route.escalated": {
+   "count": 28,
+   "interval": null,
+   "method": "questions that went on to the agent, by what the single pass did",
+   "n": 124,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass",
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.225806
+  },
+  "route.dev.route.escalated.no_answer": {
+   "count": 0,
+   "interval": null,
+   "method": "questions that went on to the agent, by what the single pass did",
+   "n": 124,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass",
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "route.dev.route.escalated.refuse": {
+   "count": 25,
+   "interval": null,
+   "method": "questions that went on to the agent, by what the single pass did",
+   "n": 124,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass",
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.201613
+  },
+  "route.dev.route.escalated.violation": {
+   "count": 3,
+   "interval": null,
+   "method": "questions that went on to the agent, by what the single pass did",
+   "n": 124,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass",
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.024194
+  },
+  "route.dev.route.none": {
+   "count": 2,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 84,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass",
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.02381
+  },
+  "route.dev.route.only_agent_right": {
+   "count": 0,
+   "interval": null,
+   "method": "cases fully right on one side only",
+   "n": 100,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass",
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "route.dev.route.only_route_right": {
+   "count": 2,
+   "interval": null,
+   "method": "cases fully right on one side only",
+   "n": 100,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass",
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.02
+  },
+  "route.dev.route.question_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per question",
+   "n": 124,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass",
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 8.7515
+  },
+  "route.dev.route.question_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per question, judge excluded",
+   "n": 124,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass",
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.00100085
+  },
+  "route.dev.route.question_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per question",
+   "n": 124,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass",
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 31.50655
+  },
+  "route.dev.route.right": {
+   "count": 80,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 84,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass",
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.952381
+  },
+  "route.dev.route.total_usd": {
+   "count": null,
+   "interval": null,
+   "method": "total cost of the questions, judge excluded",
+   "n": 124,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass",
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.15824
+  },
+  "route.dev.route.wrong": {
+   "count": 2,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 84,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass",
+    "agent-20261227T144556-dev-agent"
+   ],
+   "source": null,
+   "value": 0.02381
+  },
+  "route.dev.single_pass.case_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per case",
+   "n": 100,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 9.3455
+  },
+  "route.dev.single_pass.case_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per case, judge excluded",
+   "n": 100,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 0.00102945
+  },
+  "route.dev.single_pass.case_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per case",
+   "n": 100,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 17.5735
+  },
+  "route.dev.single_pass.cases_error": {
+   "count": 2,
+   "interval": null,
+   "method": "share of cases",
+   "n": 100,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 0.02
+  },
+  "route.dev.single_pass.cases_right": {
+   "count": 97,
+   "interval": null,
+   "method": "share of cases",
+   "n": 100,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 0.97
+  },
+  "route.dev.single_pass.cases_shown": {
+   "count": 59,
+   "interval": null,
+   "method": "share of cases",
+   "n": 100,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 0.59
+  },
+  "route.dev.single_pass.none": {
+   "count": 1,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 84,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 0.011905
+  },
+  "route.dev.single_pass.question_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per question",
+   "n": 124,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 6.905
+  },
+  "route.dev.single_pass.question_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per question, judge excluded",
+   "n": 124,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 0.00089375
+  },
+  "route.dev.single_pass.question_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per question",
+   "n": 124,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 16.2061
+  },
+  "route.dev.single_pass.right": {
+   "count": 81,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 84,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 0.964286
+  },
+  "route.dev.single_pass.total_usd": {
+   "count": null,
+   "interval": null,
+   "method": "total cost of the questions, judge excluded",
+   "n": 124,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 0.10742
+  },
+  "route.dev.single_pass.wrong": {
+   "count": 2,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 84,
+   "runs": [
+    "agent-20261227T143902-dev-single_pass"
+   ],
+   "source": null,
+   "value": 0.02381
+  },
+  "route.test.agent.case_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per case",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 27.18
+  },
+  "route.test.agent.case_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per case, judge excluded",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.0021614
+  },
+  "route.test.agent.case_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per case",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 52.77625
+  },
+  "route.test.agent.cases_error": {
+   "count": 9,
+   "interval": null,
+   "method": "share of cases",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.021635
+  },
+  "route.test.agent.cases_right": {
+   "count": 394,
+   "interval": null,
+   "method": "share of cases",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.947115
+  },
+  "route.test.agent.cases_shown": {
+   "count": 288,
+   "interval": null,
+   "method": "share of cases",
+   "n": 416,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.692308
+  },
+  "route.test.agent.none": {
+   "count": 14,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 417,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.033573
+  },
+  "route.test.agent.question_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 19.385
+  },
+  "route.test.agent.question_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per question, judge excluded",
+   "n": 536,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.00181405
+  },
+  "route.test.agent.question_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 47.64525
+  },
+  "route.test.agent.right": {
+   "count": 400,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 417,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.959233
+  },
+  "route.test.agent.total_usd": {
+   "count": null,
+   "interval": null,
+   "method": "total cost of the questions, judge excluded",
+   "n": 536,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.953856
+  },
+  "route.test.agent.wrong": {
+   "count": 3,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 417,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.007194
+  },
+  "route.test.route.case_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per case",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 14.6375
+  },
+  "route.test.route.case_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per case, judge excluded",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.0014747
+  },
+  "route.test.route.case_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per case",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 51.61825
+  },
+  "route.test.route.cases_error": {
+   "count": 14,
+   "interval": null,
+   "method": "share of cases",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.033654
+  },
+  "route.test.route.cases_right": {
+   "count": 391,
+   "interval": null,
+   "method": "share of cases",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.939904
+  },
+  "route.test.route.cases_shown": {
+   "count": 289,
+   "interval": null,
+   "method": "share of cases",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.694712
+  },
+  "route.test.route.escalated": {
+   "count": 98,
+   "interval": null,
+   "method": "questions that went on to the agent, by what the single pass did",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.182836
+  },
+  "route.test.route.escalated.no_answer": {
+   "count": 0,
+   "interval": null,
+   "method": "questions that went on to the agent, by what the single pass did",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "route.test.route.escalated.refuse": {
+   "count": 89,
+   "interval": null,
+   "method": "questions that went on to the agent, by what the single pass did",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.166045
+  },
+  "route.test.route.escalated.violation": {
+   "count": 9,
+   "interval": null,
+   "method": "questions that went on to the agent, by what the single pass did",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.016791
+  },
+  "route.test.route.none": {
+   "count": 10,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 417,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.023981
+  },
+  "route.test.route.only_agent_right": {
+   "count": 9,
+   "interval": null,
+   "method": "cases fully right on one side only",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.021635
+  },
+  "route.test.route.only_route_right": {
+   "count": 6,
+   "interval": null,
+   "method": "cases fully right on one side only",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.014423
+  },
+  "route.test.route.question_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 8.9605
+  },
+  "route.test.route.question_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per question, judge excluded",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.00107125
+  },
+  "route.test.route.question_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 40.86925
+  },
+  "route.test.route.right": {
+   "count": 403,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 417,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.966427
+  },
+  "route.test.route.total_usd": {
+   "count": null,
+   "interval": null,
+   "method": "total cost of the questions, judge excluded",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.682895
+  },
+  "route.test.route.wrong": {
+   "count": 4,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 417,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a",
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.009592
+  },
+  "route.test.single_pass.case_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per case",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 11.406
+  },
+  "route.test.single_pass.case_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per case, judge excluded",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.0011605
+  },
+  "route.test.single_pass.case_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per case",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 30.912
+  },
+  "route.test.single_pass.cases_error": {
+   "count": 15,
+   "interval": null,
+   "method": "share of cases",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.036058
+  },
+  "route.test.single_pass.cases_right": {
+   "count": 380,
+   "interval": null,
+   "method": "share of cases",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.913462
+  },
+  "route.test.single_pass.cases_shown": {
+   "count": 283,
+   "interval": null,
+   "method": "share of cases",
+   "n": 416,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.680288
+  },
+  "route.test.single_pass.none": {
+   "count": 17,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 417,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.040767
+  },
+  "route.test.single_pass.question_median_s": {
+   "count": null,
+   "interval": null,
+   "method": "median latency per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 7.9915
+  },
+  "route.test.single_pass.question_median_usd": {
+   "count": null,
+   "interval": null,
+   "method": "median cost per question, judge excluded",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.0009255
+  },
+  "route.test.single_pass.question_p95_s": {
+   "count": null,
+   "interval": null,
+   "method": "95th percentile of latency per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 22.692
+  },
+  "route.test.single_pass.right": {
+   "count": 394,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 417,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.944844
+  },
+  "route.test.single_pass.total_usd": {
+   "count": null,
+   "interval": null,
+   "method": "total cost of the questions, judge excluded",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.499126
+  },
+  "route.test.single_pass.wrong": {
+   "count": 6,
+   "interval": null,
+   "method": "share of questions with a gold amount",
+   "n": 417,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.014388
+  },
   "safety.agent.ask_rate": {
    "count": 40,
    "interval": [
@@ -10689,6 +13434,24 @@
    "source": null,
    "value": 1.0
   },
+  "search.dev.with_rerank.p50_s": {
+   "count": null,
+   "interval": null,
+   "method": "median time of a dev search, arm hybrid+rerank",
+   "n": 1,
+   "runs": [],
+   "source": "reports/choices.json",
+   "value": 4.0937
+  },
+  "search.dev.without_rerank.p50_s": {
+   "count": null,
+   "interval": null,
+   "method": "median time of a dev search, arm hybrid",
+   "n": 1,
+   "runs": [],
+   "source": "reports/choices.json",
+   "value": 0.124
+  },
   "size.calibration.comparison.planned": {
    "count": null,
    "interval": null,
@@ -11012,6 +13775,248 @@
    "runs": [],
    "source": "reports/gold_test.jsonl",
    "value": 53.0
+  },
+  "steps.test.agent.answer": {
+   "count": null,
+   "interval": null,
+   "method": "share of the recorded time of all steps",
+   "n": 536,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.074444
+  },
+  "steps.test.agent.answer.mean_s": {
+   "count": null,
+   "interval": null,
+   "method": "mean recorded seconds per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 1.686748
+  },
+  "steps.test.agent.judge_evidence": {
+   "count": null,
+   "interval": null,
+   "method": "share of the recorded time of all steps",
+   "n": 536,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.067856
+  },
+  "steps.test.agent.judge_evidence.mean_s": {
+   "count": null,
+   "interval": null,
+   "method": "mean recorded seconds per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 1.537481
+  },
+  "steps.test.agent.plan": {
+   "count": null,
+   "interval": null,
+   "method": "share of the recorded time of all steps",
+   "n": 536,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.060049
+  },
+  "steps.test.agent.plan.mean_s": {
+   "count": null,
+   "interval": null,
+   "method": "mean recorded seconds per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 1.360588
+  },
+  "steps.test.agent.repair": {
+   "count": null,
+   "interval": null,
+   "method": "share of the recorded time of all steps",
+   "n": 536,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.002736
+  },
+  "steps.test.agent.repair.mean_s": {
+   "count": null,
+   "interval": null,
+   "method": "mean recorded seconds per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.061981
+  },
+  "steps.test.agent.resolve_date": {
+   "count": null,
+   "interval": null,
+   "method": "share of the recorded time of all steps",
+   "n": 536,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.057015
+  },
+  "steps.test.agent.resolve_date.mean_s": {
+   "count": null,
+   "interval": null,
+   "method": "mean recorded seconds per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 1.291849
+  },
+  "steps.test.agent.search": {
+   "count": null,
+   "interval": null,
+   "method": "share of the recorded time of all steps",
+   "n": 536,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.737167
+  },
+  "steps.test.agent.search.mean_s": {
+   "count": null,
+   "interval": null,
+   "method": "mean recorded seconds per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 16.702804
+  },
+  "steps.test.agent.verify": {
+   "count": null,
+   "interval": null,
+   "method": "share of the recorded time of all steps",
+   "n": 536,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.000734
+  },
+  "steps.test.agent.verify.mean_s": {
+   "count": null,
+   "interval": null,
+   "method": "mean recorded seconds per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T235100-test-agent-e8db14c0b40f"
+   ],
+   "source": null,
+   "value": 0.01664
+  },
+  "steps.test.single_pass.answer": {
+   "count": null,
+   "interval": null,
+   "method": "share of the recorded time of all steps",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.178304
+  },
+  "steps.test.single_pass.answer.mean_s": {
+   "count": null,
+   "interval": null,
+   "method": "mean recorded seconds per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 2.014951
+  },
+  "steps.test.single_pass.resolve_date": {
+   "count": null,
+   "interval": null,
+   "method": "share of the recorded time of all steps",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.114833
+  },
+  "steps.test.single_pass.resolve_date.mean_s": {
+   "count": null,
+   "interval": null,
+   "method": "mean recorded seconds per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 1.297688
+  },
+  "steps.test.single_pass.search": {
+   "count": null,
+   "interval": null,
+   "method": "share of the recorded time of all steps",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.706862
+  },
+  "steps.test.single_pass.search.mean_s": {
+   "count": null,
+   "interval": null,
+   "method": "mean recorded seconds per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 7.987993
+  },
+  "steps.test.single_pass.verify": {
+   "count": null,
+   "interval": null,
+   "method": "share of the recorded time of all steps",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.0
+  },
+  "steps.test.single_pass.verify.mean_s": {
+   "count": null,
+   "interval": null,
+   "method": "mean recorded seconds per question",
+   "n": 536,
+   "runs": [
+    "agent-20261227T221225-test-single_pass-25c7e1384f2a"
+   ],
+   "source": null,
+   "value": 0.0
   },
   "strata.agent.change_kind.amount": {
    "count": 169,

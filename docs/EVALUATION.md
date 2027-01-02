@@ -15,7 +15,7 @@ Each reading is a program opening the file: retrieval runs, answer runs, second 
 <!-- report:access -->
 | Closed set | Readings of the file | Entries from making and checking it |
 | --- | --- | --- |
-| test split | 20 | 6 |
+| test split | 22 | 6 |
 | FiscalQA-masked | 9 | 1 |
 
 Source: `runs/test_access.log`.
@@ -56,6 +56,18 @@ Each difference is Millésime's share less the other's, in points.
 ![Asked for an amount on a past date, what did each one show?](../reports/figures/comparison.svg)
 
 Share of 417 questions. Exploratory: added after the test set was opened.
+<!-- /report -->
+
+One example, a farm loss asked about on three dates, chosen because it shows the problem clearly:
+
+<!-- report:example -->
+| Date asked | Amount in the law | Ordinary search | Millésime |
+| --- | --- | --- | --- |
+| 2000-12-31 | 350 000 F | wrong: 127 677 € | 350 000 F |
+| 2009-01-01 | 101 300 euros | wrong: 127 677 € | 101 300 € |
+| 2024-08-08 | 125 419 € | wrong: 127 677 € | 125 419 € |
+
+Recorded answers. The amount in the law is quoted from the text in force on that date; a program checks the quote and compares each answer with it.
 <!-- /report -->
 
 <!-- report:comparison-detail -->
@@ -397,16 +409,92 @@ Lines: calibration; hollow marks: the frozen threshold; filled marks: test. sing
 Bar: none, reported. The final system counts both samples of the safety layer, one after the other.
 
 <!-- report:h5 -->
-| Configuration | Median cost per case | Median latency per case | p95 latency per case | Cases |
-| --- | --- | --- | --- | --- |
-| closed_book | 0.00071 USD | 5.35 s | 11.04 s | 416 |
-| single_pass | 0.00116 USD | 11.41 s | 30.91 s | 416 |
-| agent | 0.00216 USD | 27.18 s | 52.78 s | 416 |
-| single_pass with safety layer (two samples) | 0.00233 USD | 22.65 s | 61.29 s | 416 |
-| agent with safety layer (two samples) | 0.00424 USD | 53.89 s | 101.36 s | 416 |
-| winner of H2 with claude-sonnet-5-6 in place of claude-haiku-5-5 (150 cases, one sample, without the safety layer) | not run | not run | not run | not run |
+| Configuration | Median cost per case | Median latency per case | p95 latency per case | Median latency per question | p95 latency per question | Cases |
+| --- | --- | --- | --- | --- | --- | --- |
+| closed_book | 0.00071 USD | 5.35 s | 11.04 s | 4.19 s | 7.56 s | 416 |
+| single_pass | 0.00116 USD | 11.41 s | 30.91 s | 7.99 s | 22.69 s | 416 |
+| agent | 0.00216 USD | 27.18 s | 52.78 s | 19.39 s | 47.65 s | 416 |
+| single_pass with safety layer (two samples) | 0.00233 USD | 22.65 s | 61.29 s | - | - | 416 |
+| agent with safety layer (two samples) | 0.00424 USD | 53.89 s | 101.36 s | - | - | 416 |
+| winner of H2 with claude-sonnet-5-6 in place of claude-haiku-5-5 (150 cases, one sample, without the safety layer) | not run | not run | not run | - | - | not run |
 
 The dates of the question are read by claude-haiku-5-5 in both.
+
+A case with two questions counts both in its latency per case. Recorded latency is that of the successful model call only, without retries and waits, so a live answer can take longer.
+<!-- /report -->
+
+<!-- report:figure-steps -->
+![Most of the time is search, and nearly all of a search is the reranker](../reports/figures/steps.svg)
+
+Mean recorded seconds per question by step, n = 536 test questions. Steps under 2% of a system's time are joined as other. Search is 71% for the single search and 74% for the agent. On development questions a search took a median of 4.1 s with the reranker and 0.12 s without it: nearly all of a search is the reranker.
+<!-- /report -->
+
+## Single search first, agent when needed
+
+Exploratory: replayed once from stored runs, on a test set that had already been opened. The rule and
+its conditions are in [decision record 8](adr/0008-single-search-first.md).
+
+<!-- report:route -->
+Replayed from stored runs, without a model call: the single dated search answers first, and the agent runs only when that search refuses, gives no answer, or its answer fails the program check. Right, wrong and no answer are over the questions that have an amount.
+
+| Development split | Right | Wrong | No answer | Cases fully right | Cases with an error | Median per question | p95 per question | Median per case | Median cost per question |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Single search | 96.4% (81/84) | 2.4% (2/84) | 1.2% (1/84) | 97.0% (97/100) | 2.0% (2/100) | 6.91 s | 16.21 s | 9.35 s | 0.00089 USD |
+| Agent | 95.2% (80/84) | 2.4% (2/84) | 2.4% (2/84) | 95.0% (95/100) | 3.0% (3/100) | 19.84 s | 34.15 s | 23.57 s | 0.00177 USD |
+| Route | 95.2% (80/84) | 2.4% (2/84) | 2.4% (2/84) | 97.0% (97/100) | 1.0% (1/100) | 8.75 s | 31.51 s | 12.99 s | 0.00100 USD |
+
+28 of 124 questions went on to the agent: 25 where the single search refused, 0 where it gave no answer, 3 where its answer failed the program check. Of 100 cases, 2 are fully right with the route and not with the agent alone, and 0 the other way round.
+
+| Calibration split | Right | Wrong | No answer | Cases fully right | Cases with an error | Median per question | p95 per question | Median per case | Median cost per question |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Single search | 93.7% (118/126) | 1.6% (2/126) | 4.8% (6/126) | 92.1% (129/140) | 2.9% (4/140) | 5.95 s | 12.72 s | 8.09 s | 0.00088 USD |
+| Agent | 92.1% (116/126) | 1.6% (2/126) | 6.3% (8/126) | 92.1% (129/140) | 2.1% (3/140) | 16.36 s | 28.61 s | 20.20 s | 0.00168 USD |
+| Route | 95.2% (120/126) | 1.6% (2/126) | 3.2% (4/126) | 93.6% (131/140) | 2.9% (4/140) | 7.66 s | 25.10 s | 11.13 s | 0.00103 USD |
+
+36 of 176 questions went on to the agent: 33 where the single search refused, 0 where it gave no answer, 3 where its answer failed the program check. Of 140 cases, 3 are fully right with the route and not with the agent alone, and 1 the other way round.
+
+| Test split | Right | Wrong | No answer | Cases fully right | Cases with an error | Median per question | p95 per question | Median per case | Median cost per question |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Single search | 94.5% (394/417) | 1.4% (6/417) | 4.1% (17/417) | 91.3% (380/416) | 3.6% (15/416) | 7.99 s | 22.69 s | 11.41 s | 0.00093 USD |
+| Agent | 95.9% (400/417) | 0.7% (3/417) | 3.4% (14/417) | 94.7% (394/416) | 2.2% (9/416) | 19.39 s | 47.65 s | 27.18 s | 0.00181 USD |
+| Route | 96.6% (403/417) | 1.0% (4/417) | 2.4% (10/417) | 94.0% (391/416) | 3.4% (14/416) | 8.96 s | 40.87 s | 14.64 s | 0.00107 USD |
+
+98 of 536 questions went on to the agent: 89 where the single search refused, 0 where it gave no answer, 9 where its answer failed the program check. Of 416 cases, 6 are fully right with the route and not with the agent alone, and 9 the other way round. Exploratory: this set was already opened.
+
+| Hard questions | Right | Wrong | No answer | Cases fully right | Cases with an error | Median per question | p95 per question | Median per case | Median cost per question |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Single search | 74.1% (20/27) | 7.4% (2/27) | 18.5% (5/27) | 73.3% (22/30) | 10.0% (3/30) | 7.58 s | 13.81 s | 7.58 s | 0.00101 USD |
+| Agent | 88.9% (24/27) | 7.4% (2/27) | 3.7% (1/27) | 83.3% (25/30) | 6.7% (2/30) | 21.10 s | 32.64 s | 21.10 s | 0.00230 USD |
+| Route | 85.2% (23/27) | 11.1% (3/27) | 3.7% (1/27) | 80.0% (24/30) | 13.3% (4/30) | 9.43 s | 36.32 s | 9.43 s | 0.00134 USD |
+
+8 of 30 questions went on to the agent: 8 where the single search refused, 0 where it gave no answer, 0 where its answer failed the program check. Of 30 cases, 1 are fully right with the route and not with the agent alone, and 2 the other way round. Exploratory: this set was already opened.
+<!-- /report -->
+
+## Checking the claim of another assistant
+
+Exploratory. The MCP tool `check_claim` compares an article, a date, a quote and an amount with the
+text in force that day. Here it reads the stored claims of ordinary search.
+
+<!-- report:claims -->
+The claim check run over the claims of stored answers, without a model call, each on the date the gold asks about. A claim rejected for its quote and its amount is counted under both. Caught and false alarms are over questions with a gold amount. A claim is checked on the date whose gold amount it states, otherwise on any date asked, so on a question about several dates an amount of one date given for another passes. An amount that stands in the text only as a bare number cannot be judged.
+
+| Development split | Claims checked | Rejected | Quote absent | Amount not stated | No version that day | Cannot judge | Wrong answers caught | False alarms on right answers |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Single dated search (control) | 100.0% (97/97) | 1.0% (1/97) | 1.0% (1/97) | 0.0% (0/97) | 0.0% (0/97) | 0.0% (0/97) | 0.0% (0/2) | 1.2% (1/81) |
+
+Single dated search (control), on questions with one date, caught 0.0% (0/2) and false alarms 1.5% (1/67); on questions with several dates, caught no case (0/0) and false alarms 0.0% (0/14).
+
+Not judged: whether the amount answers the question, whether the article is the right one, and its conditions, exceptions and transitional rules.
+
+| Test split | Claims checked | Rejected | Quote absent | Amount not stated | No version that day | Cannot judge | Wrong answers caught | False alarms on right answers |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ordinary RAG (today's text) | 75.8% (157/207) | 75.8% (119/157) | 68.8% (108/157) | 48.4% (76/157) | 6.4% (10/157) | 0.0% (0/157) | 94.1% (96/102) | 40.7% (22/54) |
+| Ordinary RAG, told its text is today's | 100.0% (55/55) | 27.3% (15/55) | 27.3% (15/55) | 18.2% (10/55) | 0.0% (0/55) | 0.0% (0/55) | 50.0% (10/20) | 16.7% (5/30) |
+| Single dated search (control) | 100.0% (469/469) | 0.2% (1/469) | 0.0% (0/469) | 0.2% (1/469) | 0.0% (0/469) | 0.4% (2/469) | 16.7% (1/6) | 0.0% (0/394) |
+
+Ordinary RAG (today's text), on questions with one date, caught 98.9% (91/92) and false alarms 40.7% (22/54); on questions with several dates, caught 50.0% (5/10) and false alarms no case (0/0). Ordinary RAG, told its text is today's, on questions with one date, caught 90.9% (10/11) and false alarms 16.7% (5/30); on questions with several dates, caught 0.0% (0/9) and false alarms no case (0/0). Single dated search (control), on questions with one date, caught 20.0% (1/5) and false alarms 0.0% (0/329); on questions with several dates, caught 0.0% (0/1) and false alarms 0.0% (0/65).
+
+Not judged: whether the amount answers the question, whether the article is the right one, and its conditions, exceptions and transitional rules. Exploratory: this set was already opened.
 <!-- /report -->
 
 ## Decisions

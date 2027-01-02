@@ -64,16 +64,29 @@ by a lawyer, show where it breaks and not how often.
   missed its bar; see below.
 
 It runs behind an API and a web page. An MCP server offers the search in the law of a date, without
-the answers.
+the answers. Its tool `check_claim` takes an article, a date, a quote and an amount from another
+assistant and says whether they stand in the law of that day. It cannot say whether the amount
+answers the question. The [evaluation](EVALUATION.md#checking-the-claim-of-another-assistant) counts
+what it caught and where it raised a false alarm.
 
 ## Decisions that the measurements made
 
-The rules and the bar for each claim were committed before the questions of this benchmark were written.
+For the agent, the search model and the safety layer, the rules and the bar were committed before the
+questions of this benchmark were written.
 
 **The agent stays.** It plans its searches, judges what it found and searches again if needed. On
 416 test cases it was fully right on 394; one well built search followed by one answer was right
 on 380. It costs 1.86 times as much per test case and was allowed up to four times. It is also
 slower: 27 seconds at the median for a case against 11, on a laptop.
+
+**A cheaper route was tried and refused.** It sends every question through the single search and
+calls the agent only when that refuses or fails the check. Replayed on the stored test runs, it was
+faster and cheaper than the agent and gave slightly more right amounts, but it let more cases with an
+error through. That broke one of its three conditions. They were written before the replay, but the test
+set had been opened by then and the results of both systems were known, so this is exploratory. The
+program check cannot
+see a right quote that answers another question, so the agent never got those cases. The figures are
+in [decision record 8](adr/0008-single-search-first.md).
 
 **The fine-tuned search model goes.** Trained on 2,571 questions written from the law, it found the
 right article first one point more often, which the data cannot tell from chance. With the reranker

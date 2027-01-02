@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="576pt" height="230.4pt" viewBox="0 0 576 230.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 230.4 
+L 576 230.4 
+L 576 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 66.925396 192.592717 
+L 572.99976 192.592717 
+L 572.99976 36.002204 
+L 66.925396 36.002204 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 66.925396 56.643681 
+L 91.078896 56.643681 
+L 91.078896 100.773735 
+L 66.925396 100.773735 
+z
+" clip-path="url(#paee6b0480a)" style="fill: #f2a600; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 91.078896 56.643681 
+L 239.757149 56.643681 
+L 239.757149 100.773735 
+L 91.078896 100.773735 
+z
+" clip-path="url(#paee6b0480a)" style="fill: #257de0; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 239.757149 56.643681 
+L 277.260862 56.643681 
+L 277.260862 100.773735 
+L 239.757149 100.773735 
+z
+" clip-path="url(#paee6b0480a)" style="fill: #f47230; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 277.260862 56.643681 
+L 277.260862 56.643681 
+L 277.260862 100.773735 
+L 277.260862 100.773735 
+z
+" clip-path="url(#paee6b0480a)" style="fill: #cfcfcf"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 66.925396 127.821187 
+L 90.970216 127.821187 
+L 90.970216 171.951241 
+L 66.925396 171.951241 
+z
+" clip-path="url(#paee6b0480a)" style="fill: #f2a600; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 90.970216 127.821187 
+L 116.294456 127.821187 
+L 116.294456 171.951241 
+L 90.970216 171.951241 
+z
+" clip-path="url(#paee6b0480a)" style="fill: #00b894; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 116.294456 127.821187 
+L 427.17902 127.821187 
+L 427.17902 171.951241 
+L 116.294456 171.951241 
+z
+" clip-path="url(#paee6b0480a)" style="fill: #257de0; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 427.17902 127.821187 
+L 455.795719 127.821187 
+L 455.795719 171.951241 
+L 427.17902 171.951241 
+z
+" clip-path="url(#paee6b0480a)" style="fill: #ee7fac; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 455.795719 127.821187 
+L 487.190682 127.821187 
+L 487.190682 171.951241 
+L 455.795719 171.951241 
+z
+" clip-path="url(#paee6b0480a)" style="fill: #f47230; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 487.190682 127.821187 
+L 488.654033 127.821187 
+L 488.654033 171.951241 
+L 487.190682 171.951241 
+z
+" clip-path="url(#paee6b0480a)" style="fill: #cfcfcf"/>
+   </g>
+   <g id="matplotlib.axis_1"/>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: end; fill: #191919" x="63.425396" y="82.128005" transform="rotate(-0 63.425396 82.128005)">Single search</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_2"/>
+     <g id="text_2">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: end; fill: #191919" x="63.425396" y="153.305159" transform="rotate(-0 63.425396 153.305159)">Agent</text>
+     </g>
+    </g>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: middle; fill: #191919" x="79.002146" y="80.786833" transform="rotate(-0 79.002146 80.786833)">1.3 s</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; fill: #ffffff" transform="translate(124.373648 75.986364)">search and rerank</text>
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; fill: #ffffff" transform="translate(154.559273 85.587927)">8.0 s</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: middle; fill: #191919" x="258.509006" y="80.786833" transform="rotate(-0 258.509006 80.786833)">2.0 s</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: start; fill: #191919" x="281.478148" y="80.787145" transform="rotate(-0 281.478148 80.787145)">11.3 s in all</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: middle; fill: #191919" x="78.947806" y="151.964339" transform="rotate(-0 78.947806 151.964339)">1.3 s</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: middle; fill: #191919" x="103.632336" y="151.964339" transform="rotate(-0 103.632336 151.964339)">1.4 s</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; fill: #ffffff" transform="translate(230.692363 147.16387)">search and rerank</text>
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; fill: #ffffff" transform="translate(258.094863 156.765433)">16.7 s</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: middle; fill: #191919" x="441.48737" y="151.964339" transform="rotate(-0 441.48737 151.964339)">1.5 s</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: middle; fill: #191919" x="471.493201" y="151.964339" transform="rotate(-0 471.493201 151.964339)">1.7 s</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; fill: #191919" transform="translate(492.871319 147.163558)">22.7 s in all</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; fill: #191919" transform="translate(492.871319 156.765745)">other 0.1 s</text>
+   </g>
+   <g id="legend_1">
+    <g id="patch_13">
+     <path d="M 71.725396 29.280329 
+L 81.325396 29.280329 
+L 81.325396 23.680329 
+L 71.725396 23.680329 
+z
+" style="fill: #f2a600; stroke: #f2a600; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_13">
+     <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: start; fill: #191919" x="87.725396" y="29.280329" transform="rotate(-0 87.725396 29.280329)">read the date</text>
+    </g>
+    <g id="patch_14">
+     <path d="M 149.995396 29.280329 
+L 159.595396 29.280329 
+L 159.595396 23.680329 
+L 149.995396 23.680329 
+z
+" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_14">
+     <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: start; fill: #191919" x="165.995396" y="29.280329" transform="rotate(-0 165.995396 29.280329)">plan</text>
+    </g>
+    <g id="patch_15">
+     <path d="M 191.269146 29.280329 
+L 200.869146 29.280329 
+L 200.869146 23.680329 
+L 191.269146 23.680329 
+z
+" style="fill: #257de0; stroke: #257de0; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_15">
+     <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: start; fill: #191919" x="207.269146" y="29.280329" transform="rotate(-0 207.269146 29.280329)">search and rerank</text>
+    </g>
+    <g id="patch_16">
+     <path d="M 287.907896 29.280329 
+L 297.507896 29.280329 
+L 297.507896 23.680329 
+L 287.907896 23.680329 
+z
+" style="fill: #ee7fac; stroke: #ee7fac; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_16">
+     <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: start; fill: #191919" x="303.907896" y="29.280329" transform="rotate(-0 303.907896 29.280329)">judge the passages</text>
+    </g>
+    <g id="patch_17">
+     <path d="M 389.881646 29.280329 
+L 399.481646 29.280329 
+L 399.481646 23.680329 
+L 389.881646 23.680329 
+z
+" style="fill: #f47230; stroke: #f47230; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_17">
+     <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: start; fill: #191919" x="405.881646" y="29.280329" transform="rotate(-0 405.881646 29.280329)">answer</text>
+    </g>
+    <g id="patch_18">
+     <path d="M 442.775396 29.280329 
+L 452.375396 29.280329 
+L 452.375396 23.680329 
+L 442.775396 23.680329 
+z
+" style="fill: #cfcfcf; stroke: #cfcfcf; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_18">
+     <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: start; fill: #191919" x="458.775396" y="29.280329" transform="rotate(-0 458.775396 29.280329)">other</text>
+    </g>
+   </g>
+  </g>
+  <g id="text_19">
+   <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; fill: #666666" transform="translate(5.76 205.472729)">Mean recorded seconds per question by step, n = 536 test questions. Steps under 2% of a system's time are</text>
+   <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; fill: #666666" transform="translate(5.76 215.074916)">joined as other. Search is 71% for the single search and 74% for the agent. On development questions a search</text>
+   <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; fill: #666666" transform="translate(5.76 224.677104)">took a median of 4.1 s with the reranker and 0.12 s without it: nearly all of a search is the reranker.</text>
+  </g>
+  <g id="text_20">
+   <text style="font-size: 11px; font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; text-anchor: start; fill: #191919" x="5.76" y="11.358521" transform="rotate(-0 5.76 11.358521)">Most of the time is search, and nearly all of a search is the reranker</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="paee6b0480a">
+   <rect x="66.925396" y="36.002204" width="506.074364" height="156.590513"/>
+  </clipPath>
+ </defs>
+</svg>

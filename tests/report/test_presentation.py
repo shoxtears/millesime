@@ -153,7 +153,7 @@ def test_the_short_decisions_are_three_short_bullets() -> None:
     assert "75%" in points[1]
     assert "The agent stays." in points[2]
     assert points[2].index("cases with an error") < points[2].index("median")
-    assert "1 of the 3 conditions written beforehand failed" in points[2]
+    assert "Of the 3 conditions written beforehand, 1 failed" in points[2]
     assert "not run" not in text
 
 
