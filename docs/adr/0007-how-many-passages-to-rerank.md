@@ -23,8 +23,8 @@ depth.
 | 8 | 84 of 84 | 1.0 s |
 | 0 (no reranker) | 77 of 84 | not timed |
 
-These times come from a separate timing run. The 4.1 seconds in the README come from the earlier
-comparison with and without the reranker.
+These times come from a separate timing run, apart from the earlier comparison with and without the
+reranker.
 
 - **The adaptive policies bring nothing.** The cheapest of them reads 8 passages on average, as
   many as the fixed depth of 8, and the others read more.

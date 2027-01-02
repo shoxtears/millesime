@@ -2,13 +2,16 @@
 
 ## Problem
 
-In 2026 the tax office can still correct the VAT of 2024: it usually has three years (article L176 of
-the Livre des procédures fiscales). Take a shop that sold goods for 88 000 € in 2023 and charged no
-VAT in 2024. The law of 2024 exempted a small seller up to 91 900 € of sales in the year before
-(article 293 B of the tax code). Today's text says 85 000 €, so read today the shop looks wrong.
+Until the end of 2027 the tax office can still correct the VAT of 2024: it usually has three years
+(article L176 of the Livre des procédures fiscales). Take a shop that sold goods for 88 000 € in
+2023 and charged no VAT in 2024. The law of 2024 exempted a small seller up to 91 900 € of sales in
+the year before (article 293 B of the tax code). The text of August 2026, the date of this
+collection, says 85 000 €, and by that the shop looks wrong. Since 1 January 2027 the VAT rules
+stand in another code, which the collection does not hold.
 
-An ordinary AI search holds only today's text. It often finds nothing. When it does answer, it can
-quote a real article and give the wrong amount. The quote is real, so the mistake is hard to see.
+An ordinary AI search holds only today's text (here and below, that of 5 August 2026). It often
+finds nothing. When it does answer, it can quote a real article and give the wrong amount. The quote
+is real, so the mistake is hard to see.
 
 The recorded example is another one, chosen because it shows the problem clearly: above how much
 other income can a farmer no longer deduct a farm loss? The text in force said 350 000 F at the end
@@ -103,8 +106,8 @@ behind it the difference is zero. The public model stays.
 **The safety layer goes.** With it the agent answered 5 of the 297 questions it could have
 answered. It had 13 errors to learn from, too few: of five signals only one was kept, and it pointed
 the wrong way. Without the layer 9 of the agent's 288 answers had an error. In 6 of them the
-article did not support a claim and in 4 a condition was wrong, sometimes both. The check by program
-cannot see either.
+article did not support a claim, in 4 a condition was wrong, in 2 an amount and in 1 the version or
+the quote; one answer may have several. The check by program cannot see the first two kinds.
 
 A larger model in place of the small one was planned and has not been run.
 

@@ -562,10 +562,7 @@ def test_the_short_blocks_carry_the_numbers_of_the_figures():
     single = "| Single search of the law on that date | 93.2% (191/205) |"
     assert table.index(single) < table.index("| Millésime | 95.6% (196/205) |")
     assert "adds 5 right answers of 205" in table
-    assert (
-        "at 1.50 times the median cost per case and a median per question of 20 s against 10 s."
-        in table
-    )
+    assert "It costs 1.50 times as much and takes 20 s instead of 10 s (medians)." in table
     assert "On 25 hard questions, too few for a rate" in written["hard-short"]
     assert "A single dated search gets 18 right." in written["hard-short"]
     assert "gets 21 right and shows 3 wrong amounts" in written["hard-short"]

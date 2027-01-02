@@ -447,17 +447,16 @@ def _agent_gain(results: Results, h2: dict[str, JsonValue]) -> str:
         for system in ("agent", "single_pass")
     ]
     price = (
-        f"{ratio:.2f} times the median cost per case and a median per question of {seconds[0]} "
-        f"against {seconds[1]}"
+        f"It costs {ratio:.2f} times as much and takes {seconds[0]} instead of {seconds[1]} "
+        "(medians)."
     )
     if 0 < best - single < single - today:
         return (
             "Most of the gain comes from storing and searching the law by date. The "
-            f"agent adds {best - single} right answers of {found[0].n}, at {price}."
+            f"agent adds {best - single} right answers of {found[0].n}. {price}"
         )
     return (
-        f"The single dated search gets {single} right and the agent {best} of {found[0].n}, at "
-        f"{price}."
+        f"The single dated search gets {single} right and the agent {best} of {found[0].n}. {price}"
     )
 
 
@@ -500,8 +499,8 @@ def _hard_short(results: Results) -> str:
         f"On {n} hard questions, too few for a rate, Millésime gets {right} right and shows "
         f"{wrong} wrong {amounts}; ordinary search gets {ordinary} right and shows "
         f"{ordinary_wrong} wrong, as many of these amounts are still in force.{dated} The weak "
-        "spot is the transitional rule, which keeps the old amount for cases begun before a "
-        f"certain date: {kept} of {transitional} right."
+        "spot is rules that keep the old amount for cases begun before a date: "
+        f"{kept} of {transitional} right."
     )
 
 
@@ -512,7 +511,9 @@ def _dates_short(results: Results) -> str:
     confident = _figure(results, "dates.wrong_with_confidence", lambda v: f"{v:.0f}")
     return block(
         f"The date was read correctly in {found.count} of {found.n} unseen questions; "
-        f"{confident} of the {found.n - found.count} misses were given with confidence."
+        f"{confident} of the {found.n - found.count} misses were given with confidence. "
+        "The program faults found there were corrected later, and the corrected reader was not "
+        "tested on new questions."
     )
 
 
@@ -580,9 +581,10 @@ def _vectors_point(results: Results) -> str:
         return f"- **Vector search:** {NOT_RUN}."
     kept, default, extra = (results.figures[key].value or 0 for key in keys)
     return (
-        "- **Exact search beats an index here.** The common index (HNSW) with a date filter "
-        f"misses {100 * (1 - kept):.0f}% of the best passages, or {100 * (1 - default):.0f}% at "
-        f"the default setting; searching every vector costs {extra:.2f} s more. "
+        "- **Exact search beats an index here.** The usual fast index misses "
+        f"{100 * (1 - kept):.0f}% of the best passages once filtered by date "
+        f"({100 * (1 - default):.0f}% at its default setting). Checking every passage costs only "
+        f"{extra:.2f} s more. "
         "[Record](docs/adr/0001-exact-vector-search.md)."
     )
 
@@ -598,7 +600,7 @@ def _search_point(results: Results) -> str:
     taken, with_it, without = (results.figures[key].value or 0 for key in keys)
     # The reranker is "nearly all" of a search, and search "most" of the time, only as measured.
     mostly = taken > 0.5 and with_it > 0 and 1 - without / with_it >= 0.9
-    lead = "Most of the waiting is one model." if mostly else "Search time."
+    lead = "One model causes most of the wait." if mostly else "Search time."
     rest = ", nearly all of it the model that reorders the passages" if mostly else ""
     return (
         f"- **{lead}** Search takes {100 * taken:.0f}% of the agent's time on test{rest}. "
@@ -672,17 +674,17 @@ def _errors_short(results: Results) -> str:
     bound = errors.interval[1]
     if right.count is None or bound is None or coverage is None or coverage.count is None:
         return missing
-    outcome = "within" if bound <= bar else "above"
+    target = f"{100 * bar:g}% target"
+    outcome = f"so the {target} was met" if bound <= bar else f"so the {target} was not proven"
     # "Shown" is every case with an answer shown, also one that should have had none.
     return block(
-        "The table compares amounts only. The registered measure also checks version, quote and "
-        f"conditions: Millésime is fully right on {right.count} of {right.n} "
-        f"cases ({percent(right.count / right.n)}). It answered {coverage.count} of the "
-        f"{coverage.n} cases that have an answer ({percent(coverage.count / coverage.n)}), and "
-        f"{errors.count} of the {errors.n} it showed hold an error "
-        f"({percent(errors.count / errors.n)}, "
-        f"one-sided 95% upper bound {percent(bound)}), {outcome} the registered limit of "
-        f"{100 * bar:g}%."
+        "The table compares amounts only. A stricter score, fixed in advance, also checks the "
+        f"version, the quote and the conditions: {right.count} of {right.n} cases pass "
+        f"({percent(right.count / right.n)}). Millésime answered {coverage.count} of the "
+        f"{coverage.n} cases that have an answer ({percent(coverage.count / coverage.n)}), and of "
+        f"{errors.n} answers shown, {errors.count} hold an error "
+        f"({percent(errors.count / errors.n)}). The true rate could be up to {percent(bound)}, "
+        f"{outcome}."
     )
 
 
@@ -702,10 +704,10 @@ def _claims_short(results: Results) -> str:
 
     return block(
         f"Given ordinary search's answers on test, `check_claim` rejected {caught} of {wrong} "
-        f"questions with a wrong amount{unsure(open_wrong - caught)}; of "
-        f"{right} with a right amount it rejected {alarms}{unsure(open_right - alarms)}, "
-        "since a quote that the law of the date does not contain is enough. It does not know "
-        "whether the amount answers the question."
+        f"wrong amounts{unsure(open_wrong - caught)}. It also rejected {alarms} of {right} right "
+        f"amounts{unsure(open_right - alarms)}: a right amount does not pass when its quote, taken "
+        "from today's text, is not in the law of that date. It does not know whether the amount "
+        "answers the question."
     )
 
 

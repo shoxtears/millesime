@@ -147,9 +147,9 @@ def test_the_short_decisions_are_three_short_bullets() -> None:
     assert all(_words(p) <= 45 for p in points[:2])
     # The third says what the trial is not evidence of, which takes more words.
     assert _words(points[2]) <= 70
-    assert "misses 10% of the best passages, or 94%" in points[0]
+    assert "misses 10% of the best passages once filtered by date (94% at" in points[0]
     assert "0.03 s more" in points[0]
-    assert "Most of the waiting is one model." in points[1]
+    assert "One model causes most of the wait." in points[1]
     assert "75%" in points[1]
     assert "The agent stays, for now." in points[2]
     assert "9.0 s per question instead of 19.4 s" in points[2]
@@ -203,12 +203,12 @@ def _scored(bound: float) -> Results:
 
 def test_the_registered_measure_says_whether_the_bound_met_the_bar() -> None:
     text = OPENING_RENDERERS["errors-short"](_scored(0.053898)).strip()
-    assert "fully right on 394 of 416 cases (94.7%)" in text
+    assert "394 of 416 cases pass (94.7%)" in text
     # The protocol: coverage stands in the same sentence as the error rate, always.
-    assert "answered 288 of the 297 cases that have an answer (97.0%), and 9 of the 288" in text
-    assert "(3.1%, one-sided 95% upper bound 5.4%)" in text
-    assert "above the registered limit of 5%" in text
-    assert "within the registered limit" in OPENING_RENDERERS["errors-short"](_scored(0.049))
+    assert "(97.0%), and of 288 answers shown, 9 hold an error (3.1%)." in text
+    assert "answered 288 of the 297 cases that have an answer" in text
+    assert "could be up to 5.4%, so the 5% target was not proven" in text
+    assert "so the 5% target was met" in OPENING_RENDERERS["errors-short"](_scored(0.049))
     assert "not run" in OPENING_RENDERERS["errors-short"](_results())
 
 
@@ -224,8 +224,8 @@ def test_the_claim_line_counts_rejected_and_unconfirmed_questions() -> None:
     }
     text = OPENING_RENDERERS["claims-short"](_results(**figures)).strip()
     assert "\n" not in text
-    assert "rejected 90 of 102 questions with a wrong amount and could not confirm 7 more" in text
-    assert "of 54 with a right amount it rejected 20 and could not confirm 11 more" in text
+    assert "rejected 90 of 102 wrong amounts and could not confirm 7 more" in text
+    assert "also rejected 20 of 54 right amounts and could not confirm 11 more" in text
     assert "whether the amount answers the question" in text
     assert "not run" in OPENING_RENDERERS["claims-short"](_results())
 
