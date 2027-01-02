@@ -1,0 +1,246 @@
+{
+  "commit": "0896c563c8b5d62cd150c1624b717479ebd0960b",
+  "dirty": false,
+  "rule": "A smaller depth passes if at most 2 of the 240 cases of dev and calibration are fully right today in the agent's stored run and hold a changed question, one whose replay meets a prompt without a stored reply or ends in another answer; otherwise it is undecided, and 40 stays served whatever the count.",
+  "note": "Stored replies only, first sample. A question that does not come back with 40 passages is left out of every count and counted as control_failed. The passages of a changed question are compared in the first prompt that differs. A question that met another prompt with a stored reply and ends in the same answer is not changed and is counted apart. The cost is what the agent's stored run paid for the changed questions, without the judge.",
+  "runs": {
+    "dev": {
+      "single_pass": "agent-20261227T143902-dev-single_pass",
+      "agent": "agent-20261227T144556-dev-agent"
+    },
+    "calibration": {
+      "single_pass": "agent-20261227T151658-calibration-single_pass",
+      "agent": "agent-20261227T154603-calibration-agent"
+    }
+  },
+  "seconds_per_search": {
+    "source": "reports/adaptive_rerank.json",
+    "p50": {
+      "40": 3.4271,
+      "16": 1.589,
+      "8": 1.0234
+    },
+    "p50_saved": {
+      "16": 1.8381,
+      "8": 2.4037
+    }
+  },
+  "splits": {
+    "dev": {
+      "single_pass": {
+        "cases": 100,
+        "questions_counted": 124,
+        "control_failed": 0,
+        "cases_with_a_control_failed_question": 0,
+        "depths": {
+          "16": {
+            "same": 40,
+            "other_prompt_same_answer": 0,
+            "changed": 84,
+            "cases_with_a_changed_question": 68,
+            "of_these_fully_right_today": 66,
+            "first_difference": {
+              "other_passages": 83,
+              "same_passages_other_order_or_text": 1,
+              "not_compared": 0
+            }
+          },
+          "8": {
+            "same": 25,
+            "other_prompt_same_answer": 0,
+            "changed": 99,
+            "cases_with_a_changed_question": 76,
+            "of_these_fully_right_today": 74,
+            "first_difference": {
+              "other_passages": 98,
+              "same_passages_other_order_or_text": 1,
+              "not_compared": 0
+            }
+          }
+        }
+      },
+      "agent": {
+        "cases": 100,
+        "questions_counted": 124,
+        "control_failed": 0,
+        "cases_with_a_control_failed_question": 0,
+        "depths": {
+          "16": {
+            "same": 26,
+            "other_prompt_same_answer": 0,
+            "changed": 98,
+            "cases_with_a_changed_question": 77,
+            "of_these_fully_right_today": 73,
+            "first_difference": {
+              "other_passages": 94,
+              "same_passages_other_order_or_text": 4,
+              "not_compared": 0
+            },
+            "agent_stored_cost_of_changed_questions_usd_without_judge": 0.191
+          },
+          "8": {
+            "same": 20,
+            "other_prompt_same_answer": 0,
+            "changed": 104,
+            "cases_with_a_changed_question": 81,
+            "of_these_fully_right_today": 77,
+            "first_difference": {
+              "other_passages": 99,
+              "same_passages_other_order_or_text": 5,
+              "not_compared": 0
+            },
+            "agent_stored_cost_of_changed_questions_usd_without_judge": 0.2025
+          }
+        }
+      }
+    },
+    "calibration": {
+      "single_pass": {
+        "cases": 140,
+        "questions_counted": 176,
+        "control_failed": 0,
+        "cases_with_a_control_failed_question": 0,
+        "depths": {
+          "16": {
+            "same": 61,
+            "other_prompt_same_answer": 0,
+            "changed": 115,
+            "cases_with_a_changed_question": 92,
+            "of_these_fully_right_today": 86,
+            "first_difference": {
+              "other_passages": 113,
+              "same_passages_other_order_or_text": 2,
+              "not_compared": 0
+            }
+          },
+          "8": {
+            "same": 31,
+            "other_prompt_same_answer": 0,
+            "changed": 145,
+            "cases_with_a_changed_question": 109,
+            "of_these_fully_right_today": 102,
+            "first_difference": {
+              "other_passages": 145,
+              "same_passages_other_order_or_text": 0,
+              "not_compared": 0
+            }
+          }
+        }
+      },
+      "agent": {
+        "cases": 140,
+        "questions_counted": 176,
+        "control_failed": 0,
+        "cases_with_a_control_failed_question": 0,
+        "depths": {
+          "16": {
+            "same": 28,
+            "other_prompt_same_answer": 0,
+            "changed": 148,
+            "cases_with_a_changed_question": 114,
+            "of_these_fully_right_today": 106,
+            "first_difference": {
+              "other_passages": 130,
+              "same_passages_other_order_or_text": 18,
+              "not_compared": 0
+            },
+            "agent_stored_cost_of_changed_questions_usd_without_judge": 0.2789
+          },
+          "8": {
+            "same": 28,
+            "other_prompt_same_answer": 0,
+            "changed": 148,
+            "cases_with_a_changed_question": 113,
+            "of_these_fully_right_today": 105,
+            "first_difference": {
+              "other_passages": 139,
+              "same_passages_other_order_or_text": 9,
+              "not_compared": 0
+            },
+            "agent_stored_cost_of_changed_questions_usd_without_judge": 0.279
+          }
+        }
+      }
+    },
+    "both": {
+      "single_pass": {
+        "cases": 240,
+        "questions_counted": 300,
+        "control_failed": 0,
+        "cases_with_a_control_failed_question": 0,
+        "depths": {
+          "16": {
+            "same": 101,
+            "other_prompt_same_answer": 0,
+            "changed": 199,
+            "cases_with_a_changed_question": 160,
+            "of_these_fully_right_today": 152,
+            "first_difference": {
+              "other_passages": 196,
+              "same_passages_other_order_or_text": 3,
+              "not_compared": 0
+            }
+          },
+          "8": {
+            "same": 56,
+            "other_prompt_same_answer": 0,
+            "changed": 244,
+            "cases_with_a_changed_question": 185,
+            "of_these_fully_right_today": 176,
+            "first_difference": {
+              "other_passages": 243,
+              "same_passages_other_order_or_text": 1,
+              "not_compared": 0
+            }
+          }
+        }
+      },
+      "agent": {
+        "cases": 240,
+        "questions_counted": 300,
+        "control_failed": 0,
+        "cases_with_a_control_failed_question": 0,
+        "depths": {
+          "16": {
+            "same": 54,
+            "other_prompt_same_answer": 0,
+            "changed": 246,
+            "cases_with_a_changed_question": 191,
+            "of_these_fully_right_today": 179,
+            "first_difference": {
+              "other_passages": 224,
+              "same_passages_other_order_or_text": 22,
+              "not_compared": 0
+            },
+            "agent_stored_cost_of_changed_questions_usd_without_judge": 0.4699
+          },
+          "8": {
+            "same": 48,
+            "other_prompt_same_answer": 0,
+            "changed": 252,
+            "cases_with_a_changed_question": 194,
+            "of_these_fully_right_today": 182,
+            "first_difference": {
+              "other_passages": 238,
+              "same_passages_other_order_or_text": 14,
+              "not_compared": 0
+            },
+            "agent_stored_cost_of_changed_questions_usd_without_judge": 0.4815
+          }
+        }
+      }
+    }
+  },
+  "agent_verdict": {
+    "16": {
+      "verdict": "undecided",
+      "fully_right_cases_with_a_changed_question": 179,
+      "fully_right_cases_unknown": 0
+    },
+    "8": {
+      "verdict": "undecided",
+      "fully_right_cases_with_a_changed_question": 182,
+      "fully_right_cases_unknown": 0
+    }
+  }
+}
