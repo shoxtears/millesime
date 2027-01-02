@@ -43,4 +43,22 @@ No adaptive reranking. The served system keeps 40, because every published resul
   is served.
 - The time holds for one laptop. The number of passages read does not depend on the machine.
 
+## Would the answers change? The rule, written before the count
+
+Added 2027-01-02. The ranking of the right version says little about the eight passages the model
+reads. So every stored run of the agent and of the single search on the development and calibration
+questions (240 cases, first sample) is run again with 16 and with 8 passages read, and with the
+stored replies only. A prompt that is the same gets the reply it got before. The first prompt
+without a stored reply marks the question as changed. No model is called.
+
+- **Control:** with 40 passages the stored runs must come back. A question that does not is left out
+  and counted.
+- **Not worse without a paid run:** a smaller number of passages passes if, at the worst, it loses
+  one point. That is the case when at most 2 of the 240 cases are fully right today and hold a
+  changed question, taking each such answer as lost.
+- **Otherwise undecided.** More changed cases do not show that 16 or 8 is worse. They show that the
+  answers have to be paid for and measured.
+- **Whatever the count, 40 stays served** until a run on questions no one has used confirms the
+  change: at most one point fewer cases fully right, and no more cases with an error.
+
 Figures: [`reports/adaptive_rerank.json`](../../reports/adaptive_rerank.json).
