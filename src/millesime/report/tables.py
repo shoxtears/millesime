@@ -14,6 +14,7 @@ from millesime.report.results import (
     KAPPA_BY,
     Results,
 )
+from millesime.report.route import PATHS, SPLITS, WHY
 from millesime.report.systems import SONNET, SONNET_CASES
 from millesime.retrieval.arms import ARMS
 
@@ -726,7 +727,82 @@ def _negative(results: Results) -> str:
     return block("\n".join(lines) if lines else "None recorded.")
 
 
+_ROUTE_TITLES = {
+    "dev": "Development split",
+    "calibration": "Calibration split",
+    "test": "Test split",
+    "challenge_eval": "Hard questions",
+}
+_PATH_NAMES = {"single_pass": "Single search", "agent": "Agent", "route": "Route"}
+_WHY_NAMES = {
+    "refuse": "the single search refused",
+    "no_answer": "it gave no answer",
+    "violation": "its answer failed the program check",
+}
+_ROUTE_HEAD = (
+    "Right",
+    "Wrong",
+    "No answer",
+    "Cases fully right",
+    "Cases with an error",
+    "Median per question",
+    "p95 per question",
+    "Median per case",
+    "Median cost per question",
+)
+_ROUTE_RULE = (
+    "Replayed from stored runs, without a model call: the single dated search answers first, and "
+    "the agent runs only when that search refuses, gives no answer, or its answer fails the "
+    "program check. Right, wrong and no answer are over the questions that have an amount."
+)
+
+
+def _route_row(results: Results, split: str, path: str) -> list[str]:
+    prefix = f"route.{split}.{path}."
+
+    def shares(*measures: str) -> list[str]:
+        return [rate(results.figures.get(prefix + m), interval=False) for m in measures]
+
+    return [
+        _PATH_NAMES[path],
+        *shares("right", "wrong", "none", "cases_right", "cases_error"),
+        *(
+            _value(results, prefix + m, _seconds)
+            for m in ("question_median_s", "question_p95_s", "case_median_s")
+        ),
+        _value(results, prefix + "question_median_usd", _usd),
+    ]
+
+
+def _route_sentence(results: Results, split: str) -> str:
+    figures = results.figures
+    prefix = f"route.{split}.route."
+    total = figures[prefix + "escalated"]
+    why = ", ".join(f"{figures[f'{prefix}escalated.{w}'].count} where {_WHY_NAMES[w]}" for w in WHY)
+    route, agent = (figures[f"{prefix}only_{side}_right"] for side in ("route", "agent"))
+    text = (
+        f"{total.count} of {total.n} questions went on to the agent: {why}. Of {route.n} cases, "
+        f"{route.count} are fully right with the route and not with the agent alone, and "
+        f"{agent.count} the other way round."
+    )
+    if split in ("test", "challenge_eval"):
+        text += " Exploratory: this set was already opened."
+    return text
+
+
+def _route(results: Results) -> str:
+    parts: list[str] = []
+    for split in SPLITS:
+        if f"route.{split}.route.escalated" not in results.figures:
+            continue
+        head = [_ROUTE_TITLES[split], *_ROUTE_HEAD]
+        parts.append(table(head, [_route_row(results, split, path) for path in PATHS]))
+        parts.append(_route_sentence(results, split))
+    return block(_ROUTE_RULE, *parts) if parts else block(f"The route: {NOT_RUN}.")
+
+
 RENDERERS: dict[str, Callable[[Results], str]] = {
+    "route": _route,
     "protocol": _protocol,
     "access": _access,
     "verdicts": _verdicts,

@@ -1,9 +1,11 @@
-"""`python -m millesime.report build | check | gate | gold --reason "..." | list-gate --system S`.
+"""`python -m millesime.report build | check | gate | gold --reason "..." | list-gate --system S |
+route --split S [--reason "..."]`.
 
 `build` writes results, figures and generated blocks; `check` fails when one of them differs;
 `gate` scores every stored run again; `gold` reads the test split once, logged, after the
 confirmatory run; `list-gate` adds a fitted gate to `data/confirmatory.json`, to be committed
-before the test run. No command calls a model or needs the database.
+before the test run; `route` replays the route from stored runs into `reports/route.json`.
+No command calls a model or needs the database.
 """
 
 import argparse
@@ -14,13 +16,15 @@ from millesime.report.build import build, check, eval_gate
 from millesime.report.corpus import CorpusStore
 from millesime.report.gate_list import list_gate
 from millesime.report.gold import extract_test_gold
+from millesime.report.route import SPLITS, counts_text, write_section
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("build", "check", "gate", "gold", "list-gate"))
+    parser.add_argument("command", choices=("build", "check", "gate", "gold", "list-gate", "route"))
     parser.add_argument("--reason", help="why the test split is read; goes to the access log")
     parser.add_argument("--system", choices=("single_pass", "agent"), help="for list-gate")
+    parser.add_argument("--split", choices=SPLITS, help="for route")
     arguments = parser.parse_args()
     root = Path(".")
     if arguments.command == "list-gate":
@@ -33,6 +37,12 @@ def main() -> None:
         return
     data_dir = Settings.load().data_dir
     corpus = CorpusStore(data_dir)
+    if arguments.command == "route":
+        if arguments.split is None:
+            parser.error("route needs --split")
+        section = write_section(arguments.split, arguments.reason, root=root, corpus=corpus)
+        print(counts_text(arguments.split, section))
+        return
     if arguments.command == "build":
         build(root, corpus=corpus, data_dir=data_dir)
         return

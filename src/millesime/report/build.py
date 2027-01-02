@@ -15,6 +15,7 @@ from millesime.report.plot import svg
 from millesime.report.rescore import rescore
 from millesime.report.results import RESULTS_PATH, Results, build_results
 from millesime.report.roles import load_roles
+from millesime.report.route import route_problems
 from millesime.report.tables import RENDERERS, block
 
 FIGURES = Path("reports/figures")
@@ -50,6 +51,7 @@ def check(root: Path, *, corpus: Corpus, data_dir: Path) -> list[str]:
     report = _assemble(root, corpus, data_dir)
     problems = _results_differ(root, report.results)
     problems += _figures_differ(root, report.specs)
+    problems += route_problems(root, corpus=corpus)
     for path, text in report.documents.items():
         if (root / path).read_text() != text:
             problems.append(f"{path}: a generated block differs; run `make report`")

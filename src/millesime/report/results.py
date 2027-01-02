@@ -16,6 +16,7 @@ from millesime.report.figure import EXACT, UPPER, Figure, rounded, share
 from millesime.report.gold import load_gold
 from millesime.report.retrieval import retrieval_report
 from millesime.report.roles import RoleError, load_choices, load_roles, retrieval_runs
+from millesime.report.route import route_figures
 from millesime.report.systems import power_figures, system_report
 from millesime.schema import BenchCase
 
@@ -149,6 +150,7 @@ def build_results(root: Path, *, corpus: Corpus, data_dir: Path) -> Results:
     _committed_reports(figures, root)
     _sizes(figures, root, splits.quotas)
     _access(figures, root)
+    figures |= route_figures(root)
     choices = load_choices(root)
     return Results(
         protocol_commit=splits.protocol_commit,
