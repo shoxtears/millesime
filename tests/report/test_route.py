@@ -15,7 +15,7 @@ from millesime.report import route
 from millesime.report.gold import extract_test_gold
 from millesime.report.results import Results
 from millesime.report.roles import BenchItem, RoleError
-from millesime.report.sections import Earlier, load_sections
+from millesime.report.sections import Earlier, Replay, load_sections
 from millesime.report.tables import RENDERERS
 from millesime.schema import Answer, BenchCase
 
@@ -69,11 +69,11 @@ def _bad_quote(item: BenchItem) -> BenchItem:
     return _outcome(answer=answer.model_copy(update={"claims": claims}))(item)
 
 
-def _count(found: route.Replay, key: str) -> int | None:
+def _count(found: Replay, key: str) -> int | None:
     return found.figures[key].count
 
 
-def _replay(root: Path, split: route.Split = "dev") -> route.Replay:
+def _replay(root: Path, split: route.Split = "dev") -> Replay:
     return route.replay(split, root=root, corpus=STORE)
 
 
@@ -204,7 +204,7 @@ def test_the_test_split_is_replayed_once_and_logged_before(
     seen: list[int] = []
     real = route.replay
 
-    def watched(split: route.Split, **kwargs: object) -> route.Replay:
+    def watched(split: route.Split, **kwargs: object) -> Replay:
         seen.append(len(_log(tmp_path)))
         return real(split, root=tmp_path, corpus=STORE)
 

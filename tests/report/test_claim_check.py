@@ -13,6 +13,7 @@ from millesime.report.figure import Figure
 from millesime.report.gold import extract_test_gold, load_gold
 from millesime.report.results import Results
 from millesime.report.roles import BenchItem, RoleError, read_items
+from millesime.report.sections import Replay
 from millesime.report.tables import RENDERERS
 from millesime.schema import Claim
 
@@ -37,7 +38,7 @@ def _runs(root: Path, split: str = "dev", right: int = CASES - 2) -> str:
     return run_id
 
 
-def _count(found: claims.Replay, measure: str) -> tuple[int | None, int]:
+def _count(found: Replay, measure: str) -> tuple[int | None, int]:
     figure = found.figures[f"single_pass.{measure}"]
     return figure.count, figure.n
 
@@ -147,9 +148,9 @@ def test_the_test_split_needs_all_systems_a_reason_and_runs_once(
     # Only the order of the log and the read is under test here.
     seen: list[int] = []
 
-    def watched(split: claims.Split, **kwargs: object) -> claims.Replay:
+    def watched(split: claims.Split, **kwargs: object) -> Replay:
         seen.append(len(_log(tmp_path)))
-        return claims.Replay(runs={}, figures={})
+        return Replay(runs={}, figures={})
 
     monkeypatch.setattr(claims, "_runs", lambda root, split: {})
     monkeypatch.setattr(claims, "replay", watched)
